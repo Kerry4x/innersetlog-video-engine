@@ -50,7 +50,7 @@ const faceOff = (x, y, c) => { if (!FACE.muzzle && !FACE.chin) return 0; const w
    Each term is a soft bump or dent, so the face reads as bone under clay from every angle instead of one smooth egg. */
 const G2 = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2) - (((y - y0) / sy) ** 2));
 const sideOff = (x, y, c) => { const F = FACE.s; if (!F) return 0; const s = sm01(c / 0.35), w = sm01((c - 0.35) / 0.45); let d = 0;
-  for (const k of [-1, 1]) d += (F.cheek || 0) * 0.03 * G2(x, y, 0.1 * k, 0.17, 0.115, 0.11) /* full round cheeks: volume across the face, not a ridge */ + (F.jaw || 0) * 0.01 * G2(x, y, 0.14 * k, 0.08, 0.08, 0.07) /* broad and gentle: small bumps made the outline wiggle */
+  for (const k of [-1, 1]) d += (F.cheek || 0) * 0.03 * G2(x, y, 0.1 * k, F.cheekY ?? 0.17, 0.115, 0.11) /* full round cheeks: volume across the face, not a ridge */ + (F.jaw || 0) * 0.01 * G2(x, y, 0.14 * k, 0.08, 0.08, 0.07) /* broad and gentle: small bumps made the outline wiggle */
                               - (F.temple || 0) * 0.012 * G2(x, y, 0.2 * k, 0.4, 0.04, 0.06) - (F.socket || 0) * 0.01 * G2(x, y, 0.09 * k, 0.32, 0.05, 0.04);
   d *= s; d -= (F.nape || 0) * 0.04 * sm01((0.22 - y) / 0.24) * sm01((0.5 - c) / 1.4); /* wide, soft transitions: a narrow one made a sharp jawline crease */ /* the lower back of the head narrows into the neck: a jaw angle under the ear, not a flat disc */
   d += w * ((F.brow || 0) * 0.012 * Math.exp(-(((y - 0.43) / 0.028) ** 2)) * Math.exp(-((x / 0.17) ** 2)) + (F.lips || 0) * 0.008 * G2(x, y, 0, 0.072, 0.05, 0.022));
@@ -218,13 +218,15 @@ function buildHand(skin, s) {
   H.set(); return H;
 }
 
-export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, seated = false, outfit = 'robe', pants = '#2f3a52', shoes = '#ece6da', earrings = null, legLen = 0, chest = 0, hips = 0, ...h }) {
+export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, seated = false, outfit = 'robe', pants = '#2f3a52', shoes = '#ece6da', earrings = null, legLen = 0, chest = 0, hips = 0, waist = 0, bust = 0, shoulderIn = 0, skirt = null, ...h }) {
   const root = new THREE.Group(), R = { root, earrings };
   R.body = new THREE.Group(); root.add(R.body); // pivot at the feet: lean, sway, bob
   const modern = outfit === 'modern';
   const tm = modern ? knit(tunic, [1, 1.3]) : clay(tunic);
-  const T = modern ? [[0, 0.6], [0.2, 0.6], [0.212, 0.63]].concat(smoothProfile([[0.214, 0.66], [0.208 + hips, 0.7], [0.2 + chest * 0.3 + hips * 0.2, 0.84], [0.214 + chest * 0.6, 0.98], [0.222 + chest, 1.08], [0.208 + chest * 0.8, 1.17], [0.16, 1.245], [0.1, 1.295]]), [[0.08, 1.31], [0, 1.31]]) /* modern: a soft waist and sloping shoulders (no box) */ /* shirt/sweater over the hips */
+  const T = modern ? [[0, 0.6], [0.2, 0.6], [0.212, 0.63]].concat(smoothProfile([[0.214, 0.66], [0.208 + hips, 0.7], [0.2 + chest * 0.3 + hips * 0.2 + waist, 0.84], [0.214 + chest * 0.6 + bust, 0.98], [0.222 + chest + bust * 0.8, 1.08], [0.208 + chest * 0.8 - shoulderIn, 1.17], [0.16 - shoulderIn * 0.6, 1.245], [0.1 - shoulderIn * 0.3, 1.295]]), [[0.08, 1.31], [0, 1.31]]) /* modern: a soft waist and sloping shoulders (no box) */ /* shirt/sweater over the hips */
                    : [[0, 0.04], [0.3, 0.04], [0.31, 0.1], [0.28, 0.35], [0.235, 0.6], [0.222, 0.72], [0.232, 0.86], [0.238, 1.02], [0.238, 1.14], [0.22, 1.23], [0.13, 1.29], [0.08, 1.31], [0, 1.31]]; /* cinched at the belt so arms can hang */
+  if (modern && skirt) { /* a knit A-line skirt over the top of the legs, hem at mid-shin; the legs stay inside its radius */
+    const sk = M(lathe([[0, 0.24], [0.3, 0.24], [0.29, 0.26], [0.258, 0.37], [0.222, 0.5], [0.206, 0.62], [0.2, 0.66], [0, 0.66]], 72) /* points bottom-up: normals face out */, knit(skirt.color || '#6a4a5a', [2.4, 1.4]), R.body); sk.scale.z = 0.86; R.skirt = sk; }
   if (modern) { /* modern clothes: sweater or shirt, jeans as two legs that swing from the hip, shoes */
     R.robe = M(lathe(T, 96), knit(tunic, [2.2, 1.6]), R.body); R.robe.scale.z = 0.8; /* an oval chest, flatter front to back than a tube */
     { const rib = M(new THREE.TorusGeometry(0.212, 0.022, 14, 72), clay(new THREE.Color(tunic).multiplyScalar(0.9).getStyle()), R.body); rib.rotation.x = Math.PI / 2; rib.position.y = 0.625; rib.scale.set(1, 0.8, 0.8); /* torus: scale y is the depth after the rotation */ } /* ribbed sweater hem */
@@ -274,6 +276,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     if (R.legs) R.legs.forEach(L => { L.position.y += legLen; L.scale.y = (0.56 + legLen) / 0.56; const ft = L.children[1]; ft.scale.y /= L.scale.y; ft.position.y = -(0.52 + legLen) / L.scale.y; });
   }
   if (chest) R.arms.forEach(a => { a.sh.position.x += chest * 0.4 * a.s; });
+  if (shoulderIn) R.arms.forEach(a => { a.sh.position.x -= shoulderIn * 0.6 * a.s; });
   if (modern) { R.arms.forEach(a => { a.sh.children[0].scale.setScalar(0.72); a.sh.children[1].scale.set(0.8, 1, 0.8); a.sh.position.x -= 0.065 * a.s; a.sh.position.y -= 0.05; a.sh.children[1].geometry = lathe([[0, -0.245], [0.057, -0.24], [0.058, -0.12], [0.058, 0.0], [0.04, 0.026], [0, 0.03]], 40) /* points bottom-up: normals face out */; a.sh.children[1].position.set(0, 0, 0); a.sh.children[1].quaternion.identity(); a.sh.children[1].scale.set(1, 1, 1); /* lathe sleeve: even knit, no stretched capsule UVs */ a.el.children[0].geometry = lathe([[0.056, 0.0], [0.055, -0.08], [0.051, -0.16], [0.052, -0.19], [0.05, -0.205], [0.043, -0.214], [0.038, -0.2]], 40); /* a straight sleeve the same width as the upper arm, with a soft rolled cuff */ const j = M(new THREE.SphereGeometry(0.056, 24, 16), tm, a.el); j.userData.elbow = true; }); /* one continuous sleeve: matching radii and a rounded elbow, no stacked posts */ /* the arm grows out of the sloping shoulder, half inside the sweater */
     R.head.position.y -= 0.035; } /* slimmer sleeves, shoulders tucked in: not a bodybuilder */ /* smaller shoulder balls tucked into the sweater: no puffed epaulettes */
 

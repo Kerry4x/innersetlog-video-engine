@@ -86,3 +86,17 @@ Check a 6-angle turnaround (`scratchpad turn.sh`: 0°, 23°, 46°, 69°, 90°, 1
 - **Swept hair:** the hair layer underneath is grooved and hair-coloured, because it shows at the back.
 - **Temples:** the hair layer's inner edge sits 3.2 cm under the skin. The temple dent otherwise lets it poke through as a dark speck.
 - **Throne cast:** all of this is off unless its option is set (`headShape: 'egg'`, `sculpt`, `lidTube > 0.25`, lock hair styles). The throne cast's geometry stays exactly as rendered.
+
+## Modern cast knobs (2026-12-15)
+Kerry: "make the friend look more like a woman ... we're gonna need more flexibility over the modern cast." David and Nathan stay as they are (robes, approved faces). Every knob below defaults to 0/off, so they don't change.
+- **Body** (`buildCharacter`, `outfit: 'modern'`):
+  - `bust`, `waist` (negative = cinched), `hips`, `chest`, `shoulderIn` (narrows the shoulders and moves the arms in), `legLen`.
+  - `skirt: { color }`: a knit A-line skirt to mid-shin that covers the top of the legs. Lathe points go bottom-up, or it renders black.
+- **Face** (`buildHead`):
+  - `headShape`, `headScale`, `chin`, `muzzle`, `nose`, `noseUp`, `noseRoot`, `eyeR`, `eyeX`, `eyeSink`, `lidTop`, `lidTube`, `lidWrap`, `browW`, `browY`, `mouthY`, `lips` (colour), `ear*`.
+  - `sculpt: { cheek, cheekY, jaw, brow, lips, nape }`. `cheekY` sets cheek height: 0.17 default, 0.23 for apple cheeks under the eyes.
+- **Her (feminine):**
+  - A small chin and lower face (`chin` and `muzzle` 0.3); a shorter, wider head (`headScale [0.95, 0.91, 0.9]`).
+  - High round cheeks; thin arched brows set higher (`browW 0.65`, `browY 0.075`); pink lips.
+  - Bust, cinched waist, hips, narrower shoulders, and a skirt over dark leggings.
+  - Lashes were tried and read as dark tufts on the lids, so they're off.
