@@ -76,9 +76,11 @@ function drawUI(g, ui, scroll = 0) { const w = PW, h = PH; g.fillStyle = '#000';
   const bars = (x, y, ws, c = '#c9ced6', hh = 14) => { ws.forEach((bw, i) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y + i * (hh + 12), bw, hh, 7); g.fill(); }); };
   const heart = (x, y, s, col, fill) => { g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-18, -8, -8, -22, 0, -10); g.bezierCurveTo(8, -22, 18, -8, 0, 6); g.restore(); g.lineWidth = 3; g.strokeStyle = col; g.stroke(); if (fill) { g.fillStyle = col; g.fill(); } };
   const status = (c) => { g.fillStyle = c; g.font = 'bold 26px sans-serif'; g.fillText('9:41', 36, 56); g.fillRect(w - 110, 36, 56, 22); g.fillRect(w - 50, 42, 6, 10); g.beginPath(); g.arc(w - 150, 55, 4, 0, 7); g.fill(); };
-  if (ui === 'dark') { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#16202c'); gr.addColorStop(0.5, '#05070a'); gr.addColorStop(1, '#0b0f14'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    /* faint reflection of a face and the room */ g.fillStyle = 'rgba(190,175,160,0.10)'; g.beginPath(); g.ellipse(w * 0.5, h * 0.4, 135, 185, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(190,175,160,0.07)'; g.beginPath(); g.ellipse(w * 0.5, h * 0.82, 230, 170, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(8,10,14,0.9)'; for (const x of [-52, 52]) { g.beginPath(); g.ellipse(w * 0.5 + x, h * 0.38, 20, 9, 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,230,190,0.10)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w * 0.65, 0); g.lineTo(0, h * 0.5); g.fill(); g.fillStyle = 'rgba(255,200,140,0.14)'; g.beginPath(); g.arc(w * 0.82, h * 0.14, 38, 0, 7); g.fill(); return; }
+  if (ui === 'dark') { g.fillStyle = '#0b0d10'; g.fillRect(0, 0, w, h);
+    /* faint, blurred reflection of his head and the warm lamp, on an OFF screen */
+    g.save(); g.filter = 'blur(26px)'; g.fillStyle = 'rgba(120,100,88,0.8)'; g.beginPath(); g.ellipse(w * 0.5, h * 0.36, 112, 150, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(w * 0.5, h * 0.62, 30, 44, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(w * 0.5, h * 0.93, 190, 90, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,170,90,0.75)'; g.beginPath(); g.arc(w * 0.8, h * 0.2, 46, 0, 7); g.fill(); g.restore();
+    g.save(); g.filter = 'blur(14px)'; g.fillStyle = 'rgba(0,0,0,0.5)'; for (const x of [-46, 46]) { g.beginPath(); g.ellipse(w * 0.5 + x, h * 0.345, 18, 8, 0, 0, 7); g.fill(); } g.restore(); return; }
   if (ui === 'message') { g.fillStyle = '#f2f3f6'; g.fillRect(0, 0, w, h); status('#16181d'); g.fillStyle = '#fff'; g.fillRect(0, 80, w, 100); g.fillStyle = '#d7dbe3'; g.fillRect(0, 180, w, 2);
     g.fillStyle = '#d98e8e'; g.beginPath(); g.arc(70, 130, 30, 0, 7); g.fill(); g.fillStyle = '#16181d'; g.font = 'bold 30px sans-serif'; g.fillText('Maya', 118, 128); g.fillStyle = '#7b8392'; g.font = '22px sans-serif'; g.fillText('active now', 118, 156);
     const bub = (txt, y, mine) => { g.font = '29px sans-serif'; const tw = Math.min(380, g.measureText(txt).width + 44); g.fillStyle = mine ? '#3f7fe8' : '#e3e6ec'; g.beginPath(); g.roundRect(mine ? w - 36 - tw : 36, y, tw, 66, 30); g.fill(); g.fillStyle = mine ? '#fff' : '#1b1e24'; g.fillText(txt, (mine ? w - 36 - tw : 36) + 22, y + 43); };
@@ -265,7 +267,7 @@ function buildApt() {
   reach(you, 'L', { pos: V(-0.045, 0.9, CZ + 0.36), pn: V(0.3, 0.2, 1).normalize(), fd: V(1, 0.2, 0).normalize(), curl: 0.8, seed: 8, wf: 0.6, iters: 2000 });
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
   scene.add(new THREE.HemisphereLight('#7a8cc0', '#100c10', 0.1));
-  const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 18 : 30), 3, SHOT === 'apt_cu' ? 0.3 : 0.2, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.3, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
+  const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 18 : 9), 3, SHOT === 'apt_cu' ? 0.3 : 0.45, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.42, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
   
   const lampKey = spot('#ffb868', 14, 8, 0.7, 1.0, [1.5, 1.5, -1.9], [0, 1.0, CZ + 0.4]);
   const warmFill = spot('#ffc890', 0.8, 8, 0.5, 1.0, [1.4, 1.4, 1.9], [0, 1.0, CZ + 0.3]);
@@ -310,19 +312,19 @@ function buildPhone() {
     : [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.054, -0.076, 0.0135), V(-0.046, -0.058, 0.0178), V(-0.04, -0.046, 0.0182)];
   const th = sweep(tp, (t) => 0.0128 - 0.0036 * t, { flat: 0.95, mat: skin, parent: hand, seg: 64, cap1: 0.08 });
   { const t0 = 0.9, p = th.curve.getPointAt(t0), T = th.curve.getTangentAt(t0), Z = V(0, 0, 1), X = T.clone().cross(Z).normalize(), Zp = X.clone().cross(T).normalize();
-    const nail = M(new THREE.SphereGeometry(1, 28, 18), clay('#e0b59e', { roughness: 0.3, clearcoat: 0.5, bumpScale: 0 }), hand); nail.scale.set(0.0058, 0.0082, 0.0016); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, T, Zp)); nail.position.copy(p).addScaledVector(Zp, (0.0128 - 0.0036 * t0) * 0.93); }
+    const nail = M(new THREE.SphereGeometry(1, 28, 18), clay('#7d4a3a', { roughness: 0.85, clearcoat: 0, sheen: 0, specularIntensity: 0.15, bumpScale: 0 }), hand); nail.scale.set(0.0042, 0.0056, 0.0012); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, T, Zp)); nail.position.copy(p).addScaledVector(Zp, (0.0128 - 0.0036 * t0) * 0.9); }
   /* wrist, forearm and the mustard knit cuff entering from the bottom */
-  const fa = [V(0.004, -0.06, -0.034), V(0.006, -0.11, -0.04), V(0.01, -0.17, -0.052), V(0.016, -0.3, -0.075)];
-  sweep(fa, (t) => 0.0235 + 0.003 * t, { flat: 1, mat: skin, parent: hand, seg: 40, cap0: 0.02, cap1: 0.001 });
-  const sl = [V(0.0065, -0.118, -0.04), V(0.01, -0.17, -0.052), V(0.016, -0.3, -0.075)];
-  sweep(sl, (t) => 0.0305 + 0.016 * t, { flat: 1, mat: sleeveM, parent: hand, seg: 30, vrep: 3, cap0: 0.01, cap1: 0.001 });
-  { const cu = new THREE.CatmullRomCurve3(sl, false, 'centripetal'), p = cu.getPointAt(0.05), T = cu.getTangentAt(0.05); const tr = M(new THREE.TorusGeometry(0.0305, 0.0058, 20, 56), trimM, hand); tr.position.copy(p); tr.quaternion.setFromUnitVectors(V(0, 0, 1), T); tr.scale.set(1, 1, 1); }
+  const fa = [V(0.004, -0.05, -0.032), V(0.005, -0.075, -0.036), V(0.006, -0.1, -0.04)];
+  sweep(fa, (t) => 0.0225, { flat: 1, mat: skin, parent: hand, seg: 24, cap0: 0.02, cap1: 0.001 });
+  const sl = [V(0.0055, -0.088, -0.039), V(0.009, -0.17, -0.052), V(0.016, -0.3, -0.075)];
+  sweep(sl, (t) => 0.037 + 0.014 * t, { flat: 1, mat: sleeveM, parent: hand, seg: 30, vrep: 3, cap0: 0.01, cap1: 0.001 });
+  { const cu = new THREE.CatmullRomCurve3(sl, false, 'centripetal'), p = cu.getPointAt(0.0), T = cu.getTangentAt(0.0); const tr = M(new THREE.TorusGeometry(0.0345, 0.0085, 20, 56), trimM, hand); tr.position.copy(p); tr.quaternion.setFromUnitVectors(V(0, 0, 1), T); }
   /* ---- background: dim, blurred apartment ---- */
   const room = cv(1024, 1024, (g, w, h) => { const wl = g.createLinearGradient(0, 0, 0, h); wl.addColorStop(0, '#2a2028'); wl.addColorStop(1, '#3a2a26'); g.fillStyle = wl; g.fillRect(0, 0, w, h);
     g.fillStyle = '#0d1a3c'; g.fillRect(150, 140, 360, 520); g.fillStyle = '#1a2d68'; g.fillRect(150, 140, 360, 200); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,${190 + rnd() * 50 | 0},${110 + rnd() * 80 | 0},0.8)`; g.fillRect(160 + rnd() * 340, 420 + rnd() * 230, 8, 11); }
     g.fillStyle = '#a89a86'; g.fillRect(142, 134, 376, 10); g.fillRect(142, 656, 376, 12); g.fillRect(322, 140, 8, 520);
     g.fillStyle = '#242a40'; g.beginPath(); g.roundRect(80, 700, 860, 300, 40); g.fill(); g.fillStyle = '#2f3652'; g.beginPath(); g.roundRect(80, 650, 860, 120, 50); g.fill();
-    const lg = g.createRadialGradient(660, 380, 0, 660, 380, 330); lg.addColorStop(0, 'rgba(255,200,120,0.95)'); lg.addColorStop(0.25, 'rgba(255,170,90,0.45)'); lg.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = lg; g.fillRect(380, 0, 644, 700);
+    const lg = g.createRadialGradient(660, 380, 0, 660, 380, 330); lg.addColorStop(0, 'rgba(255,200,120,0.95)'); lg.addColorStop(0.25, 'rgba(255,170,90,0.75)'); lg.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = lg; g.fillRect(380, 0, 644, 700);
     g.fillStyle = '#2a211c'; g.fillRect(652, 420, 10, 300); g.fillStyle = '#f0c98a'; g.beginPath(); g.moveTo(630, 420); g.lineTo(690, 420); g.lineTo(710, 340); g.lineTo(610, 340); g.fill(); });
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: room, color: '#d8d0e0' })); bg.position.set(0.05, 1.3, -1.5); scene.add(bg);
   for (const [x, y, c, r, z] of [[-0.22, 1.62, '#ffb866', 0.04, -1.1], [0.24, 1.18, '#ffa050', 0.045, -1.0], [0.27, 1.62, '#ffc080', 0.035, -1.3], [-0.2, 1.1, '#7fa6ff', 0.03, -1.2], [0.14, 1.75, '#ffd49a', 0.03, -1.4]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), emissive(c, 1.4)); b.position.set(x, y, z); scene.add(b); }
@@ -330,7 +332,7 @@ function buildPhone() {
   const key = spot('#ffe0b8', 26, 6, 0.6, 0.9, [-0.6, 1.9, 1.0], [0.0, 1.35, 0.0]); shadowify(key, 2048, 4);
   const rim = spot('#7fa6ff', 12, 6, 0.6, 0.9, [0.9, 1.7, -0.8], [0.0, 1.35, 0.0]); spot('#ffd9b0', 6, 5, 0.8, 1.0, [0.1, 0.8, 1.2], [0.0, 1.15, 0.0]);
   const fillW = spot('#ffcf9a', 2.5, 6, 0.7, 1.0, [1.3, 0.7, 1.1], [0.0, 1.3, 0.0]);
-  { const sm = ph.userData.screen.material; sm.clearcoat = 0.1; sm.roughness = 0.5; if (ui === 'dark') { sm.color.set('#06080c'); sm.emissiveIntensity = 0.28; sm.roughness = 0.25; sm.clearcoat = 0.4; } if (ui !== 'dark') { sm.clearcoat = 0; sm.specularIntensity = 0.15; sm.color.set('#000000'); sm.emissiveIntensity = 1.0; } }
+  { const sm = ph.userData.screen.material; sm.clearcoat = 0.1; sm.roughness = 0.5; if (ui === 'dark') { sm.color.set('#0b0d10'); sm.emissiveIntensity = 0.85; sm.roughness = 0.06; sm.clearcoat = 1; sm.clearcoatRoughness = 0.04; sm.specularIntensity = 1; } if (ui !== 'dark') { sm.clearcoat = 0; sm.specularIntensity = 0.15; sm.color.set('#000000'); sm.emissiveIntensity = 1.0; } }
   SHOTS = { phone_feed: 1, phone_dark: 1, phone_message: 1 }; return { dyn: true };
 }
 /* ---------- build ---------- */
