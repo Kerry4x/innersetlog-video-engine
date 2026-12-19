@@ -18,6 +18,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildCharacter, clay, M, lathe } from './kit/claychar.js';
 import { qc, gap } from './kit/qc.js';
 
@@ -417,5 +418,53 @@ window.drawFrame = (t = 0) => {
   const g = o.createRadialGradient(RW / 2, RH / 2, RH * 0.3, RW / 2, RH / 2, RH * 0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)'); o.fillStyle = g; o.fillRect(0, 0, RW, RH);
   return out.toDataURL('image/png');
 };
+/* ---------- ?explore: an interactive viewer (also packed as production/david/throne_viewer.html by build_viewer.mjs).
+   Orbit the set, jump to any planned shot, scrub or play the throne-room timeline with the voiceover. ---------- */
+if (new URLSearchParams(location.search).has('explore')) {
+  document.getElementById('out').style.display = 'none';
+  const cv = renderer.domElement; document.body.appendChild(cv); cv.style.cssText = 'position:fixed;touch-action:none;';
+  ao.updateGtaoMaterial({ radius: 0.25, samples: 16 }); bokeh.enabled = false;
+  const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.target.set(...S.look); controls.update();
+  const ui = document.createElement('div'); ui.style.cssText = 'position:fixed;left:12px;top:12px;z-index:2;background:rgba(20,14,10,.82);color:#f0e0c0;font:13px/1.5 system-ui,sans-serif;padding:10px 12px;border-radius:8px;max-width:300px';
+  const hasT = !!window.POSE, D = window.DURATION || 0;
+  ui.innerHTML = `<div style="font-weight:600;margin-bottom:4px">Throne room · David & Nathan</div>
+    <label>Shot <select id="xs">${Object.keys(SHOTS).map(k => `<option ${k === SHOT ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+    ${hasT ? `<div style="margin-top:6px"><button id="xp">▶ Play</button> <span id="xt">0.0 s</span></div>
+    <input id="xr" type="range" min="0" max="${D}" step="0.04" value="0" style="width:100%">
+    ${window.EDIT ? '<label><input type="checkbox" id="xf"> Follow the edit (planned cuts)</label><br>' : ''}` : ''}
+    <label><input type="checkbox" id="xd"> Depth of field</label><br>
+    <label><input type="checkbox" id="xa" checked> Soft shading (AO)</label><br>
+    <label><input type="checkbox" id="xv"> 9:16 frame (as in the video)</label>
+    <div style="opacity:.7;margin-top:6px">Drag: orbit · Right-drag: pan · Scroll: zoom</div>`;
+  document.body.appendChild(ui); const $ = id => document.getElementById(id);
+  let portrait = false;
+  const fit = () => { let w = innerWidth, h = innerHeight; if (portrait) { if (w / h > 9 / 16) w = Math.round(h * 9 / 16); else h = Math.round(w * 16 / 9); }
+    const pr = Math.min(devicePixelRatio || 1, 1.5); renderer.setPixelRatio(pr); renderer.setSize(w, h, true); composer.setPixelRatio(pr); composer.setSize(w, h);
+    cv.style.left = ((innerWidth - w) / 2) + 'px'; cv.style.top = ((innerHeight - h) / 2) + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  addEventListener('resize', fit); fit(); document.body.style.background = '#000';
+  const goShot = name => { const B = setupShot(name); camera.fov = B.fov; camera.position.set(...B.pos); controls.target.set(...B.look); camera.updateProjectionMatrix();
+    bokeh.uniforms.aperture.value = B.ap; bokeh.uniforms.maxblur.value = B.maxblur; controls.update(); };
+  $('xs').onchange = e => { if ($('xf')) { $('xf').checked = false; controls.enabled = true; } goShot(e.target.value); };
+  $('xd').onchange = e => { bokeh.enabled = e.target.checked; };
+  $('xa').onchange = e => { ao.enabled = e.target.checked; };
+  $('xv').onchange = e => { portrait = e.target.checked; fit(); };
+  let t = 0, posedAt = -1, playing = false, last = performance.now();
+  const audio = hasT && (window.__AUDIO_SRC || '../assets/voice/david_vo.mp3') ? new Audio(window.__AUDIO_SRC || '../assets/voice/david_vo.mp3') : null;
+  const setT = v => { t = Math.max(0, Math.min(D, v)); if ($('xr')) $('xr').value = t; if ($('xt')) $('xt').textContent = t.toFixed(1) + ' s'; };
+  if (hasT) {
+    $('xp').onclick = () => { playing = !playing; $('xp').textContent = playing ? '❚❚ Pause' : '▶ Play'; last = performance.now();
+      if (audio) { if (playing) { audio.currentTime = t; audio.play().catch(() => {}); } else audio.pause(); } };
+    $('xr').oninput = e => { setT(+e.target.value); if (audio) audio.currentTime = t; };
+    if ($('xf')) $('xf').onchange = e => { controls.enabled = !e.target.checked; if (!e.target.checked) { const d = new THREE.Vector3(); camera.getWorldDirection(d); controls.target.copy(camera.position).addScaledVector(d, 2); controls.update(); } };
+  }
+  const loop = now => { requestAnimationFrame(loop);
+    if (playing) { if (audio && !audio.paused) setT(audio.currentTime); else setT(t + (now - last) / 1000); if (t >= D) { playing = false; $('xp').textContent = '▶ Play'; } }
+    last = now;
+    if (hasT && posedAt !== t) { window.POSE(t); david.solve(); nathan.solve(); posedAt = t; }
+    if ($('xf') && $('xf').checked) applyCam(camAt(t));
+    else { controls.update(); if (bokeh.enabled) bokeh.uniforms.focus.value = camera.position.distanceTo(controls.target); }
+    composer.render(); };
+  requestAnimationFrame(loop);
+}
 window.READY = true;
 </script></body></html>
