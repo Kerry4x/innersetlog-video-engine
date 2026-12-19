@@ -94,7 +94,7 @@ function drawUI(g, ui, scroll = 0) { const w = PW, h = PH; g.fillStyle = '#000';
     heart(46, y + 398, 1.5, '#e0405a', i % 2 === 0); g.strokeStyle = '#555'; g.lineWidth = 3; g.beginPath(); g.roundRect(94, y + 384, 30, 24, 8); g.stroke(); g.fillStyle = '#16181d'; g.font = '22px sans-serif'; g.fillText(p[2], 30, y + 440); bars(30, y + 454, [360, 220], '#d6dae2', 12); }); g.restore();
   g.fillStyle = '#fff'; g.fillRect(0, h - 100, w, 100); g.fillStyle = '#d7dbe3'; g.fillRect(0, h - 100, w, 2); for (let i = 0; i < 4; i++) { g.fillStyle = i === 0 ? '#16181d' : '#9aa0ad'; g.beginPath(); g.roundRect(60 + i * 128, h - 66, 34, 34, i === 2 ? 17 : 8); g.fill(); } }
 function phoneObj(ui, glow = 1) { const g = new THREE.Group(); const body = rbox(0.092, 0.2, 0.012, clay('#23262d', { roughness: 0.35, bumpScale: 0.1, metalness: 0.2 }), 0.014, g);
-  const tex = cv(PW, PH, (c) => drawUI(c, ui, +(Q.get('scroll') || 120))); const dark = ui === 'dark';
+  const tex = cv(PW, PH, (c) => drawUI(c, ui, +(Q.get('scroll') || (ui === 'feed' ? 180 : 120)))); const dark = ui === 'dark';
   const sm = dark ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0.0, color: '#ffffff', emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55 }) : new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.2, clearcoat: 0.6, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.85 * glow, color: '#202020' });
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.192), sm); scr.position.z = 0.0063; g.add(scr); g.userData.screen = scr;
   const cam = M(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12), clay('#050608'), g); cam.rotation.x = Math.PI / 2; cam.position.set(0, 0.092, 0.0064); g.userData.tex = tex; return g; }
@@ -258,50 +258,85 @@ function buildApt() {
   const mk2 = new THREE.PointLight('#ffb060', 0.9, 3.2, 1.6); mk2.position.set(1.35, 1.5, -1.6); scene.add(mk2);
   /* him on the couch with the phone */
   const you = mk(0); you.root.position.set(0.0, 0, CZ + 0.02); you.root.rotation.y = 0.1; sit(you, { pants: cast[0].pants, shoe: cast[0].shoes, kz: 0.44, az: 0.5, fz: 0.54 });
-  lean(you, -0.04); you.setHead({ nod: 0.4, turn: -0.04 }); you.setFace({ lid: 0.25, raise: 0.1, sad: 0.55, soft: 1, smile: 0, look: [0.0, -0.75] });
+  lean(you, -0.04); you.setHead({ nod: Q.has('nod') ? +Q.get('nod') : 0.25, turn: -0.04 }); you.setFace({ lid: 0.25, raise: 0.1, sad: 0.55, soft: 1, smile: 0, look: [0.0, -0.75] });
   const ph = phoneObj('feed', 1.1); you.root.updateMatrixWorld(true); holdPhone(you, 'R', ph);
-  const hd0 = wpos(you.head), wt = V(0.1, 0.86, CZ + 0.3);
+  const hd0 = wpos(you.head), wt = V(0.08, 0.98, CZ + 0.36);
   reach(you, 'R', { pos: wt, pn: hd0.clone().sub(wt.clone().add(V(0, 0.05, 0.05))).normalize(), fd: V(-1, 0, 0.1).normalize(), curl: 0.9, seed: 7, wf: 0.8, iters: 2000 });
-  reach(you, 'L', { pos: V(-0.34, 0.62, CZ + 0.2), up: V(0, 1, 0), fd: V(0.3, -0.2, 1).normalize(), curl: 0.35, seed: 8, floor: 0.34 });
+  reach(you, 'L', { pos: V(-0.045, 0.9, CZ + 0.36), pn: V(0.3, 0.2, 1).normalize(), fd: V(1, 0.2, 0).normalize(), curl: 0.8, seed: 8, wf: 0.6, iters: 2000 });
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
   scene.add(new THREE.HemisphereLight('#7a8cc0', '#100c10', 0.1));
-  const scr = wpos(ph); const faceL = spot('#3d78ff', 15, 3, 0.45, 0.9, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.3, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; shadowify(faceL, 2048, 4);
-  const faceP = new THREE.PointLight('#7fb2ff', 0.6, 2.0, 1.6); faceP.position.copy(scr).add(V(0, 0.1, 0.1)); scene.add(faceP);
+  const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 18 : 30), 3, SHOT === 'apt_cu' ? 0.3 : 0.2, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.3, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
+  
   const lampKey = spot('#ffb868', 14, 8, 0.7, 1.0, [1.5, 1.5, -1.9], [0, 1.0, CZ + 0.4]);
   const warmFill = spot('#ffc890', 0.8, 8, 0.5, 1.0, [1.4, 1.4, 1.9], [0, 1.0, CZ + 0.3]);
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
-  const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.2, 1.85], [0.0, 0.95, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 0.2, hp2.y + 0.0, hp2.z + 1.9], [hp2.x, hp2.y + 0.06, hp2.z], 27, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
+  const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.2, 1.85], [0.0, 0.95, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x, hp2.y - 0.14, hp2.z], 28, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
   window.__ph = ph; return { you };
 }
 /* a phone in the hand: back on the palm, long axis across the hand, thumb over the screen */
 function holdPhone(ch, side, ph) { const a = ch.arms[side === 'L' ? 0 : 1], s = a.s; const g = new THREE.Group(); const zb = V(-s, 0, 0), yb = V(0, 0, 1), xb = yb.clone().cross(zb);
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xb, yb, zb)); g.position.set(-s * 0.053, 0.0, -0.005); g.add(ph); ph.position.set(0, 0, 0); g.scale.setScalar(1.25); a.wr.add(g);
   a.hand.thumb.rotation.set(1.25, 0, -s * 0.62); a.hand.thumb.position.set(-0.015 * s, -0.005, 0.042); a.phone = g; return g; }
+/* tapered, slightly flattened tube along a path (fingers, thumb, forearm); closed rounded ends */
+function sweep(pts, rf, { flat = 1, up = null, seg = 56, rad = 24, cap0 = 0.05, cap1 = 0.14, mat, parent, vrep = 1 }) {
+  const cu = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); const fr = up ? null : cu.computeFrenetFrames(seg, false);
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= seg; i++) { const t = i / seg, p = cu.getPointAt(t), T = cu.getTangentAt(t); let N, B;
+    if (up) { B = up.clone().sub(T.clone().multiplyScalar(up.dot(T))).normalize(); N = B.clone().cross(T).normalize(); } else { N = fr.normals[i]; B = fr.binormals[i]; }
+    let m = rf(t); if (t > 1 - cap1) { const s = (t - (1 - cap1)) / cap1; m *= Math.sqrt(Math.max(0, 1 - s * s)); } if (t < cap0) { const s = 1 - t / cap0; m *= Math.sqrt(Math.max(0, 1 - s * s)); }
+    for (let k = 0; k <= rad; k++) { const a = k / rad * Math.PI * 2; const q = p.clone().addScaledVector(N, Math.cos(a) * m * flat).addScaledVector(B, Math.sin(a) * m); pos.push(q.x, q.y, q.z); uv.push(k / rad, t * vrep); } }
+  for (let i = 0; i < seg; i++) for (let k = 0; k < rad; k++) { const a = i * (rad + 1) + k, b = a + rad + 1; if (up) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const m = M(g, mat, parent); return { mesh: m, curve: cu }; }
 /* =========================================================== PHONE (macro) =========================================================== */
 function buildPhone() {
-  scene.background = new THREE.Color('#0b0a0c'); const ui = Q.get('ui') || (SHOT.split('_')[1] || 'feed');
-  const you = mk(0); you.root.position.set(0, 0, 0); you.root.rotation.y = 0;
-  /* a dim room far behind: warm bokeh lamps */
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshStandardMaterial({ color: '#17151a', roughness: 1 })); back.position.set(0, 1.2, 3.0); back.rotation.y = Math.PI; scene.add(back);
-  for (const [x, y, c, r] of [[-0.9, 1.5, '#ffb866', 0.13], [0.7, 1.1, '#ffa050', 0.1], [0.2, 1.9, '#7fa6ff', 0.09], [-0.3, 0.9, '#ffd49a', 0.07], [1.1, 1.7, '#ffc080', 0.12]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), emissive(c, 1.6)); b.position.set(x, y, 2.7); scene.add(b); }
-  const ph = phoneObj(ui, 1.0); holdPhone(you, 'R', ph); window.__ph = ph; you.head.visible = false;
-  you.setFace({ lid: 0.1, look: [0, -0.4] }); you.setHead({ nod: 0.3 });
-  you.setArm('L', { fwd: 0.1, out: 0.16, bend: 0.4, curl: 0.4 });
-  /* the arm is raised so the palm faces the camera and the fingers point left, the phone upright */
-  reach(you, 'R', { pos: V(0.1, 1.45, 0.55), pn: V(0, 0.05, 1).normalize(), fd: V(-1, 0.25, 0).normalize(), curl: 0.75, seed: 4, wf: 1.2, iters: 2500 });
-  you.root.updateMatrixWorld(true);
-  scene.add(new THREE.HemisphereLight('#d8c8b8', '#3a2c24', 0.3)); you.arms[0].sh.visible = false;
-  const key = spot('#ffe0b8', 22, 8, 0.5, 0.9, [-0.8, 2.2, 1.6], [0.1, 1.4, 0.5]); shadowify(key, 2048, 4);
-  const rim = spot('#7fa6ff', 30, 8, 0.5, 0.9, [1.4, 2.0, -0.8], [0.1, 1.4, 0.5]);
-  const sl = spot('#cfe0ff', ui === 'dark' ? 0 : 2.5, 4, 0.8, 1.0, [0.1, 1.4, 0.7], [0.1, 1.4, 0.5]); const fillW = spot('#ffcf9a', 10, 7, 0.6, 1.0, [1.2, 1.6, 2.2], [0.1, 1.35, 0.5]);
-  const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
-  SHOTS = { phone_feed: 1, phone_dark: 1, phone_message: 1 }; return { you, dyn: true };
+  scene.background = new THREE.Color('#0c0a10'); const ui = Q.get('ui') || (SHOT.split('_')[1] || 'feed');
+  const rig = new THREE.Group(); rig.position.set(0, 1.4, 0); rig.rotation.set(-0.1, -0.1, 0.03); rig.scale.setScalar(1.25); scene.add(rig);
+  const ph = phoneObj(ui, 0.55); rig.add(ph); window.__ph = ph; window.__rig = rig;
+  /* ---- a dedicated sculpted clay hand (phone units: x right, y up, z toward the viewer) ---- */
+  const skin = clay(cast[0].skin, { roughness: 0.68, bumpScale: 0.25 }), sleeveM = knit('#c9952e', [2.2, 1.6]), trimM = knit('#a87a22', [6, 1]);
+  const hand = new THREE.Group(); rig.add(hand);
+  const palm = M(new THREE.SphereGeometry(1, 48, 32), skin, hand); palm.scale.set(0.052, 0.062, 0.018); palm.position.set(0.004, -0.004, -0.03);
+  const knucklePad = M(new THREE.SphereGeometry(1, 40, 28), skin, hand); knucklePad.scale.set(0.028, 0.048, 0.016); knucklePad.position.set(0.026, 0.0, -0.026);
+  /* four fingers around the RIGHT edge (centre line wraps a 0.0175 radius round the edge at x=0.04) */
+  const fing = [{ y: 0.047, r: 0.0098, tip: 62, ex: -0.001 }, { y: 0.0245, r: 0.0106, tip: 70, ex: 0.002 }, { y: 0.0015, r: 0.0104, tip: 66, ex: 0.001 }, { y: -0.0205, r: 0.0088, tip: 58, ex: -0.002 }];
+  for (const f of fing) { const R = 0.0178 + f.ex, RX = 0.028 + f.ex * 2, cx = 0.042, pts = [V(-0.006, f.y, -0.0265), V(0.02, f.y, -R - 0.001)]; const a1 = f.tip * Math.PI / 180;
+    for (const a of [-60, -25, 5, 35]) { const A = a * Math.PI / 180; pts.push(V(cx + RX * Math.cos(A), f.y, R * Math.sin(A))); } pts.push(V(cx + RX * Math.cos(a1), f.y, R * Math.sin(a1)));
+    sweep(pts, (t) => f.r * (1.08 - 0.22 * t), { flat: 0.92, up: V(0, 1, 0), mat: skin, parent: hand, seg: 64, cap1: 0.1 }); }
+  /* thumb: base behind the lower-left of the palm, round the left edge, along the left edge in the lower third */
+  const TT = Q.get('thumb') || (ui === 'feed' ? 'scroll' : 'rest');
+  const tp = TT === 'scroll' ? [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.052, -0.08, 0.013), V(-0.03, -0.071, 0.0175), V(-0.011, -0.066, 0.0172)]
+    : [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.054, -0.076, 0.0135), V(-0.046, -0.058, 0.0178), V(-0.04, -0.046, 0.0182)];
+  const th = sweep(tp, (t) => 0.0128 - 0.0036 * t, { flat: 0.95, mat: skin, parent: hand, seg: 64, cap1: 0.08 });
+  { const t0 = 0.9, p = th.curve.getPointAt(t0), T = th.curve.getTangentAt(t0), Z = V(0, 0, 1), X = T.clone().cross(Z).normalize(), Zp = X.clone().cross(T).normalize();
+    const nail = M(new THREE.SphereGeometry(1, 28, 18), clay('#e0b59e', { roughness: 0.3, clearcoat: 0.5, bumpScale: 0 }), hand); nail.scale.set(0.0058, 0.0082, 0.0016); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, T, Zp)); nail.position.copy(p).addScaledVector(Zp, (0.0128 - 0.0036 * t0) * 0.93); }
+  /* wrist, forearm and the mustard knit cuff entering from the bottom */
+  const fa = [V(0.004, -0.06, -0.034), V(0.006, -0.11, -0.04), V(0.01, -0.17, -0.052), V(0.016, -0.3, -0.075)];
+  sweep(fa, (t) => 0.0235 + 0.003 * t, { flat: 1, mat: skin, parent: hand, seg: 40, cap0: 0.02, cap1: 0.001 });
+  const sl = [V(0.0065, -0.118, -0.04), V(0.01, -0.17, -0.052), V(0.016, -0.3, -0.075)];
+  sweep(sl, (t) => 0.0305 + 0.016 * t, { flat: 1, mat: sleeveM, parent: hand, seg: 30, vrep: 3, cap0: 0.01, cap1: 0.001 });
+  { const cu = new THREE.CatmullRomCurve3(sl, false, 'centripetal'), p = cu.getPointAt(0.05), T = cu.getTangentAt(0.05); const tr = M(new THREE.TorusGeometry(0.0305, 0.0058, 20, 56), trimM, hand); tr.position.copy(p); tr.quaternion.setFromUnitVectors(V(0, 0, 1), T); tr.scale.set(1, 1, 1); }
+  /* ---- background: dim, blurred apartment ---- */
+  const room = cv(1024, 1024, (g, w, h) => { const wl = g.createLinearGradient(0, 0, 0, h); wl.addColorStop(0, '#2a2028'); wl.addColorStop(1, '#3a2a26'); g.fillStyle = wl; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0d1a3c'; g.fillRect(150, 140, 360, 520); g.fillStyle = '#1a2d68'; g.fillRect(150, 140, 360, 200); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,${190 + rnd() * 50 | 0},${110 + rnd() * 80 | 0},0.8)`; g.fillRect(160 + rnd() * 340, 420 + rnd() * 230, 8, 11); }
+    g.fillStyle = '#a89a86'; g.fillRect(142, 134, 376, 10); g.fillRect(142, 656, 376, 12); g.fillRect(322, 140, 8, 520);
+    g.fillStyle = '#242a40'; g.beginPath(); g.roundRect(80, 700, 860, 300, 40); g.fill(); g.fillStyle = '#2f3652'; g.beginPath(); g.roundRect(80, 650, 860, 120, 50); g.fill();
+    const lg = g.createRadialGradient(660, 380, 0, 660, 380, 330); lg.addColorStop(0, 'rgba(255,200,120,0.95)'); lg.addColorStop(0.25, 'rgba(255,170,90,0.45)'); lg.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = lg; g.fillRect(380, 0, 644, 700);
+    g.fillStyle = '#2a211c'; g.fillRect(652, 420, 10, 300); g.fillStyle = '#f0c98a'; g.beginPath(); g.moveTo(630, 420); g.lineTo(690, 420); g.lineTo(710, 340); g.lineTo(610, 340); g.fill(); });
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: room, color: '#d8d0e0' })); bg.position.set(0.05, 1.3, -1.5); scene.add(bg);
+  for (const [x, y, c, r, z] of [[-0.22, 1.62, '#ffb866', 0.04, -1.1], [0.24, 1.18, '#ffa050', 0.045, -1.0], [0.27, 1.62, '#ffc080', 0.035, -1.3], [-0.2, 1.1, '#7fa6ff', 0.03, -1.2], [0.14, 1.75, '#ffd49a', 0.03, -1.4]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), emissive(c, 1.4)); b.position.set(x, y, z); scene.add(b); }
+  scene.add(new THREE.HemisphereLight('#d8c8b8', '#3a2c24', 0.4));
+  const key = spot('#ffe0b8', 26, 6, 0.6, 0.9, [-0.6, 1.9, 1.0], [0.0, 1.35, 0.0]); shadowify(key, 2048, 4);
+  const rim = spot('#7fa6ff', 12, 6, 0.6, 0.9, [0.9, 1.7, -0.8], [0.0, 1.35, 0.0]); spot('#ffd9b0', 6, 5, 0.8, 1.0, [0.1, 0.8, 1.2], [0.0, 1.15, 0.0]);
+  const fillW = spot('#ffcf9a', 2.5, 6, 0.7, 1.0, [1.3, 0.7, 1.1], [0.0, 1.3, 0.0]);
+  { const sm = ph.userData.screen.material; sm.clearcoat = 0.1; sm.roughness = 0.5; if (ui === 'dark') { sm.color.set('#06080c'); sm.emissiveIntensity = 0.28; sm.roughness = 0.25; sm.clearcoat = 0.4; } if (ui !== 'dark') { sm.clearcoat = 0; sm.specularIntensity = 0.15; sm.color.set('#000000'); sm.emissiveIntensity = 1.0; } }
+  SHOTS = { phone_feed: 1, phone_dark: 1, phone_message: 1 }; return { dyn: true };
 }
 /* ---------- build ---------- */
 const B = SET === 'apartment' ? buildApt() : SET === 'phone' ? buildPhone() : buildCafe();
 scene.updateMatrixWorld(true);
-const S = (() => { if (SET === 'phone') { const ph = window.__ph, c = wpos(ph), nrm = V(0, 0, 1).transformDirection(ph.matrixWorld), upv = V(0, 1, 0).transformDirection(ph.matrixWorld), rt = V(1, 0, 0).transformDirection(ph.matrixWorld); const dist = SHOT === 'phone_message' ? 0.62 : 0.66; const pos = c.clone().addScaledVector(nrm, dist).addScaledVector(rt, 0.26).addScaledVector(upv, -0.05); return { up: upv.toArray(), pos: pos.toArray(), look: c.toArray(), fov: 30, focus: c.toArray(), ap: 0.02, mb: 0.05, ev: 0.9 }; } return SHOTS[SHOT] || Object.values(SHOTS)[0]; })();
+const S = (() => { if (SET === 'phone') { const ph = window.__ph, c = wpos(ph), nrm = V(0, 0, 1).transformDirection(ph.matrixWorld), upv = V(0, 1, 0).transformDirection(ph.matrixWorld), rt = V(1, 0, 0).transformDirection(ph.matrixWorld); const dist = SHOT === 'phone_message' ? 0.66 : 0.7; const pos = c.clone().addScaledVector(nrm, dist).addScaledVector(rt, 0.14).addScaledVector(upv, -0.03); const look = c.clone().addScaledVector(upv, -0.04); return { up: upv.toArray(), pos: pos.toArray(), look: look.toArray(), fov: 30, focus: c.toArray(), ap: 0.03, mb: 0.06, ev: 0.95 }; } return SHOTS[SHOT] || Object.values(SHOTS)[0]; })();
 if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); S.pos = c.slice(0, 3); S.look = c.slice(3, 6); S.fov = c[6] || 30; S.focus = S.look; }
 if (S.ev) renderer.toneMappingExposure = S.ev; camera.position.set(...S.pos); camera.fov = S.fov; if (S.up) camera.up.set(...S.up); camera.lookAt(...S.look); camera.updateProjectionMatrix();
 if (S.roll) camera.rotateZ(S.roll);
