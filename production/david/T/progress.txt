@@ -1,0 +1,1 @@
+shot 0: done 2453 frames, 17 rendered, 0 frames with issues
