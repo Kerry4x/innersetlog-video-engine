@@ -6,7 +6,12 @@
   0,
   102.2
  ],
- "unique": 0,
+ "unique": 1,
  "issues": [],
- "gaze": []
+ "gaze": [
+  {
+   "frame": 300,
+   "g": []
+  }
+ ]
 }
