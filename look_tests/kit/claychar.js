@@ -269,6 +269,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     const hand = buildHand(skin, s); hand.g.scale.setScalar(1.35); wr.add(hand.g);
     return { sh, el, wr, hand, s };
   });
+  if (!modern) for (const s of [-1, 1]) { const cap = M(new THREE.SphereGeometry(0.095, 40, 28), tm, R.body); cap.scale.set(1.12, 0.92, 0.98); cap.position.set(0.268 * s, 1.2, 0); } /* shoulder cap: robe cloth bridging the sloping torso to the top of each arm, so the arm flows out of the robe instead of a tube butting onto it (body-attached: arm pivots and hand poses untouched) */
   R.head = buildHead({ skin, ...h }, R); R.head.position.y = 1.35; R.body.add(R.head); if (h.headScale) R.head.scale.set(...h.headScale); /* e.g. [0.88, 1.05, 0.95]: a taller, narrower egg */
   R.lidRest = h.lidTop || 0.36;
   if (legLen) { /* adapted build: longer legs lift the whole upper body (a more natural 4-head figure in 3D) */
