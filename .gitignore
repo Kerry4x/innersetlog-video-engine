@@ -16,3 +16,4 @@ production/david/T/frames/
 production/david/T/log_*.txt
 production/david/P/frames/
 production/david/P/log_*.txt
+production/david/*/log*.txt
