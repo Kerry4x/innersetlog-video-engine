@@ -57,3 +57,4 @@ shot 21: done 2453 frames, 30 rendered, 0 frames with issues
 shot 22: done 2453 frames, 18 rendered, 0 frames with issues
 shot 23: done 2453 frames, 19 rendered, 0 frames with issues
 shot 24: done 2453 frames, 43 rendered, 0 frames with issues
+shot 25: done 2453 frames, 14 rendered, 0 frames with issues
