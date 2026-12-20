@@ -1,0 +1,281 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Palace exterior</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+// The establishing shot that opens the video: King David's palace, Jerusalem, around 1000 BC ("Around 1000 BC", voiceover 0.00-2.00 s).
+// Brief: a clay miniature exterior. Two-storey dressed limestone with cedar courses, beams and a carved cedar doorway, two guards and steps,
+// a palm and a big jar in the courtyard (the same ones the throne room shows through its doorway), the hilltop city falling away behind in a
+// morning haze, Nathan walking up to the door from behind (small in the frame: the palace towers over him), warm low sun, a lit threshold,
+// the doorway dark inside with a lamp glow. The camera drifts in about 2% and cranes down a little.
+// Premium: layered handmade set with depth (city terraces, three haze layers of hills), crafted cedar details, light that leads the eye to the door.
+// Cheap: a flat box with a hole, an empty sky, even light.
+// WHAT: concepts/bible/world/JERUSALEM_c1000BC.md (palace at the north top of the ridge, cedar and dressed stone, 2 Sam 5:11; flat roofs, battlements, Deut 22:8).
+// HOW: library/styles/CLAY_WORLD_SYSTEM.md, RENDER_QC.md (light pools, practical sources, depth, DoF), CLAY_CAMERA_SPEC.md (about 2% push, eases out), PRODUCTION_LOOP.md (Scene API).
+//   world coordinates match throne.html: the door is at x -1.45 in the wall z -2.4; the courtyard lies at z < -2.4 (palm (-2.2,-4.7), jar (-0.45,...), pale paving)
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildCharacter, clay, M, lathe } from './kit/claychar.js';
+import { qc } from './kit/qc.js';
+import { installGate, H as GH } from './kit/gate.js';
+
+const W = 1080, H = 1920, P = new URLSearchParams(location.search);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+let seed = 33; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const lerp = (a, b, k) => a + (b - a) * k, sm01 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const scene = new THREE.Scene(); const HAZE = '#efd9b4'; scene.fog = new THREE.Fog(HAZE, 24, 110);
+const box = (w, h, d, mat, r = 0.02, parent) => { const m = M(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat); if (parent) parent.add(m); return m; };
+const place = (o, x, y, z, parent) => { o.position.set(x, y, z); if (parent) parent.add(o); return o; };
+const palaceG = new THREE.Group(); palaceG.name = 'palace'; scene.add(palaceG);
+const yardG = new THREE.Group(); yardG.name = 'yard'; scene.add(yardG);
+const cityG = new THREE.Group(); cityG.name = 'city'; scene.add(cityG);
+
+// ---------- materials: dressed pale limestone with cedar, plaster, paving ----------
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const lump = (() => { const c = cv(512, 512), g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 500; i++) { const x = rand() * 512, y = rand() * 512, r = 8 + rand() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rand() > 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)'); gr.addColorStop(1, 'rgba(128,128,128,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const fineBump = (() => { const c = cv(512, 512), g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 6000; i++) { const v = 100 + rand() * 60 | 0; g.fillStyle = `rgba(${v},${v},${v},0.5)`; g.beginPath(); g.arc(rand() * 512, rand() * 512, 0.5 + rand() * 2.5, 0, 6.283); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 6); return t; })();
+const grain = (() => { const c = cv(256, 1024), g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 1024);
+  for (let i = 0; i < 160; i++) { const x = rand() * 256, w = 0.6 + rand() * 2.2, v = rand() > 0.5 ? 165 : 95; g.strokeStyle = `rgba(${v},${v},${v},0.5)`; g.lineWidth = w; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 1024; y += 32) g.lineTo(x + Math.sin(y * 0.01 + i) * 6, y); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+/* coursed dressed ashlar: colour + bump, tile 5 m x 3.2 m */
+function ashlar(base, mortar, rows, wear = 0) {
+  const c = cv(1024, 1024), b = cv(1024, 1024), g = c.getContext('2d'), h = b.getContext('2d'); g.fillStyle = mortar; g.fillRect(0, 0, 1024, 1024); h.fillStyle = '#383838'; h.fillRect(0, 0, 1024, 1024);
+  const bc = new THREE.Color(base), rh = 1024 / rows; let y = 0;
+  for (let r = 0; r < rows; r++) { let x = -rand() * 120; while (x < 1024) { const w = 150 + rand() * 210, cc = bc.clone().multiplyScalar(0.9 + rand() * 0.16); cc.offsetHSL(0, 0, 0); g.fillStyle = `#${cc.getHexString()}`; g.beginPath(); g.roundRect(x + 3, y + 3, w - 6, rh - 6, 10); g.fill();
+      h.fillStyle = `rgb(${190 + rand() * 50 | 0},${190 + rand() * 50 | 0},${190 + rand() * 50 | 0})`; h.beginPath(); h.roundRect(x + 4, y + 4, w - 8, rh - 8, 12); h.fill(); x += w; } y += rh; }
+  for (let i = 0; i < 220 + wear * 300; i++) { const x = rand() * 1024, yy = rand() * 1024, r = 10 + rand() * 60, q = g.createRadialGradient(x, yy, 0, x, yy, r), l = rand() > 0.45; q.addColorStop(0, l ? 'rgba(255,238,205,0.10)' : 'rgba(110,80,40,0.10)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, yy - r, r * 2, r * 2); }
+  const map = new THREE.CanvasTexture(c), bm = new THREE.CanvasTexture(b); map.colorSpace = THREE.SRGBColorSpace; for (const t of [map, bm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } return { map, bm };
+}
+const stoneT = ashlar('#dfcfa8', '#a08a64', 8, 0.2), payT = ashlar('#e2d0ac', '#7d6945', 6, 0.5);
+const stone = (rw = 5, rh = 3.2, T = stoneT, o = {}) => { const m = T.map.clone(), b = T.bm.clone(); m.needsUpdate = b.needsUpdate = true; m.repeat.set(1 / rw, 1 / rh); b.repeat.copy(m.repeat); return new THREE.MeshPhysicalMaterial({ map: m, bumpMap: b, bumpScale: 4, roughness: 0.9, ...o }); };
+const plasterM = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.95, bumpMap: fineBump, bumpScale: 1.2, ...o });
+const cedar = new THREE.MeshPhysicalMaterial({ color: '#7a3f24', roughness: 0.55, bumpMap: grain, bumpScale: 1.5, sheen: 0.1 }), cedarL = new THREE.MeshPhysicalMaterial({ color: '#8c4b2c', roughness: 0.5, bumpMap: grain, bumpScale: 1.5, sheen: 0.1 });
+const terra = clay('#b0643c'), terraD = clay('#8a4a2c'), gold = clay('#d6a640', { roughness: 0.38 }), bronze = clay('#a8742e', { roughness: 0.4, metalness: 0.5 });
+const paving = stone(4, 4, payT, { roughness: 0.92 });
+const FACE = stone(5, 3.2);
+
+// ---------- the palace: facade slab with the arched door and window openings, body, roof ----------
+const LAMPS = [];
+const CX = -1.45, FX0 = -5.05, FX1 = 2.15, FH = 9.8, ZF = -2.4, DOOR = { x: CX, w: 1.2, h: 2.25 }; /* the door matches throne.html's: 1.2 wide, 2.25 + arch */
+{ const fs = new THREE.Shape(); fs.moveTo(FX0, 0); fs.lineTo(FX1, 0); fs.lineTo(FX1, FH); fs.lineTo(FX0, FH); fs.lineTo(FX0, 0);
+  const hole = new THREE.Path(); hole.moveTo(CX - 0.6, 0.2); hole.lineTo(CX - 0.6, DOOR.h); hole.absarc(CX, DOOR.h, 0.6, Math.PI, 0, true); hole.lineTo(CX + 0.6, 0.2); hole.lineTo(CX - 0.6, 0.2); fs.holes.push(hole);
+  const rect = (x, y, w, h) => { const p = new THREE.Path(); p.moveTo(x - w / 2, y); p.lineTo(x + w / 2, y); p.lineTo(x + w / 2, y + h); p.lineTo(x - w / 2, y + h); p.lineTo(x - w / 2, y); fs.holes.push(p); };
+  window.WINS = [];
+  for (const dx of [-2.45, -1.4, 1.4, 2.45]) { rect(CX + dx, 6.2, 0.6, 1.4); WINS.push([CX + dx, 6.2, 0.6, 1.4]); } rect(CX, 6.1, 1.3, 1.6); WINS.push([CX, 6.1, 1.3, 1.6]);
+  for (const dx of [-2.0, 0, 2.0]) { rect(CX + dx, 8.05, 0.42, 0.7); WINS.push([CX + dx, 8.05, 0.42, 0.7]); } /* high slit windows under the cornice */ /* the king's window above the door */
+  for (const dx of [-2.7, 2.7]) { rect(CX + dx, 2.0, 0.36, 1.1); WINS.push([CX + dx, 2.0, 0.36, 1.1]); }
+  const g = new THREE.ExtrudeGeometry(fs, { depth: 0.7, bevelEnabled: false, curveSegments: 28 }); const facade = M(g, FACE, palaceG); facade.position.z = ZF; facade.name = 'facade'; }
+/* vestibule: the dark inside the doorway with a warm lamp glow (basic materials: it is lit by its own lamp, not the sun) */
+const dark = new THREE.MeshBasicMaterial({ color: '#150d08', fog: false });
+{ const back = M(new THREE.PlaneGeometry(10.2, 8.4), dark); back.castShadow = false; back.receiveShadow = false; back.position.set((FX0 + FX1) / 2, 4.2, ZF + 0.66); palaceG.add(back); back.userData.noQC = true; }
+const glowTex = (c0, c1) => { const c = cv(256, 256), g = c.getContext('2d'), gr = g.createRadialGradient(128, 150, 6, 128, 128, 140); gr.addColorStop(0, c0); gr.addColorStop(0.55, c1); gr.addColorStop(1, 'rgba(20,10,4,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+{ const hall = new THREE.Group(); palaceG.add(hall); hall.position.set(CX, 0, ZF + 0.64);
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 3.1), new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,196,110,1)', 'rgba(210,120,45,0.95)'), transparent: true, depthWrite: false, fog: false })); gl.position.set(0, 1.5, 0.0); gl.userData.noQC = true; hall.add(gl); const wg = new THREE.Group(); palaceG.add(wg); wg.position.set(CX, 0, ZF + 0.22); window.WGROUP = wg;
+  for (const [x, y, w, h] of WINS) { if (Math.abs(x - CX) < 0.1 && y > 5) { const l = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.2, h + 0.2), new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,205,120,1)', 'rgba(205,115,40,0.9)'), transparent: true, depthWrite: false, fog: false })); l.position.set(x - CX, y + h / 2, 0.0); l.userData.noQC = true; wg.add(l); }
+    else if (Math.abs(x - CX - 1.4) < 0.1 || Math.abs(x - CX + 2.45) < 0.1) { const l = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.1, h + 0.1), new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,190,100,0.95)', 'rgba(180,95,35,0.8)'), transparent: true, depthWrite: false, fog: false })); l.position.set(x - CX, y + h / 2, 0.0); l.userData.noQC = true; wg.add(l); } } }
+/* the body of the palace behind the facade, the slab roof, a parapet of battlements (Deut 22:8) and a stair tower */
+const bodyW = FX1 - FX0, bodyD = 6.5;
+{ const side = (x0, face) => { const m = box(0.5, FH, bodyD, stone(5, 3.2), 0.0, palaceG); m.position.set(x0, FH / 2, ZF + 0.7 + bodyD / 2 - 0.2); return m; };
+  box(bodyW, FH, bodyD - 0.9, stone(5, 3.2), 0.0, palaceG).position.set((FX0 + FX1) / 2, FH / 2, ZF + 0.7 + (bodyD - 0.9) / 2 + 0.2);
+  box(bodyW + 0.4, 0.28, bodyD + 0.2, stone(5, 3.2), 0.03, palaceG).position.set((FX0 + FX1) / 2, FH + 0.14, ZF + 0.7 + bodyD / 2 - 0.1);
+  /* corner quoins: long and short dressed stones alternate up the two front corners */
+  for (const cx of [FX0, FX1]) for (let k = 0; k < Math.floor(FH / 0.5); k++) { const lw = k % 2 ? 0.72 : 0.5; const q = box(lw, 0.5, 0.2, stone(1.4, 1, stoneT, { color: '#efe0bc' }), 0.04, palaceG); q.position.set(cx + (cx < 0 ? 0.22 : -0.22) + (k % 2 ? (cx < 0 ? 0.11 : -0.11) : 0), 0.27 + k * 0.5, ZF - 0.08); }
+  /* cedar courses (1 Kings 7:12: rows of hewn stone and a row of cedar beams): a band and projecting beam ends at each floor line and under the cornice */
+  for (const y of [5.2, 9.25]) { const band = box(bodyW + 0.1, 0.3, 0.12, cedar, 0.03, palaceG); band.position.set((FX0 + FX1) / 2, y, ZF - 0.06);
+    for (let x = FX0 + 0.55; x < FX1; x += 0.95) { const be = box(0.22, 0.24, 0.42, cedarL, 0.04, palaceG); be.position.set(x, y, ZF - 0.2); } }
+  const corn = box(bodyW + 0.5, 0.26, 0.55, stone(5, 3.2, stoneT, { color: '#ecdcb8' }), 0.04, palaceG); corn.position.set((FX0 + FX1) / 2, FH - 0.13, ZF - 0.14); /* cornice */
+  for (let x = FX0 + 0.2; x < FX1; x += 0.2) { const dn = box(0.1, 0.12, 0.1, stone(1, 1), 0.02, palaceG); dn.position.set(x + 0.05, FH - 0.32, ZF - 0.07); } /* dentils */
+  /* battlements along the front and the two sides (flat roof, walkable: 2 Sam 11:2) */
+  const bz = ZF + 0.12, bz2 = ZF + 0.7 + bodyD - 0.4;
+  for (let x = FX0 + 0.2; x < FX1 - 0.1; x += 0.82) { const b = box(0.5, 0.46, 0.3, stone(1.5, 1, stoneT, { color: '#e8d8b2' }), 0.05, palaceG); b.position.set(x + 0.25, FH + 0.28 + 0.23, bz); }
+  for (let z = ZF + 0.8; z < bz2; z += 0.82) for (const x of [FX0 + 0.15, FX1 - 0.15]) { const b = box(0.3, 0.46, 0.5, stone(1.5, 1, stoneT, { color: '#e8d8b2' }), 0.05, palaceG); b.position.set(x, FH + 0.28 + 0.23, z + 0.25); }
+  /* the stair tower at the back right corner, and a cedar-posted pavilion on the roof */
+  const tw = box(2.7, 2.5, 2.7, stone(5, 3.2), 0.02, palaceG); tw.position.set(FX1 - 1.45, FH + 0.28 + 1.25, ZF + 4.3); const tc = box(3.0, 0.22, 3.0, stone(5, 3.2, stoneT, { color: '#ecdcb8' }), 0.03, palaceG); tc.position.set(FX1 - 1.45, FH + 0.28 + 2.6, ZF + 4.3);
+  for (const [x, z] of [[-3.4, 0.9], [-1.5, 0.9], [-3.4, 2.9], [-1.5, 2.9]]) { const post = box(0.16, 1.95, 0.16, cedar, 0.03, palaceG); post.position.set(x, FH + 0.28 + 0.975, z); }
+  const awn = box(2.9, 0.12, 2.9, cedarL, 0.03, palaceG); awn.position.set(-2.45, FH + 0.28 + 2.0, 1.9);
+  const awc = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7), new THREE.MeshPhysicalMaterial({ color: '#c9ab72', roughness: 1 })); /* a linen awning on the beams */ awc.rotation.x = -Math.PI / 2; awc.position.set(-2.45, FH + 0.28 + 2.07, 1.9); awc.receiveShadow = true; palaceG.add(awc);
+  /* the +x and -x end walls get cedar bands, windows and beam ends so they read as a building, not a box */
+  for (const [x, dir] of [[FX1, 1], [FX0, -1]]) { for (const y of [5.2, 9.25]) { const band = box(0.12, 0.3, bodyD - 0.5, cedar, 0.03, palaceG); band.position.set(x + dir * 0.06, y, ZF + 0.9 + (bodyD - 0.5) / 2); }
+    for (let z = ZF + 1.3; z < ZF + bodyD; z += 1.3) { for (const y of [5.2, 9.25]) { const be = box(0.42, 0.24, 0.22, cedarL, 0.04, palaceG); be.position.set(x + dir * 0.2, y, z); }
+      for (const y of [6.2, 2.1]) { const w = box(0.08, y > 4 ? 1.1 : 0.9, 0.7, new THREE.MeshBasicMaterial({ color: '#1a0f09' }), 0.01, palaceG); w.position.set(x + dir * 0.03, y + 0.5, z + 0.65); w.userData.noQC = true; const lin = box(0.14, 0.14, 0.95, cedar, 0.03, palaceG); lin.position.set(x + dir * 0.07, y + (y > 4 ? 1.12 : 0.97) + 0.5 - 0.5, z + 0.65); } } }
+}
+/* window frames and shutters on the facade: cedar lintel, stone sill, a cedar lattice */
+for (const [x, y, w, h] of WINS) { const lint = box(w + 0.36, 0.18, 0.34, cedar, 0.03, palaceG); lint.position.set(x, y + h + 0.1, ZF - 0.12); const sill = box(w + 0.4, 0.1, 0.3, stone(1.5, 1, stoneT, { color: '#ecdcb8' }), 0.03, palaceG); sill.position.set(x, y - 0.05, ZF - 0.1);
+  for (const sx of [-1, 1]) { const jb = box(0.08, h, 0.12, cedar, 0.02, palaceG); jb.position.set(x + sx * (w / 2 + 0.04), y + h / 2, ZF - 0.04); }
+  if (h > 1.1 && w < 1) for (let k = 1; k < 3; k++) { const bar = box(0.035, h, 0.04, cedarL, 0.008, palaceG); bar.position.set(x - w / 2 + k * w / 3, y + h / 2, ZF + 0.12); } }
+/* the carved cedar doorway: a stone surround, a cedar arch with rosettes, a cedar beam over it with carved ends, jambs and open door leaves */
+{ const archP = (p, x, w, h, y0 = 0.2) => { p.moveTo(x - w / 2, y0); p.lineTo(x - w / 2, h); p.absarc(x, h, w / 2, Math.PI, 0, true); p.lineTo(x + w / 2, y0); p.lineTo(x - w / 2, y0); };
+  const ring = (wo, wi, depth, mat, y0 = 0.2) => { const s = new THREE.Shape(); archP(s, CX, wo, DOOR.h + (wo - 1.2) * 0.0, y0); const h2 = new THREE.Path(); archP(h2, CX, wi, DOOR.h, y0); s.holes.push(h2); const m = M(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 28 }), mat, palaceG); m.position.z = ZF - depth; return m; };
+  ring(2.1, 1.2, 0.12, stone(3, 3, stoneT, { color: '#efe1bd' })); /* stone surround, stepped */
+  ring(1.62, 1.2, 0.2, cedar); /* carved cedar arch */
+  for (let k = 0; k < 9; k++) { const a = Math.PI - k / 8 * Math.PI, r = 0.7, ro = box(0.1, 0.1, 0.05, gold, 0.02, palaceG); ro.position.set(CX + Math.cos(a) * r, DOOR.h + Math.sin(a) * r, ZF - 0.26); ro.rotation.z = a - Math.PI / 2; } /* gilt studs along the arch */
+  for (const s of [-1, 1]) for (let y = 0.5; y < DOOR.h - 0.1; y += 0.42) { const st = M(new THREE.SphereGeometry(0.045, 12, 8), gold, palaceG); st.position.set(CX + s * 0.7, y, ZF - 0.23); } /* studs on the jamb */
+  const lint = box(2.7, 0.3, 0.34, cedar, 0.05, palaceG); lint.position.set(CX, 3.7, ZF - 0.2); /* the big cedar lintel beam over the door */
+  for (const s of [-1, 1]) { const rs = M(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 28), cedarL, palaceG); rs.rotation.x = Math.PI / 2; rs.position.set(CX + s * 1.32, 3.7, ZF - 0.42); const rg = M(new THREE.TorusGeometry(0.12, 0.025, 8, 24), gold, palaceG); rg.position.set(CX + s * 1.32, 3.7, ZF - 0.5); const cb = box(0.34, 0.5, 0.3, cedar, 0.04, palaceG); cb.position.set(CX + s * 1.1, 3.4, ZF - 0.2); }
+  const tr = box(1.1, 0.14, 0.2, cedarL, 0.03, palaceG); tr.position.set(CX, 3.9, ZF - 0.12);
+  /* the two door leaves stand open inward: seen as dark cedar panels in the reveal */
+  for (const s of [-1, 1]) { const lf = box(0.07, 2.25, 0.5, cedar, 0.02, palaceG); lf.position.set(CX + s * 0.57, 1.33, ZF + 0.2); }
+  /* wall lamps either side: a bronze bracket and a clay lamp with a live flame (practical sources) */
+  for (const s of [-1, 1]) { const br = box(0.06, 0.06, 0.34, bronze, 0.01, palaceG); br.position.set(CX + s * 1.3, 2.75, ZF - 0.17); const lp = M(lathe([[0, 0], [0.07, 0], [0.11, 0.06], [0.1, 0.1], [0.06, 0.12], [0, 0.11]], 20), terra, palaceG); lp.position.set(CX + s * 1.3, 2.78, ZF - 0.34);
+    const fl = M(new THREE.SphereGeometry(0.035, 12, 10).scale(0.8, 1.7, 0.8), new THREE.MeshBasicMaterial({ color: '#ffcf70', fog: false }), palaceG); fl.castShadow = false; fl.position.set(CX + s * 1.3, 2.93, ZF - 0.34); fl.userData.noQC = true; LAMPS.push(fl); } }
+
+/* steps up to the terrace in front of the door (two steps of 0.1 and 0.2, CLAY_WORLD_SYSTEM: a step is about 0.1 x character height) */
+const stepA = stone(3, 3, payT, { roughness: 0.9 }); const terr = {};
+terr.A = box(6.6, 0.1, 2.0, stepA, 0.02, palaceG); terr.A.position.set(CX + 0.0, 0.05, ZF - 1.0);
+terr.B = box(5.6, 0.2, 1.5, stone(3, 3, payT, { color: '#f0e2bf' }), 0.02, palaceG); terr.B.position.set(CX + 0.0, 0.1, ZF - 0.75 + 0.0);
+terr.B.position.z = ZF - 0.7; terr.A.position.z = ZF - 0.98; terr.A.scale.z = 1.0;
+/* the palace stands on a stepped plinth of larger stones, running the whole front */
+{ const pl = box(bodyW + 0.5, 0.2, 0.55, stone(5, 1, stoneT, { color: '#cdb98f' }), 0.03, palaceG); pl.position.set((FX0 + FX1) / 2, 0.1, ZF - 0.2); /* the doorway cuts it: leave a gap where the terrace is */ pl.visible = false; }
+
+// ---------- courtyard (the same one the throne room shows through its doorway): limestone paving, a pale wall, a palm and a big jar ----------
+{ const yf = M(new THREE.PlaneGeometry(11.0, 28), paving, yardG); yf.rotation.x = -Math.PI / 2; yf.position.set(-1.45, 0.004, ZF - 12); yf.receiveShadow = true; yf.castShadow = false; yf.name = 'paving';
+  const yw = M(new THREE.PlaneGeometry(4, 4), plasterM('#ead9b8')); yw.visible = false;
+  /* a pale plastered garden wall closing the courtyard on the left, with a stone cap (the sunlit wall of the throne room's view) */
+  const wall = box(0.34, 2.5, 3.5, plasterM('#ead9b8', { roughness: 0.96 }), 0.04, yardG); wall.position.set(-4.6, 1.25, ZF - 1.75); const cap = box(0.5, 0.14, 3.7, stone(3, 1, stoneT, { color: '#eadcb8' }), 0.03, yardG); cap.position.set(-4.6, 2.57, ZF - 1.75);
+  /* palm: ringed trunk and a crown of drooping fronds (throne.html: base (-2.2, -4.7); here taller to match the 2-storey palace) */
+  const palm = new THREE.Group(); palm.name = 'palm'; yardG.add(palm); palm.position.set(-2.2, 0, -4.7);
+  const trunkH = 3.6; for (let k = 0; k < 16; k++) { const y0 = k * trunkH / 16, r0 = lerp(0.12, 0.085, k / 16); const seg = M(new THREE.CylinderGeometry(r0 * 0.93, r0 * 1.05, trunkH / 16 * 1.08, 14), clay(k % 2 ? '#8a6a44' : '#7e5f3c'), palm); seg.position.set(Math.sin(k / 16 * 1.4) * 0.06, y0 + trunkH / 32, 0); }
+  const crown = new THREE.Group(); crown.position.set(Math.sin(1.4) * 0.06, trunkH, 0); palm.add(crown); palm.userData.base = palm; window.PALM = palm;
+  for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283 + 0.2, fr = new THREE.Group(); fr.rotation.y = a; crown.add(fr); let x = 0, y = 0, ang = 0.6 + 0.15 * (k % 3), len = 0.62 + 0.1 * (k % 2);
+    for (let i = 0; i < 6; i++) { const L = len / (1 + i * 0.12), seg = M(new THREE.SphereGeometry(0.5, 12, 8).scale(L, 0.05, 0.2 * (1 - i * 0.1)), clay(k % 2 ? '#6f8a3a' : '#5e7a30'), fr); ang -= 0.17 + i * 0.045; seg.position.set(x + Math.cos(ang) * L * 0.5, y + Math.sin(ang) * L * 0.5, 0); seg.rotation.z = ang; x += Math.cos(ang) * L; y += Math.sin(ang) * L; } }
+  const dates = M(new THREE.SphereGeometry(0.1, 12, 10), clay('#9a5a2a'), crown); dates.position.set(0.05, -0.08, 0.08);
+  /* the big jar (lathe from throne.html, enlarged to read at this distance), with two smaller ones and a basket */
+  const jarProf = [[0, 0], [0.18, 0], [0.28, 0.25], [0.26, 0.5], [0.14, 0.66], [0.15, 0.72], [0, 0.72]];
+  const bigJar = M(lathe(jarProf, 36), terra, yardG); bigJar.scale.setScalar(1.4); bigJar.position.set(-0.45, 0, -5.4); bigJar.name = 'big jar'; window.JAR = bigJar;
+  const j2 = M(lathe(jarProf, 28), terraD, yardG); j2.scale.setScalar(0.85); j2.position.set(-3.1, 0, -4.2); j2.name = 'jar 2'; const j3 = M(lathe(jarProf, 28), terra, yardG); j3.scale.setScalar(0.65); j3.position.set(-3.45, 0, -4.9); j3.name = 'jar 3'; window.JARS = [bigJar, j2, j3];
+  const fj = M(lathe(jarProf, 36), terraD, yardG); fj.scale.setScalar(1.8); fj.position.set(1.4, 0, -15.0); fj.visible = false; fj.name = 'fore jar'; window.FJAR = fj;
+  const basket = M(new THREE.CylinderGeometry(0.28, 0.2, 0.34, 20), clay('#c9a45a'), yardG); basket.position.set(0.9, 0.17, -4.75); basket.name = 'basket'; window.BASKET = basket;
+  for (let i = 0; i < 5; i++) { const fg = M(new THREE.SphereGeometry(0.07, 12, 8), clay(i % 2 ? '#5a2f4a' : '#c88a4a'), yardG); fg.position.set(0.9 + (rand() - 0.5) * 0.25, 0.34 + 0.04, -4.75 + (rand() - 0.5) * 0.25); fg.userData.noQC = true; } }
+
+// ---------- the city falls away behind the palace: terraced hillside, flat-roofed houses, trees; hills in haze beyond ----------
+const dTer = (x, z) => Math.max(0, Math.abs(x + 1.45) - 5.4) + 1.0 * Math.max(0, z - 6);
+const ter = (x, z) => { const d = dTer(x, z), n = Math.floor(d / 4.2), f = d / 4.2 - n; return (n + sm01(0.8, 1, f)) * 0.95 - 0.02; };
+{ const N = 220, size = 220, g = new THREE.PlaneGeometry(size, size, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3); const cA = new THREE.Color('#c8ae80'), cB = new THREE.Color('#8f7a52'), cC = new THREE.Color('#8e9456');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 50, z = p.getZ(i) + 40; p.setX(i, x); p.setZ(i, z); p.setY(i, ter(x, z)); const d = dTer(x, z), f = d / 4.2 - Math.floor(d / 4.2), riser = sm01(0.78, 0.92, f), c = cA.clone().lerp(cB, riser * 0.85).lerp(cC, 0.25 * (0.5 + 0.5 * Math.sin(x * 0.7 + z * 0.4)) * (1 - riser)); col.set([c.r, c.g, c.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const terrain = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.98, bumpMap: lump, bumpScale: 3 })); lump.repeat.set(30, 30); terrain.receiveShadow = true; cityG.add(terrain); terrain.name = 'terrain'; }
+const houseCols = ['#e6d3ac', '#dcc79d', '#e9d9b8', '#d8bd92', '#ecdcc0', '#d1b588'];
+function house(x, z, w, d, h, yaw) { const g = new THREE.Group(); cityG.add(g); g.position.set(x, 0, z); g.rotation.y = yaw; const hw = w / 2, hd = d / 2, ys = [ter(x - hw, z - hd), ter(x + hw, z - hd), ter(x - hw, z + hd), ter(x + hw, z + hd)], yb = Math.max(...ys), yo = Math.min(...ys);
+  const col = houseCols[Math.floor(rand() * houseCols.length)], body = plasterM(col, { roughness: 0.96 }), nc = (m) => { m.castShadow = false; m.receiveShadow = true; return m; };
+  nc(place(M(new THREE.BoxGeometry(w + 0.1, yb - yo + 0.7, d + 0.1), stone(3, 2, stoneT, { color: '#b79f78' })), 0, (yb + yo - 0.7) / 2 - 0.0, 0, g)); /* stone foundation down to the terrace */
+  nc(place(M(new THREE.BoxGeometry(w, h, d), body), 0, yb + h / 2, 0, g)); nc(place(M(new THREE.BoxGeometry(w + 0.16, 0.16, d + 0.16), plasterM('#cdb68c')), 0, yb + h + 0.08, 0, g));
+  for (const [sx, sz, lw, ld] of [[0, hd + 0.04, w + 0.16, 0.1], [0, -hd - 0.04, w + 0.16, 0.1], [hw + 0.04, 0, 0.1, d + 0.16], [-hw - 0.04, 0, 0.1, d + 0.16]]) nc(place(M(new THREE.BoxGeometry(lw, 0.2, ld), plasterM('#d6c196')), sx, yb + h + 0.26, sz, g)); /* parapet */
+  const dm = new THREE.MeshBasicMaterial({ color: '#2a1a10' }); const door = place(new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.85), dm), (rand() - 0.5) * w * 0.4, yb + 0.43, -hd - 0.012, g); door.rotation.y = Math.PI; g.add(door); door.userData.noQC = true;
+  for (let k = 0; k < 2; k++) { const wn = place(new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.38), dm), (k ? 1 : -1) * w * 0.28, yb + h * 0.66, -hd - 0.012, g); wn.rotation.y = Math.PI; wn.userData.noQC = true; }
+  const sw = place(new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.38), dm), hw + 0.012, yb + h * 0.62, (rand() - 0.5) * d * 0.4, g); sw.rotation.y = Math.PI / 2; sw.userData.noQC = true;
+  for (let k = 0; k < 4; k++) nc(place(M(new THREE.BoxGeometry(0.1, 0.1, 0.34), clay('#5a3a22')), -hw * 0.75 + k * w * 0.5 / 1.5 * 0.9, yb + h - 0.14, -hd - 0.12, g)); /* beam ends */
+  if (rand() < 0.6) nc(place(M(new THREE.BoxGeometry(0.7 + rand() * 0.6, 0.6, 0.7 + rand() * 0.4), plasterM(col)), (rand() - 0.5) * w * 0.4, yb + h + 0.42, (rand() - 0.5) * d * 0.4, g)); /* a roof room */
+  if (rand() < 0.5) { const jj = M(lathe([[0, 0], [0.08, 0], [0.13, 0.12], [0.12, 0.25], [0.07, 0.32], [0, 0.32]], 16), clay('#9a5a34'), g); jj.castShadow = false; jj.position.set(hw * 0.5, yb + h + 0.16, hd * 0.3); } }
+for (let gx = -90; gx < 90; gx += 3.4) for (let gz = -16; gz < 100; gz += 3.7) { const x = gx + (rand() - 0.5) * 1.5, z = gz + (rand() - 0.5) * 1.5, d = dTer(x, z), f = d / 4.2 - Math.floor(d / 4.2); if (f > 0.55 || f < 0.06 || d < 7) continue; if (rand() < 0.18) continue;
+  const w = 2.3 + rand() * 1.5, dd = 2.2 + rand() * 1.4; house(x, z, w, dd, 2.3 + rand() * 1.5, (rand() - 0.5) * 0.5); }
+for (let i = 0; i < 70; i++) { const x = -60 + rand() * 120, z = -14 + rand() * 80, d = dTer(x, z), f = d / 4.2 - Math.floor(d / 4.2); if (f > 0.7 || f < 0.05 || d < 3) continue; const y = ter(x, z); const t = new THREE.Group(); cityG.add(t); t.position.set(x, y, z);
+  if (rand() < 0.45) { const c = M(new THREE.ConeGeometry(0.35, 2.4, 10), clay('#46603a'), t); c.position.y = 1.2; c.castShadow = false; } else { const tr = M(new THREE.CylinderGeometry(0.07, 0.12, 0.9, 8), clay('#6a4a2e'), t); tr.position.y = 0.45; tr.castShadow = false; for (let k = 0; k < 3; k++) { const b = M(new THREE.SphereGeometry(0.55, 12, 8), clay(k % 2 ? '#7d8a52' : '#6f7e48'), t); b.position.set((k - 1) * 0.3, 1.1 + 0.15 * (k % 2), (k % 2) * 0.2); b.castShadow = false; } } }
+/* the courtyard's edge walls: low stone parapets with a cap, the city dropping away beyond (they frame the picture left and right) */
+for (const x of [4.3, -7.2]) { const wl = box(0.6, 0.7, 34, stone(5, 3.2, stoneT, { color: '#cbb78c' }), 0.04, cityG); wl.position.set(x, 0.35, -6); wl.castShadow = false; const cp = box(0.8, 0.14, 34, stone(5, 1, stoneT, { color: '#e5d6b0' }), 0.03, cityG); cp.position.set(x, 0.77, -6); cp.castShadow = false; }
+/* hill layers in morning haze, sky dome with a warm horizon */
+const skyTex = (() => { const c = cv(8, 512), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#9fb8d8'); gr.addColorStop(0.42, '#d6dcdc'); gr.addColorStop(0.5, '#f6dfb6'); gr.addColorStop(1, '#f2d6a6'); g.fillStyle = gr; g.fillRect(0, 0, 8, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+{ const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })); scene.add(sky); sky.renderOrder = -2; sky.userData.noQC = true;
+}
+{ const cc = cv(512, 128), g = cc.getContext('2d'); g.fillStyle = 'rgba(255,236,210,0)'; g.fillRect(0, 0, 512, 128); for (let i = 0; i < 40; i++) { const x = 40 + rand() * 430, y = 50 + rand() * 30, r = 14 + rand() * 30; g.save(); g.translate(x, y); g.scale(3.2, 1); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(255,240,222,0.5)'); q.addColorStop(1, 'rgba(255,236,210,0)'); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); }
+  const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace; window.CLOUDTEX = ct; }
+const CAMA = { pos: [-0.1, 2.8, -21.0], look: [-1.2, 5.3, -2.4], fov: 56 };
+{ const u = V(CAMA.look[0] - CAMA.pos[0], 0, CAMA.look[2] - CAMA.pos[2]).normalize(), C = V(...CAMA.pos);
+  [[70, 8, 18, '#a98c62', 0.016, 1], [88, 13, 24, '#b9a07a', 0.012, 2], [112, 19, 30, '#cdb893', 0.009, 3], [145, 26, 38, '#dfcfb0', 0.007, 4], [190, 34, 46, '#ebdfc6', 0.005, 5]].forEach(([dist, base, amp, col, fq, ph]) => { const sh = new THREE.Shape(), Wd = 260; sh.moveTo(-Wd, -30);
+    for (let i = -Wd; i <= Wd; i += 4) sh.lineTo(i, base + amp * (0.5 + 0.28 * Math.sin(i * fq + ph) + 0.18 * Math.sin(i * fq * 2.7 + ph * 2.1) + 0.06 * Math.sin(i * fq * 7 + ph))); sh.lineTo(Wd, -30); sh.lineTo(-Wd, -30);
+    const gg = new THREE.ShapeGeometry(sh), cp = gg.attributes.position, cl = new Float32Array(cp.count * 3), c1 = new THREE.Color(col), c0 = new THREE.Color('#f0dcb8'); for (let i = 0; i < cp.count; i++) { const k = sm01(base + amp * 0.1, base - amp * 0.5, cp.getY(i)); const c = c1.clone().lerp(c0, k * 0.8); cl.set([c.r, c.g, c.b], i * 3); } gg.setAttribute('color', new THREE.BufferAttribute(cl, 3)); const m = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); m.userData.noQC = true; m.position.copy(C).addScaledVector(u, dist); m.position.y = -4 - (dist - 70) * 0.05; m.rotation.y = Math.atan2(-u.x, -u.z); scene.add(m); });
+  const cl = new THREE.Mesh(new THREE.PlaneGeometry(420, 105), new THREE.MeshBasicMaterial({ map: window.CLOUDTEX, transparent: true, depthWrite: false, fog: false })); cl.userData.noQC = true; cl.position.copy(C).addScaledVector(u, 230); cl.position.y = 62; cl.rotation.y = Math.atan2(-u.x, -u.z); scene.add(cl);
+}
+
+// ---------- characters: Nathan (config copied from throne.html) and the two guards ----------
+const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: 0.12, beardDepth: 0.85, beardLocks: 0, lidTop: 0.36 });
+scene.add(nathan.root); nathan.root.name = 'Nathan';
+nathan.setFace({ lid: 0.1, look: [0, 0.05], open: 0 }); nathan.setHead({ turn: 0, nod: 0.02 });
+const guardCfg = (tunic, mantle) => ({ tunic, trim: '#d6a640', mantle, sash: '#4a3220', hair: '#2a1a10', browC: '#2a1a10', bald: false, beard: '#2a1a10', beardLen: 0.06, beardDepth: 0.9, beardLocks: 0, lidTop: 0.22 });
+const guards = [buildCharacter(guardCfg('#c58a4e', '#2f4a6a')), buildCharacter(guardCfg('#bb8048', '#2f4a6a'))];
+const GPOS = [[CX - 2.1, ZF - 1.1], [CX + 2.1, ZF - 1.1]]; /* on the terrace, either side of the steps' top, 0.2 above the paving */
+guards.forEach((g, i) => { scene.add(g.root); g.root.name = i ? 'Guard R' : 'Guard L'; g.root.position.set(GPOS[i][0], 0.2, GPOS[i][1]); g.root.rotation.y = Math.PI + (i ? 0.2 : -0.2) /* facing the courtyard, turned a little toward the approach */;
+  const arm = i ? 'R' : 'L'; g.setArm(arm, { fwd: 0.5, out: 0.2, bend: 1.4, wrist: 0, curl: 0.95 }); g.setArm(arm === 'R' ? 'L' : 'R', { fwd: 0.1, out: 0.14, bend: 0.4, curl: 0.5 }); g.setFace({ lid: 0, raise: 0.4, look: [i ? -0.2 : 0.2, 0.0] }); g.setHead({ turn: i ? -0.28 : 0.28, nod: 0.0 }); g.walk(0, 0);
+  const hel = M(lathe([[0.236, 0.5], [0.24, 0.54], [0.226, 0.6], [0.195, 0.655], [0.11, 0.69], [0, 0.7]], 48), bronze, g.head); hel.scale.z = 0.96; /* a bronze skullcap over the hair, above the brow */
+  const rim = M(new THREE.TorusGeometry(0.236, 0.011, 8, 40), gold, g.head); rim.rotation.x = Math.PI / 2; rim.position.y = 0.5; rim.scale.y = 0.96;
+  g.root.updateMatrixWorld(true); const a = g.arms[arm === 'R' ? 1 : 0], hp = new THREE.Vector3(); a.hand.g.getWorldPosition(hp); const lp = g.root.worldToLocal(hp.clone());
+  const sp = new THREE.Group(); sp.position.set(lp.x, 0, lp.z); g.root.add(sp); sp.name = 'spear'; g.spear = sp;
+  M(new THREE.CylinderGeometry(0.022, 0.026, 2.95, 12), clay('#6a4426'), sp).position.y = 1.475; const tip = M(new THREE.ConeGeometry(0.05, 0.26, 14), bronze, sp); tip.position.y = 3.08; const bd = M(new THREE.SphereGeometry(0.04, 12, 8), bronze, sp); bd.position.y = 2.95; const bt = M(new THREE.SphereGeometry(0.03, 10, 8), bronze, sp); bt.position.y = 0.02; bt.scale.y = 0.6; });
+const NP = { z0: -7.6, z1: -5.5, x0: -1.62, x1: -1.5 }, WALKRATE = 1.2;
+const walkPose = (t) => { const u = sm01(0, 1, t / 2) * 0.35 + (t / 2) * 0.65, z = lerp(NP.z0, NP.z1, u), x = lerp(NP.x0, NP.x1, u) + Math.sin(t * 2.2) * 0.02; nathan.root.position.set(x, 0, z); nathan.root.rotation.y = 0.04 * Math.cos(t * 2.2);
+  const g = nathan.walk(t * WALKRATE, 1 - sm01(1.6, 2.0, t) * 0.35); nathan.setBody({ sway: g.sway * 0.6, bob: g.bob * 0.4, twist: 0 }); nathan.setArm('R', { fwd: 0.12 + g.swing * 0.5, out: 0.12, bend: 0.4, curl: 0.5 }); nathan.setArm('L', { fwd: 0.12 - g.swing * 0.5, out: 0.14, bend: 0.4, curl: 0.5 }); nathan.setHead({ nod: 0.03 + g.bob * 0.4, turn: 0.04 * Math.sin(t * 1.6) }); };
+const guardPose = (t) => guards.forEach((g, i) => { const f = Math.round(t * 24), blink = (f % 90 === (i ? 41 : 18)) ? 1 : (f % 90 === (i ? 42 : 19)) ? 0.5 : 0; g.setFace({ lid: 0, raise: 0.4, blink, look: [i ? -0.2 : 0.2, 0] }); g.setBody({ breathe: Math.sin(t * 2.4 + i) }); });
+
+// ---------- light: low warm morning sun from the camera's right, soft long shadows, a lit threshold, lamp glow ----------
+scene.add(new THREE.HemisphereLight('#d9e3f2', '#b8976a', 0.38));
+const sun = new THREE.DirectionalLight('#ffd096', 4.6); sun.position.set(13, 7.6, -14); sun.target.position.set(0.0, 1, -3); sun.castShadow = true; scene.add(sun, sun.target);
+sun.shadow.camera.left = -17; sun.shadow.camera.right = 17; sun.shadow.camera.top = 17; sun.shadow.camera.bottom = -17; sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
+const fillC = new THREE.DirectionalLight('#a9c0e6', 0.5); fillC.position.set(6, 4, -14); scene.add(fillC); /* cool fill from the shade side: colour contrast with the warm sun */
+const pool = new THREE.SpotLight('#ffe2ae', 70, 14, 0.32, 0.7, 1.4); pool.position.set(5.5, 6.5, -10); pool.target.position.set(CX, 0.4, ZF - 0.9); scene.add(pool, pool.target); /* the light pool on the doorway and steps: the eye goes to the door */
+const rimL = new THREE.SpotLight('#ffd7a0', 45, 14, 0.4, 0.9, 1.5); rimL.position.set(-4.2, 4.4, -1.2 - 3); rimL.target.position.set(NP.x1, 1.2, NP.z1); /* (no cast) a touch of rim to lift Nathan off the paving */
+const lampIn = new THREE.PointLight('#ff9f4a', 7, 6.5, 1.5); lampIn.position.set(CX, 1.7, ZF + 0.5); scene.add(lampIn); /* the warm lamp inside, spilling onto the threshold */
+const lampL = []; for (const s of [-1, 1]) { const l = new THREE.PointLight('#ffb35c', 1.1, 3.2, 1.6); l.position.set(CX + s * 1.3, 2.9, ZF - 0.5); scene.add(l); lampL.push(l); }
+const flick = (t) => 1 + 0.05 * Math.sin(t * 19.3) + 0.03 * Math.sin(t * 31.7 + 1);
+
+// ---------- camera: a slow drift in (about 2%) with a small crane down; focus on Nathan; depth of field makes the city and hills soft ----------
+const camera = new THREE.PerspectiveCamera(CAMA.fov, W / H, 0.1, 1500);
+const SS = +(P.get('ss') || 2), RW = W * SS, RH = H * SS;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(RW, RH, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 7;
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.3, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 8 }); if (!P.has('noao')) composer.addPass(ao);
+const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.00055, maxblur: 0.012 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
+const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const camAt = (t) => { const k = ease(t / 2); const pos = V(...CAMA.pos), look = V(...CAMA.look); pos.y += lerp(0.8, 0, k); /* crane down 0.8 m */ const push = 0.02 * k; pos.lerp(look, push); camera.position.copy(pos); camera.lookAt(look);
+  bokeh.uniforms.focus.value = camera.position.distanceTo(V(nathan.root.position.x, 1.2, nathan.root.position.z)); };
+window.DURATION = 2.0;
+window.POSE = (t) => { walkPose(t); guardPose(t); const f = flick(t); lampIn.intensity = 7 * f; lampL.forEach((l, i) => l.intensity = 1.1 * flick(t + i * 0.7)); LAMPS.forEach((m, i) => m.scale.setScalar(0.92 + 0.12 * (flick(t + i * 0.7) - 0.9))); };
+window.PREP = (t = 0) => { window.POSE(t); camAt(t); scene.updateMatrixWorld(true); nathan.solve(); guards.forEach(g => g.solve()); };
+const out = document.getElementById('out'); out.width = RW; out.height = RH; const o2 = out.getContext('2d');
+window.drawFrame = (t = 0) => { window.PREP(t); composer.render(); o2.drawImage(renderer.domElement, 0, 0, RW, RH);
+  const g = o2.createRadialGradient(RW / 2, RH / 2, RH * 0.35, RW / 2, RH / 2, RH * 0.85); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(20,10,0,0.32)'); o2.fillStyle = g; o2.fillRect(0, 0, RW, RH); return out.toDataURL('image/png'); };
+
+// ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md) ----------
+window.seek = (t) => { window.__gt = t; window.PREP(t); };
+{ const cc = (name, ch, face) => ({ name, root: ch.root, ch, visible: () => true, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) }, ...(face ? { faceCentres: () => GH.claycharFaceCentres(ch), face: () => GH.claycharFace(ch) } : {}) });
+  const GL = cc('Guard L', guards[0], true), GR = cc('Guard R', guards[1], true), N = cc('Nathan', nathan, false); /* Nathan is seen from behind: no face to light */
+  const chars = [nathan.root, guards[0].root, guards[1].root];
+  const floors = [{ y: 0.2, minX: CX - 2.8, maxX: CX + 2.8, minZ: ZF - 1.45, maxZ: ZF + 0.5 }, { y: 0.1, minX: CX - 3.3, maxX: CX + 3.3, minZ: ZF - 1.98, maxZ: ZF }];
+  const sceneOpts = { chars, world: [palaceG, yardG], floorY: 0, floors, tol: 0.006, walls: [],
+    own: [nathan, ...guards].flatMap((C, i) => C.arms.map((a, k) => ({ chars: [a.hand.g], world: [C.robe], tol: 0.008, label: `${['Nathan', 'Guard L', 'Guard R'][i]} hand ${k ? 'R' : 'L'} vs own robe` }))) };
+  const shots = [{ t0: 0, t1: 2.0, name: 'palace exterior', frame: [{ c: 'Nathan', part: 'full' }, { c: 'Guard L', part: 'full' }, { c: 'Guard R', part: 'full' }], notes: 'establishing: "Around 1000 BC"' }];
+  const gap = (a, y) => GH.gapY(a, y), pk = (o) => GH.pointsBox(o, 300);
+  const contacts = [
+    { id: 'Nathan feet on the courtyard paving', max: 0.01, why: 'the nearer foot is always down; the other lifts mid-stride (the paving is 0)', measure: () => gap(nathan.feet, 0.004) },
+    ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} feet on the terrace`, max: 0.01, why: 'standing, feet on the terrace top (0.2)', measure: () => gap(g.feet, 0.2) })),
+    ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} spear butt on the terrace`, max: 0.02, why: 'the spear is planted, not floating', measure: () => gap(g.spear, 0.2) })),
+    { id: 'big jar stands on the paving', max: 0.01, why: 'a prop on the ground', measure: () => gap(JAR, 0.004) }, { id: 'jar 2 on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(JARS[1], 0.004) }, { id: 'jar 3 on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(JARS[2], 0.004) },
+    { id: 'basket on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(BASKET, 0.004) }, { id: 'palm trunk on the paving', max: 0.01, why: 'tree on the ground', measure: () => gap(PALM, 0.004) },
+    { id: 'garden wall on the paving', max: 0.01, why: 'wall on the ground', measure: () => gap(yardG.children.find(o => o.geometry && o.geometry.type === 'BufferGeometry' && o.position.x === -4.6 && o.position.y === 1.25), 0.004) },
+    ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} helmet on the head`, max: 0.02, why: 'bronze cap on the hair', measure: () => { const hl = g.head.children.find(c => c.geometry && c.geometry.type === 'LatheGeometry' && c.material === bronze), others = g.head.children.filter(c => c !== hl && !(c.geometry && c.geometry.type === 'TorusGeometry' && c.material === gold)); return hl ? GH.gapObj(hl, others) : null; } })) ];
+  const scale = [
+    { id: 'arched doorway height / Nathan height', a: () => DOOR.h + DOOR.w / 2, b: () => { const b = pk(nathan.root); return b ? b.max.y - b.min.y : null; }, ratio: [1.1, 1.6], why: 'doorway about 1.3 x a character (CLAY_WORLD_SYSTEM)' },
+    ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} height / Nathan height`, a: () => { const b = pk(g.body); return b ? b.max.y - b.min.y + 0.0 : null; }, b: () => { const b = pk(nathan.root); return b ? b.max.y - b.min.y : null; }, ratio: [0.9, 1.2], why: 'adults of one build (the guard has a helmet, and the spear is excluded below)' })),
+    { id: 'terrace step height / Nathan height', a: () => 0.1, b: () => { const b = pk(nathan.root); return b ? b.max.y - b.min.y : null; }, ratio: [0.04, 0.12], why: 'a step is about 0.1 x character height (CLAY_WORLD_SYSTEM)' },
+    { id: 'big jar height / Nathan hip height', a: () => { const b = pk(JAR); return b ? b.max.y - b.min.y : null; }, b: () => 1.0, ratio: [0.7, 1.15], why: 'a big storage jar reaches about the hip of an adult' },
+    { id: 'palm height / palace height', a: () => 3.6 + 0.6, b: () => FH, ratio: [0.4, 0.75], why: 'a date palm under the two-storey palace' }];
+  const joints = [[N, nathan], [GL, guards[0]], [GR, guards[1]]].flatMap(([c, ch]) => [
+    { id: `${c.name}: head on neck`, max: 0.03, unit: 'm', measure: () => { const n = GH.claycharNeck(ch); return n ? ch.head.getWorldPosition(V(0, 0, 0)).distanceTo(n.getWorldPosition(V(0, 0, 0))) : null; } },
+    ...ch.arms.map((a, k) => ({ id: `${c.name}: hand on wrist ${k ? 'R' : 'L'}`, max: 0.02, unit: 'm', measure: () => a.hand.g.getWorldPosition(V(0, 0, 0)).distanceTo(a.wr.getWorldPosition(V(0, 0, 0))) }))]);
+  window.SCENE = () => ({ name: 'palace exterior', kind: '3d', W, H, duration: window.DURATION, camera, shots, lines: [], characters: [N, GL, GR], g1: sceneOpts, joints, contacts, scale,
+    allowances: [{ check: 'G1', id: 'each guard\'s spear and hand (own parts)', why: 'the spear is built into the guard (a child of his root) and gripped by his fist; the gate checks characters against props and each other, not a character against its own prop' }] });
+}
+installGate();
+window.READY = true;
+</script></body></html>
