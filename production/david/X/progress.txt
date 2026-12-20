@@ -1,3 +1,5 @@
 palace: done 48 frames
 ALL DONE
 === re-render 2026-12-20T17:39:06Z after dust/acne/self-intersection fixes ===
+palace: done 48 frames
+ALL DONE
