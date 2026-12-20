@@ -15,6 +15,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+RectAreaLightUniformsLib.init();
 import { buildCharacter, clay, M, lathe, knit, smoothSeams } from './kit/claychar.js';
 import { qc, gap } from './kit/qc.js';
 import { installGate, H as GH } from './kit/gate.js';
@@ -97,7 +99,7 @@ function drawUI(g, ui, scroll = 0) { const w = PW, h = PH; g.fillStyle = '#000';
     const gr = g.createLinearGradient(0, y + 84, 0, y + 364); gr.addColorStop(0, p[3]); gr.addColorStop(1, p[4]); g.fillStyle = gr; g.fillRect(20, y + 84, w - 40, 280); g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(120 + 80 * p[5], y + 160, 38, 0, 7); g.fill(); g.fillStyle = 'rgba(40,40,60,0.35)'; g.beginPath(); g.moveTo(20, y + 364); g.lineTo(190, y + 220); g.lineTo(300, y + 320); g.lineTo(380, y + 250); g.lineTo(w - 20, y + 364); g.fill();
     heart(46, y + 398, 1.5, '#e0405a', i % 2 === 0); g.strokeStyle = '#555'; g.lineWidth = 3; g.beginPath(); g.roundRect(94, y + 384, 30, 24, 8); g.stroke(); g.fillStyle = '#16181d'; g.font = '22px sans-serif'; g.fillText(p[2], 30, y + 440); bars(30, y + 454, [360, 220], '#d6dae2', 12); }); g.restore();
   g.fillStyle = '#fff'; g.fillRect(0, h - 100, w, 100); g.fillStyle = '#d7dbe3'; g.fillRect(0, h - 100, w, 2); for (let i = 0; i < 4; i++) { g.fillStyle = i === 0 ? '#16181d' : '#9aa0ad'; g.beginPath(); g.roundRect(60 + i * 128, h - 66, 34, 34, i === 2 ? 17 : 8); g.fill(); } }
-function phoneObj(ui, glow = 1) { const g = new THREE.Group(); const body = rbox(0.092, 0.2, 0.012, clay('#23262d', { roughness: 0.35, bumpScale: 0.1, metalness: 0.2 }), 0.014, g);
+function phoneObj(ui, glow = 1, bodyCol = '#23262d') { const g = new THREE.Group(); const body = rbox(0.092, 0.2, 0.012, clay(bodyCol, { roughness: 0.35, bumpScale: 0.1, metalness: 0.2 }), 0.014, g);
   const tex = cv(PW, PH, (c) => drawUI(c, ui, +(Q.get('scroll') || (ui === 'feed' ? 180 : 120)))); const dark = ui === 'dark';
   const sm = dark ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0.0, color: '#ffffff', emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55 }) : new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.2, clearcoat: 0.6, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.85 * glow, color: '#202020' });
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.192), sm); scr.position.z = 0.0063; g.add(scr); g.userData.screen = scr;
@@ -108,6 +110,7 @@ function phoneObj(ui, glow = 1) { const g = new THREE.Group(); const body = rbox
    Both: ch.lapTop(x, z) = height of the lap surface in root space (or -Infinity where there is none); fitHem() lifts the front of the sweater and its ribbed hem over it so the knit
    rests ON the lap and never passes into the trousers/skirt (L25). ---------- */
 const SEATY = 0.30; /* couch/chair seat-top height */
+const HEMCUT = 0.075; /* seated sweaters are cut this much shorter at the hem */
 const sm01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 function lapSkirt(ch, S, hipY, tl, col) { /* a lofted superellipse tube: z from just behind the hip joint to just over the knee */
   const z0 = -0.03, z1 = tl + 0.04, E0 = 0.07, E1 = 0.075, NZ = 44, K = 56, NP = 3.0, cy = hipY;
@@ -142,18 +145,20 @@ function sit(ch, { S = 0.30, tl = 0.30, skirtCol = null, shin = null, shoe = '#e
   if (skirtCol) { const L = lapSkirt(ch, S, hipY, tl, skirtCol); const m = M(L.geo, knit(skirtCol, [1.6, 1.4]), ch.thighs); m.material = m.material.clone(); m.material.side = THREE.FrontSide; ch.skirt2 = m; ch.lapTop = L.top; }
   else { const A = 0.095, ext = 0.025; ch.lapTop = (x, z) => { if (z > tl) return [-Infinity, 0]; const dz = Math.max(0, -z), dd = Math.max(0, Math.abs(x) - A), a = R + ext; const h = Math.sqrt(Math.max(0, 1 - (dd / a) ** 2 - (dz / (R + 0.01)) ** 2)); return [hipY + R * h, sm01((z + 0.12) / 0.12) * (1 - sm01((dd - R) / 0.05))]; }; }
   { /* the sweater's flat bottom is a fan of a few huge triangles: re-cut it as rings so the lifted hem can follow the lap (and the thigh's hip end never pokes up through the middle of the fan) */
-    const g = ch.robe.geometry, pts = g.parameters.points.map(v => [v.x, v.y]), add = []; for (let r = 0.025; r < pts[1][0] - 1e-6; r += 0.025) add.push([r, pts[0][1]]);
-    ch.robe.geometry.dispose(); ch.robe.geometry = lathe([pts[0], ...add, ...pts.slice(1)], 96); }
+    const g = ch.robe.geometry; let pts = g.parameters.points.map(v => [v.x, v.y]); const cut = HEMCUT, y0 = pts[0][1] + cut; ch.hemCut = cut; /* seated, the sweater is cut shorter at the hem (it rides up over the lap), so the front needs far less lifting and never bunches */
+    const k = pts.findIndex(p => p[1] >= y0), a = pts[k - 1], b = pts[k], r0 = a[0] + (b[0] - a[0]) * (y0 - a[1]) / (b[1] - a[1]); pts = [[r0, y0], ...pts.slice(k)];
+    const add = []; for (let r = 0.025; r < r0 - 1e-6; r += 0.025) add.push([r, y0]); ch.robe.geometry.dispose(); ch.robe.geometry = lathe([[0, y0], ...add, ...pts], 96);
+    for (const o of ch.body.children) if (o.userData.part === 'hem') { o.position.y += cut; o.scale.set(0.935, 0.75, 0.8); /* flush with the sweater: no ledge */ } }
   ch.hemMeshes = ch.body.children.filter(o => o.isMesh && (o.userData.part === 'upper' || o.userData.part === 'hem')); ch.hemMeshes.forEach(m => { m.userData.base = m.geometry.attributes.position.array.slice(); });
 }
 /* lift the sweater front and ribbed hem over the lap in the CURRENT pose (call after every lean / sway change) */
 function fitHem(ch, margin = 0.012) { if (!ch.lapTop) return; ch.root.updateMatrixWorld(true);
-  const B = ch.body.matrix, v = new THREE.Vector3(), r = new THREE.Vector3(), hem0 = ch.robe.position.y + 0.6; /* hem edge height in body space (legLen lifts the whole upper body) */
+  const B = ch.body.matrix, v = new THREE.Vector3(), r = new THREE.Vector3(), hem0 = ch.robe.position.y + 0.6 + (ch.hemCut || 0); /* hem edge height in body space (legLen lifts the whole upper body) */
   for (const m of ch.hemMeshes) { const toRoot = B.clone().multiply(m.matrix), back = toRoot.clone().invert(), base = m.userData.base, pos = m.geometry.attributes.position, mb = m.matrix;
-    for (let i = 0; i < pos.count; i++) { v.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]); const yb = v.clone().applyMatrix4(mb).y; if (yb > hem0 + 0.45) { pos.setXYZ(i, v.x, v.y, v.z); continue; }
+    for (let i = 0; i < pos.count; i++) { v.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]); const yb = v.clone().applyMatrix4(mb).y; if (yb > hem0 + 0.6) { pos.setXYZ(i, v.x, v.y, v.z); continue; }
       const xb = v.clone().applyMatrix4(mb); r.set(xb.x, hem0, xb.z).applyMatrix4(B); /* where this column's hem edge is, in root space */
       v.applyMatrix4(toRoot); const [top, wt] = ch.lapTop(v.x, v.z); if (wt < 1e-4) { v.applyMatrix4(back); pos.setXYZ(i, v.x, v.y, v.z); continue; }
-      const L = Math.max(0, top + margin - r.y) * wt * (1 - sm01((yb - hem0) / 0.4)); v.y += L; v.applyMatrix4(back); pos.setXYZ(i, v.x, v.y, v.z); }
+      const L = Math.max(0, top + margin - r.y) * wt * (1 - sm01((yb - hem0) / 0.55)); v.y += L; v.applyMatrix4(back); pos.setXYZ(i, v.x, v.y, v.z); }
     pos.needsUpdate = true; m.geometry.computeVertexNormals(); smoothSeams(m.geometry); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); } }
 /* lean about the hip joint: forward positive (+ optional sway = sideways lean, twist = turn of the torso, both about the same joint) */
 function lean(ch, th, { sway = 0, twist = 0 } = {}) { ch.body.rotation.set(th, twist, sway); const v = V(0, ch.hj, 0).applyEuler(ch.body.rotation); ch.body.position.set(-v.x, ch.hipY - v.y, -v.z); ch.root.updateMatrixWorld(true); fitHem(ch); }
@@ -170,21 +175,21 @@ function obstacles(ch, avoid = []) { ch.root.updateMatrixWorld(true); const bi =
 const ground = (ch, fwd, lat, y) => { const ry = ch.root.rotation.y, f = V(Math.sin(ry), 0, Math.cos(ry)), l = V(Math.cos(ry), 0, -Math.sin(ry)); return ch.root.position.clone().addScaledVector(f, fwd).addScaledVector(l, lat).setY(y); };
 function reach(ch, side, { pos, pn = null, fd = null, wp = 1, wf = 1, curl = 0.2, point = false, seed = 1, iters = 1500, floor = null, up = null, wu = 4, clear = true, avoid = [], extra = null, wrist = false, elbow = true, wn = 7 }) {
   const a = ch.arms[side === 'L' ? 0 : 1], s = a.s; ch.root.updateMatrixWorld(true); const OB = clear ? obstacles(ch, avoid) : null; /* L25: the arm must not pass through its own torso or lap */
-  const info = (p) => { a.sh.rotation.set(-p[0], p[2] * s, p[1] * s); a.el.rotation.set(-p[3], 0, 0); a.wr.rotation.set(0, p[4] || 0, 0); a.sh.updateMatrixWorld(true); /* p[4] (optional): forearm roll (pronation/supination) about the forearm axis */
-    a.el.updateMatrixWorld(true); const m = a.wr.matrixWorld, w = V(0, 0, 0).setFromMatrixPosition(m); const cy = V(0, -0.19, 0).applyMatrix4(a.el.matrixWorld).y, ey = V(0, 0, 0).applyMatrix4(a.el.matrixWorld).y; return { pen: (floor === null ? 0 : Math.max(0, floor + 0.08 - cy) + Math.max(0, floor + 0.08 - ey) + Math.max(0, floor + 0.045 - w.y) + [0.04, 0.08, 0.12, 0.16].reduce((t, k) => t + Math.max(0, floor + 0.036 - (w.y + V(0, -1, 0).transformDirection(m).y * k)), 0) * 8) + (OB ? 12 * OB(V(0, 0, 0).setFromMatrixPosition(a.sh.matrixWorld), V(0, 0, 0).setFromMatrixPosition(a.el.matrixWorld), w, V(0, -1, 0).transformDirection(m)) : 0), d: w.distanceTo(pos), ex: (extra ? extra(a) : 0) + (elbow ? Math.max(0, V(0, 0, 0).setFromMatrixPosition(a.el.matrixWorld).y - (V(0, 0, 0).setFromMatrixPosition(a.sh.matrixWorld).y - 0.09)) * 35 : 0), /* elbows hang below the shoulder line: no chicken wings */ w4: Math.max(0, Math.abs(p[4] || 0) - 1.6) * 10, pnd: pn ? V(-s, 0, 0).transformDirection(m).dot(pn) : 1, fdd: fd ? V(0, -1, 0).transformDirection(m).dot(fd) : 1, upd: up ? V(0, 0, 1).transformDirection(m).dot(up) : 1 }; };
+  const info = (p) => { a.sh.rotation.set(-p[0], p[2] * s, p[1] * s); a.el.rotation.set(-p[3], 0, 0); a.wr.rotation.set(0, p[4] || 0, p[5] || 0); a.sh.updateMatrixWorld(true); /* p[4] (optional): forearm roll (pronation/supination) about the forearm axis */
+    a.el.updateMatrixWorld(true); const m = a.wr.matrixWorld, w = V(0, 0, 0).setFromMatrixPosition(m); const cy = V(0, -0.19, 0).applyMatrix4(a.el.matrixWorld).y, ey = V(0, 0, 0).applyMatrix4(a.el.matrixWorld).y; return { pen: (floor === null ? 0 : Math.max(0, floor + 0.08 - cy) + Math.max(0, floor + 0.08 - ey) + Math.max(0, floor + 0.045 - w.y) + [0.04, 0.08, 0.12, 0.16].reduce((t, k) => t + Math.max(0, floor + 0.036 - (w.y + V(0, -1, 0).transformDirection(m).y * k)), 0) * 8) + (OB ? 12 * OB(V(0, 0, 0).setFromMatrixPosition(a.sh.matrixWorld), V(0, 0, 0).setFromMatrixPosition(a.el.matrixWorld), w, V(0, -1, 0).transformDirection(m)) : 0), d: w.distanceTo(pos), ex: (extra ? extra(a) : 0) + (elbow ? Math.max(0, V(0, 0, 0).setFromMatrixPosition(a.el.matrixWorld).y - (V(0, 0, 0).setFromMatrixPosition(a.sh.matrixWorld).y - 0.09)) * 35 : 0), /* elbows hang below the shoulder line: no chicken wings */ w4: Math.max(0, Math.abs(p[4] || 0) - 1.6) * 10 + Math.max(0, Math.abs(p[5] || 0) - 0.9) * 10, /* p[5]: wrist flexion */ pnd: pn ? V(-s, 0, 0).transformDirection(m).dot(pn) : 1, fdd: fd ? V(0, -1, 0).transformDirection(m).dot(fd) : 1, upd: up ? V(0, 0, 1).transformDirection(m).dot(up) : 1 }; };
   const ev = (p, pose = true) => { const i = info(p); return i.pen * 40 + i.d * 40 * wp + i.ex + i.w4 + (pose ? (1 - i.pnd) * wn + (1 - i.fdd) * 2 * wf + (1 - i.upd) * wu : 0) + Math.max(0, p[3] - 2.4) * 5 + Math.max(0, 0.08 - p[3]) * 60 + Math.max(0, -0.12 - p[1]) * 6 + Math.max(0, p[0] - 2.2) * 8 + Math.max(0, -0.4 - p[0]) * 8 + Math.max(0, Math.abs(p[2]) - 2.0) * 6 + Math.max(0, p[1] - 0.7) * 6; };
   let best = [0.8, 0.3, 0, 1.2], bc = Infinity, sd2 = seed * 977; const r2 = () => (sd2 = (sd2 * 16807) % 2147483647) / 2147483647;
   /* stage A: position + collisions only (finds a natural arm configuration); stage B: add the hand orientation, starting from stage A's answer and from fresh guesses */
   const anneal = (cur, f, n) => { let cc = f(cur); for (let i = 0; i < n; i++) { const sc = 0.5 * Math.pow(0.01, i / n); const p = cur.map(v => v + (r2() * 2 - 1) * sc); const c = f(p); if (c < cc) { cc = c; cur = p; } } return [cur, cc]; };
-  const rnd0 = () => [r2() * 2.2 - 0.3, r2() * 0.6, r2() * 3.6 - 1.8, r2() * 2.4].concat(wrist ? [r2() - 0.5] : []);
-  let A = null; for (let rs = 0; rs < 6; rs++) { const r = anneal(rs === 0 ? [0.9, 0.3, 0, 1.1].concat(wrist ? [0] : []) : rnd0(), (p) => ev(p, false), Math.round(iters * 0.6)); if (!A || r[1] < A[1]) A = r; }
+  const rnd0 = () => [r2() * 2.2 - 0.3, r2() * 0.6, r2() * 3.6 - 1.8, r2() * 2.4].concat(wrist ? [r2() - 0.5, r2() * 0.6 - 0.3] : []);
+  let A = null; for (let rs = 0; rs < 6; rs++) { const r = anneal(rs === 0 ? [0.9, 0.3, 0, 1.1].concat(wrist ? [0, 0] : []) : rnd0(), (p) => ev(p, false), Math.round(iters * 0.6)); if (!A || r[1] < A[1]) A = r; }
   const STRUCT = [[0.5, 0.2, -1.5, 1.5], [0.5, 0.2, 1.5, 1.5], [0.9, 0.3, -1.1, 1.3], [0.9, 0.3, 1.1, 1.3]]; /* forearm turned palm-up/palm-down/handshake: the solver finds these from random starts only rarely */
   /* stage A2: coarse grid over the four arm angles with the FULL cost (position + hand orientation + collisions); the best cells seed the final anneal, so a palm-up phone hold or a palm-on-cup
      is found even when the cost landscape has narrow valleys */
-  const grid = []; for (let f = 0; f <= 2.2; f += 0.22) for (let o = -0.1; o <= 0.7; o += 0.2) for (let t = -2; t <= 2.01; t += 0.25) for (let b = 0.1; b <= 2.4; b += 0.23) { const p = [f, o, t, b].concat(wrist ? [0] : []); grid.push([ev(p, true), p]); }
+  const grid = []; for (let f = 0; f <= 2.2; f += 0.22) for (let o = -0.1; o <= 0.7; o += 0.2) for (let t = -2; t <= 2.01; t += 0.25) for (let b = 0.1; b <= 2.4; b += 0.23) { const p = [f, o, t, b].concat(wrist ? [0, 0] : []); grid.push([ev(p, true), p]); }
   grid.sort((x, y) => x[0] - y[0]); const seeds = grid.slice(0, 5).map(g => g[1]);
-  for (let rs = 0; rs < 14; rs++) { const r = anneal(rs < 5 ? seeds[rs] : rs === 5 ? A[0] : rs === 6 ? [1.2, 0.5, s * -0.4, 1.4].concat(wrist ? [0] : []) : rs < 9 ? STRUCT[rs - 5].concat(wrist ? [0] : []) : rnd0(), (p) => ev(p, true), rs < 5 ? Math.round(iters * 0.8) : iters); if (r[1] < bc) { bc = r[1]; best = r[0]; } }
-  for (let rs = 99; rs < 99; rs++) { const r = anneal(rs === 0 ? A[0] : rs === 1 ? [1.2, 0.5, s * -0.4, 1.4].concat(wrist ? [0] : []) : rs < 6 ? STRUCT[rs - 2].concat(wrist ? [0] : []) : rnd0(), (p) => ev(p, true), iters); if (r[1] < bc) { bc = r[1]; best = r[0]; } }
+  for (let rs = 0; rs < 14; rs++) { const r = anneal(rs < 5 ? seeds[rs] : rs === 5 ? A[0] : rs === 6 ? [1.2, 0.5, s * -0.4, 1.4].concat(wrist ? [0, 0] : []) : rs < 9 ? STRUCT[rs - 5].concat(wrist ? [0, 0] : []) : rnd0(), (p) => ev(p, true), rs < 5 ? Math.round(iters * 0.8) : iters); if (r[1] < bc) { bc = r[1]; best = r[0]; } }
+  for (let rs = 99; rs < 99; rs++) { const r = anneal(rs === 0 ? A[0] : rs === 1 ? [1.2, 0.5, s * -0.4, 1.4].concat(wrist ? [0, 0] : []) : rs < 6 ? STRUCT[rs - 2].concat(wrist ? [0, 0] : []) : rnd0(), (p) => ev(p, true), iters); if (r[1] < bc) { bc = r[1]; best = r[0]; } }
   const i = info(best); a.hand.set(curl, point); a.err = bc; (window.ERRS = window.ERRS || []).push([side, 'dist_m', +i.d.toFixed(3), 'pn', +i.pnd.toFixed(2), 'fd', +i.fdd.toFixed(2), 'up', +i.upd.toFixed(2), best.map(v => +v.toFixed(2))]); return a; }
 function smoothHands(ch) { for (const a of ch.arms) a.hand.g.traverse(o => { if (!o.isMesh) return; const g = o.geometry, pr = g.parameters; if (g.type === 'CapsuleGeometry') o.geometry = new THREE.CapsuleGeometry(pr.radius, pr.length, 16, 32); else if (g.type === 'SphereGeometry') o.geometry = new THREE.SphereGeometry(pr.radius, 56, 40); }); }
 const wpos = (o) => o.getWorldPosition(new THREE.Vector3());
@@ -283,14 +288,14 @@ function buildCafe() {
   const placed = (ch, side) => { const a = ch.arms[side === 'L' ? 0 : 1]; a.hand.thumb.rotation.set(0.35, 0, -a.s * 0.04); /* a resting hand lies flat: the thumb stays in the palm plane instead of dipping into the table */ HANDS.push({ by: ch, p: wpos(a.hand.g), r: 0.12 }); return a; };
   /* a hand resting palm-down on the table beside its cup, fingertips toward the saucer (it is "with" the cup without wrapping a clay hand round a ceramic one) */
   const cupHand = (ch, side, cupG, seed, o = {}) => { const c = cupG.position, from = ch.root.position.clone().sub(c).setY(0).normalize().applyAxisAngle(V(0, 1, 0), o.ang ?? 0), pos = c.clone().addScaledVector(from, o.d ?? 0.235).setY(TT + 0.056);
-    reach(ch, side, { pos, pn: V(0, -1, 0), fd: from.clone().negate(), curl: o.curl ?? 0.03, seed, floor: TT, wp: 6, wn: 8, wf: 2.5, iters: 2500, avoid: avoidFor(ch) }); placed(ch, side); return ch.arms[side === 'L' ? 0 : 1]; };
+    reach(ch, side, { pos, pn: V(0, -1, 0), fd: from.clone().negate(), curl: o.curl ?? 0, seed, floor: TT, wp: 6, wn: 10, wf: 2.5, extra: (a) => Math.max(0, -V(0, -1, 0).transformDirection(a.wr.matrixWorld).y - 0.14) * 40, /* fingers lie flat on the table, never claws pointing down */ iters: 2500, avoid: avoidFor(ch) }); placed(ch, side); return ch.arms[side === 'L' ? 0 : 1]; };
   /* a hand resting on the table, palm down, fingers loose and a little curled */
-  const palmDown = (ch, side, fwd, lat, seed, o = {}) => { reach(ch, side, { pos: ground(ch, fwd, lat, TT + (o.y ?? 0.062)), pn: V(0, -1, 0), fd: ground(ch, 1, o.fl ?? 0, 0).sub(ground(ch, 0, 0, 0)).normalize(), curl: o.curl ?? 0.03, seed, floor: TT, wp: 6, wn: 8, wf: 2.5, iters: 2500, avoid: avoidFor(ch) }); placed(ch, side); return ch.arms[side === 'L' ? 0 : 1]; };
+  const palmDown = (ch, side, fwd, lat, seed, o = {}) => { const P0 = ground(ch, fwd, lat, TT + (o.y ?? 0.062)); reach(ch, side, { pos: P0, pn: V(0, -1, 0), fd: V(-P0.x * 0.8 - ch.root.position.x * 0.0, 0, -P0.z * 0.8 + 0.12 * Math.sign(P0.z || 1)).normalize() /* fingers point in, along the table */, curl: o.curl ?? 0, seed, floor: TT, wp: 6, wn: o.wn ?? 10, wf: o.wf ?? 4, extra: (a) => o.noflat ? 0 : Math.max(0, -V(0, -1, 0).transformDirection(a.wr.matrixWorld).y - 0.14) * 40, /* fingers lie flat on the table, never claws pointing down */ iters: 2500, avoid: avoidFor(ch) }); placed(ch, side); return ch.arms[side === 'L' ? 0 : 1]; };
   if (mode === 'cafe_ms_him') { lean(you, 0.2, { sway: 0.03, twist: -0.05 }); lean(fr, 0.09, { sway: -0.03, twist: 0.04 }); you.setHead({ turn: -0.3, nod: -0.04, tilt: -0.07 }); you.setFace({ lid: -0.1, raise: 0.8, soft: 0, smile: 1, look: [0.7, 0.1] });
     reach(you, 'L', { pos: V(-0.42, 0.95, 0.34), pn: V(0.9, 0.1, 0.3).normalize(), fd: V(0.0, 1, 0.1).normalize(), curl: 0.9, point: true, seed: 3, iters: 6000, elbow: false });
-    cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), 6, { y: 0.056 }); palmDown(fr, 'L', 0.30, -0.15, 5, { y: 0.056 }); }
+    cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), 6, { y: 0.056, wf: 0, wn: 8, noflat: true, curl: 0.03 }); palmDown(fr, 'L', 0.30, -0.15, 5, { y: 0.056 }); }
   else { lean(you, 0.17, { sway: 0.035, twist: -0.04 }); lean(fr, 0.1, { sway: -0.03, twist: 0.05 });
-    palmDown(you, 'L', 0.40, -0.08, 3, { y: 0.07 }); cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), 6, { y: 0.056 }); palmDown(fr, 'L', 0.30, -0.15, 5, { y: 0.056 }); }
+    palmDown(you, 'L', 0.40, -0.08, 3, { y: 0.07 }); cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), 6, { y: 0.056, wf: 0, wn: 8, noflat: true, curl: 0.03 }); palmDown(fr, 'L', 0.30, -0.15, 5, { y: 0.056 }); }
   /* ---- light: warm pendant key with a narrow cone on the table, window rim, cool fill, low ambient ---- */
   scene.add(new THREE.HemisphereLight('#ffd9b0', '#2a1a10', 0.22));
   const key = spot('#ffd9a0', 75, 12, 0.4, 0.9, [0, 2.3, 0.15], [0, 0.7, 0]); shadowify(key, 4096, 8);
@@ -357,7 +362,7 @@ function buildApt() {
      left hand resting on his thigh. */
   you.setHead({ nod: Q.has('nod') ? +Q.get('nod') : 0.25, turn: -0.04, tilt: 0.07 });
   lean(you, Q.has('ln') ? +Q.get('ln') : 0.1, { sway: 0.035, twist: 0.06 }); you.arms[0].sh.position.y += 0.014; you.arms[1].sh.position.y -= 0.012; you.root.updateMatrixWorld(true);
-  const ph = phoneObj('feed', 1.1); const PHS = 1.05, A = you.arms[0], grip = new THREE.Group(), W0 = V(0.004, -0.06, -0.03).multiplyScalar(PHS);
+  const ph = phoneObj('feed', 1.1, '#7d8696'); const PHS = 1.25, A = you.arms[0], grip = new THREE.Group(), W0 = V(0.004, -0.06, -0.03).multiplyScalar(PHS);
   A.hand.g.visible = false; A.wr.add(grip); grip.scale.setScalar(PHS);
   const gripHand = phoneHand(grip, { thumb: 'scroll', arm: false }); grip.add(ph); ph.position.set(0, 0, 0); you.root.updateMatrixWorld(true);
   /* where the phone goes and how it faces: centre where the short clay arm reaches comfortably (under his chin), screen normal to his eyes, roll level */
@@ -367,7 +372,7 @@ function buildApt() {
   reach(you, 'L', { pos: Wstar, wp: 2, curl: 0.4, seed: 7, iters: 3500, wf: 0, wu: 0, pn: zT.clone(), wrist: true, extra: () => { const w = wpos(A.wr), e = wpos(A.el), pnW = V(1, 0, 0).transformDirection(A.wr.matrixWorld); return (1 - e.sub(w).normalize().dot(yT.clone().negate())) * 14 + (1 - pnW.dot(zT)) * 11; } });
   /* the wrist turns the grip to QT: measured from the NOMINAL mount (macro down = toward the elbow, palm normal = the hand's palm side), clamped to a natural 60 deg bend */
   { A.wr.updateWorldMatrix(true, false); const qw = new THREE.Quaternion(); A.wr.getWorldQuaternion(qw); const qn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)));
-    const dev = qn.clone().invert().multiply(qw.clone().invert().multiply(QT)), id = new THREE.Quaternion(), ang = 2 * Math.acos(Math.min(1, Math.abs(dev.w))); const lim = 1.4; if (ang > lim) dev.copy(id).slerp(dev, lim / ang);
+    const dev = qn.clone().invert().multiply(qw.clone().invert().multiply(QT)), id = new THREE.Quaternion(), ang = 2 * Math.acos(Math.min(1, Math.abs(dev.w))); const lim = Q.has('lim') ? +Q.get('lim') : 1.4; if (ang > lim) dev.copy(id).slerp(dev, lim / ang);
     const rel = qn.clone().multiply(dev); grip.quaternion.copy(rel); grip.position.copy(W0.clone().applyQuaternion(rel).negate()); window.__wristTurn = +ang.toFixed(2); }
   A.hand.set(0.4, false);
   const lapY = you.lapTop(0.12, 0.2)[0] + 0.062;
@@ -375,13 +380,13 @@ function buildApt() {
   window.__grip = { grip, gripHand, ph };
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
   scene.add(new THREE.HemisphereLight('#7a8cc0', '#100c10', 0.1));
-  const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 30 : 9), 3, SHOT === 'apt_cu' ? 0.3 : 0.45, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.2, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
+  const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('nofl') ? 0 : Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 5 : 4), 3, SHOT === 'apt_cu' ? 0.3 : 0.45, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.2, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
   
   const lampKey = spot('#ffb868', 14, 8, 0.7, 1.0, [1.5, 1.5, -1.9], [0, 1.0, CZ + 0.4]);
   const warmFill = spot('#ffc890', 0.8, 8, 0.5, 1.0, [1.4, 1.4, 1.9], [0, 1.0, CZ + 0.3]);
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
-  if (SHOT === 'apt_cu' || SHOT === 'apt_ms') { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5); const h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* G6: bowed face needs a soft cool front fill */
+  if (SHOT === 'apt_cu' || SHOT === 'apt_ms') { if (!Q.has('oldlight')) scene.add(new THREE.HemisphereLight('#a9b8ff', '#2a2230', 0.35)); if (Q.has('oldlight')) { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5), h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* regression proof for G6 hotspot: the v4 lighting */ const ra = new THREE.RectAreaLight('#8fb2ff', Q.has('oldlight') ? 0 : +(Q.get('ra') || 8), 0.34, 0.3); const e0 = wpos(you.head).add(V(0, 0.28, 0.12)), pw = wpos(ph); ra.position.copy(pw).add(V(0.25, 0.12, 0.35)); ra.lookAt(e0); scene.add(ra); const hl2 = new THREE.PointLight('#ffd9b8', Q.has('oldlight') ? 0 : 1.6, 1.8, 1.5); hl2.position.copy(pw).add(V(0.35, 0.18, 0.5)); scene.add(hl2); /* the phone hand is never in black shadow */ } /* G6 + L32: the bowed face gets a soft even cool wash from a hemisphere light; the old close point light made a white specular hotspot beside his nose */
   const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x - 0.04, hp2.y - 0.18, hp2.z], 32, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
   solveGaze(you, () => wpos(ph), { turn: you.head.rotation.y, nod: you.head.rotation.x, maxTurn: 0.4, nodR: 0.8, nodMax: 0.9 });
   window.__ph = ph; window.__ref = { you, couch, ct, mug, ph }; return { you };
@@ -421,9 +426,10 @@ function phoneHand(parent, { thumb = 'rest', arm = true, skinHex = cast[0].skin 
     const nail = M(new THREE.SphereGeometry(1, 28, 18), clay('#7d4a3a', { roughness: 0.85, clearcoat: 0, sheen: 0, specularIntensity: 0.15, bumpScale: 0 }), hand); nail.scale.set(0.0042, 0.0056, 0.0012); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, T, Zp)); nail.position.copy(p).addScaledVector(Zp, (0.0128 - 0.0036 * t0) * 0.9); }
   /* wrist, forearm and the mustard knit cuff entering from the bottom */
   if (!arm) return hand; /* (on a character the real forearm carries the cuff) */
-  const fa = [V(0.004, -0.05, -0.032), V(0.005, -0.075, -0.036), V(0.006, -0.1, -0.04)];
-  sweep(fa, (t) => 0.0225, { flat: 1, mat: skin, parent: hand, seg: 24, cap0: 0.02, cap1: 0.001 });
-  const sl = [V(0.0055, -0.122, -0.044), V(0.009, -0.2, -0.056), V(0.016, -0.32, -0.078)]; /* the cuff sits BELOW the phone's bottom edge (it used to poke 7 mm into it: L25) */
+  { const th2 = M(new THREE.SphereGeometry(1, 40, 28), skin, hand); th2.scale.set(0.034, 0.05, 0.022); th2.position.set(-0.018, -0.078, -0.03); } /* the heel of the palm / thumb muscle, so palm, thumb and wrist read as one hand */
+  const fa = [V(0.004, -0.05, -0.032), V(0.005, -0.1, -0.036), V(0.006, -0.15, -0.042)];
+  sweep(fa, (t) => 0.0245 + 0.003 * t, { flat: 1, mat: skin, parent: hand, seg: 24, cap0: 0.02, cap1: 0.001 });
+  const sl = [V(0.0055, -0.148, -0.046), V(0.009, -0.23, -0.058), V(0.016, -0.35, -0.08)]; /* the cuff sits BELOW the phone's bottom edge (it used to poke 7 mm into it: L25) */
   sweep(sl, (t) => 0.037 + 0.014 * t, { flat: 1, mat: sleeveM, parent: hand, seg: 30, vrep: 3, cap0: 0.01, cap1: 0.001 });
   { const cu = new THREE.CatmullRomCurve3(sl, false, 'centripetal'), p = cu.getPointAt(0.0), T = cu.getTangentAt(0.0); const tr = M(new THREE.TorusGeometry(0.0345, 0.0085, 20, 56), trimM, hand); tr.position.copy(p); tr.quaternion.setFromUnitVectors(V(0, 0, 1), T); }
   return hand; }
