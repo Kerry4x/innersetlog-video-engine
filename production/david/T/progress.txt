@@ -31,3 +31,10 @@ shot 20: done 2453 frames, 32 rendered, 0 frames with issues
 shot 21: done 2453 frames, 31 rendered, 0 frames with issues
 shot 22: done 2453 frames, 20 rendered, 0 frames with issues
 shot 1: done 2453 frames, 0 rendered, 0 frames with issues
+shot 2: done 2453 frames, 0 rendered, 0 frames with issues
+shot 3: done 2453 frames, 0 rendered, 0 frames with issues
+shot 4: done 2453 frames, 0 rendered, 0 frames with issues
+shot 5: done 2453 frames, 0 rendered, 0 frames with issues
+shot 6: done 2453 frames, 0 rendered, 0 frames with issues
+shot 7: done 2453 frames, 0 rendered, 0 frames with issues
+shot 8: done 2453 frames, 0 rendered, 0 frames with issues
