@@ -62,3 +62,4 @@ shot 3: done 2453 frames, 49 rendered, 0 frames with issues
 shot 4: done 2453 frames, 22 rendered, 0 frames with issues
 shot 5: done 2453 frames, 35 rendered, 0 frames with issues
 shot 6: done 2453 frames, 24 rendered, 0 frames with issues
+shot 7: done 2453 frames, 39 rendered, 0 frames with issues
