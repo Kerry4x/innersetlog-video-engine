@@ -1,0 +1,24 @@
+# Lessons: every defect we have hit, and the check that now catches it
+Every new defect Kerry reports is added here and given an automatic check (see PRODUCTION_LOOP.md). The gate runs all of them on every scene.
+
+| # | Defect (where seen) | Class | Check |
+|---|---|---|---|
+| L1 | Hands sunk into the carved lions; hand dragged through the mane in motion (throne) | interpenetration | G1 on every sampled frame, including moves |
+| L2 | Shins inside the throne base; crown and head into the backrest on a recoil (throne) | interpenetration | G1 |
+| L3 | Crown floating above the hair (throne) | floating accessory | G3 |
+| L4 | Seated body floating above its own legs (modern café) | attachment | G2 + G3 (pelvis↔seat) |
+| L5 | Necks floating off the body: David and the wife (paper theatre) | attachment (2D) | G2: shared joint anchor, alpha gap at the joint |
+| L6 | Lamb sizing and scaling wrong (paper theatre) | scale | G4 (animal vs person ratios) |
+| L7 | Props too small for the characters; real-world sizes don't fit big-head bodies (modern café) | scale | G4, body-relative |
+| L8 | Skirt AND pants (her outfit) | garment | G10 |
+| L9 | Skirt and sleeves rendered black: lathe points top-down, normals inward | inside-out surface | G7 back-face count |
+| L10 | Nose floating from the side (ball on a stick) | shape | reviewer + side view mandatory in turnarounds |
+| L11 | Hair strands through each other; under-shell poking through the temple as a dark speck; a strand crossing the forehead | hair | G1 on hair vs skin + 4x crops at the hairline |
+| L12 | Eyes 16–77° off their target (throne) | gaze | G9 |
+| L13 | Characters cut by the 9:16 frame edge (throne wide) | framing | G5 |
+| L14 | Horror under-lighting; hot white spot of screen light on the mouth (apartment) | face light | G6 |
+| L15 | Phone hand as beads, thumb as a floating ball over the screen | shape | reviewer: hands checklist |
+| L16 | Faces stiff, not expressive (throne room) | acting | G12 + brief "acting per line" |
+| L17 | Scene opens on a character with no sense of place: Nathan's entrance has no palace (throne opening) | direction | brief "where are we" |
+| L18 | Sharp jaw, wiggly face outline, flat face, pointed chin (modern cast) | shape | reviewer + 6-angle turnaround |
+| L19 | Renders lost when the container reset | process | every finished shot is encoded and pushed immediately (save_shot.sh) |
