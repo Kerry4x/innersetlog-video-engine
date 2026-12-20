@@ -24,3 +24,4 @@ Every new defect Kerry reports is added here and given an automatic check (see P
 | L19 | Renders lost when the container reset | process | every finished shot is encoded and pushed immediately (save_shot.sh) |
 | L20 | Enlarged lamb floating in mid-air beside the plate after a resize (paper memory shot); the gate had no contact declared for animals | floating (2D) | G3: every standing puppet, people and animals, declares feet on the ground or a surface, per shot |
 | L21 | A fix that passes the gate can still regress something the gate isn't told about | process | the director reviews every before/after sheet; each regression found becomes a declared check |
+| L22 | Eyes forced to extreme look values to hit gaze targets (modern sets): rolled eyes, white showing, pupils out of sight | gaze / shape | G9b (kit/gate.js): eye look inside the natural range and the upper lid follows a downward look; the head carries the angle. Solve with solveGaze() in modern_sets.html |

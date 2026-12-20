@@ -95,7 +95,7 @@ const bodyParts = { visibleBox, pointsBox, gapObj, gapY, pieceBox, unionBox, nec
 export const H = bodyParts;
 
 /* ============================================================ the checks ============================================================ */
-const LIM0 = { G1: 0.006, G2m: 0.02, G2px: 1, G3: 0.01, G5: 0.92, G6: [0.25, 0.85], G6clip: 0.98, G7std: 0.035, G7lo: 0.04, G7hi: 0.97, G8: 0.03, G9: 12, G11: 0.12, G12: 2 };
+const LIM0 = { G1: 0.006, G2m: 0.02, G2px: 1, G3: 0.01, G5: 0.92, G6: [0.25, 0.85], G6clip: 0.98, G7std: 0.035, G7lo: 0.04, G7hi: 0.97, G8: 0.03, G9: 12, G9b: 1.03, G9c: 0.06, G11: 0.12, G12: 2 };
 let LIM = { ...LIM0 };
 function row(check, key, value, limit, o = {}) { /* sev > 1 = fail; the worst row of a check is the one with the highest sev */
   let sev; if (o.range) { const [lo, hi] = o.range; sev = value < lo ? lo / Math.max(value, 1e-9) : value > hi ? value / hi : Math.max(lo / Math.max(value, 1e-9), value / hi) * 0.999; }
@@ -138,7 +138,12 @@ function g9(S) { const rows = []; const cam = CTX.camera;
   const onScreen = (P) => { const s = projPx(P); return !s.behind && Math.abs(s.ndc[0]) < 1.05 && Math.abs(s.ndc[1]) < 1.05; };
   for (const g of S.gaze || []) { if (g.skip && g.skip()) continue; if (g.head && !onScreen(g.head())) continue; const T = g.target(); let worst = 0, at = null;
     for (const aim of g.eyes) { const c = aim.getWorldPosition(V3()), p = aim.children[0].getWorldPosition(V3()), d = p.sub(c).normalize(), w = T.clone().sub(c).normalize(), ang = Math.acos(Math.min(1, d.dot(w))) * 57.2958; if (ang > worst) { worst = ang; at = c; } }
-    rows.push(row('G9', g.id + ' eyes', worst, g.max ?? LIM.G9, { unit: 'deg', px: pxOf(at) })); }
+    rows.push(row('G9', g.id + ' eyes', worst, g.max ?? LIM.G9, { unit: 'deg', px: pxOf(at) }));
+    /* G9b (L22): no rolled eyes. The eye's own rotation must stay in a natural range (pitch <= 0.32 rad, yaw <= 0.3 rad (allows convergence on a near target)) and
+       when it looks down the upper lid must follow (no white above the iris). Needs g.rigs = [{ aim, top }] (top = upper lid group; rest tilt = 0.1). */
+    if (g.rigs) { let r = 0, lag = -1, atR = null; for (const { aim, top } of g.rigs) { const px = Math.abs(aim.rotation.x) / 0.32, py = Math.abs(aim.rotation.y) / 0.3, m = Math.max(px, py); if (m > r) { r = m; atR = aim.getWorldPosition(V3()); }
+        const down = Math.max(0, aim.rotation.x), follow = (top.rotation.x - 0.1) ; lag = Math.max(lag, down * 0.9 - follow); }
+      rows.push(row('G9b', g.id + ' eye look range (1 = limit)', r, LIM.G9b, { unit: 'x', px: pxOf(atR) })); rows.push(row('G9b', g.id + ' lid lag behind a downward look', Math.max(0, lag), LIM.G9c, { unit: 'rad', px: pxOf(atR) })); } }
   for (const a of S.aim || []) { if (a.active && !a.active()) continue; const f = a.from(), t = a.to(), T = a.target(), ang = Math.acos(Math.min(1, t.clone().sub(f).normalize().dot(T.clone().sub(t).normalize()))) * 57.2958; rows.push(row('G9', a.id, ang, a.max ?? LIM.G9, { unit: 'deg', px: pxOf(t) })); }
   return { rows }; }
 
