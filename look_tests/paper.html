@@ -115,7 +115,7 @@ layer(1.9, 0.8, 0, FRONT_Y, 0.06, (g, w, h) => { fill(g, '#a8803f', [[0, h], [0,
 // ---------- puppets (profile, hinged at the neck and shoulders) ----------
 const SKIN = '#c98a5c', SKIN_D = '#a96d44';
 function profileHead(g, w, h, { beard, beardC = '#3a2416', cloth, clothC, eye = 'calm', nose = 1, faceRight = true, hair = null, longHair = false, skin = null }) {
-  const SKIN = skin || '#c98a5c';
+  const SKIN = skin || '#c98a5c'; let mouth = 'shut'; if (eye.includes('+')) [eye, mouth] = eye.split('+'); /* 'grief+open': eye shape + mouth shape, so a cut-out face can swap both */
   g.save(); if (!faceRight) { g.translate(w, 0); g.scale(-1, 1); }
   ell(g, SKIN, w * 0.45, h * 0.52, w * 0.33, h * 0.42); /* tall egg head */ if (skin) { /* custom skin tone */ }
   ell(g, SKIN, w * (0.8 + 0.04 * nose), h * 0.6, w * 0.17 * nose, h * 0.15 * nose); shade(g, 'rgba(255,220,180,0.35)', w * 0.8, h * 0.55, w * 0.08, h * 0.06); /* the bulb nose */
@@ -140,45 +140,69 @@ function profileHead(g, w, h, { beard, beardC = '#3a2416', cloth, clothC, eye = 
   if (cloth === 'veil') { fill(g, clothC, [[w * 0.62, h * 0.1], [w * 0.3, h * -0.02, w * 0.02, h * 0.25, w * 0.06, h * 0.7], [w * 0.02, h * 1.0, w * 0.2, h * 1.12, w * 0.36, h * 1.1], [w * 0.3, h * 0.8, w * 0.36, h * 0.4, w * 0.5, h * 0.24], [w * 0.58, h * 0.18, w * 0.64, h * 0.14, w * 0.62, h * 0.1]]); }
   if (cloth === 'helmet') { fill(g, '#9a7a3a', [[w * 0.12, h * 0.4], [w * 0.1, h * 0.02, w * 0.78, h * -0.02, w * 0.8, h * 0.36], [w * 0.12, h * 0.4]]); fill(g, '#b0303a', [[w * 0.3, h * 0.04], [w * 0.4, h * -0.2, w * 0.62, h * -0.16, w * 0.66, h * 0.06]]); fill(g, '#7a5a2a', [[w * 0.1, h * 0.36], [w * 0.82, h * 0.33], [w * 0.82, h * 0.4], [w * 0.1, h * 0.43]]); }
   if (cloth === 'wrap') { fill(g, clothC, [[w * 0.06, h * 0.75], [w * 0.02, h * 0.2, w * 0.5, h * -0.04, w * 0.74, h * 0.22], [w * 0.5, h * 0.24, w * 0.3, h * 0.4, w * 0.22, h * 0.75]]); }
+  if (mouth === 'open') { ell(g, '#3a1410', w * 0.71, h * 0.752, w * 0.05, h * 0.034); ell(g, '#8a3a2a', w * 0.71, h * 0.762, w * 0.03, h * 0.014); } /* a cut-out open mouth, over the mustache line */
+  if (mouth === 'smile') { g.strokeStyle = '#4a1e14'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * 0.62, h * 0.752); g.quadraticCurveTo(w * 0.72, h * 0.775, w * 0.8, h * 0.72); g.stroke(); }
   g.restore();
 }
+/* A paper puppet. The NECK is part of the BODY card: a skin-coloured cut-out column drawn into the body's own drawing, UNDER the collar, running from
+   below the neckline up INTO the head's footprint. The head hangs on the same joint anchor (def.neck, in body coordinates), so the head always overlaps
+   the neck and no pose, scale or head tilt can open a gap (G2 / LESSONS L5). It gets the body's cut-edge rim like any other cut-out. */
+const NECK_W = 0.05, NECK_BELOW = 0.075, NECK_ABOVE = 0.04; /* metres: width, how far it runs down under the collar, how far up into the head */
+function bodyWithNeck(def) { const [wM, hM, pivot, draw] = def.body, hd = def.heads[0], headW = hd[0], skin = def.skin || SKIN;
+  const cx = def.neck[0] + (def.dir < 0 ? 0.2 : -0.03) * headW, cy = def.neck[1]; /* under the back of the skull / jaw, not the nose */
+  return [wM, hM, pivot, (g, w, h) => { const x = w * pivot[0] + cx * PPM, yb = h * pivot[1] - (cy - NECK_BELOW) * PPM, yt = h * pivot[1] - (cy + NECK_ABOVE) * PPM, nw = NECK_W * PPM / 2;
+    fill(g, skin, [[x - nw, yb], [x - nw * 0.92, yt], [x + nw * 0.92, yt], [x + nw, yb]]); shade(g, 'rgba(120,60,30,0.28)', x, yb - 8, nw * 1.2, 26); /* the neck, with a soft shadow under the chin */
+    draw(g, w, h); }]; }
 function puppet(def, parent = stage) { const P = new THREE.Group(); parent.add(P); const parts = {}, z0 = def.z;
-  parts.armFar = piece(...def.armFar, { rim: 7, z: z0 - 0.006 }); parts.body = piece(...def.body, { rim: 8, z: z0 });
+  parts.armFar = piece(...def.armFar, { rim: 7, z: z0 - 0.006 }); parts.body = piece(...bodyWithNeck(def), { rim: 8, z: z0 });
   parts.armNear = piece(...def.armNear, { rim: 7, z: z0 + 0.012 });
   parts.heads = def.heads.map(hd => piece(...hd, { rim: 8, z: z0 + 0.003 })); parts.head = new THREE.Group(); parts.heads.forEach((hh, i) => { hh.visible = i === 0; parts.head.add(hh); });
   P.add(parts.body); parts.body.add(parts.armFar, parts.head, parts.armNear);
   parts.head.position.set(...def.neck); parts.armNear.position.set(...def.shoulder); parts.armFar.position.set(def.shoulder[0] - 0.02 * def.dir, def.shoulder[1], 0);
   P.userData = { parts, def }; return P; }
-const setHead = (P, i) => P.userData.parts.heads.forEach((h, k) => h.visible = k === i);
+/* face states by label (def.eyes): setHead(P, 'grief+open'). Blinks and tilts are layered on top by act(). */
+const setHead = (P, i) => { const u = P.userData; if (typeof i === 'string') i = Math.max(0, u.def.eyes.indexOf(i)); u.parts.heads.forEach((h, k) => h.visible = k === i); };
+/* paper-style acting (LESSONS L16, G12): the face is a stack of cut-out variants swapped on a beat, a blink variant every ~2.4 s (two ticks of the 12 fps puppet clock),
+   and a stepped head tilt (±1.3 degrees, four steps a cycle), never a smooth wobble. base = the pose's own head tilt. */
+const BOB = [0, 1, 0, -1];
+function act(P, t, label, base = 0, ph = 0) { const u = P.userData, blink = ((t + ph * 2.1) % 2.4) < 0.17 && !label.startsWith('closed');
+  setHead(P, blink && u.def.eyes.includes('closed') ? 'closed' : label); u.parts.head.rotation.z = base + 0.022 * BOB[Math.floor(t / 0.5 + ph) & 3]; }
+
 
 /* the poor man: thin, patched tunic, faces right; the lamb rests on his forearm against his chest */
+const LAMB_K = 2.1, LAMB_KM = 2.5; /* LESSONS L6 / G4: a lamb is 0.30-0.45 of an adult's height, so the lamb cards are 2.1x their first size; LAMB_KM: in the memory the poor man's head is drawn 1.75x larger (close-up scale), so the lamb is too */
 const poor = puppet({ z: 0.0, dir: 1, neck: [0.02, 0.43, 0], shoulder: [0.03, 0.41, 0],
   body: [0.22, 0.62, [0.5, 1], (g, w, h) => { fill(g, '#8a6240', [[w * 0.22, h], [w * 0.2, h * 0.5, w * 0.24, h * 0.32, w * 0.36, h * 0.3], [w * 0.72, h * 0.3, w * 0.8, h * 0.45, w * 0.82, h]]);
     fill(g, '#a07a52', [[w * 0.3, h * 0.66], [w * 0.52, h * 0.64], [w * 0.54, h * 0.8], [w * 0.32, h * 0.82]]); for (const x of [0.33, 0.4, 0.47]) fill(g, '#6a4a2c', [[w * x, h * 0.65], [w * (x + 0.012), h * 0.65], [w * (x + 0.012), h * 0.81], [w * x, h * 0.81]]);
     fill(g, '#c9a45a', [[w * 0.2, h * 0.56], [w * 0.82, h * 0.54], [w * 0.82, h * 0.58], [w * 0.2, h * 0.6]]); ell(g, SKIN_D, w * 0.52, h * 0.31, w * 0.1, h * 0.03); }],
-  heads: ['calm', 'shock', 'grief'].map(e => [0.2, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#7a5a42', cloth: 'wrap', clothC: '#d8c39a', eye: e, nose: 1 })]),
+  eyes: ['calm', 'shock', 'grief', 'grief+open', 'closed'], heads: ['calm', 'shock', 'grief', 'grief+open', 'closed'].map(e => [0.2, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#7a5a42', cloth: 'wrap', clothC: '#d8c39a', eye: e, nose: 1 })]),
   /* near arm: sleeve down from the shoulder, forearm forward under the lamb, hand cupped at the front */
   armNear: [0.17, 0.2, [0.22, 0.06], (g, w, h) => { fill(g, '#7e5838', [[w * 0.1, h * 0.02], [w * 0.36, h * 0.0], [w * 0.4, h * 0.3, w * 0.4, h * 0.5], [w * 0.46, h * 0.56], [w * 0.8, h * 0.54], [w * 0.82, h * 0.7], [w * 0.4, h * 0.74], [w * 0.16, h * 0.72, w * 0.1, h * 0.5, w * 0.1, h * 0.02]]);
     ell(g, SKIN, w * 0.88, h * 0.6, w * 0.1, h * 0.085); ell(g, SKIN, w * 0.92, h * 0.5, w * 0.045, h * 0.06); }],
   armFar: [0.17, 0.2, [0.22, 0.06], (g, w, h) => { fill(g, '#6a4a2e', [[w * 0.1, h * 0.02], [w * 0.36, h * 0.0], [w * 0.42, h * 0.35, w * 0.46, h * 0.45], [w * 0.78, h * 0.4], [w * 0.8, h * 0.55], [w * 0.36, h * 0.6], [w * 0.14, h * 0.55, w * 0.1, h * 0.4, w * 0.1, h * 0.02]]); ell(g, SKIN_D, w * 0.86, h * 0.47, w * 0.09, h * 0.08); }] });
 poor.position.set(-0.27, 0.3, 0);
-const LAMB_SEAT = new THREE.Vector3((0.56 - 0.22) * 0.17, -(0.54 - 0.06) * 0.2, 0); /* top of his forearm, in arm coordinates */
+/* the lamb STANDS beside him (a lamb is knee-to-hip height of an adult, so a real-sized one cannot sit on a forearm without hiding his face): feet on the ground line,
+   his near hand resting on its back, head turned to him. The rich man takes it by the scruff and lifts it clear. */
+const HAND_ANGLE_P = Math.atan2(-(0.6 - 0.06) * 0.2, (0.88 - 0.22) * 0.17); /* his hand, in arm coordinates */
+const LAMB_X = 0.01, LAMB_Y = 0.455, LAMB_H = 0.14 * LAMB_K;
 /* the lamb: pivot at its feet; held by the scruff it hangs 0.1 m below the fist */
-const lamb = new THREE.Group(); stage.add(lamb);
-const lambPieces = ['calm', 'shock'].map(e => piece(0.17, 0.14, [0.5, 0.95], (g, w, h) => { sheep(g, w, h); if (e === 'shock') { ell(g, '#fbf7ee', w * 0.15, h * 0.38, w * 0.042, h * 0.048); ell(g, '#111', w * 0.15, h * 0.38, w * 0.017, h * 0.02); } }, { rim: 6 }));
+/* LAMB_K: one scale for every lamb card (LESSONS L6): a lamb is 0.30-0.45 of an adult's height (G4), so the card is 2.2x what it was. */
+const HANG = 0.1 * LAMB_K, lamb = new THREE.Group(); stage.add(lamb);
+const lambPieces = ['calm', 'shock'].map(e => piece(0.17 * LAMB_K, 0.14 * LAMB_K, [0.5, 0.95], (g, w, h) => { sheep(g, w, h); if (e === 'shock') { ell(g, '#fbf7ee', w * 0.15, h * 0.38, w * 0.042, h * 0.048); ell(g, '#111', w * 0.15, h * 0.38, w * 0.017, h * 0.02); } }, { rim: 6 }));
 lambPieces.forEach((pp, i) => { pp.visible = i === 0; lamb.add(pp); });
 /* the rich man: wide, red robe with a gold sash, collar and hem, rings, turban, pointed beard; faces left */
+const RICH_X = 0.3; /* G5: at 0.36 his robe and arm touched the 9:16 frame edge in the wide */
 const rich = puppet({ z: 0.025, dir: -1, neck: [-0.02, 0.52, 0], shoulder: [-0.06, 0.47, 0],
   body: [0.34, 0.74, [0.5, 1], (g, w, h) => { fill(g, '#8e2a32', [[w * 0.12, h], [w * 0.02, h * 0.62, w * 0.1, h * 0.36, w * 0.36, h * 0.3], [w * 0.7, h * 0.27, w * 0.96, h * 0.4, w * 0.92, h]]);
     shade(g, 'rgba(255,170,150,0.18)', w * 0.35, h * 0.5, w * 0.2, h * 0.15);
     fill(g, '#d6a640', [[w * 0.03, h * 0.6], [w * 0.95, h * 0.59], [w * 0.95, h * 0.63], [w * 0.03, h * 0.64]]); ell(g, '#d6a640', w * 0.2, h * 0.62, w * 0.035, h * 0.03);
     fill(g, '#d6a640', [[w * 0.1, h * 0.94], [w * 0.92, h * 0.93], [w * 0.92, h * 0.97], [w * 0.1, h * 0.98]]); fill(g, '#d6a640', [[w * 0.3, h * 0.31], [w * 0.5, h * 0.36, w * 0.66, h * 0.3], [w * 0.64, h * 0.35], [w * 0.5, h * 0.4, w * 0.32, h * 0.35]]); }],
-  heads: ['back', 'sly'].map(e => [0.24, 0.27, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'point', beardC: '#6e4c32', cloth: 'turban', clothC: '#efe3c9', eye: e, nose: 1.15, faceRight: false })]),
+  eyes: ['back', 'sly', 'sly+smile', 'sly+open', 'closed'], heads: ['back', 'sly', 'sly+smile', 'sly+open', 'closed'].map(e => [0.24, 0.27, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'point', beardC: '#6e4c32', cloth: 'turban', clothC: '#efe3c9', eye: e, nose: 1.15, faceRight: false })]),
   /* near arm: a long sleeve to a ringed fist; pivot at the shoulder, pointing left */
   armNear: [0.29, 0.12, [0.9, 0.25], (g, w, h) => { fill(g, '#7a222a', [[w * 0.98, h * 0.05], [w * 0.7, 0, w * 0.4, h * 0.12, w * 0.16, h * 0.3], [w * 0.1, h * 0.66], [w * 0.4, h * 0.62, w * 0.7, h * 0.52, w * 0.98, h * 0.62]]);
     fill(g, '#d6a640', [[w * 0.12, h * 0.28], [w * 0.19, h * 0.26], [w * 0.21, h * 0.66], [w * 0.13, h * 0.7]]); ell(g, SKIN, w * 0.07, h * 0.48, w * 0.07, h * 0.24); ell(g, '#d6a640', w * 0.08, h * 0.62, w * 0.022, h * 0.06); }],
   armFar: [0.2, 0.2, [0.85, 0.1], (g, w, h) => { fill(g, '#6e1e26', [[w * 0.95, h * 0.05], [w * 0.7, 0, w * 0.6, h * 0.35, w * 0.55, h * 0.5], [w * 0.4, h * 0.6, w * 0.25, h * 0.62, w * 0.15, h * 0.6], [w * 0.15, h * 0.75], [w * 0.4, h * 0.8, w * 0.75, h * 0.72, w * 0.95, h * 0.4]]); ell(g, SKIN_D, w * 0.12, h * 0.67, w * 0.08, h * 0.08); }] });
-rich.position.set(0.36, 0.3, 0);
+rich.position.set(RICH_X, 0.3, 0);
 const FIST = new THREE.Vector3((0.07 - 0.9) * 0.29, -(0.48 - 0.25) * 0.12, 0), FIST_ANGLE = Math.atan2(FIST.y, FIST.x); /* fist in arm coordinates */
 sky.userData.mesh.receiveShadow = false; /* painted backdrop: shadows of near pieces would read as smudges in the sky */
 
@@ -214,7 +238,7 @@ lay(J, 1.0, 0.75, 0.52, 0.2, 0.02, (g, w, h) => { fill(g, '#e2c79a', [[0, h], [0
 const jParapet = lay(J, 1.0, 0.09, 0.52, 0.94, 0.03, (g, w, h) => { fill(g, '#d8bc8a', [[0, h], [0, h * 0.2], [w, h * 0.2], [w, h]]); for (let x = 0; x < w; x += 70) fill(g, '#d8bc8a', [[x, h * 0.2], [x, 0], [x + 40, 0], [x + 40, h * 0.2]]); }, 7);
 const davidP = puppet({ z: 0.0, dir: -1, neck: [-0.01, 0.44, 0], shoulder: [-0.04, 0.4, 0],
   body: [0.24, 0.6, [0.5, 1], robe('#5b3591', '#d6a640')],
-  heads: ['calm', 'sly'].map(e => [0.21, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#3a2416', hair: '#3a2416', cloth: 'crown', eye: e, nose: 1.05, faceRight: false })]),
+  eyes: ['calm', 'sly', 'grief', 'grief+open', 'closed'], heads: ['calm', 'sly', 'grief', 'grief+open', 'closed'].map(e => [0.21, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#3a2416', hair: '#3a2416', cloth: 'crown', eye: e, nose: 1.05, faceRight: false })]),
   armNear: [0.08, 0.26, [0.5, 0.04], sleeve('#4c2b7a')], armFar: [0.08, 0.26, [0.5, 0.04], sleeve('#3f2366')] }, J);
 davidP.position.set(0.2, 0.86, 0); /* stands on the roof behind the facade: only his head and shoulders rise above the parapet */ davidP.scale.set(0.6, 0.6, 1); /* smaller on the far roof, but the layer spacing stays (no z-fighting) */
 const bird = piece(0.05, 0.02, [0.5, 0.5], (g, w, h) => { g.strokeStyle = '#3a2a3a'; g.lineWidth = 8; g.beginPath(); g.moveTo(0, h); g.quadraticCurveTo(w * 0.25, 0, w * 0.5, h * 0.6); g.quadraticCurveTo(w * 0.75, 0, w, h); g.stroke(); }, { rim: 0 }); bird.position.set(-0.6, 1.75, -0.2); J.add(bird);
@@ -250,11 +274,11 @@ lay(Wd, 1.9, 2.7, 0, -0.2, -0.22, (g, w, h) => { const gr = g.createLinearGradie
 lay(Wd, 1.0, 0.95, 0.0, 0.45, -0.08, (g, w, h) => { fill(g, '#5a3020', [[w * 0.05, h], [w * 0.05, h * 0.05], [w * 0.09, h * 0.05], [w * 0.09, h]]); fill(g, '#5a3020', [[w * 0.91, h], [w * 0.91, h * 0.05], [w * 0.95, h * 0.05], [w * 0.95, h]]);
   fill(g, '#e9d2a2', [[0, h * 0.02], [w, h * 0.02], [w * 0.95, h * 0.2], [w * 0.75, h * 0.14, w * 0.5, h * 0.22, w * 0.25, h * 0.14], [w * 0.05, h * 0.2]]); for (let x = 20; x < w; x += 40) ell(g, '#b0303a', x, h * 0.2 + Math.sin(x * 0.03) * 8, 9, 14); }, 8);
 const bathsheba = puppet({ z: 0.0, dir: -1, neck: [-0.01, 0.42, 0], shoulder: [-0.03, 0.38, 0], body: [0.22, 0.58, [0.5, 1], robe('#b0436a', '#e9c27a')],
-  heads: ['calm'].map(e => [0.2, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { hair: '#2a1a14', longHair: true, cloth: 'veil', clothC: '#f0e2c8', eye: e, nose: 0.78, faceRight: false })]),
+  eyes: ['calm', 'grief', 'closed'], heads: ['calm', 'grief', 'closed'].map(e => [0.2, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { hair: '#2a1a14', longHair: true, cloth: 'veil', clothC: '#f0e2c8', eye: e, nose: 0.78, faceRight: false })]),
   armNear: [0.075, 0.24, [0.5, 0.04], sleeve('#9a3a5c')], armFar: [0.075, 0.24, [0.5, 0.04], sleeve('#862f50')] }, Wd);
 bathsheba.position.set(0.14, 0.3, 0);
 const davidW = puppet({ z: 0.0, dir: 1, neck: [0.01, 0.44, 0], shoulder: [0.04, 0.4, 0], body: [0.24, 0.62, [0.5, 1], robe('#5b3591', '#d6a640')],
-  heads: ['calm'].map(e => [0.21, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#3a2416', hair: '#3a2416', cloth: 'crown', eye: e, nose: 1.05, faceRight: true })]),
+  eyes: ['calm', 'sly', 'closed'], heads: ['calm', 'sly', 'closed'].map(e => [0.21, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#3a2416', hair: '#3a2416', cloth: 'crown', eye: e, nose: 1.05, faceRight: true })]),
   armNear: [0.08, 0.26, [0.5, 0.04], sleeve('#4c2b7a')], armFar: [0.08, 0.26, [0.5, 0.04], sleeve('#3f2366')] }, Wd);
 davidW.position.set(-0.14, 0.3, 0.012);
 const petals = []; for (let k = 0; k < 10; k++) { const p = piece(0.018, 0.014, [0.5, 0.5], (g, w, h) => ell(g, k % 2 ? '#e05a6a' : '#f0d27a', w / 2, h / 2, w * 0.48, h * 0.4), { rim: 0 }); p.userData.x0 = -0.35 + rand() * 0.7; p.userData.ph = rand() * 6; Wd.add(p); petals.push(p); }
@@ -264,27 +288,30 @@ front(Wd, 0.45, '#8a5a3a');
 const Mm = mkStage('memory', 50);
 lay(Mm, 1.9, 2.7, 0, -0.2, -0.22, (g, w, h) => { const gr = g.createRadialGradient(w * 0.5, h * 0.5, 50, w * 0.5, h * 0.5, w); gr.addColorStop(0, '#d9a868'); gr.addColorStop(1, '#5a3a22'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) ell(g, 'rgba(60,35,15,0.08)', rand() * w, rand() * h, 6 + rand() * 20, 4 + rand() * 10); }, 0, 3);
 const mTorso = lay(Mm, 0.8, 1.2, 0.1, 0.3, -0.08, (g, w, h) => { fill(g, '#8a6240', [[w * 0.1, h], [w * 0.05, h * 0.4, w * 0.2, h * 0.05, w * 0.5, h * 0.02], [w * 0.85, h * 0.05, w * 0.95, h * 0.4, w * 0.92, h]]); fill(g, '#a07a52', [[w * 0.3, h * 0.6], [w * 0.55, h * 0.58], [w * 0.57, h * 0.78], [w * 0.32, h * 0.8]]); }, 9); /* his chest, filling the frame behind */
-const mPlate = piece(0.22, 0.08, [0.5, 0.5], (g, w, h) => { ell(g, '#a0603a', w * 0.5, h * 0.55, w * 0.48, h * 0.4); ell(g, '#c07a4a', w * 0.5, h * 0.45, w * 0.4, h * 0.28); ell(g, '#d8a860', w * 0.4, h * 0.38, w * 0.12, h * 0.12); ell(g, '#c89048', w * 0.58, h * 0.4, w * 0.1, h * 0.1); }, { rim: 6 }); Mm.add(mPlate);
+const mPlate = piece(0.22 * 1.4, 0.08 * 1.4, [0.5, 0.5], (g, w, h) => { ell(g, '#a0603a', w * 0.5, h * 0.55, w * 0.48, h * 0.4); ell(g, '#c07a4a', w * 0.5, h * 0.45, w * 0.4, h * 0.28); ell(g, '#d8a860', w * 0.4, h * 0.38, w * 0.12, h * 0.12); ell(g, '#c89048', w * 0.58, h * 0.4, w * 0.1, h * 0.1); }, { rim: 6 }); Mm.add(mPlate);
 const mHand = piece(0.4, 0.14, [0.0, 0.52], handArm('#7e5838', SKIN, true, false), { rim: 7 }); Mm.add(mHand); mHand.scale.x = -1;
-const lambEat = piece(0.2, 0.16, [0.5, 0.95], (g, w, h) => { sheep(g, w, h); }, { rim: 6 }); Mm.add(lambEat);
-const lambSleep = piece(0.2, 0.14, [0.5, 0.9], (g, w, h) => { for (const [x, y, r] of [[0.35, 0.55, 0.22], [0.55, 0.5, 0.24], [0.72, 0.58, 0.2], [0.5, 0.68, 0.22]]) ell(g, '#f4efe6', w * x, h * y, w * r, h * r * 1.1); ell(g, '#3a2d26', w * 0.2, h * 0.6, w * 0.13, h * 0.16, 0.3); g.strokeStyle = '#f4efe6'; g.lineWidth = 6; g.beginPath(); g.moveTo(w * 0.15, h * 0.6); g.lineTo(w * 0.24, h * 0.58); g.stroke(); }, { rim: 6 }); Mm.add(lambSleep);
+const lambEat = piece(0.2 * LAMB_KM, 0.16 * LAMB_KM, [0.5, 0.95], (g, w, h) => { sheep(g, w, h); }, { rim: 6 }); Mm.add(lambEat);
+const lambSleep = piece(0.2 * LAMB_KM, 0.14 * LAMB_KM, [0.5, 0.9], (g, w, h) => { for (const [x, y, r] of [[0.35, 0.55, 0.22], [0.55, 0.5, 0.24], [0.72, 0.58, 0.2], [0.5, 0.68, 0.22]]) ell(g, '#f4efe6', w * x, h * y, w * r, h * r * 1.1); ell(g, '#3a2d26', w * 0.2, h * 0.6, w * 0.13, h * 0.16, 0.3); g.strokeStyle = '#f4efe6'; g.lineWidth = 6; g.beginPath(); g.moveTo(w * 0.15, h * 0.6); g.lineTo(w * 0.24, h * 0.58); g.stroke(); }, { rim: 6 }); Mm.add(lambSleep);
 const mArmA = piece(0.42, 0.12, [0.0, 0.5], handArm('#7e5838', SKIN, true, false), { rim: 7 }); Mm.add(mArmA);
 const mArmB = piece(0.42, 0.12, [0.0, 0.5], handArm('#6a4a2e', SKIN_D, true, false), { rim: 7 }); Mm.add(mArmB); mArmB.scale.x = -1;
-const mHead = piece(0.36, 0.42, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#7a5a42', cloth: 'wrap', clothC: '#d8c39a', eye: 'tender', nose: 1 }), { rim: 9 }); Mm.add(mHead);
-const lambNuzzle = piece(0.2, 0.16, [0.5, 0.5], (g, w, h) => { sheep(g, w, h); g.fillStyle = '#3a2d26'; }, { rim: 6 }); Mm.add(lambNuzzle); lambNuzzle.scale.x = -1;
+/* his face in the memory: cut-out variants swapped on the beat (content eyes shut, eyes open with a smile, a blink) */
+const MH_EYES = ['tender', 'calm+smile', 'closed'], mHeadV = MH_EYES.map(e => piece(0.36, 0.42, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#7a5a42', cloth: 'wrap', clothC: '#d8c39a', eye: e, nose: 1 }), { rim: 9 }));
+const mHead = new THREE.Group(); mHeadV.forEach((v, i) => { v.visible = i === 0; mHead.add(v); }); Mm.add(mHead);
+const mhShow = (e) => mHeadV.forEach((v, i) => v.visible = MH_EYES[i] === e), mhPiece = () => mHeadV.find(v => GH.shown(v));
+const lambNuzzle = piece(0.2 * LAMB_KM, 0.16 * LAMB_KM, [0.5, 0.5], (g, w, h) => { sheep(g, w, h); g.fillStyle = '#3a2d26'; }, { rim: 6 }); Mm.add(lambNuzzle);
 
 /* ---------- the lamb alone (teaser and callback insert) ---------- */
 const Ls = mkStage('lambsolo', 60);
 lay(Ls, 1.9, 2.7, 0, -0.2, -0.22, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f2c58a'); gr.addColorStop(1, '#f7e2b8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 0);
 lay(Ls, 1.9, 0.9, 0, 0.6, -0.04, (g, w, h) => { fill(g, '#a9b26a', [[0, h], [0, h * 0.4], [w * 0.3, h * 0.25, w * 0.6, h * 0.35], [w * 0.8, h * 0.3, w, h * 0.38], [w, h]]); }, 8, 6);
-const lambS = piece(0.3, 0.24, [0.5, 0.95], (g, w, h) => sheep(g, w, h), { rim: 8 }); lambS.position.set(0.0, 0.93, 0.0); Ls.add(lambS);
+const lambS = piece(0.17 * LAMB_K, 0.14 * LAMB_K, [0.5, 0.95], (g, w, h) => sheep(g, w, h), { rim: 8 }); lambS.position.set(0.0, 0.93, 0.0); Ls.add(lambS);
 const lsFront = front(Ls, 0.98, '#6f7a34', 0.03); /* the ground he stands in: darker than the hill, so the feet read as planted */
 
 /* the guest at the rich man's door (12:4), in the village */
-const guest = puppet({ z: 0.035, dir: -1, neck: [-0.01, 0.42, 0], shoulder: [-0.03, 0.38, 0], body: [0.22, 0.6, [0.5, 1], robe('#7a8a8a', '#5a6a6a')],
-  heads: ['calm'].map(e => [0.2, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#5a4a3a', cloth: 'wrap', clothC: '#c9b48a', eye: e, nose: 0.95, faceRight: false })]),
+const guest = puppet({ z: 0.05, dir: -1, neck: [-0.01, 0.42, 0], shoulder: [-0.03, 0.38, 0], body: [0.22, 0.6, [0.5, 1], robe('#7a8a8a', '#5a6a6a')],
+  eyes: ['calm', 'closed'], heads: ['calm', 'closed'].map(e => [0.2, 0.24, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#5a4a3a', cloth: 'wrap', clothC: '#c9b48a', eye: e, nose: 0.95, faceRight: false })]),
   armNear: [0.075, 0.26, [0.5, 0.04], sleeve('#6a7a7a')], armFar: [0.075, 0.26, [0.5, 0.04], sleeve('#5a6a6a')] }, stage);
-const staffG = piece(0.02, 0.62, [0.5, 1], (g, w, h) => fill(g, '#6a4a2a', [[w * 0.2, 0], [w * 0.8, 0], [w * 0.8, h], [w * 0.2, h]]), { rim: 0 }); guest.add(staffG); staffG.position.set(-0.08, 0.02, 0.02);
+const staffG = piece(0.02, 0.62, [0.5, 1], (g, w, h) => fill(g, '#6a4a2a', [[w * 0.2, 0], [w * 0.8, 0], [w * 0.8, h], [w * 0.2, h]]), { rim: 0 }); guest.add(staffG); staffG.position.set(-0.08, 0.02, 0.0415);
 guest.position.set(0.9, 0.3, 0); guest.visible = false;
 
 // ---------- light rig: follows the active stage ----------
@@ -306,54 +333,61 @@ const out = document.getElementById('out'); out.width = RW; out.height = RH; con
 const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) => sm((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
 /* [t0, t1, stage, camera centre x, centre y, distance, push (+ in, - out), mood] */
 window.SHOTS = [
-  [5.32, 7.06, 'lambsolo', 0.0, 1.02, 1.25, 0, 'day'], [9.48, 10.60, 'jerusalem', 0.0, 1.16, 3.35, 0, 'eve'], [10.60, 12.54, 'jerusalem', 0.08, 1.02, 1.35, 0, 'eve'],
+  [5.32, 7.06, 'lambsolo', 0.0, 1.02, 1.55, 0, 'day'], [9.48, 10.60, 'jerusalem', 0.0, 1.16, 3.35, 0, 'eve'], [10.60, 12.54, 'jerusalem', 0.08, 1.02, 1.35, 0, 'eve'],
   [12.54, 13.84, 'table', 0.0, 1.0, 0.72, 0, 'lamp'], [13.84, 15.32, 'table', 0.0, 1.0, 0.72, 0, 'lamp'], [15.32, 17.22, 'battle', 0.0, 0.72, 1.6, 0, 'day'],
   [17.22, 18.56, 'wedding', 0.0, 0.82, 1.9, 0, 'warm'], [18.56, 19.98, 'jerusalem', 0.0, 1.16, 3.35, 0, 'day'],
   [24.46, 25.74, 'village', 0.32, 0.98, 2.2, -0.18, 'day'], [25.74, 27.44, 'village', 0.42, 0.9, 1.9, 0, 'day'],
-  [27.44, 29.96, 'village', 0.02, 1.16, 3.35, 0, 'day'], [29.96, 31.72, 'village', 0.02, 0.98, 2.7, 0, 'day'],
-  [31.72, 33.10, 'village', -0.24, 0.84, 0.95, 0, 'day'], [33.10, 34.58, 'memory', 0.0, 1.0, 1.0, 0, 'warm'], [34.58, 35.90, 'memory', 0.0, 1.0, 1.0, 0, 'warm'],
-  [35.90, 37.48, 'memory', 0.0, 1.05, 1.05, 0.02, 'warm'], [79.58, 80.48, 'lambsolo', 0.0, 1.02, 1.25, 0, 'day']];
+  [27.44, 29.96, 'village', 0.06, 1.16, 3.35, 0, 'day'], [29.96, 31.72, 'village', 0.06, 0.98, 2.95, 0, 'day'],
+  [31.72, 33.10, 'village', -0.22, 0.84, 0.95, 0, 'day'], [33.10, 34.58, 'memory', -0.04, 1.0, 2.1, 0, 'warm'], [34.58, 35.90, 'memory', -0.04, 1.0, 2.1, 0, 'warm'],
+  [35.90, 37.48, 'memory', 0.03, 0.95, 1.9, 0.02, 'warm'], [79.58, 80.48, 'lambsolo', 0.0, 1.02, 1.55, 0, 'day']];
 window.RANGES = window.SHOTS.map(s => [s[0], s[1]]); window.DURATION = 102.2; window.AUDIO = [0, 102.2];
 const MOODS = { day: ['#ffe7c8', 0.8, '#fff0d8', 30], eve: ['#e8b0a0', 0.55, '#ffb070', 34], lamp: ['#ffd8a8', 0.5, '#ffd090', 34], warm: ['#ffe0b8', 0.7, '#ffe0b0', 30] };
 const HOLD_POOR = new THREE.Vector3(), HAND_RICH = new THREE.Vector3();
 let cur = null;
-function lambAnim(t) { const P = poor.userData.parts, R = rich.userData.parts; /* the tested grab, t relative to 27.4 s */
-  const goL = seg(t, 1.84, 2.5), back = seg(t, 3.0, 3.8), x = 0.36 - 0.24 * goL + 0.2 * back;
+function lambAnim(t, te = t) { const P = poor.userData.parts, R = rich.userData.parts; /* the tested grab, t relative to 27.4 s */
+  const goL = seg(t, 1.84, 2.5), back = seg(t, 3.0, 3.8), x = RICH_X - 0.24 * goL + 0.2 * back;
   const hop = (goL > 0 && goL < 1) || (back > 0 && back < 1) ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.012 : 0;
-  rich.position.set(x, 0.3 + hop, 0); rich.rotation.y = 0; setHead(rich, t < 1.6 ? 0 : 1); R.head.rotation.z = t < 1.6 ? -0.12 : 0; R.armFar.rotation.z = 0.35;
-  const taken = t >= 2.95; setHead(poor, t < 2.95 ? 0 : t < 3.9 ? 1 : 2);
+  rich.position.set(x, 0.3 + hop, 0); rich.scale.x = 1; R.armFar.rotation.z = 0.35;
+  const taken = t >= 2.95;
   const after = seg(t, 3.05, 3.45) * (1 - 0.35 * seg(t, 4.2, 4.7));
-  P.armNear.rotation.z = 0.9 * after; P.armFar.rotation.z = 0.75 * after; P.head.rotation.z = -0.05 * after + 0.12 * seg(t, 4.2, 4.7); poor.position.set(-0.27 + 0.025 * after, 0.3, 0);
-  stage.updateMatrixWorld(true);
-  const seat = P.armNear.localToWorld(LAMB_SEAT.clone()), scruff = seat.clone().add(new THREE.Vector3(0.0, 0.1, 0));
+  P.armFar.rotation.z = 0.75 * after; poor.position.set(-0.27 + 0.025 * after, 0.3, 0); stage.updateMatrixWorld(true);
+  const backPt = new THREE.Vector3(LAMB_X + 0.01, LAMB_Y + 0.72 * LAMB_H, 0), shP = P.armNear.getWorldPosition(new THREE.Vector3()), aimP = Math.atan2(backPt.y - shP.y, backPt.x - shP.x) - HAND_ANGLE_P;
+  P.armNear.rotation.z = aimP + (0.9 - aimP) * after; /* resting on the lamb's back, then up in a plea once it is taken */
+  const scruff = new THREE.Vector3(LAMB_X + (0.27 - 0.5) * 0.17 * LAMB_K, LAMB_Y + 0.68 * LAMB_H, 0);
   const sh = R.armNear.getWorldPosition(new THREE.Vector3()), aim = Math.atan2(scruff.y - sh.y, scruff.x - sh.x) - FIST_ANGLE;
   const reach = seg(t, 2.56, 2.92); let ang = 0.95 + (aim - 0.95) * reach; if (taken) ang = aim + (aim - 0.35 - aim) * seg(t, 3.0, 3.5);
   R.armNear.rotation.z = ang; stage.updateMatrixWorld(true);
   const fist = R.armNear.localToWorld(FIST.clone());
-  if (!taken) { lamb.position.set(seat.x, seat.y, 0.007); lamb.rotation.z = 0; }
-  else { const sw = back > 0 && back < 1 ? 0.18 * Math.sin(t * 9) : 0.06; lamb.rotation.z = sw; lamb.position.set(fist.x + Math.sin(sw) * 0.1, fist.y - 0.1 * Math.cos(sw), 0.032); }
-  lambPieces[0].visible = !taken; lambPieces[1].visible = taken; }
+  if (!taken) { lamb.position.set(LAMB_X, LAMB_Y, 0.007); lamb.rotation.z = 0; }
+  else { const sw = back > 0 && back < 1 ? 0.1 * Math.sin(t * 9) : 0.05; lamb.rotation.z = sw; lamb.position.set(fist.x + 0.07 * LAMB_K * 0.5 + Math.sin(sw) * HANG, fist.y - HANG * Math.cos(sw), 0.032); }
+  lambPieces[0].visible = !taken; lambPieces[1].visible = taken;
+  /* acting (te = the voiceover clock of this beat, tq its 12 fps tick): the rich man's greed, the poor man's dread and grief */
+  const tq = Math.floor(te * 12) / 12;
+  act(rich, tq, te < 1.6 ? 'back' : te < 3.0 ? 'sly' : te < 4.4 ? 'sly+smile' : 'sly+open', te < 1.6 ? -0.12 : 0, 0.3);
+  act(poor, tq, te < 1.9 ? 'calm' : te < 3.9 ? 'shock' : te < 4.7 ? 'grief' : te < 5.3 ? 'grief+open' : 'grief', -0.05 * after + 0.12 * seg(t, 4.2, 4.7), 0.6); }
 window.POSE = (t0) => { const t = Math.floor(t0 * 12) / 12, S = window.SHOTS.find(s => t0 >= s[0] && t0 < s[1]) || window.SHOTS[0], [s0, s1, st, cx, cy, dist, push, mood] = S;
   for (const [k, g] of Object.entries(STAGES)) g.visible = k === st; const X = STAGES[st].position.x;
   rig.position.x = X; const m = MOODS[mood]; hemi.color.set(m[0]); hemi.intensity = m[1]; key.color.set(m[2]); key.intensity = m[3];
   const u = Math.min(1, (t0 - s0) / ((s1 - s0) * 0.65)), k = push * (1 - (1 - u) * (1 - u)); const d = dist * (1 - k);
   camera.position.set(X + cx, cy, d); camera.lookAt(X + cx, cy, 0); camera.updateMatrixWorld();
   /* defaults for the village */
-  guest.visible = false; rich.rotation.y = 0;
-  if (st === 'village') { if (t0 < 27.44) { lambAnim(0); rich.position.set(0.36, 0.3, 0); if (t0 >= 25.74) { rich.rotation.y = Math.PI; rich.position.x = 0.3; guest.visible = true; const arr = seg(t, 25.8, 26.6); guest.position.set(lerp(0.9, 0.56, arr), 0.3 + (arr > 0 && arr < 1 ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.012 : 0), 0); } }
-    else if (t0 < 31.72) lambAnim(t0 - 27.4); else { lambAnim(4.4); setHead(poor, 2); } }
+  guest.visible = false; rich.scale.x = 1; lamb.visible = true;
+  if (st === 'village') { if (t0 < 27.44) { lambAnim(0, 0); act(rich, t, t0 < 25.1 ? 'back' : t0 < 25.74 ? 'sly+smile' : t0 < 26.6 ? 'sly' : 'back', 0, 0.3); act(poor, t, 'calm', 0, 0.6); rich.position.set(RICH_X, 0.3, 0); if (t0 >= 25.74) { rich.scale.x = -1; /* mirrored, not rotated: a y-rotation would flip the layer order and put the neck over the head */ rich.position.x = 0.3; guest.visible = true; act(guest, t, 'calm', 0, 0.9); const arr = seg(t, 25.8, 26.6); guest.position.set(lerp(0.9, 0.56, arr), 0.3 + (arr > 0 && arr < 1 ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.012 : 0), 0); } }
+    else if (t0 < 31.72) lambAnim(t0 - 27.4); else { lambAnim(4.4, t0 - 27.4); lamb.visible = false; /* the close-up is his face alone: the lamb is already gone, carried off right */ } }
   if (st === 'jerusalem') { const day = mood === 'day'; jDay.visible = day; jSun.visible = day; if (day) { const a = seg(t, 18.56, 19.98); jSun.position.set(lerp(-0.7, 0.7, a), 1.3 + Math.sin(a * Math.PI) * 0.45, -0.205); }
-    bird.position.set(-0.6 + ((t * 0.12) % 1.3), 1.75 + Math.sin(t * 4) * 0.01, -0.2); setHead(davidP, t0 > 11.6 ? 1 : 0); davidP.userData.parts.head.rotation.z = t0 > 11.6 ? 0.06 : 0; }
+    bird.position.set(-0.6 + ((t * 0.12) % 1.3), 1.75 + Math.sin(t * 4) * 0.01, -0.2); act(davidP, t, t0 < 10.1 ? 'calm' : t0 < 10.6 ? 'grief' : t0 < 11.4 ? 'sly' : t0 < 18.56 ? 'grief' : t0 < 19.2 ? 'calm' : 'grief+open', t0 > 11.6 && t0 < 18.56 ? 0.06 : 0, 0.2); }
   if (st === 'table') { const msg = t0 < 13.84; tMsgArm.visible = msg; tUriahArm.visible = !msg && t < 14.5; tUriahFist.visible = !msg && t >= 14.5;
-    if (msg) { const inn = seg(t, 12.54, 12.95), take = seg(t, 13.05, 13.35); tMsgArm.position.set(lerp(-0.9, -0.5, inn) - 0.06 * take, 0.98, 0.02); tDavidArm.position.set(lerp(0.9, 0.42, seg(t, 12.85, 13.15)) + 0.1 * seg(t, 13.4, 13.8), 1.0, 0.03); tScroll.position.set(t < 13.3 ? tMsgArm.position.x + 0.47 : tDavidArm.position.x - 0.47, 1.0, 0.04); }
-    else { const go = seg(t, 13.9, 14.4), pull = seg(t, 14.6, 15.2); tDavidArm.position.set(lerp(0.75, 0.42, go) + 0.3 * seg(t, 14.55, 14.9), 1.0, 0.03); for (const a of [tUriahArm, tUriahFist]) a.position.set(lerp(-0.5, -0.9, pull), 0.99, 0.02); tScroll.position.set(t < 14.5 ? tDavidArm.position.x - 0.47 : tUriahFist.position.x + 0.47, 1.0, 0.04); } }
+    if (msg) { const inn = seg(t, 12.54, 12.95), take = seg(t, 13.05, 13.35); tMsgArm.position.set(lerp(-0.62, -0.5, inn) - 0.06 * take, 0.98, 0.02); /* already in frame on the cut (G7): the fingertips and the letter's edge are visible on frame one */ tDavidArm.position.set(lerp(0.9, 0.42, seg(t, 12.85, 13.15)) + 0.1 * seg(t, 13.4, 13.8), 1.0, 0.03); tScroll.position.set(t < 13.3 ? tMsgArm.position.x + 0.47 : tDavidArm.position.x - 0.47, 1.0, 0.04); }
+    else { const go = seg(t, 13.9, 14.4), pull = seg(t, 14.6, 15.2); tDavidArm.position.set(lerp(0.62, 0.42, go) + 0.3 * seg(t, 14.55, 14.9), 1.0, 0.03); for (const a of [tUriahArm, tUriahFist]) a.position.set(lerp(-0.5, -0.62, pull), 0.99, 0.02); /* never fully out: the shot ends with the fist still in frame */ tScroll.position.set(t < 14.5 ? tDavidArm.position.x - 0.47 : tUriahFist.position.x + 0.47, 1.0, 0.04); } }
   if (st === 'battle') { const back = seg(t, 15.7, 16.6); ranks.forEach((r, i) => r.position.x = (-0.4 + i * 0.13 + (i > 2 ? 0.12 : 0)) + (i < 3 ? -0.5 : 0.5) * back); arrows.forEach((a, i) => { const ft = (t - 16.3 - i * 0.18) / 0.5; a.visible = ft > 0 && ft < 1; a.position.set(lerp(-0.25 + i * 0.25, 0.0 + i * 0.05, ft), lerp(1.45, 0.75, ft), 0.0 + i * 0.004); a.rotation.z = -1.0; }); }
+  if (st === 'wedding') { act(davidW, t, t0 < 17.9 ? 'calm' : 'sly', 0, 0.4); act(bathsheba, t, t0 < 17.9 ? 'calm' : 'grief', 0, 0.8); }
   if (st === 'wedding') petals.forEach((p, i) => { const ph = (t * 0.25 + p.userData.ph) % 1; p.position.set(p.userData.x0 + Math.sin(t * 2 + i) * 0.03, lerp(1.25, 0.5, ph), 0.04 + i * 0.003); p.rotation.z = t * 2 + i; });
   if (st === 'memory') { const plate = t0 < 34.58, sleep = t0 >= 34.58 && t0 < 35.9, hold = t0 >= 35.9;
     mPlate.visible = mHand.visible = lambEat.visible = plate; lambSleep.visible = mArmA.visible = mArmB.visible = sleep; mHead.visible = lambNuzzle.visible = hold; mTorso.visible = !hold;
-    if (plate) { mHand.position.set(0.42, 0.93, 0.036); mPlate.position.set(0.1, 0.96, 0.03); lambEat.scale.x = -1; mPlate.position.set(0.08, 0.9, 0.03); mHand.position.set(0.42, 0.88, 0.036); lambEat.position.set(-0.1, 0.8 + (Math.floor(t * 4) % 2) * 0.006, 0.018); lambEat.rotation.z = 0.28 + (Math.floor(t * 4) % 2) * 0.05; } /* faces the plate, head down into it, the plate's rim in front of her muzzle */ /* his hand holds the plate; her head is down in it */
-    if (sleep) { const br = 1 + 0.02 * Math.sin(t * 3); lambSleep.position.set(-0.04, 0.96, 0.02); lambSleep.scale.set(1, br, 1); mArmA.position.set(-0.4, 0.92, 0.035); mArmA.rotation.z = 0.08; mArmB.position.set(0.44, 1.0, 0.01); mArmB.rotation.z = -0.05; }
-    if (hold) { mHead.position.set(-0.12, 0.84, 0.02); lambNuzzle.position.set(0.1, 0.98, 0.03); lambNuzzle.rotation.z = -0.15; } } /* the lamb's head against his cheek */
+    if (plate) { lambEat.scale.x = -1; mPlate.position.set(0.16, 0.9, 0.03); mHand.position.set(0.58, 0.88, 0.036); lambEat.position.set(-0.13, 0.82 + (Math.floor(t * 4) % 2) * 0.006, 0.018); lambEat.rotation.z = -0.2 + (Math.floor(t * 4) % 2) * 0.05; } /* faces the plate, head down into it, the plate's rim in front of her muzzle */ /* his hand holds the plate; her head is down in it */
+    if (sleep) { const br = 1 + 0.02 * Math.sin(t * 3); lambSleep.position.set(-0.04, 0.85, 0.02); lambSleep.scale.set(1, br, 1); mArmA.position.set(-0.36, 0.78, 0.035); mArmA.rotation.z = 0.08; mArmB.position.set(0.4, 0.86, 0.01); mArmB.rotation.z = -0.05; }
+    if (hold) { mHead.position.set(-0.12, 0.84, 0.02); lambNuzzle.position.set(0.13, 0.76, 0.03); lambNuzzle.rotation.z = -0.1;
+      mhShow(t0 < 36.5 ? 'tender' : t0 < 37.0 ? 'calm+smile' : t0 < 37.2 ? 'closed' : 'tender'); mHead.rotation.z = 0.022 * BOB[Math.floor(t / 0.5) & 3]; } } /* the lamb's head against his cheek */
   if (st === 'lambsolo') lambS.rotation.z = (Math.floor(t * 2) % 2) * 0.015;
   return JSON.stringify([t, st, +camera.position.z.toFixed(5)]);
 };
@@ -391,7 +425,7 @@ window.seek = (t) => { window.POSE(t); };
   const C = {
     poor: pup('Poor man', poor, () => topY(stage)), rich: pup('Rich man', rich, () => topY(stage)), guest: pup('Guest', guest, () => topY(stage)),
     david: pup('David (roof)', davidP, jParapetTop), davidW: pup('David (wedding)', davidW, () => topY(Wd)), bath: pup('Bathsheba', bathsheba, () => topY(Wd)) };
-  const poorMem = { name: 'Poor man (memory)', root: mHead, visible: () => vis(mHead), boxes: { full: () => GH.pieceBox(mHead), head: () => GH.pieceBox(mHead) }, faceCentres: () => { const b = GH.pieceBox(mHead); return b ? [b.getCenter(V())] : []; }, face: () => [mHead.position.x * 6, mHead.position.y * 6] };
+  const poorMem = { name: 'Poor man (memory)', root: mHead, visible: () => vis(mHead), boxes: { full: () => GH.pieceBox(mhPiece()), head: () => GH.pieceBox(mhPiece()) }, faceCentres: () => { const b = GH.pieceBox(mhPiece()); return b ? [b.getCenter(V())] : []; }, face: () => [MH_EYES.findIndex((e, k) => mHeadV[k].visible) * 10, mHead.position.x * 6, mHead.position.y * 6, mHead.rotation.z * 8] };
   const chars = [...Object.values(C), poorMem];
   /* shots: [t0, t1, stage, ...] from window.SHOTS; the frame lists say who must be inside the 9:16 frame */
   const FR = { 9.48: [['David (roof)', 'head']], 10.60: [['David (roof)', 'head']], 17.22: [['David (wedding)', 'full'], ['Bathsheba', 'full']], 18.56: [['David (roof)', 'head']],
@@ -405,8 +439,8 @@ window.seek = (t) => { window.POSE(t); };
   const scale = [
     { id: 'held lamb / rich man height', a: () => hOf(GH.pieceBox(lambPiece())), b: () => vis(rich) ? adultH(C.rich) : null, ratio: [0.30, 0.45], why: 'a lamb is about knee-to-hip height of an adult' },
     { id: 'held lamb / poor man height', a: () => hOf(GH.pieceBox(lambPiece())), b: () => vis(poor) ? adultH(C.poor) : null, ratio: [0.30, 0.45], why: 'a lamb is about knee-to-hip height of an adult' },
-    { id: 'memory lamb (plate) / head', a: () => hOf(GH.pieceBox(lambEat)), b: () => vis(mHead) ? hOf(GH.pieceBox(mHead)) : null, ratio: [0.30 / headRatio, 0.45 / headRatio], why: 'same lamb:adult rule, in the enlarged memory head scale' },
-    { id: 'memory lamb (nuzzle) / head', a: () => hOf(GH.pieceBox(lambNuzzle)), b: () => vis(mHead) ? hOf(GH.pieceBox(mHead)) : null, ratio: [0.30 / headRatio, 0.45 / headRatio], why: 'same lamb:adult rule, in the enlarged memory head scale' },
+    { id: 'memory lamb (plate) / head', a: () => hOf(GH.pieceBox(lambEat)), b: () => vis(mHead) ? hOf(GH.pieceBox(mhPiece())) : null, ratio: [0.30 / headRatio, 0.45 / headRatio], why: 'same lamb:adult rule, in the enlarged memory head scale' },
+    { id: 'memory lamb (nuzzle) / head', a: () => hOf(GH.pieceBox(lambNuzzle)), b: () => vis(mHead) ? hOf(GH.pieceBox(mhPiece())) : null, ratio: [0.30 / headRatio, 0.45 / headRatio], why: 'same lamb:adult rule, in the enlarged memory head scale' },
     { id: 'guest / rich man height', a: () => vis(guest) ? adultH(C.guest) : null, b: () => vis(rich) ? adultH(C.rich) : null, ratio: [0.8, 1.25], why: 'two adults share a scale (people differ by up to 20%)' },
     { id: 'poor man / rich man height', a: () => vis(poor) && vis(rich) ? adultH(C.poor) : null, b: () => vis(poor) && vis(rich) ? adultH(C.rich) : null, ratio: [0.8, 1.25], why: 'two adults share a scale (people differ by up to 20%)' }];
   const joints = [], contacts = [];
