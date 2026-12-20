@@ -38,3 +38,6 @@ Every new defect Kerry reports is added here and given an automatic check (see P
 
 | L32 | A white-blue blurry hotspot on the face beside the nose (apartment close-up): a close point light plus a strong spot made a specular blob on the skin | face light | removed the close point light; screen light is now a soft rect-area wash. G6 "face hotspot" (kit/gate.js: bright disc minus its surround, eyeballs excluded) is a WARNING only: it is noisy next to dark backgrounds, so a reviewer must look at every face crop; the v4 lighting measured 0.35 vs the wash 0.34, so it does not separate them |
 | L33 | Seated sweater: lifting the hem over the lap bunched the knit into a rolled tube (her) and the rib stuck out as a stiff rim (him) | garment layering | seated sweaters are cut 7.5 cm shorter and the rib is slimmed flush (`HEMCUT`, `fitHem` in modern_sets.html); G1 self upper vs lower |
+
+### L33 — Walk cycles: arm swing in a robe must clear the torso (2026-12-20)
+The default-on self-intersection check (G1 self) found Nathan's upper arms 8–22 mm inside his robe during the walk-in (palace and throne `ws`), hidden from camera but real. Fix: add arm abduction (`out` +0.17–0.2) while walking. Any walk/gesture pose on a robed character must be gated with `--times` spanning the whole walk.

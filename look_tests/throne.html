@@ -441,7 +441,7 @@ if (ANIM === 'full') {
     nathan.root.position.set(P.x, 0, P.z); nathan.root.rotation.y = lerp(P.h, 1.45, turnIn);
     const g = walking ? nathan.walk((t - W0) * 0.9, 1 - seg(t, W1 - 1.0, W1)) : (nathan.walk(0, 0), { bob: 0, sway: 0, swing: 0 }); /* strides shorten as he arrives: no toe into the dais */
     let nR, nL;
-    if (t < 20) { nR = { ...NREST.R, fwd: NREST.R.fwd + g.swing * 0.5 }; nL = { ...NREST.L, fwd: NREST.L.fwd - g.swing * 0.5 }; }      /* walks in, arms swinging */
+    if (t < 20) { const wo = walking ? 0.17 : 0; nR = { ...NREST.R, fwd: NREST.R.fwd + g.swing * 0.5, out: NREST.R.out + wo }; nL = { ...NREST.L, fwd: NREST.L.fwd - g.swing * 0.5, out: NREST.L.out + wo }; /* arms clear the robe while swinging (G1 self) */ }      /* walks in, arms swinging */
     else if (t < 23.1) { nR = NREST.R; nL = NREST.L; }                                                                                   /* stands, hands at his sides, says nothing of it */
     else if (t < 37.5) { const o = seg(t, 23.1, 23.6); nR = mix(NREST.R, NT.R, o); nL = mix(NREST.L, NT.L, o); }                        /* his hands come up and open: he tells the story */
     else if (t < 52.44) { nR = NT.R; nL = NT.L; }
