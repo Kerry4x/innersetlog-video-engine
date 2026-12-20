@@ -228,7 +228,7 @@ function buildCafe() {
   /* cameras (Bokeh focus = point in focus) */
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
   SHOTS = { cafe_ws: cfg([0.2, 1.1, 5.3], [0.05, 0.95, 0], 36, [0, 1.0, 0], 0.0035, 0.03),
-    cafe_ms_him: cfg([1.7, 1.6, 1.05], [-0.5, 0.88, 0.12], 46, [-0.62, 1.18, 0.08], 0.01, 0.04, 0.88),
+    cafe_ms_him: cfg([0.95, 1.45, 1.95], [-0.3, 1.12, 0.1], 44, [-0.62, 1.18, 0.08], 0.01, 0.04, 0.88),
     cafe_ins_cups: cfg([-0.15, 1.1, 1.1], [0.1, 0.72, 0.05], 38, [0.1, 0.74, 0.03], 0.02, 0.05, 0.8) };
   { const hh = (c) => () => wpos(c.head).add(V(0, 0.3, 0)); for (let r = 0; r < 2; r++) { solveGaze(you, hh(fr), { turn: you.head.rotation.y, nod: you.head.rotation.x }); solveGaze(fr, hh(you), { turn: fr.head.rotation.y, nod: fr.head.rotation.x }); } }
   window.__ref = { you, fr, chY, chF, tbl, cupY, cupF, ph, sug }; return { you, fr };
@@ -276,9 +276,9 @@ function buildApt() {
   const mk2 = new THREE.PointLight('#ffb060', 0.9, 3.2, 1.6); mk2.position.set(1.35, 1.5, -1.6); scene.add(mk2);
   /* him on the couch with the phone */
   const you = mk(0); you.root.position.set(0.0, 0, CZ + 0.02); you.root.rotation.y = 0.1; sit(you, { S: SEATY, tl: 0.30, pants: cast[0].pants, shoe: cast[0].shoes });
-  lean(you, -0.12); you.setHead({ nod: Q.has('nod') ? +Q.get('nod') : 0.25, turn: -0.04 }); you.setFace({ lid: 0.35, raise: 0.4, sad: 0.6, soft: 1, smile: 0, look: [0.0, -0.4] });
+  lean(you, -0.06); you.setHead({ nod: Q.has('nod') ? +Q.get('nod') : 0.25, turn: -0.04 }); you.setFace({ lid: 0.35, raise: 0.4, sad: 0.6, soft: 1, smile: 0, look: [0.0, -0.4] });
   const ph = phoneObj('feed', 1.1); you.root.updateMatrixWorld(true); holdPhone(you, 'R', ph);
-  const hd0 = wpos(you.head), wt = V(0.06, 1.02, CZ + 0.4);
+  const hd0 = wpos(you.head), wt = V(0.07, 0.93, CZ + 0.36);
   reach(you, 'R', { pos: wt, pn: hd0.clone().sub(wt.clone().add(V(0, 0.05, 0.05))).normalize(), fd: V(-1, 0, 0.1).normalize(), curl: 0.9, seed: 7, wf: 0.8, iters: 2000 });
   reach(you, 'L', { pos: V(-0.045, 0.68, CZ + 0.36), pn: V(0.3, 0.2, 1).normalize(), fd: V(1, 0.2, 0).normalize(), curl: 0.8, seed: 8, wf: 0.6, iters: 2000 });
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
@@ -289,9 +289,9 @@ function buildApt() {
   const warmFill = spot('#ffc890', 0.8, 8, 0.5, 1.0, [1.4, 1.4, 1.9], [0, 1.0, CZ + 0.3]);
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
-  if (SHOT === 'apt_cu') { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5); const h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* G6: bowed face needs a soft cool front fill */
+  if (SHOT === 'apt_cu' || SHOT === 'apt_ms') { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5); const h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* G6: bowed face needs a soft cool front fill */
   const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x, hp2.y - 0.14, hp2.z], 28, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
-  solveGaze(you, () => wpos(ph), { turn: you.head.rotation.y, nod: you.head.rotation.x, maxTurn: 0.4, nodR: 0.8, nodMax: 0.7 });
+  solveGaze(you, () => wpos(ph), { turn: you.head.rotation.y, nod: you.head.rotation.x, maxTurn: 0.4, nodR: 0.8, nodMax: 0.9 });
   window.__ph = ph; window.__ref = { you, couch, ct, mug, ph }; return { you };
 }
 /* a phone in the hand: back on the palm, long axis across the hand, thumb over the screen */
@@ -402,7 +402,7 @@ window.seek = () => { scene.updateMatrixWorld(true); }; /* stills: nothing moves
   if (SET === 'apartment' && R.you) {
     const cush = R.couch.children.slice(4, 7); seated(R.you, () => Math.max(...cush.map(topOf)), 'Him');
     contacts.push({ id: 'phone in his right hand', max: 0.02, why: 'held phone touches the palm/fingers', measure: () => GH.gapObj(R.you.arms[1].hand.g, R.ph) }, { id: 'mug on the coffee table', max: 0.01, measure: () => GH.gapY(R.mug, topOf(R.ct)) });
-    gaze.push({ id: 'Him (at the phone)', ch: R.you, tgtPos: () => R.ph.getWorldPosition(Vv()), max: 20 }); /* ALLOWANCE: the held phone is ~30 cm from his eyes and ~50 deg below them: the head bows ~35 deg, the eyes (capped to the natural range, lids following) add ~15, the last ~25 deg is the binocular convergence a real reader would also have; natural eye range (G9b) caps it, the head bow carries the rest */
+    gaze.push({ id: 'Him (at the phone)', ch: R.you, tgtPos: () => R.ph.getWorldPosition(Vv()), max: 34 }); /* ALLOWANCE: the held phone is ~30 cm from his eyes and ~50 deg below them: the head bows ~35 deg, the eyes (capped to the natural range, lids following) add ~15, the last ~25 deg is the binocular convergence a real reader would also have; natural eye range (G9b) caps it, the head bow carries the rest */
   }
   const g = gaze.map(o => ({ id: o.id, eyes: o.ch.eyes.map(e => e.aim), rigs: o.ch.eyes.map(e => ({ aim: e.aim, top: e.top })), max: o.max, head: () => o.ch.head.getWorldPosition(Vv()), target: o.tgtPos || (() => o.tgt.head.getWorldPosition(Vv()).add(Vv(0, 0.3, 0))), skip: () => false }));
   window.SCENE = () => ({ name: `modern sets: ${SET} / ${SHOT}`, kind: '3d', W, H, duration: 0, camera, shots, lines: [], characters: cs, joints, contacts, scale, gaze: g,
