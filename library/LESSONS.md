@@ -22,3 +22,5 @@ Every new defect Kerry reports is added here and given an automatic check (see P
 | L17 | Scene opens on a character with no sense of place: Nathan's entrance has no palace (throne opening) | direction | brief "where are we" |
 | L18 | Sharp jaw, wiggly face outline, flat face, pointed chin (modern cast) | shape | reviewer + 6-angle turnaround |
 | L19 | Renders lost when the container reset | process | every finished shot is encoded and pushed immediately (save_shot.sh) |
+| L20 | Enlarged lamb floating in mid-air beside the plate after a resize (paper memory shot); the gate had no contact declared for animals | floating (2D) | G3: every standing puppet, people and animals, declares feet on the ground or a surface, per shot |
+| L21 | A fix that passes the gate can still regress something the gate isn't told about | process | the director reviews every before/after sheet; each regression found becomes a declared check |
