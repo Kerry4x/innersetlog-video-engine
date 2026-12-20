@@ -21,6 +21,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildCharacter, clay, M, lathe } from './kit/claychar.js';
 import { qc, gap } from './kit/qc.js';
+import { installGate, H as GH } from './kit/gate.js';
+import { DAVID_LINES } from './kit/david_story.js';
 
 const W = 1080, H = 1920, SHOT = new URLSearchParams(location.search).get('shot') || 'ws';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -469,5 +471,44 @@ if (new URLSearchParams(location.search).has('explore')) {
 window.FRAMECHECK = (t) => { window.PREP(t); camera.aspect = W / H; camera.updateProjectionMatrix(); scene.updateMatrixWorld(true); const r = {};
   for (const [n, C] of [['David', david], ['Nathan', nathan]]) { const b = new THREE.Box3().setFromObject(C.root); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new THREE.Vector3(x, y, z).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } r[n] = [x0, x1, y0, y1].map(v => +v.toFixed(2)); }
   return r; }; /* each character's screen box in the 9:16 frame (-1..1 is inside) */
+
+/* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE. No visual change. ---------- */
+window.seek = (t) => { window.__gt = t; window.PREP(t); };
+{
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); david.root.name = 'David'; nathan.root.name = 'Nathan'; throne.name = 'throne';
+  const cc = (name, ch) => ({ name, root: ch.root, ch, visible: () => true, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) },
+    faceCentres: () => GH.claycharFaceCentres(ch), face: () => GH.claycharFace(ch) });
+  const D = cc('David', david), N = cc('Nathan', nathan), E = window.EDIT, T = () => window.__gt || 0;
+  const cush = throne.children.find(o => o.geometry && o.geometry.parameters && o.geometry.parameters.radius === 0.38);
+  let crown = null; david.head.traverse(o => { const p = o.geometry && o.geometry.parameters; if (o.isMesh && p && p.radiusTop === 0.222) crown = o; });
+  const FRAME = { est: [['David', 'full']], ws: [['David', 'full'], ['Nathan', 'full']], wsl: [['David', 'full']], msl: [['David', 'head']], ms: [['David', 'head']], ms2: [['Nathan', 'head']], ms3: [['Nathan', 'head']], cu: [['David', 'head']], cun: [['Nathan', 'head']], ins: [['David', 'hands']], insn: [['Nathan', 'hands']] };
+  const frameOf = (name, t0) => (name === 'ws' && t0 === 2.0 ? [['Nathan', 'full']] /* the pan follows Nathan walking in; David is off-frame on purpose */ : FRAME[name] || []).map(([c, part]) => ({ c, part }));
+  const shots = E ? E.map(e => ({ t0: e[0], t1: e[1], name: `${e[2]}${e[3] && e[3].push ? ' push' : ''}`, frame: frameOf(e[2], e[0]) })) : [{ t0: 0, t1: window.DURATION || 0.001, name: SHOT, frame: frameOf(SHOT, -1) }];
+  const sceneOpts = { chars: [david.root, nathan.root], world: [scene], floorY: 0, floors: [{ y: 0.2, minX: -0.2, maxX: 2.2, minZ: -2.2, maxZ: -0.5 }], tol: 0.006,
+    walls: [{ axis: 'z', at: -2.4, sign: -1, thick: 0.32, opening: { axis: 'x', min: DOOR.x - DOOR.w / 2, max: DOOR.x + DOOR.w / 2, ymax: DOOR.h + DOOR.w / 2 } }, { axis: 'x', at: -3.5, sign: -1 }, { axis: 'x', at: 3.5, sign: 1 }],
+    allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }],
+    own: [david, nathan].flatMap((C, i) => C.arms.map((a, k) => ({ chars: [a.hand.g], world: [C.robe], tol: 0.008, label: `${i ? 'Nathan' : 'David'} hand ${k ? 'R' : 'L'} vs own robe` }))) };
+  const resting = (i) => { const t = T(); if (!E) return true; return i === 0 ? (t < 45.4 || t >= 52.44) : (t < 46.48 || t >= 52.44); };
+  const walking = () => E && T() > 0.3 && T() < 4.7;
+  const contacts = [
+    ...[0, 1].map(i => ({ id: `David hand ${i ? 'R' : 'L'} on armrest/lion`, max: 0.01, why: 'fist rests on the carved armrest (HANDSEARCH gap 1-2 mm)', measure: () => resting(i) ? Math.min(GH.gapObj(david.arms[i].hand.g, rests[i]), GH.gapObj(david.arms[i].hand.g, lions[i])) : null })),
+    { id: 'David pelvis on the seat cushion', max: 0.01, why: 'lowest point of the seated body is not above the cushion top (it may sink: G1 allowance 6 cm)', measure: () => { const top = GH.pointsBox(cush, 300); return top ? GH.gapY(david.robe, top.max.y) : null; } },
+    { id: 'David feet on the dais', max: 0.01, why: 'feet rest on the dais (top 0.2)', measure: () => GH.gapY(david.feet, 0.2) },
+    { id: 'Nathan feet on the floor', max: 0.01, why: 'planted unless mid-stride', measure: () => walking() ? null : GH.gapY(nathan.feet, 0) },
+    { id: 'crown on the head', max: 0.01, why: 'band sits on the hair (L3: no floating crown)', measure: () => { if (!crown) return null; const cg = crown.parent, others = david.head.children.filter(c => c !== cg); return GH.gapObj(cg, others); } }];
+  const kneeH = () => { david.root.updateMatrixWorld(true); return david.body.localToWorld(V(0, 0.6, 0.33)).y - 0.2; }; /* knee-bridge capsule centre above the dais */
+  const scale = [
+    { id: 'arched doorway height / Nathan height', a: () => DOOR.h + DOOR.w / 2, b: () => { const b = GH.pointsBox(nathan.root, 300); return b ? b.max.y - b.min.y : null; }, ratio: [1.1, 1.6], why: 'doorway about 1.3 x a character (CLAY_WORLD_SYSTEM)' },
+    { id: 'throne seat height / David knee height', a: () => 0.5, b: () => kneeH(), ratio: [0.75, 1.15], why: 'seat = knee height' }];
+  const gaze = [[david, nathan, 'david'], [nathan, david, 'nathan']].map(([w, o, id]) => ({ id, eyes: w.eyes.map(e => e.aim), head: () => w.head.getWorldPosition(V()), target: () => o.head.getWorldPosition(V()).add(V(0, 0.3, 0)), skip: () => (window.GAZE_SKIP || []).includes(id) }));
+  const aim = [{ id: 'Nathan pointing finger at David', from: () => nathan.arms[1].el.getWorldPosition(V()), to: () => nathan.arms[1].wr.getWorldPosition(V()), target: () => david.head.getWorldPosition(V()).add(V(0, 0.3, 0)),
+    active: () => E ? ((T() >= 53 && T() < 78) || (T() >= 80 && T() < 98.7)) : new URLSearchParams(location.search).get('nm') === 'point' }];
+  const joints = [[D, david], [N, nathan]].flatMap(([c, ch]) => [
+    { id: `${c.name}: head on neck`, max: 0.03, unit: 'm', measure: () => { const n = GH.claycharNeck(ch); return n ? ch.head.getWorldPosition(V()).distanceTo(n.getWorldPosition(V())) : null; } },
+    ...ch.arms.map((a, k) => ({ id: `${c.name}: hand on wrist ${k ? 'R' : 'L'}`, max: 0.02, unit: 'm', measure: () => a.hand.g.getWorldPosition(V()).distanceTo(a.wr.getWorldPosition(V())) }))]);
+  window.SCENE = () => ({ name: 'throne room', kind: '3d', W, H, duration: window.DURATION || 0, camera, shots, lines: window.EDIT ? DAVID_LINES.map(l => [l[0], l[1], l[2]]) : [], characters: [D, N], g1: sceneOpts, joints, contacts, scale, gaze, aim,
+    allowances: sceneOpts.allow.map(a => ({ check: 'G1', id: `${a.part} -> ${a.into}`, why: a.why })) });
+}
+installGate();
 window.READY = true;
 </script></body></html>

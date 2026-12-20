@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { installGate, H as GH } from './kit/gate.js';
+import { DAVID_LINES } from './kit/david_story.js';
 
 const Q = new URLSearchParams(location.search), W = 1080, H = 1920, SS = +(Q.get('ss') || 2), RW = W * SS, RH = H * SS;
 let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -373,6 +375,50 @@ window.TESTP = () => { const first = (im) => { const c = document.createElement(
   const viaLay = lay(STAGES.lambsolo, 1.9, 0.8, 0, 0.18, 0.031, dr, 10), viaPiece = piece(1.9, 0.8, [0.5, 1], dr, { rim: 10 }), viaLayNoRim = lay(STAGES.lambsolo, 1.9, 0.8, 0, 0.18, 0.032, dr, 0);
   return JSON.stringify({ viaLay: first(viaLay.userData.mesh.material.map.image), viaPiece: first(viaPiece.userData.mesh.material.map.image), viaLayNoRim: first(viaLayNoRim.userData.mesh.material.map.image), wh: [viaLay.userData.mesh.material.map.image.width, viaPiece.userData.mesh.material.map.image.width] }); };
 window.STAGES = STAGES;
+/* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE. No visual change. ---------- */
+window.seek = (t) => { window.POSE(t); };
+{
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), vis = (o) => !!o && GH.shown(o);
+  const headOf = (P) => P.userData.parts.heads.find(h => GH.shown(h));
+  const topY = (st) => { const f = st.children.find(c => c.userData.topY !== undefined && (c.userData.front || true) && c.userData.mesh && c.userData.topY !== undefined); return f ? f.userData.topY : 0.45; };
+  /* a paper puppet as a gate character: opaque-pixel boxes (full = what shows above its ground strip) */
+  const pup = (name, P, ground) => { const pr = P.userData.parts;
+    const core = () => GH.unionBox([GH.pieceBox(pr.body), GH.pieceBox(headOf(P))]), raw = () => GH.unionBox([GH.pieceBox(pr.body), GH.pieceBox(headOf(P)), GH.pieceBox(pr.armNear), GH.pieceBox(pr.armFar)]);
+    const full = () => { const b = raw(); if (!b) return null; if (ground) b.min.y = Math.max(b.min.y, ground()); return b; };
+    return { name, root: P, visible: () => vis(P), P, pr, ground, core, boxes: { full, head: () => GH.pieceBox(headOf(P)) }, faceCentres: () => { const b = GH.pieceBox(headOf(P)); return b ? [b.getCenter(V())] : []; },
+      face: () => [pr.heads.findIndex(h => h.visible) * 10, pr.head.rotation.z * 8, pr.armNear.rotation.z * 3, pr.armFar.rotation.z * 3, P.position.x * 6, P.position.y * 20] }; };
+  const jParapetTop = () => GH.pieceBox(jParapet).max.y;
+  const C = {
+    poor: pup('Poor man', poor, () => topY(stage)), rich: pup('Rich man', rich, () => topY(stage)), guest: pup('Guest', guest, () => topY(stage)),
+    david: pup('David (roof)', davidP, jParapetTop), davidW: pup('David (wedding)', davidW, () => topY(Wd)), bath: pup('Bathsheba', bathsheba, () => topY(Wd)) };
+  const poorMem = { name: 'Poor man (memory)', root: mHead, visible: () => vis(mHead), boxes: { full: () => GH.pieceBox(mHead), head: () => GH.pieceBox(mHead) }, faceCentres: () => { const b = GH.pieceBox(mHead); return b ? [b.getCenter(V())] : []; }, face: () => [mHead.position.x * 6, mHead.position.y * 6] };
+  const chars = [...Object.values(C), poorMem];
+  /* shots: [t0, t1, stage, ...] from window.SHOTS; the frame lists say who must be inside the 9:16 frame */
+  const FR = { 9.48: [['David (roof)', 'head']], 10.60: [['David (roof)', 'head']], 17.22: [['David (wedding)', 'full'], ['Bathsheba', 'full']], 18.56: [['David (roof)', 'head']],
+    25.74: [['Rich man', 'head']], /* the guest walks in from off-screen, by design */ 27.44: [['Poor man', 'full'], ['Rich man', 'full']], 29.96: [['Poor man', 'full'], ['Rich man', 'full']], 31.72: [['Poor man', 'head']] /* 31.72 and 35.90 are face close-ups that fill the frame by design */ };
+  const NAMES = ['lamb teaser', 'Jerusalem EST', 'David on the roof', 'message insert', 'letter insert', 'battle WS', 'wedding MS', 'palace EST', 'village EST', 'traveller arrives', 'rich man decides', 'rich man grabs the lamb', 'poor man CU', 'memory: plate', 'memory: asleep', 'memory: held', 'lamb callback'];
+  const shots = window.SHOTS.map((s, i) => ({ t0: s[0], t1: s[1], name: `${NAMES[i] || s[2]} [${s[2]}]`, frame: (FR[s[0]] || []).map(([c, part]) => ({ c, part })) }));
+  const lines = DAVID_LINES.filter(l => shots.some(s => l[0] < s.t1 && l[1] > s.t0)).map(l => [l[0], l[1], l[2]]);
+  /* scale: a lamb is 0.30-0.45 of an adult's height (LESSONS L6). Heights are the OPAQUE pixels of the pieces, in metres. */
+  const hOf = (b) => b ? b.max.y - b.min.y : null, adultH = (c) => hOf(c.core());
+  const lambPiece = () => lambPieces.find(p => GH.shown(p)), headRatio = (() => { const p = C.poor; const b = GH.pieceBox(p.pr.heads[0]), core = GH.unionBox([GH.pieceBox(p.pr.body), b]); return hOf(b) / hOf(core); })();
+  const scale = [
+    { id: 'held lamb / rich man height', a: () => hOf(GH.pieceBox(lambPiece())), b: () => vis(rich) ? adultH(C.rich) : null, ratio: [0.30, 0.45], why: 'a lamb is about knee-to-hip height of an adult' },
+    { id: 'held lamb / poor man height', a: () => hOf(GH.pieceBox(lambPiece())), b: () => vis(poor) ? adultH(C.poor) : null, ratio: [0.30, 0.45], why: 'a lamb is about knee-to-hip height of an adult' },
+    { id: 'memory lamb (plate) / head', a: () => hOf(GH.pieceBox(lambEat)), b: () => vis(mHead) ? hOf(GH.pieceBox(mHead)) : null, ratio: [0.30 / headRatio, 0.45 / headRatio], why: 'same lamb:adult rule, in the enlarged memory head scale' },
+    { id: 'memory lamb (nuzzle) / head', a: () => hOf(GH.pieceBox(lambNuzzle)), b: () => vis(mHead) ? hOf(GH.pieceBox(mHead)) : null, ratio: [0.30 / headRatio, 0.45 / headRatio], why: 'same lamb:adult rule, in the enlarged memory head scale' },
+    { id: 'guest / rich man height', a: () => vis(guest) ? adultH(C.guest) : null, b: () => vis(rich) ? adultH(C.rich) : null, ratio: [0.8, 1.25], why: 'two adults share a scale (people differ by up to 20%)' },
+    { id: 'poor man / rich man height', a: () => vis(poor) && vis(rich) ? adultH(C.poor) : null, b: () => vis(poor) && vis(rich) ? adultH(C.rich) : null, ratio: [0.8, 1.25], why: 'two adults share a scale (people differ by up to 20%)' }];
+  const joints = [], contacts = [];
+  for (const c of [C.poor, C.rich, C.guest, C.david, C.davidW, C.bath]) { const { P, pr } = c;
+    joints.push({ id: `${c.name}: neck (head to body)`, unit: 'px', max: 1, why: 'continuous paper from the head down to the body at the neck', measure: () => vis(P) ? GH.neckGapPx(headOf(P), pr.body, pr.head.getWorldPosition(V())) : null });
+    joints.push({ id: `${c.name}: near shoulder (arm to body)`, unit: 'px', max: 1, why: 'sleeve pivot overlaps the body', measure: () => vis(P) ? GH.nearGapPx(pr.armNear, pr.body, pr.armNear.getWorldPosition(V())) : null });
+    contacts.push({ id: `${c.name}: base behind the ground strip`, max: 0, why: 'the puppet bottom must be hidden behind its ground strip (no floating above the ground line)', measure: () => { if (!vis(P)) return null; const b = GH.pieceBox(pr.body); return b ? Math.max(0, b.min.y - c.ground()) : null; } }); }
+  window.SCENE = () => ({ name: 'paper theatre (David short)', kind: '2d', W, H: H, duration: window.DURATION, camera, shots, lines, characters: chars, scale, joints, contacts,
+    limits: { G6: [0.25, 0.92] }, allowances: [{ check: 'G6', id: 'high-key paper', why: 'lit paper faces read brighter than clay: mean face luma may reach 0.92 (clipping is still flagged by p98 < 0.98)' }],
+    g1: { custom: () => window.QC().hits.issues.map(h => ({ part: h.kind, into: h.into, depth: h.depth, note: `dz ${h.dz}` })) } });
+}
+installGate();
 window.READY = true;
 </script>
 </body></html>

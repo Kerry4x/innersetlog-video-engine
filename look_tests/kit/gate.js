@@ -1,0 +1,211 @@
+// The automatic quality GATE (library/PRODUCTION_LOOP.md, checks G1-G12), as a browser module every page plugs into.
+//
+//   import { installGate, H } from './kit/gate.js';
+//   window.seek = (t) => ...;               // deterministic pose + camera + solve at time t (no render)
+//   window.SCENE = () => ({ ... });         // the description below (called after seek, so it may close over live objects)
+//   installGate();                          // adds window.GATE = { meta, run, lum, acting } used by look_tests/gate.mjs
+//
+// SCENE() returns (every field optional; a check with no data is reported "n/a", never "pass"):
+//   name, kind: '3d' | '2d', W, H, duration (seconds, 0 for stills), camera (THREE.Camera, projection used for NDC)
+//   shots:      [{ t0, t1, name, frame: [{ c: 'David', part: 'full'|'head'|'hands' }], notes }]   frame = who must be inside +-0.92 NDC
+//   lines:      [[t0, t1, text]]                                       voiceover (G12)
+//   characters: [{ name, root, visible(), boxes: { full, head, hands } (each () => Box3|null), faceCentres() => [V3],
+//                  face() => number[] (face-rig snapshot), garments() => [{ name, lower, visible }] }]
+//   g1:         { chars, world, floorY, floors, walls, allow, tol, own: [{ chars, world, tol, label }], custom() => [{part, into, depth, at?}] }
+//   joints:     [{ id, measure() => number|{value, at}|null, max, unit: 'm'|'px', why }]      G2 attachment (null = not active this frame)
+//   contacts:   [{ id, measure() => ..., max (m), why }]                                       G3 floating / contact
+//   scale:      [{ id, a() => number|null, b() => number|null, ratio: [lo, hi], why }]         G4 (a / b must fall inside ratio)
+//   gaze:       [{ id, eyes: [aimGroup], target() => V3, skip() => bool, head() => V3, max }]  G9 (aimGroup.children[0] is the eye's forward marker)
+//   aim:        [{ id, from() => V3, to() => V3, target() => V3, max, active() => bool }]      G9 (a pointing arm)
+//   allowances: [{ check, id, why }]  (documentation of designed exceptions; every one is printed in the report)
+//
+// Geometry helpers for the pages live in `H` (visible boxes, alpha boxes of paper pieces, gap measures, face snapshots).
+import * as THREE from 'three';
+import { qc, gap, meshes, samples, inside, label } from './qc.js';
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const CTX = { camera: null, W: 1080, H: 1920 };
+
+/* ============================================================ geometry helpers (exported as H) ============================================================ */
+const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+/* box of everything visible under the given objects (like Box3.setFromObject, but skipping hidden objects and transparent glow shells) */
+function visibleBox(objs, { skipTransparent = true } = {}) {
+  const b = new THREE.Box3(); objs = [].concat(objs);
+  for (const root of objs) { if (!root) continue; root.updateWorldMatrix(true, true);
+    (function walk(o) { if (!o.visible) return;
+      if (o.isMesh && o.geometry && !(skipTransparent && o.material && o.material.transparent && o.material.opacity < 0.6)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); }
+      o.children.forEach(walk); })(root); }
+  return b.isEmpty() ? null : b;
+}
+/* tighter box from vertex samples (for sizes and ratios) */
+function pointsBox(objs, max = 400) { const b = new THREE.Box3(); for (const root of [].concat(objs)) { if (!root) continue; root.updateWorldMatrix(true, true); for (const m of meshes(root)) { if (!shown(m)) continue; for (const P of samples(m, max)) b.expandByPoint(P); } } return b.isEmpty() ? null : b; }
+/* gap in metres between two sets of objects (0 = touching), via qc.gap */
+function gapObj(a, b) { let best = Infinity; for (const x of [].concat(a)) for (const y of [].concat(b)) { if (!x || !y) continue; best = Math.min(best, gap(x, y)); } return best; }
+/* how far the lowest point of the object is above y (never negative: sinking is G1's job) */
+function gapY(obj, y) { const b = pointsBox(obj, 300); return b ? Math.max(0, b.min.y - y) : null; }
+
+/* ---- 2D paper pieces: alpha boxes and rendered-alpha measures at final resolution ---- */
+const aCache = new WeakMap();
+function texInfo(mesh) { const img = mesh.material.map.image; let c = aCache.get(img); if (c) return c;
+  const w = img.width, h = img.height, g = img.getContext ? img.getContext('2d') : null; let a = null;
+  if (g) { const d = g.getImageData(0, 0, w, h).data; a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; }
+  else { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, w, h).data; a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; }
+  let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[y * w + x] >= 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  c = { w, h, a, x0, x1, y0, y1, img }; aCache.set(img, c); return c; }
+/* world box of the OPAQUE part of a visible paper piece (group from piece(): userData.mesh) */
+function pieceBox(piece) { if (!piece || !shown(piece)) return null; const m = piece.userData.mesh; m.updateWorldMatrix(true, false); const t = texInfo(m), p = m.geometry.parameters, b = new THREE.Box3();
+  if (t.x1 < 0) return null;
+  for (const [u, v] of [[t.x0, t.y0], [t.x1 + 1, t.y0], [t.x0, t.y1 + 1], [t.x1 + 1, t.y1 + 1]]) b.expandByPoint(V3((u / t.w - 0.5) * p.width, (0.5 - v / t.h) * p.height, 0).applyMatrix4(m.matrixWorld)); return b; }
+const unionBox = (bs) => { const b = new THREE.Box3(); for (const x of bs) if (x) b.union(x); return b.isEmpty() ? null : b; };
+
+function projPx(P) { const cam = CTX.camera; cam.updateMatrixWorld(true); const v = P.clone().applyMatrix4(cam.matrixWorldInverse); const behind = v.z > -cam.near; v.copy(P).project(cam); return { x: (v.x * 0.5 + 0.5) * CTX.W, y: (1 - (v.y * 0.5 + 0.5)) * CTX.H, ndc: [v.x, v.y], behind }; }
+
+/* rasterise a piece's alpha (>= 0.5, like the material's alphaTest) into a (2R x 2R) region of the final-resolution frame centred on px (cx, cy) */
+function rasterAlpha(piece, cx, cy, R) { const m = piece.userData.mesh; m.updateWorldMatrix(true, false); const t = texInfo(m), p = m.geometry.parameters;
+  const q = (x, y) => { const s = projPx(V3(x, y, 0).applyMatrix4(m.matrixWorld)); return [s.x - cx + R, s.y - cy + R]; };
+  const TL = q(-p.width / 2, p.height / 2), TR = q(p.width / 2, p.height / 2), BL = q(-p.width / 2, -p.height / 2);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 2 * R; const g = cv.getContext('2d', { willReadFrequently: true });
+  g.setTransform((TR[0] - TL[0]) / t.w, (TR[1] - TL[1]) / t.w, (BL[0] - TL[0]) / t.h, (BL[1] - TL[1]) / t.h, TL[0], TL[1]); g.drawImage(t.img, 0, 0);
+  const d = g.getImageData(0, 0, 2 * R, 2 * R).data, out = new Uint8Array(4 * R * R); for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] >= 128 ? 1 : 0;
+  const pxm = Math.hypot(TR[0] - TL[0], TR[1] - TL[1]) / p.width; /* pixels per metre of this piece on screen */
+  return { mask: out, pxm }; }
+/* G2 (paper): is there a continuous run of paper from the head down to the body at the neck? Walks down the pixel columns around the joint anchor
+   and returns the shortest transparent run between the head piece and the body piece (0 = joined). In pixels at final resolution. */
+function neckGapPx(headPiece, bodyPiece, anchor, { band = 0.02, R = 200 } = {}) { if (!headPiece || !bodyPiece) return null;
+  const a = projPx(anchor), A = rasterAlpha(headPiece, a.x, a.y, R), B = rasterAlpha(bodyPiece, a.x, a.y, R), N = 2 * R, bw = Math.max(1, Math.round(band * A.pxm));
+  let best = Infinity;
+  for (let x = R - bw; x <= R + bw; x++) { let y = R, run = 0; /* transparent pixels since the last head pixel */
+    for (; y < N; y++) { if (B.mask[y * N + x]) break; if (A.mask[y * N + x]) run = 0; else run++; }
+    best = Math.min(best, y >= N ? R : run); }
+  return { value: best, at: anchor }; }
+/* G2 (paper, generic): shortest pixel distance between the opaque pixels of two pieces near the joint (0 = they overlap) */
+function nearGapPx(pa, pb, anchor, { R = 160 } = {}) { if (!pa || !pb) return null; const a = projPx(anchor), A = rasterAlpha(pa, a.x, a.y, R), B = rasterAlpha(pb, a.x, a.y, R), N = 2 * R;
+  const INF = 1e9, D = new Float32Array(N * N); for (let i = 0; i < D.length; i++) D[i] = B.mask[i] ? 0 : INF;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let d = D[y * N + x]; if (d === 0) continue; if (x) d = Math.min(d, D[y * N + x - 1] + 1); if (y) { d = Math.min(d, D[(y - 1) * N + x] + 1); if (x) d = Math.min(d, D[(y - 1) * N + x - 1] + 1.414); if (x < N - 1) d = Math.min(d, D[(y - 1) * N + x + 1] + 1.414); } D[y * N + x] = d; }
+  for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) { let d = D[y * N + x]; if (d === 0) continue; if (x < N - 1) d = Math.min(d, D[y * N + x + 1] + 1); if (y < N - 1) { d = Math.min(d, D[(y + 1) * N + x] + 1); if (x < N - 1) d = Math.min(d, D[(y + 1) * N + x + 1] + 1.414); if (x) d = Math.min(d, D[(y + 1) * N + x - 1] + 1.414); } D[y * N + x] = d; }
+  let best = INF, any = false; for (let i = 0; i < D.length; i++) if (A.mask[i]) { any = true; best = Math.min(best, D[i]); }
+  return any ? { value: best >= INF ? R : +best.toFixed(1), at: anchor } : null; }
+
+/* ---- clay characters (kit/claychar.js): face snapshot and face points ---- */
+function claycharFace(ch) { const e = ch.eyes[0], br = ch.brows; return [e.aim.rotation.x, e.aim.rotation.y, e.top.rotation.x, br[0].g.position.y * 20, br[0].g.rotation.z, br[1].g.position.y * 20, br[1].g.rotation.z, ch.jaw.rotation.x * 4, ch.head.rotation.x, ch.head.rotation.y, ch.head.rotation.z]; }
+const claycharFaceCentres = (ch) => { ch.root.updateMatrixWorld(true); return [ch.head.localToWorld(V3(0, 0.3, 0.14)), ch.head.localToWorld(V3(0, 0.08, 0.17))]; };
+/* the clay character's neck mesh (CylinderGeometry r 0.1 / 0.12, h 0.1) */
+const claycharNeck = (ch) => { let n = null; ch.body.children.forEach(o => { const p = o.geometry && o.geometry.parameters; if (o.isMesh && p && p.radiusTop === 0.1 && p.radiusBottom === 0.12 && p.height === 0.1) n = o; }); return n; };
+const bodyParts = { visibleBox, pointsBox, gapObj, gapY, pieceBox, unionBox, neckGapPx, nearGapPx, claycharFace, claycharFaceCentres, claycharNeck, shown, projPx };
+export const H = bodyParts;
+
+/* ============================================================ the checks ============================================================ */
+const LIM0 = { G1: 0.006, G2m: 0.02, G2px: 1, G3: 0.01, G5: 0.92, G6: [0.25, 0.85], G6clip: 0.98, G7std: 0.035, G7lo: 0.04, G7hi: 0.97, G8: 0.03, G9: 12, G11: 0.12, G12: 2 };
+let LIM = { ...LIM0 };
+function row(check, key, value, limit, o = {}) { /* sev > 1 = fail; the worst row of a check is the one with the highest sev */
+  let sev; if (o.range) { const [lo, hi] = o.range; sev = value < lo ? lo / Math.max(value, 1e-9) : value > hi ? value / hi : Math.max(lo / Math.max(value, 1e-9), value / hi) * 0.999; }
+  else if (o.min) sev = limit / Math.max(value, 1e-9); else sev = limit > 0 ? value / limit : (value > 0 ? 10 : 0);
+  return { check, key, value: +(+value).toFixed(4), limit, unit: o.unit || '', sev: +sev.toFixed(3), fail: sev > 1, warn: !!o.warn, px: o.px || null, note: o.note || '' }; }
+const pxOf = (at) => { if (!at) return null; if (Array.isArray(at) && at.length === 2 && !at.isVector3) return at; const P = Array.isArray(at) ? V3(...at) : at; const s = projPx(P); return s.behind ? null : [s.x, s.y]; };
+
+function g1(S) { const o = S.g1, rows = [], allowed = []; if (!o) return { rows, allowed, na: true };
+  const one = (opts, tag) => { const r = qc(opts); for (const h of r.issues) rows.push(row('G1', `${tag}${h.part} -> ${h.into}`, h.depth, opts.tol ?? LIM.G1, { unit: 'm', px: pxOf(h.at), note: `${h.points || ''} pts` })); for (const a of r.allowed) allowed.push({ check: 'G1', key: `${a.part} -> ${a.into}`, depth: a.depth, why: a.why }); return r; };
+  if (o.chars) one({ chars: o.chars, world: o.world || [], ignore: o.ignore || [], allow: o.allow || [], floorY: o.floorY ?? null, floors: o.floors || [], walls: o.walls || [], tol: o.tol ?? LIM.G1, pairs: o.pairs ?? true }, '');
+  for (const s of o.own || []) one({ chars: s.chars, world: s.world, pairs: false, tol: s.tol ?? LIM.G1 }, (s.label || 'own') + ': ');
+  for (const h of (o.custom ? o.custom() : [])) rows.push(row('G1', `${h.part} -> ${h.into}`, h.depth, LIM.G1, { unit: 'm', px: pxOf(h.at), note: h.note || '' }));
+  if (!rows.length) rows.push(row('G1', 'no intersections', 0, o.tol ?? LIM.G1, { unit: 'm' }));
+  return { rows, allowed }; }
+
+function measureRows(check, list, defMax, defUnit) { const rows = []; for (const j of list || []) { let r = j.measure(); if (r == null) continue; const v = typeof r === 'number' ? r : r.value, at = typeof r === 'number' ? j.at && j.at() : r.at;
+  if (!isFinite(v)) { rows.push(row(check, j.id, 9, 1, { unit: j.unit || defUnit, note: 'not found / not touching', px: pxOf(at) })); continue; }
+  rows.push(row(check, j.id, v, j.max ?? defMax, { unit: j.unit || defUnit, px: pxOf(at), note: j.why || '' })); } return rows; }
+
+function g4(S) { const rows = []; for (const r of S.scale || []) { const a = r.a(), b = r.b(); if (a == null || b == null || !b) continue; rows.push(row('G4', r.id, a / b, 0, { range: r.ratio, unit: 'x', note: `${r.ratio[0]}-${r.ratio[1]} ${r.why || ''}` })); } return rows; }
+
+function ndcBox(b) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false; const cam = CTX.camera; cam.updateMatrixWorld(true);
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const P = V3(x, y, z), vz = P.clone().applyMatrix4(cam.matrixWorldInverse).z; if (vz > -cam.near) { behind = true; continue; } const v = P.project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+  return { x0, x1, y0, y1, behind }; }
+/* projected extents of the actual vertices (tighter than the corners of a world box) */
+function ndcPoints(objs) { const cam = CTX.camera; cam.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false, n = 0;
+  for (const root of [].concat(objs)) { root.updateWorldMatrix(true, true); for (const m of meshes(root)) { if (!shown(m) || (m.material.transparent && m.material.opacity < 0.6)) continue; for (const P of samples(m, 250)) { const vz = P.clone().applyMatrix4(cam.matrixWorldInverse).z; if (vz > -cam.near) { behind = true; continue; } const v = P.project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); n++; } } }
+  return n ? { x0, x1, y0, y1, behind } : null; }
+function g5(S, shot) { const rows = []; if (!shot || !shot.frame) return { rows, na: true };
+  for (const f of shot.frame) { const c = (S.characters || []).find(k => k.name === f.c); if (!c) continue; const b = c.boxes && c.boxes[f.part || 'full'] && c.boxes[f.part || 'full']();
+    if (!b) { rows.push(row('G5', `${f.c}.${f.part || 'full'}`, 9, 1, { unit: 'NDC', note: 'not visible' })); continue; }
+    const pp = c.parts && c.parts[f.part || 'full'], n = (pp && ndcPoints(pp)) || ndcBox(b), over = n.behind ? 9 : Math.max(Math.abs(n.x0), Math.abs(n.x1), Math.abs(n.y0), Math.abs(n.y1));
+    const ctr = b.getCenter(V3()), edge = [n.x0, n.x1, n.y0, n.y1].map(Math.abs).indexOf(over);
+    rows.push(row('G5', `${f.c}.${f.part || 'full'}`, over, LIM.G5, { unit: 'NDC', px: pxOf(ctr), note: `x ${n.x0.toFixed(2)}..${n.x1.toFixed(2)} y ${n.y0.toFixed(2)}..${n.y1.toFixed(2)}${edge >= 0 ? '' : ''}` })); }
+  return { rows }; }
+
+function g9(S) { const rows = []; const cam = CTX.camera;
+  const onScreen = (P) => { const s = projPx(P); return !s.behind && Math.abs(s.ndc[0]) < 1.05 && Math.abs(s.ndc[1]) < 1.05; };
+  for (const g of S.gaze || []) { if (g.skip && g.skip()) continue; if (g.head && !onScreen(g.head())) continue; const T = g.target(); let worst = 0, at = null;
+    for (const aim of g.eyes) { const c = aim.getWorldPosition(V3()), p = aim.children[0].getWorldPosition(V3()), d = p.sub(c).normalize(), w = T.clone().sub(c).normalize(), ang = Math.acos(Math.min(1, d.dot(w))) * 57.2958; if (ang > worst) { worst = ang; at = c; } }
+    rows.push(row('G9', g.id + ' eyes', worst, g.max ?? LIM.G9, { unit: 'deg', px: pxOf(at) })); }
+  for (const a of S.aim || []) { if (a.active && !a.active()) continue; const f = a.from(), t = a.to(), T = a.target(), ang = Math.acos(Math.min(1, t.clone().sub(f).normalize().dot(T.clone().sub(t).normalize()))) * 57.2958; rows.push(row('G9', a.id, ang, a.max ?? LIM.G9, { unit: 'deg', px: pxOf(t) })); }
+  return { rows }; }
+
+function g10(S) { const rows = []; for (const c of S.characters || []) { if (!c.garments || (c.visible && !c.visible())) continue; const lower = c.garments().filter(g => g.lower && g.visible);
+  rows.push(row('G10', `${c.name}: ${lower.map(g => g.name).join(' + ') || 'none'}`, lower.length, 1, { unit: 'lower garments', note: lower.length > 1 ? 'more than one lower garment visible' : '' })); } return { rows }; }
+
+/* camera inside geometry: parity test at the camera point on every world mesh whose box contains it, plus the ray to each framed subject must not hit world geometry */
+function g11(S, shot) { const rows = [], o = S.g1; if (!o || !o.world || S.kind === '2d') return { rows, na: true }; const cam = CTX.camera; cam.updateMatrixWorld(true); const P = cam.getWorldPosition(V3());
+  const chars = o.chars || []; const isChar = (m) => chars.some(c => { for (let p = m; p; p = p.parent) if (p === c) return true; return false; });
+  const world = o.world.flatMap(w => meshes(w, chars)); let inMesh = null;
+  for (const m of world) { const bb = new THREE.Box3().setFromObject(m); if (!bb.containsPoint(P)) continue; const d = inside(P, m); if (d > 0) { inMesh = label(m); break; } }
+  rows.push(row('G11', inMesh ? `camera inside ${inMesh}` : 'camera not inside any mesh', inMesh ? 1 : 0, 0.5, { unit: inMesh ? 'inside' : '' }));
+  const rc = new THREE.Raycaster(); rc.firstHitOnly = false; const pass = (shot && shot.frame) ? shot.frame : [];
+  for (const f of pass) { const c = (S.characters || []).find(k => k.name === f.c); const b = c && c.boxes[f.part || 'full'] && c.boxes[f.part || 'full'](); if (!b) continue; const T = b.getCenter(V3()), dir = T.clone().sub(P), dist = dir.length(); dir.normalize(); rc.set(P, dir); rc.far = dist;
+    const hits = rc.intersectObjects(world, false).filter(h => !isChar(h.object)); const sides = []; for (const m of new Set(hits.map(h => h.object))) { sides.push(m); }
+    const first = hits[0]; if (first && first.distance < dist - 0.25) rows.push(row('G11', `${f.c}.${f.part || 'full'} blocked by ${label(first.object)}`, 1, 0.5, { unit: 'blocked', px: pxOf(first.point), note: `at ${first.distance.toFixed(2)} of ${dist.toFixed(2)} m` }));
+    else rows.push(row('G11', `${f.c}.${f.part || 'full'} clear`, 0, 0.5, { unit: '' })); }
+  return { rows }; }
+
+/* inside-out lathes (L9): single-sided surfaces of revolution whose normals point at the axis render black */
+function insideOut(S) { const rows = []; for (const c of S.characters || []) { if (!c.root || (c.visible && !c.visible())) continue; let n = 0, bad = [];
+  c.root.updateWorldMatrix(true, true); c.root.traverse(m => { if (!m.isMesh || !shown(m) || m.material.side !== THREE.FrontSide || m.geometry.type !== 'LatheGeometry') return; const p = m.geometry.attributes.position, nn = m.geometry.attributes.normal; if (!nn || p.count < 60) return; n++; let neg = 0, tot = 0;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-3) continue; tot++; if ((nn.getX(i) * x + nn.getZ(i) * z) / r < -0.05) neg++; } if (tot && neg / tot > 0.6) bad.push(label(m)); });
+  rows.push(row('G7', `${c.name}: inside-out surfaces`, bad.length, 0.5, { unit: 'meshes', note: bad.slice(0, 3).join('; ') || `${n} lathes ok` })); } return rows; }
+
+/* ============================================================ pixels ============================================================ */
+let cvFull = null; const lumaOf = (d, i) => (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+async function grab(t) { const url = await window.drawFrame(t); const im = new Image(); im.src = url; await im.decode(); const { W, H: Hh } = CTX; if (!cvFull) { cvFull = document.createElement('canvas'); } cvFull.width = W; cvFull.height = Hh; const g = cvFull.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, Hh); return { g, data: g.getImageData(0, 0, W, Hh) }; }
+function patch(data, cx, cy, r) { const { W, H: Hh } = CTX, v = []; for (let y = Math.max(0, Math.round(cy - r)); y < Math.min(Hh, Math.round(cy + r)); y++) for (let x = Math.max(0, Math.round(cx - r)); x < Math.min(W, Math.round(cx + r)); x++) v.push(lumaOf(data.data, (y * W + x) * 4)); if (!v.length) return null; v.sort((a, b) => a - b); return { mean: v.reduce((s, q) => s + q, 0) / v.length, p98: v[Math.floor(v.length * 0.98)] }; }
+function frameStats(data) { const { W, H: Hh } = CTX; let s = 0, s2 = 0, n = 0; for (let y = 0; y < Hh; y += 4) for (let x = 0; x < W; x += 4) { const l = lumaOf(data.data, (y * W + x) * 4); s += l; s2 += l * l; n++; } const m = s / n; return { mean: m, std: Math.sqrt(Math.max(0, s2 / n - m * m)) }; }
+function pixelRows(S, data) { const rows = [], st = frameStats(data);
+  rows.push(row('G7', 'frame variance', st.std, LIM.G7std, { min: true, unit: 'std', note: `mean luma ${st.mean.toFixed(2)}` }));
+  rows.push(row('G7', 'frame brightness', st.mean, 0, { range: [LIM.G7lo, LIM.G7hi], unit: 'luma' }));
+  for (const c of S.characters || []) { if (!c.faceCentres || (c.visible && !c.visible())) continue; const pts = c.faceCentres().map(P => projPx(P)).filter(s => !s.behind && Math.abs(s.ndc[0]) < 0.97 && Math.abs(s.ndc[1]) < 0.97); if (!pts.length) continue;
+    const ps = pts.map(s => patch(data, s.x, s.y, 14)).filter(Boolean); if (!ps.length) continue; const mean = ps.reduce((a, p) => a + p.mean, 0) / ps.length, p98 = Math.max(...ps.map(p => p.p98)), at = [pts[0].x, pts[0].y];
+    rows.push(row('G6', `${c.name} face light`, mean, 0, { range: LIM.G6, unit: 'luma', px: at })); rows.push(row('G6', `${c.name} face clip (p98)`, p98, LIM.G6clip, { unit: 'luma', px: at })); }
+  return { rows, stats: st }; }
+
+/* ============================================================ the runner ============================================================ */
+function shotAt(S, t) { const sh = S.shots || []; return sh.find(s => t >= s.t0 && t < s.t1) || sh[sh.length - 1] || null; }
+const jpeg = (cv, q = 0.72) => cv.toDataURL('image/jpeg', q);
+function thumb(g0, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cvFull, 0, 0, w, h); return jpeg(c); }
+function crop(px, size = 96, zoom = 4) { const { W, H: Hh } = CTX; const x0 = Math.max(0, Math.min(W - size, Math.round(px[0] - size / 2))), y0 = Math.max(0, Math.min(Hh - size, Math.round(px[1] - size / 2)));
+  const c = document.createElement('canvas'); c.width = c.height = size * zoom; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(cvFull, x0, y0, size, size, 0, 0, size * zoom, size * zoom);
+  const mx = (px[0] - x0) * zoom, my = (px[1] - y0) * zoom; g.strokeStyle = '#ff2d2d'; g.lineWidth = 3; g.beginPath(); g.arc(mx, my, 26, 0, 7); g.stroke(); return jpeg(c, 0.8); }
+
+export function installGate() {
+  const ready = () => { const S = window.SCENE(); LIM = { ...LIM0, ...(S.limits || {}) }; CTX.camera = S.camera; CTX.W = S.W || 1080; CTX.H = S.H || 1920; return S; };
+  window.GATE = {
+    meta() { const S = window.SCENE(); return { name: S.name, kind: S.kind, W: S.W || 1080, H: S.H || 1920, duration: S.duration || 0, shots: (S.shots || []).map(s => ({ t0: s.t0, t1: s.t1, name: s.name, frame: s.frame || null, notes: s.notes || '' })), lines: S.lines || [], allowances: S.allowances || [] }; },
+    async run(t, { crops = true, thumbW = 216, thumbH = 384 } = {}) { const t0 = performance.now(); window.seek(t); const S = ready(), shot = shotAt(S, t), rows = [], allowed = [], na = [];
+      const A = g1(S); rows.push(...A.rows); allowed.push(...A.allowed); if (A.na) na.push('G1');
+      const j = measureRows('G2', S.joints, S.kind === '2d' ? LIM.G2px : LIM.G2m, S.kind === '2d' ? 'px' : 'm'); rows.push(...j); if (!(S.joints || []).length) na.push('G2');
+      const c = measureRows('G3', S.contacts, LIM.G3, 'm'); rows.push(...c); if (!(S.contacts || []).length) na.push('G3');
+      const sc = g4(S); rows.push(...sc); if (!sc.length) na.push('G4');
+      const f5 = g5(S, shot); rows.push(...f5.rows); if (f5.na || !f5.rows.length) na.push('G5');
+      const gz = g9(S); rows.push(...gz.rows); if (!gz.rows.length) na.push('G9');
+      const gg = g10(S); rows.push(...gg.rows); if (!gg.rows.length) na.push('G10');
+      const cm = g11(S, shot); rows.push(...cm.rows); if (cm.na) na.push('G11');
+      rows.push(...insideOut(S));
+      const fr = await grab(t); const pr = pixelRows(S, fr.data); rows.push(...pr.rows);
+      const out = { t, shot: shot ? shot.name : null, rows, allowed, na, stats: pr.stats, thumb: thumb(null, thumbW, thumbH), crops: [] };
+      if (crops) { const seen = new Set(); for (const r of rows.filter(r => (r.fail || r.warn) && r.px && r.sev > 1).sort((a, b) => b.sev - a.sev)) { const k = r.check + r.key; if (seen.has(k) || out.crops.length >= 4) continue; seen.add(k); out.crops.push({ check: r.check, key: r.key, value: r.value, unit: r.unit, px: r.px, img: crop(r.px) }); } }
+      out.ms = Math.round(performance.now() - t0); return out; },
+    /* G8: luminance of a frame (for consecutive-frame flicker tests) */
+    async lum(t) { window.seek(t); ready(); const fr = await grab(t); const s = frameStats(fr.data); return { t, mean: s.mean, std: s.std }; },
+    /* G12: distinct face states of each visible character across a voiceover line (pose only, no render) */
+    acting(i, hz = 8) { const S0 = window.SCENE(), L = (S0.lines || [])[i]; if (!L) return null; const [a, b, text] = L; const snaps = new Map(); const sh = (S0.shots || []);
+      for (let t = a; t < b - 1e-6; t += 1 / hz) { if (!sh.some(s => t >= s.t0 && t < s.t1)) continue; window.seek(t); const S = ready(); for (const c of S.characters || []) { if (!c.face || (c.visible && !c.visible())) continue; const sp = projPx(c.faceCentres ? c.faceCentres()[0] : c.root.getWorldPosition(V3())); if (sp.behind || Math.abs(sp.ndc[0]) > 1.1 || Math.abs(sp.ndc[1]) > 1.1) continue; const key = c.face().map(v => Math.round(v * 12)).join(','); if (!snaps.has(c.name)) snaps.set(c.name, { keys: new Set(), n: 0 }); const o = snaps.get(c.name); o.keys.add(key); o.n++; } }
+      return { line: i, t0: a, t1: b, text, rows: [...snaps].map(([n, o]) => row('G12', `"${text.slice(0, 40)}" ${n}`, o.keys.size, LIM.G12, { min: true, warn: true, unit: 'face states', note: `${o.n} samples` })) }; },
+    LIM };
+}

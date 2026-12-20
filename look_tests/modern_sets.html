@@ -17,6 +17,7 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildCharacter, clay, M, lathe, knit } from './kit/claychar.js';
 import { qc, gap } from './kit/qc.js';
+import { installGate, H as GH } from './kit/gate.js';
 const Q = new URLSearchParams(location.search), SET = Q.get('set') || 'cafe';
 const DEF = { cafe: 'cafe_ws', apartment: 'apt_ms', phone: 'phone_feed' }, SHOT = Q.get('shot') || DEF[SET];
 const W = 1080, H = 1920, SS = +(Q.get('ss') || 2), RS = +(Q.get('rs') || 1), RW = Math.round(W * SS * RS), RH = Math.round(H * SS * RS);
@@ -104,6 +105,7 @@ function phoneObj(ui, glow = 1) { const g = new THREE.Group(); const body = rbox
 /* ---------- seating: the modern outfit has straight standing legs only, so build the seated legs here (hip, knee, ankle) ---------- */
 const SEATY = 0.30; /* couch/chair seat-top height */
 function sit(ch, { S = 0.30, tl = 0.30, thigh = null, shin = null, skirtCol = null, shoe = '#ece6da', pants = '#2f3a52' } = {}) {
+  ch.sitInfo = { thighIsSkirt: !!thigh, shinColor: shin || pants, skirt: !!skirtCol }; /* read by the gate's garment declaration */
   ch.legs.forEach(L => L.traverse(o => { o.visible = false; })); const hj = ch.legs[0].position.y; /* standing hip joint height (0.56 + legLen) */
   const R = thigh ? 0.098 : 0.088, hipY = S + R + 0.002; ch.hj = hj; ch.hipY = hipY; ch.drop = hj - hipY; ch.body.position.y = -ch.drop; ch.seatY = S;
   const pm = clay(pants, { roughness: 0.7 }), tmat = thigh ? knit(thigh, [2, 1.4]) : pm, sm = shin ? clay(shin, { roughness: 0.62 }) : pm; ch.thighs = new THREE.Group(); ch.root.add(ch.thighs); ch.feetG = new THREE.Group(); ch.root.add(ch.feetG);
@@ -216,7 +218,7 @@ function buildCafe() {
   SHOTS = { cafe_ws: cfg([0.2, 1.1, 5.3], [0.05, 0.95, 0], 36, [0, 1.0, 0], 0.0035, 0.03),
     cafe_ms_him: cfg([1.7, 1.6, 1.05], [-0.5, 0.88, 0.12], 40, [-0.62, 1.18, 0.08], 0.01, 0.04),
     cafe_ins_cups: cfg([-0.15, 1.1, 1.1], [0.1, 0.72, 0.05], 38, [0.1, 0.74, 0.03], 0.02, 0.05, 0.8) };
-  window.__ref = { you, fr, chY, chF, tbl }; return { you, fr };
+  window.__ref = { you, fr, chY, chF, tbl, cupY, cupF, ph, sug }; return { you, fr };
 }
 /* =========================================================== APARTMENT =========================================================== */
 function buildApt() {
@@ -275,7 +277,7 @@ function buildApt() {
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
   const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x, hp2.y - 0.14, hp2.z], 28, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
-  window.__ph = ph; window.__ref = { you, couch, ct }; return { you };
+  window.__ph = ph; window.__ref = { you, couch, ct, mug, ph }; return { you };
 }
 /* a phone in the hand: back on the palm, long axis across the hand, thumb over the screen */
 function holdPhone(ch, side, ph) { const a = ch.arms[side === 'L' ? 0 : 1], s = a.s; const g = new THREE.Group(); const zb = V(-s, 0, 0), yb = V(0, 0, 1), xb = yb.clone().cross(zb);
@@ -351,5 +353,46 @@ const out = document.getElementById('out'); out.width = RW; out.height = RH; con
 window.drawFrame = () => { scene.updateMatrixWorld(true); composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH); return out.toDataURL('image/png'); };
 window.QC = () => qc({ chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006 });
 window.MEAS = () => { const o = {}; for (const [n, c] of Object.entries(window.__ref).filter(([k, v]) => v && v.arms)) { c.root.updateMatrixWorld(true); const el = c.arms[0].el; const w = new THREE.Vector3(); el.getWorldPosition(w); o[n + '_elbowY'] = +w.y.toFixed(3); const hb = []; let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; c.arms[0].hand.g.updateMatrixWorld(true); c.arms[0].hand.g.traverse(m => { if (m.isMesh) { const p = m.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], v.getComponent(k)); mx[k] = Math.max(mx[k], v.getComponent(k)); } } } }); o[n + '_handBox'] = mx.map((v, k) => +(v - mn[k]).toFixed(3)); o[n + '_hipY'] = c.hipY; o[n + '_head'] = +c.head.getWorldPosition(w).y.toFixed(3); } return o; };
+
+/* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE. No visual change. ---------- */
+window.seek = () => { scene.updateMatrixWorld(true); }; /* stills: nothing moves */
+{
+  const R = window.__ref || {}, Vv = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TT = 0.70;
+  const who = (name, ch, ci) => ch && ({ name, root: ch.root, ch, visible: () => true, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) },
+    faceCentres: () => GH.claycharFaceCentres(ch), face: () => GH.claycharFace(ch),
+    garments: () => { const i = ch.sitInfo || {}; /* her outfit: skirt only, bare legs (shins in skin colour); his: trousers */ const legsShown = ch.legs.some(L => GH.shown(L)), skin = cast[ci].skin.toLowerCase();
+      const trousers = ch.thighs ? (!i.thighIsSkirt || String(i.shinColor).toLowerCase() !== skin) : legsShown;
+      return [{ name: 'skirt', lower: true, visible: !!(ch.skirt2 || (ch.skirt && GH.shown(ch.skirt))) }, { name: 'trousers', lower: true, visible: !!trousers }]; } });
+  const him = who('Him', R.you, 0), her = who('Her', R.fr, 1), cs = [him, her].filter(Boolean);
+  const FRAME = { cafe_ws: [['Him', 'full'], ['Her', 'full']], cafe_ms_him: [['Him', 'head']], apt_ms: [['Him', 'head']], apt_cu: [['Him', 'head']] };
+  const shots = [{ t0: 0, t1: 0.001, name: SHOT, frame: (FRAME[SHOT] || []).map(([c, part]) => ({ c, part })) }];
+  const topOf = (o) => GH.pointsBox(o, 300).max.y, sizeOf = (o) => { const b = GH.pointsBox(o, 300); return b ? b.getSize(Vv()) : null; };
+  const contacts = [], scale = [], joints = [], gaze = [];
+  const seated = (ch, seatTop, nm) => { contacts.push({ id: `${nm}: thighs on the seat`, max: 0.01, why: 'pelvis/thighs rest on the seat top (L4: no floating body)', measure: () => GH.gapY(ch.thighs, seatTop()) });
+    contacts.push({ id: `${nm}: shoes on the floor`, max: 0.01, why: 'feet planted', measure: () => GH.gapY(ch.feetG, 0) });
+    joints.push({ id: `${nm}: torso on the hips`, max: 0.02, unit: 'm', why: 'body hip joint meets the thigh start (L4)', measure: () => { ch.root.updateMatrixWorld(true); const a = ch.body.localToWorld(Vv(0, ch.hj, 0)), b = ch.root.localToWorld(Vv(0, ch.hipY, 0)); return a.distanceTo(b); } });
+    joints.push({ id: `${nm}: head on neck`, max: 0.03, unit: 'm', measure: () => { const n = GH.claycharNeck(ch); return n ? ch.head.getWorldPosition(Vv()).distanceTo(n.getWorldPosition(Vv())) : null; } });
+    scale.push({ id: `${nm}: seat height / knee height`, a: () => seatTop(), b: () => { ch.root.updateMatrixWorld(true); return ch.root.localToWorld(Vv(0.1, ch.hipY - 0.07, 0.3)).y; }, ratio: [0.8, 1.15], why: 'seat = knee height (underside of the knee)' }); };
+  if (SET === 'cafe' && R.you) {
+    const seat = (chair) => () => topOf(chair.children[0]);
+    seated(R.you, seat(R.chY), 'Him'); seated(R.fr, seat(R.chF), 'Her');
+    for (const [nm, ch] of [['Him', R.you], ['Her', R.fr]]) ch.arms.forEach((a, k) => { const pointing = SHOT === 'cafe_ms_him' && nm === 'Him' && k === 0;
+      contacts.push({ id: `${nm}: hand ${k ? 'R' : 'L'} on the table`, max: 0.015, why: 'hand rests on the tabletop (SHOT: his left hand points in cafe_ms_him)', measure: () => pointing ? null : GH.gapObj(a.hand.g, R.tbl) }); });
+    contacts.push({ id: 'cup (Him) on the table', max: 0.01, measure: () => GH.gapY(R.cupY, TT) }, { id: 'cup (Her) on the table', max: 0.01, measure: () => GH.gapY(R.cupF, TT) }, { id: 'phone on the table', max: 0.01, measure: () => GH.gapY(R.ph, TT) });
+    const fist = () => { const s = sizeOf(R.fr.arms[1].hand.g); return s ? Math.max(s.x, s.y, s.z) : null; }, cupW = (c) => () => { const s = sizeOf(c.children[0]); return s ? s.x : null; };
+    scale.push({ id: 'cup (Her) body diameter / her fist', a: cupW(R.cupF), b: fist, ratio: [0.65, 0.95], why: 'a cup is about 0.8 x a fist (PRODUCTION_LOOP G4)' }, { id: 'cup (Him) body diameter / her fist', a: cupW(R.cupY), b: fist, ratio: [0.65, 0.95], why: 'a cup is about 0.8 x a fist' });
+    scale.push({ id: 'table height / seated elbow height', a: () => TT, b: () => { R.you.root.updateMatrixWorld(true); return R.you.arms[0].sh.getWorldPosition(Vv()).y - 0.24; }, ratio: [0.85, 1.15], why: 'table = seated elbow (hanging upper arm)' });
+    gaze.push({ id: 'Him', ch: R.you, tgt: R.fr }, { id: 'Her', ch: R.fr, tgt: R.you });
+  }
+  if (SET === 'apartment' && R.you) {
+    const cush = R.couch.children.slice(4, 7); seated(R.you, () => Math.max(...cush.map(topOf)), 'Him');
+    contacts.push({ id: 'phone in his right hand', max: 0.02, why: 'held phone touches the palm/fingers', measure: () => GH.gapObj(R.you.arms[1].hand.g, R.ph) }, { id: 'mug on the coffee table', max: 0.01, measure: () => GH.gapY(R.mug, topOf(R.ct)) });
+    gaze.push({ id: 'Him (at the phone)', ch: R.you, tgtPos: () => R.ph.getWorldPosition(Vv()) });
+  }
+  const g = gaze.map(o => ({ id: o.id, eyes: o.ch.eyes.map(e => e.aim), head: () => o.ch.head.getWorldPosition(Vv()), target: o.tgtPos || (() => o.tgt.head.getWorldPosition(Vv()).add(Vv(0, 0.3, 0))), skip: () => false }));
+  window.SCENE = () => ({ name: `modern sets: ${SET} / ${SHOT}`, kind: '3d', W, H, duration: 0, camera, shots, lines: [], characters: cs, joints, contacts, scale, gaze: g,
+    g1: R.you ? { chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006 } : null, allowances: [] });
+}
+installGate();
 window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
 </script></body></html>
