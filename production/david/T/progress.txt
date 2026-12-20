@@ -27,3 +27,4 @@ shot 11: done 2453 frames, 23 rendered, 0 frames with issues
 shot 12: done 2453 frames, 55 rendered, 0 frames with issues
 shot 13: done 2453 frames, 14 rendered, 0 frames with issues
 shot 14: done 2453 frames, 19 rendered, 0 frames with issues
+shot 15: done 2453 frames, 8 rendered, 0 frames with issues
