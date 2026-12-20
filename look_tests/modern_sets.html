@@ -132,12 +132,21 @@ const LOOK = { legLen: 0.13, chest: 0, chin: 1, muzzle: 1, eyeSink: 0.3, headSha
 const cast = [
   { ...LOOK, nose: 0.52, browW: 1.15, lidTop: 0.25, name: 'you', sculpt: { cheek: 0.6, jaw: 0, brow: 0.7, lips: 0.5, nape: 1 }, earArc: 1.2, earScale: 0.88, earZ: 0.02, skin: '#b9734a', hair: '#2a1c14', browC: '#2a1c14', bald: false, hairStyle: Q.get('hs0') || 'swept', hairline: 0.04, tunic: '#c9952e', trim: '#a87a22', pants: '#2f3a52', shoes: '#ece6da', },
   { ...LOOK, bust: 0.035, waist: -0.035, hips: 0.03, shoulderIn: 0.03, skirt: { color: '#7d5570' }, legLen: 0.11, muzzle: 0.3, chin: 0.3, headScale: [0.95, 0.91, 0.9], lidTop: 0.24, lidTube: 0.3, browY: 0.075, mouthY: 0.1, sculpt: { cheek: 1.1, cheekY: 0.23, jaw: 0, brow: 0.3, lips: 1, nape: 1 }, earArc: 1.2, earScale: 0.8, earZ: 0.02, eyeR: 0.072, eyeX: 0.1, eyeSink: 0.32, noseRoot: 0.05, name: 'friend', skin: '#c4825a', hair: '#3a2418', browC: '#3a2418', bald: false, hairStyle: Q.get('hs1') || 'wavy', nose: 0.46, noseUp: 0.015, lips: '#b5525c', browW: 0.65, earrings: '#d6a640', face: { lid: -0.2 }, tunic: '#7c8f6a', trim: '#62744f', pants: '#c4825a', shoes: '#e9e0d0' }];
-const mk = (i, face = {}) => { const c = cast[i]; const ch = buildCharacter({ outfit: 'modern', noseStyle: Q.get('ns') || 'wedge', ...c }); ch.setArm('L', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setArm('R', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setFace({ lid: -0.08, raise: 0.4, soft: 1, smile: 1, look: [0, 0], ...(c.face || {}), ...face }); scene.add(ch.root); chars.push(ch); if (SET !== 'apartment') smoothHands(ch); else smoothHands(ch); return ch; };
+const mk = (i, face = {}) => { const c = cast[i]; const ch = wrapFace(buildCharacter({ outfit: 'modern', noseStyle: Q.get('ns') || 'wedge', ...c })); ch.setArm('L', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setArm('R', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setFace({ lid: -0.08, raise: 0.4, soft: 1, smile: 1, look: [0, 0], ...(c.face || {}), ...face }); scene.add(ch.root); chars.push(ch); if (SET !== 'apartment') smoothHands(ch); else smoothHands(ch); return ch; };
 /* ---------- renderer ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(RW, RH, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(Q.get('ev') || 1.1); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(35, W / H, 0.03, 60);
 const shadowify = (L, size = 4096, radius = 5) => { L.castShadow = true; L.shadow.mapSize.set(size, size); L.shadow.bias = -0.0004; L.shadow.normalBias = 0.012; L.shadow.radius = radius; };
 const spot = (col, I, dist, ang, pen, [px, py, pz], [tx, ty, tz]) => { const L = new THREE.SpotLight(col, I, dist, ang, pen, 1.5); L.position.set(px, py, pz); L.target.position.set(tx, ty, tz); scene.add(L, L.target); return L; };
+/* GAZE SOLVER (L12/G9): search head turn/nod and eye look so both eyes sit on the target point (same target the gate uses). */
+function gazeErr(ch, T) { ch.root.updateMatrixWorld(true); let m = 0; for (const e of ch.eyes) { const c = e.aim.getWorldPosition(V()), p = e.aim.children[0].getWorldPosition(V()); const d = p.sub(c).normalize(), w = T.clone().sub(c).normalize(); m = Math.max(m, Math.acos(Math.min(1, d.dot(w))) * 57.3); } return m; }
+function wrapFace(ch) { const f = ch.setFace; ch.faceArgs = {}; ch.setFace = (a = {}) => { ch.faceArgs = a; return f(a); }; return ch; }
+function solveGaze(ch, tgtFn, o = {}) { const T = tgtFn(); let best = [1e9]; const t0 = o.turn ?? 0, n0 = o.nod ?? 0;
+  for (let it = 0; it < 2; it++) { const st = it ? 0.04 : 0.12, b0 = best[0] < 1e9 ? best : [0, t0, n0, 0, 0];
+    for (let dt = -4; dt <= 4; dt++) for (let dn = -3; dn <= 3; dn++) for (let lx = -(it ? 1 : 2); lx <= (it ? 1.001 : 2.001); lx += it ? 0.05 : 0.2) for (let ly = -(it ? 1 : 2); ly <= (it ? 1.001 : 2.001); ly += it ? 0.05 : 0.2) {
+      const turn = (it ? b0[1] : t0) + dt * st * (it ? 1 : 1), nod = (it ? b0[2] : n0) + dn * (it ? st * 0.5 : (o.nodStep ?? st * 0.5)); if (Math.abs(turn - t0) > (o.maxTurn ?? 0.5)) continue;
+      ch.setHead({ turn, nod }); ch.setFace({ ...ch.faceArgs, look: [(it ? b0[3] : 0) + lx * (it ? 0.2 : 1), (it ? b0[4] : 0) + ly * (it ? 0.2 : 1)] }); const e = gazeErr(ch, T) + Math.abs(turn - t0) * 2; if (e < best[0]) best = [e, turn, nod, (it ? b0[3] : 0) + lx * (it ? 0.2 : 1), (it ? b0[4] : 0) + ly * (it ? 0.2 : 1)]; } }
+  ch.setHead({ turn: best[1], nod: best[2] }); ch.setFace({ ...ch.faceArgs, look: [best[3], best[4]] }); window.GAZEFIT = (window.GAZEFIT || []).concat([[+best[0].toFixed(1), ...best.slice(1).map(x => +x.toFixed(2))]]); return best; }
 let SHOTS = {}, FOCUS = V(0, 1, 0), AP = 0.004, MAXB = 0.03, post;
 /* =========================================================== CAFE =========================================================== */
 function buildCafe() {
@@ -198,12 +207,12 @@ function buildCafe() {
   you.setFace({ lid: 0.05, raise: 0.5, soft: 1, smile: 0, look: [0.9, 0.12] }); fr.setFace({ lid: -0.05, raise: 0.1, sad: 0.5, soft: 1, smile: 0, open: 0.25, look: [-0.9, 0.12] });
   const P = (x, z, y = 0) => V(x, TT + y, z);
   const mode = SHOT;
-  if (mode === 'cafe_ms_him') { lean(you, 0.3); lean(fr, 0.08); you.setHead({ turn: -0.3, nod: -0.04 }); you.setFace({ lid: -0.1, raise: 0.8, soft: 0, smile: 1, look: [0.7, 0.1] });
+  if (mode === 'cafe_ms_him') { lean(you, 0.2); lean(fr, 0.08); you.setHead({ turn: -0.3, nod: -0.04 }); you.setFace({ lid: -0.1, raise: 0.8, soft: 0, smile: 1, look: [0.7, 0.1] });
     you.root.updateMatrixWorld(true); reach(you, 'L', { pos: V(-0.42, 0.9, 0.32), pn: V(0.9, 0.1, 0.3).normalize(), fd: V(0.0, 1, 0.1).normalize(), curl: 0.9, point: true, seed: 3, iters: 6000 });
     reach(you, 'R', { pos: P(-0.26, -0.2, 0.072), up: V(0, 1, 0), fd: V(1, 0, 0.3).normalize(), curl: 0.3, seed: 2 });
     reach(fr, 'L', { pos: P(0.2, 0.2, 0.07), up: V(0, 1, 0), fd: V(-1, 0, 0), curl: 0.3, seed: 5 }); reach(fr, 'R', { pos: P(0.2, 0.0, 0.07), up: V(0, 1, 0), fd: V(-1, 0, 0), curl: 0.3, seed: 6 }); }
   else { lean(you, 0.19); lean(fr, 0.12); you.root.updateMatrixWorld(true);
-    reach(you, 'L', { pos: P(-0.2, 0.2, 0.082), up: V(0, 1, 0), fd: V(1, 0, 0), curl: 0.3, seed: 3, floor: TT }); reach(you, 'R', { pos: P(-0.2, -0.2, 0.082), up: V(0, 1, 0), fd: V(1, 0, 0.2).normalize(), curl: 0.3, seed: 2, floor: TT });
+    reach(you, 'L', { pos: P(-0.22, 0.31, 0.082), up: V(0, 1, 0), fd: V(1, 0, 0), curl: 0.3, seed: 3, floor: TT }); reach(you, 'R', { pos: P(-0.2, -0.2, 0.082), up: V(0, 1, 0), fd: V(1, 0, 0.2).normalize(), curl: 0.3, seed: 2, floor: TT });
     reach(fr, 'L', { pos: P(0.2, 0.2, 0.07), up: V(0, 1, 0), fd: V(-1, 0, -0.1).normalize(), curl: 0.3, seed: 5, floor: TT }); reach(fr, 'R', { pos: P(0.2, 0.0, 0.07), up: V(0, 1, 0), fd: V(-1, 0, 0.1).normalize(), curl: 0.3, seed: 6, floor: TT }); }
   /* ---- light: warm pendant key with a narrow cone on the table, window rim, cool fill, low ambient ---- */
   scene.add(new THREE.HemisphereLight('#ffd9b0', '#2a1a10', 0.22));
@@ -211,13 +220,15 @@ function buildCafe() {
   const fillF = spot('#ffe6c8', 18, 9, 0.42, 1.0, [0.6, 1.9, 3.6], [0, 1.15, 0.0]); /* faces: soft front fill */
   const rimW = spot('#ffd8a0', 70, 14, 0.5, 0.8, [-1.0, 2.6, -2.5], [0, 1.2, 0.2]);
   const coolF = spot('#9db4de', 8, 12, 0.7, 1.0, [3.2, 2.2, 2.8], [0, 1.2, 0]);
+  if (mode === 'cafe_ms_him') { const hf = new THREE.PointLight('#ffd9b0', 1.6, 2.5, 1.5); hf.position.set(1.15, 1.55, 0.9); scene.add(hf); } /* G6: her half-seen face gets a kicker */
   const warmBack = new THREE.PointLight('#ffb36b', 1.2, 4, 1.6); warmBack.position.set(1.2, 2.2, -1.8); scene.add(warmBack);
   const warmC = new THREE.PointLight('#ffb36b', 0.6, 3, 1.6); warmC.position.set(1.7, 1.5, -2.2); scene.add(warmC);
   /* cameras (Bokeh focus = point in focus) */
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
   SHOTS = { cafe_ws: cfg([0.2, 1.1, 5.3], [0.05, 0.95, 0], 36, [0, 1.0, 0], 0.0035, 0.03),
-    cafe_ms_him: cfg([1.7, 1.6, 1.05], [-0.5, 0.88, 0.12], 40, [-0.62, 1.18, 0.08], 0.01, 0.04),
+    cafe_ms_him: cfg([1.7, 1.6, 1.05], [-0.5, 0.88, 0.12], 46, [-0.62, 1.18, 0.08], 0.01, 0.04),
     cafe_ins_cups: cfg([-0.15, 1.1, 1.1], [0.1, 0.72, 0.05], 38, [0.1, 0.74, 0.03], 0.02, 0.05, 0.8) };
+  { const hh = (c) => () => wpos(c.head).add(V(0, 0.3, 0)); for (let r = 0; r < 2; r++) { solveGaze(you, hh(fr), { turn: you.head.rotation.y, nod: you.head.rotation.x }); solveGaze(fr, hh(you), { turn: fr.head.rotation.y, nod: fr.head.rotation.x }); } }
   window.__ref = { you, fr, chY, chF, tbl, cupY, cupF, ph, sug }; return { you, fr };
 }
 /* =========================================================== APARTMENT =========================================================== */
@@ -277,6 +288,7 @@ function buildApt() {
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
   const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x, hp2.y - 0.14, hp2.z], 28, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
+  solveGaze(you, () => wpos(ph), { turn: you.head.rotation.y, nod: you.head.rotation.x, maxTurn: 0.4, nodStep: 0.12 });
   window.__ph = ph; window.__ref = { you, couch, ct, mug, ph }; return { you };
 }
 /* a phone in the hand: back on the palm, long axis across the hand, thumb over the screen */
