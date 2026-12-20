@@ -57,8 +57,45 @@ const sideOff = (x, y, c) => { const F = FACE.s; if (!F) return 0; const s = sm0
   return d; };
 const SZ = 0.94, surf = (x, y) => { const r = hr(y), z = Math.sqrt(Math.max(0.0001, r ** 2 - x * x)), c = r > 1e-4 ? z / r : 0; return (z + sideOff(x, y, c) * c) * SZ + faceOff(x, y, c); };
 
+
+/* L35 (modern only, option lidStyle:'flat'): lids that are cut by an ELEVATION line on the eyeball, so a half-shut or downward-looking eye reads as a slit following the pupil, not as a
+   domed cap with a rolled ring (the kit lid rotates a spherical cap; seen from the front its tilted edge is a U, the sclera shows in the corners and the pupil peeks out under the lower lid).
+   upper skin patch: everything of the (slightly larger) eyeball sphere ABOVE the upper edge; lower patch: everything BELOW the lower edge. Edges are arcs in elevation over azimuth.
+   Looking down by phi: the opening window moves down with the pupil: upper edge 9 deg above the pupil centre, lower edge 17 deg below it (just under the 15 deg pupil), so no white ring. */
+function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
+  top.visible = bot.visible = false; shutG.visible = crease.visible = false; shutG.userData.off = crease.userData.off = true;
+  const LR = eR * 1.05, NA = 72, NT = 10, RS = 10, D = Math.PI / 180, AZ = 180 * D, dark = sk.clone(); dark.color.multiplyScalar(0.55);
+  const mkCap = (flip) => { const pos = new Float32Array((NA + 1) * (NT + 1) * 3), nrm = new Float32Array(pos.length), idx = []; for (let i = 0; i < NA; i++) for (let j = 0; j < NT; j++) { const a = i * (NT + 1) + j, b = a + NT + 1; if (flip) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(idx); return g; };
+  const mkRim = () => { const N = NA + 1, pos = new Float32Array(N * RS * 3), nrm = new Float32Array(pos.length), idx = []; for (let i = 0; i < N - 1; i++) for (let j = 0; j < RS; j++) { const a = i * RS + j, b = a + RS, a1 = i * RS + (j + 1) % RS, b1 = a1 + RS; idx.push(a, b, a1, b, b1, a1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(idx); return g; };
+  const meshes = { up: M(mkCap(), sk, e), low: M(mkCap(true), sk, e), upRim: M(mkRim(), sk, e), lowRim: M(mkRim(), sk, e) };
+  for (const m of Object.values(meshes)) { m.frustumCulled = false; m.userData.lid = true; }
+  const fill = (g, edge, upper) => { const p = g.attributes.position.array, n = g.attributes.normal.array; let k = 0;
+    for (let i = 0; i <= NA; i++) { const az = -AZ + 2 * AZ * i / NA, e0 = edge(az) * D, e1 = (upper ? 90 : -90) * D;
+      for (let j = 0; j <= NT; j++) { const t = j / NT, el = e0 + (e1 - e0) * Math.pow(t, 0.9), c = Math.cos(el), x = c * Math.sin(az), y = Math.sin(el), z = c * Math.cos(az); p[k] = x * LR; p[k + 1] = y * LR; p[k + 2] = z * LR; n[k] = x; n[k + 1] = y; n[k + 2] = z; k += 3; } }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); };
+  const fillRim = (g, edge, rr) => { const p = g.attributes.position.array, n = g.attributes.normal.array, P = [], Nn = []; let k = 0;
+    for (let i = 0; i <= NA; i++) { const az = -AZ + 2 * AZ * i / NA, el = edge(az) * D, c = Math.cos(el); P.push(new THREE.Vector3(c * Math.sin(az), Math.sin(el), c * Math.cos(az))); }
+    for (let i = 0; i <= NA; i++) { const nm = P[i], t = P[Math.min(NA, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), b = nm.clone().cross(t).normalize();
+      for (let j = 0; j < RS; j++) { const a = j / RS * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); const nx = nm.x * dx + b.x * dy, ny = nm.y * dx + b.y * dy, nz = nm.z * dx + b.z * dy;
+        p[k] = nm.x * LR + nx * rr; p[k + 1] = nm.y * LR + ny * rr; p[k + 2] = nm.z * LR + nz * rr; n[k] = nx; n[k + 1] = ny; n[k + 2] = nz; k += 3; } }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); };
+  const sm01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const F = { meshes, lowered: 0, state: null, set({ close, blink, lid, squint, angry, sad, phi, look }) {
+    const ph = phi / D; /* eye pitch, degrees, + = down */ let up = 40 - 62 * close, low = -38 + 20 * Math.min(1, squint);
+    const w = sm01(ph / 9); up = Math.min(up, up + (-ph + 17 - up) * w); low = low + (-ph - 19 - low) * w; /* the window follows the pupil */
+    if (low > up - 6) { const m = (low + up) / 2; low = m - 3; up = m + 3; } /* never inverted: a thin slit at most */
+    const bk = Math.min(1, blink * 1.15); up += (-5 - up) * bk; low += (-9 - low) * bk;
+    F.lowered = (40 - up) * D; F.state = { up, low, ph, blink };
+    const inner = (az) => -s * az / (70 * D), sl = (7 * sad - 5 * angry) * (1 - bk); /* sad: the inner end of the upper lid rises, angry: it drops */
+    const eu = (az) => up - 16 * Math.pow(Math.min(1.4, Math.abs(az) / (70 * D)), 2) * (1 - bk) + sl * inner(az), el = (az) => low + 14 * Math.pow(Math.min(1.4, Math.abs(az) / (70 * D)), 2) * (1 - bk) * (low < -14 ? 1 : 0.3);
+    fill(meshes.up.geometry, eu, true); fill(meshes.low.geometry, el, false); const rr = eR * 0.06; fillRim(meshes.upRim.geometry, eu, rr); fillRim(meshes.lowRim.geometry, el, rr * 0.8);
+    meshes.upRim.material = bk > 0.5 ? dark : sk; /* the lash line of a shut eye */ } };
+  return F; }
+
 const shutCoverK = 0.7;
-function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0 }, R) {
+function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
   HP = headShape === 'egg' ? HP_EGG : HP_BASE; /* every feature is placed on hr(): they all follow the shape */
   const g = new THREE.Group(), sk = clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
   const skullG = lathe(HP, headShape === 'egg' ? 128 : 72); /* the throne cast keeps its original mesh */
@@ -68,7 +105,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     skullG.computeVertexNormals(); smoothSeams(skullG); }
   const skull = M(skullG, sk, g); skull.scale.z = SZ;
   const eY = 0.33, eX = eyeX, eR = eyeR;
-  R.eyes = []; R.brows = [];
+  R.eyes = []; R.brows = []; R.flatFace = lidStyle === 'flat'; /* modern faces: a closed mouth is the lip line only (no dark slit that reads as stubble) */
   for (const s of [-1, 1]) {
     const e = new THREE.Group(); e.position.set(eX * s, eY, surf(eX, eY) - eR * eyeSink); /* eyeSink: how deep the eyeball sits in the face */ g.add(e);
     M(new THREE.SphereGeometry(eR, 40, 30), white, e).userData.eyeball = true; /* G13 looks for these */
@@ -89,9 +126,23 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     const cpts = []; for (let k = -10; k <= 10; k++) { const t = k / 10, x = eR * 0.66 * t, y = eR * (0.0 - 0.16 * (1 - t * t)); cpts.push(new THREE.Vector3(x, y, Math.sqrt(shutR * shutR - x * x - y * y) + eR * 0.012)); }
     const crease = M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cpts), 24, eR * 0.032, 6), cm, e); /* the lash line of a shut eye */
     e.add(shutG); shutG.visible = crease.visible = false;
-    R.eyes.push({ aim, top, bot, s, tilt: lidTilt, shutG, crease, pupil: p, pz: p.position.z, eR, lidTop });
+    const eyeRec = { aim, top, bot, s, tilt: lidTilt, shutG, crease, pupil: p, pz: p.position.z, eR, lidTop };
+    if (lidStyle === 'flat') eyeRec.flat = flatLids(e, eR, sk, s, top, bot, shutG, crease); /* modern-only lids (L35): see flatLids */
+    R.eyes.push(eyeRec);
     const bg = new THREE.Group(); bg.position.set(eX * s + 0.004 * s, eY + browY, surf(eX, eY + browY + 0.03) + 0.002); g.add(bg);
-    const bw = M(arcTube(0.062, 0.019 * browW, 14, 40, Math.PI * 0.62), clay(browC), bg); bw.rotation.set(-0.25, 0, Math.PI * 0.19 + (s > 0 ? -0.08 : 0.08)); bw.scale.set(1, 1, 1.3);
+    if (lidStyle === 'flat') { /* L35: the kit brow is an arc tube that ends up half inside the curved forehead (a thin stalk and a loose blob by the nose, dark fragments poking out). This one is swept along the SKULL SURFACE: every point sits 6 mm proud of the skin, tapered, closed at both ends. */
+      const x0 = eX * s + 0.004 * s, y0 = eY + browY, z0 = surf(x0, y0 + 0.03) + 0.002, pts = [], NN = 14;
+      for (let k = 0; k <= NN; k++) { const u = k / NN, dx = s * (-0.056 + 0.122 * u), y = 0.024 * (1 - Math.pow((u - 0.6) / 0.62, 2)) - 0.012 + 0.0, wy = y0 + y; pts.push(V(dx, y, surf(x0 + dx, wy + 0.03) + 0.003 - z0 + 0.007)); }
+      const cv2 = new THREE.CatmullRomCurve3(pts), seg = 40, rad = 14, pos = [], idx = []; const Tn = new THREE.Vector3(), Nz = new THREE.Vector3(), Bn = new THREE.Vector3(), Pp = new THREE.Vector3();
+      for (let i = 0; i <= seg; i++) { const u = i / seg; cv2.getPointAt(u, Pp); cv2.getTangentAt(u, Tn); Nz.set(0, 0, 1).addScaledVector(Tn, -Tn.z).normalize(); Bn.crossVectors(Tn, Nz).normalize();
+        const taper = 0.42 + 0.58 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * u)), cap = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, Math.abs(u - 0.5) - 0.44) / 0.06, 2))), r = 0.0165 * browW * taper * cap + 0.0002;
+        for (let j = 0; j <= rad; j++) { const a = j / rad * Math.PI * 2; pos.push(Pp.x + Bn.x * Math.cos(a) * r + Nz.x * Math.sin(a) * r * 0.7, Pp.y + Bn.y * Math.cos(a) * r + Nz.y * Math.sin(a) * r * 0.7, Pp.z + Bn.z * Math.cos(a) * r + Nz.z * Math.sin(a) * r * 0.7); } }
+      for (let i = 0; i < seg; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+      const bgm = new THREE.BufferGeometry(); bgm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bgm.setIndex(idx); bgm.computeVertexNormals();
+      { const n = bgm.attributes.normal, p = bgm.attributes.position, m = Math.floor(seg / 2) * (rad + 1); cv2.getPointAt(0.5, Pp); if ((p.getX(m) - Pp.x) * n.getX(m) + (p.getY(m) - Pp.y) * n.getY(m) + (p.getZ(m) - Pp.z) * n.getZ(m) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } bgm.setIndex(idx); bgm.computeVertexNormals(); } }
+      smoothSeams(bgm); M(bgm, clay(browC, { roughness: 0.7, bumpScale: 0.3 }), bg).userData.brow = true;
+    } else {
+    const bw = M(arcTube(0.062, 0.019 * browW, 14, 40, Math.PI * browArc), clay(browC), bg); bw.rotation.set(-0.25, 0, Math.PI * 0.19 + (s > 0 ? -0.08 : 0.08)); bw.scale.set(1, 1, 1.3); }
     R.brows.push({ g: bg, s, y0: bg.position.y });
     const ear = new THREE.Group(); ear.position.set(hr(0.25) * 0.97 * s, 0.25 - (earScale - 1) * 0.03, -0.01 + earZ); ear.scale.setScalar(earScale); ear.rotation.y = 0.25 * s; g.add(ear);
     const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
@@ -126,7 +177,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   // mouth: a dark opening behind the lips; the jaw (with the beard) swings down to show it
   const mY = mouthY; R.mY = mY;
   R.mouth = M(new THREE.SphereGeometry(0.05, 24, 16), clay('#2a0d08', { bumpScale: 0 }), g); R.mouth.scale.set(1, 0.15, 0.5); R.mouth.position.set(0, mY, surf(0, mY) - 0.02);
-  const lip = M(arcTube(0.042, lips ? 0.0085 : 0.0075, 10, 32, Math.PI * 0.62), clay(lips || '#4a1e14', { bumpScale: 0 }), g); lip.rotation.z = Math.PI * 0.19; lip.position.set(0, mY - 0.03, surf(0, mY) - 0.004); R.lip = lip; if (beard) lip.visible = false; /* a beard covers the lower lip: a half-hidden lip reads as a dark blob with legs */
+  const lip = M(arcTube(0.042, lips ? 0.0085 : 0.0075, 10, 32, Math.PI * 0.62), clay(lips || '#4a1e14', { bumpScale: 0 }), g); lip.rotation.z = Math.PI * 0.19; lip.position.set(0, mY - 0.03, surf(0, mY) + (lidStyle === 'flat' ? 0.006 : -0.004)); R.lip = lip; if (lidStyle === 'flat') { lip.geometry = lip.geometry.clone(); R.lipBase = lip.geometry.attributes.position.array.slice(); } if (beard) lip.visible = false; /* a beard covers the lower lip: a half-hidden lip reads as a dark blob with legs */
   R.jaw = new THREE.Group(); R.jaw.position.set(0, 0.2, 0); g.add(R.jaw); // pivot near the ears
 
   if (bald) {
@@ -135,16 +186,25 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   } else {
     /* the hair is a thick clay slab that follows the skull (2.4 cm proud of it, so the grooves never let skin through).
        At the hairline and the nape it slopes down under the skin: one closed surface, no thin cut edge. */
-    const LOCKS = hairStyle === 'wavy' || hairStyle === 'swept', LONG = hairStyle === 'long' || hairStyle === 'wavy', T = LOCKS ? 0.01 : 0.024, hp = []; for (let y = LONG ? (hairStyle === 'wavy' ? -0.08 : -0.22) : 0.15; y < 0.62; y += LOCKS ? 0.004 : 0.01) hp.push([y < 0.1 ? hr(0.1) + T + 0.06 * (0.1 - y) : hr(y) + T, y]); /* long: the same shell flows on down to the shoulders, flaring a little */ hp.push([hr(0.625) + T * 0.8, 0.629 + T * 0.55], [0, 0.629 + T]);
-    const hg = lathe(hp, LOCKS ? 240 : 120) /* fine mesh: the hairline edge is smooth, not stepped */, hpos = hg.attributes.position, sm = (v, a, b) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const SOFT = hairStyle === 'soft', LOCKS = hairStyle === 'wavy' || hairStyle === 'swept', LONG = hairStyle === 'long' || hairStyle === 'wavy', T = LOCKS ? 0.01 : 0.024, hp = []; for (let y = LONG ? (hairStyle === 'wavy' ? -0.08 : -0.22) : 0.15; y < 0.62; y += LOCKS ? 0.004 : SOFT ? 0.0025 : 0.01) hp.push([y < 0.1 ? hr(0.1) + T + 0.06 * (0.1 - y) : hr(y) + T, y]); /* long: the same shell flows on down to the shoulders, flaring a little */ hp.push([hr(0.625) + T * 0.8, 0.629 + T * 0.55], [0, 0.629 + T]);
+    const hg = lathe(hp, LOCKS ? 240 : SOFT ? 360 : 120) /* fine mesh: the hairline edge is smooth, not stepped */, hpos = hg.attributes.position, sm = (v, a, b) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     for (let i = 0; i < hpos.count; i++) { const x = hpos.getX(i), y = hpos.getY(i), z = hpos.getZ(i), r = Math.hypot(x, z); if (r < 1e-5) continue; const c = z / r; /* 1 = front */
-      const lim = LOCKS && LONG ? lerp1(-0.06, 0.53, sm(c, 0.3, 0.58)) /* the under-shell opens fully before the brows, and its edge stays under the strands */ /* an arched hairline around a round face, not a box */ : LONG ? lerp1(-0.3, 0.47, sm(c, 0.42, 0.6)) /* long: open only where the face is */ : c >= 0 ? 0.33 + hairline * 0.6 + (0.14 + hairline) * sm(c, 0.25, 0.75) : 0.33 - (LOCKS ? 0.17 : 0.13) * sm(-c, 0.2, 0.8); /* swept: the hair comes down to the nape, no bowl-cut */ /* forehead 0.47 (+hairline), sides above the ears, nape 0.2 */
+      const lim0 = LOCKS && LONG ? lerp1(-0.06, 0.53, sm(c, 0.3, 0.58)) /* the under-shell opens fully before the brows, and its edge stays under the strands */ /* an arched hairline around a round face, not a box */ : LONG ? lerp1(-0.3, 0.47, sm(c, 0.42, 0.6)) /* long: open only where the face is */ : c >= 0 ? 0.33 + hairline * 0.6 + (0.14 + hairline) * sm(c, 0.25, 0.75) : 0.33 - (LOCKS ? 0.17 : 0.13) * sm(-c, 0.2, 0.8); const lim = SOFT ? (0.33 + hairline * 0.6) + (0.14 + hairline) * sm(c, 0.25, 0.75) - 0.13 * sm(-c, 0.2, 0.8) /* continuous across the ear line (the kit formula steps 2.4 cm there) */ + 0.012 * Math.sin(Math.atan2(x, z) * 6.5 + 0.5) * sm(c, 0.2, 0.7) - 0.03 * sm(x / hr(0.45), 0.1, 0.9) * sm(c, 0.3, 0.8) /* the fringe falls lower on one side */ : lim0; /* swept: the hair comes down to the nape, no bowl-cut */ /* forehead 0.47 (+hairline), sides above the ears, nape 0.2 */
       const k = sm(y, lim - 0.03, lim + 0.004), outer = y < 0.1 ? hr(0.1) + T + 0.06 * (0.1 - y) : hr(Math.min(y, 0.628)) + T, inner = y < 0.12 ? 0.06 : hr(Math.min(y, 0.628)) - (LOCKS ? 0.032 : 0.012) /* locks/sculpted heads: deep enough to stay under the sculpted temples */, rn = Math.max(0.001, inner + k * (outer - inner)); hpos.setX(i, x * rn / r); hpos.setZ(i, z * rn / r); }
-    const SWEPT = hairStyle === 'swept'; const cap = M(LOCKS && !SWEPT ? (hg.computeVertexNormals(), smoothSeams(hg)) : grooves(hg, 0.005, SWEPT ? 40 : 30), LOCKS && !SWEPT ? clay(new THREE.Color(hair).multiplyScalar(0.9).getStyle()) : hm, g); /* swept: the shell shows at the back and nape, so it is grooved hair, not a dark cap */ cap.scale.z = SZ; /* under the strands: a darker shell, so gaps read as depth */
+    if (SOFT) { /* L35: ONE soft clay hair mass (modern men): the skull shell with a low-frequency sweep (planar ridges, so no radial seam / pinwheel at the crown), a lifted front quiff and a scalloped hairline */
+      const o = hairSoft || {}, ang = o.dir ?? 0.25, cs = Math.cos(ang), sn = Math.sin(ang), CY = 0.3, ct = new THREE.Vector3();
+      for (let i = 0; i < hpos.count; i++) { const x = hpos.getX(i), y = hpos.getY(i), z = hpos.getZ(i), r = Math.hypot(x, z); if (r < 1e-5) continue; const c = z / r, th = Math.atan2(x, z);
+        const top = sm(y, 0.36, 0.56), fr = sm(c, -0.1, 0.7);
+        const quiff = (o.quiff ?? 0.03) * Math.exp(-(((th + 0.35) / 0.75) ** 2)) * sm(y, 0.46, 0.6) * fr; /* the front-top mass that sweeps over */
+        const s2 = (z * cs - x * sn), ridge = (o.ridge ?? 0.0028) * Math.sin(s2 / 0.052 * Math.PI * 2 + 1.4 * Math.sin(x * 8)) * top * (0.35 + 0.65 * fr);
+        const roll = (o.roll ?? 0.012) * top * Math.sin(x * 14 + 0.6) * Math.exp(-(((th + 0.1) / 1.2) ** 2)) * fr; /* wide soft clumps at the front, not strands */
+        const d = quiff + ridge + roll; ct.set(x, y - CY, z); const L = ct.length(); if (L < 1e-5) continue; const k2 = (L + d) / L; hpos.setXYZ(i, x * k2, CY + (y - CY) * k2, z * k2); }
+      hg.computeVertexNormals(); smoothSeams(hg); }
+    const SWEPT = hairStyle === 'swept'; const cap = M(SOFT ? hg : LOCKS && !SWEPT ? (hg.computeVertexNormals(), smoothSeams(hg)) : grooves(hg, 0.005, SWEPT ? 40 : 30), SOFT ? clay(hair, { roughness: 0.82, bumpScale: 0.35, sheen: 0 }) : LOCKS && !SWEPT ? clay(new THREE.Color(hair).multiplyScalar(0.9).getStyle()) : hm, g); /* swept: the shell shows at the back and nape, so it is grooved hair, not a dark cap */ cap.userData.hair = true; cap.scale.z = SZ; /* under the strands: a darker shell, so gaps read as depth */
     if (hairStyle === 'wavy' || hairStyle === 'swept') { hairLocks(hairStyle, g, hm, T, R); if (hairFlip) R.hairLocks.scale.x = -1; /* part on the other side */ }
 
     if (R.earrings) for (const sd of [-1, 1]) { const ring = M(new THREE.TorusGeometry(0.022, 0.0055, 8, 24), clay(R.earrings, { roughness: 0.3, bumpScale: 0 }), g); ring.position.set((hr(0.2) + 0.01) * sd, 0.17, 0.0); ring.rotation.y = Math.PI / 2; }
-    if (!LOCKS) for (const s of [-1, 1]) { const sb = M(new THREE.CapsuleGeometry(0.03, 0.09, 8, 16), hm, g); sb.position.set(hr(0.3) * 0.95 * s, 0.31, 0.05); }
+    if (!LOCKS && !SOFT) for (const s of [-1, 1]) { const sb = M(new THREE.CapsuleGeometry(0.03, 0.09, 8, 16), hm, g); sb.position.set(hr(0.3) * 0.95 * s, 0.31, 0.05); }
   }
   if (beard) {
     const t = 0.03, pts = []; for (let y = 0.0; y <= 0.04; y += 0.01) pts.push([hr(y) + t, y]); pts.unshift([hr(0) * 0.6 + t, -0.02]);
@@ -215,7 +275,7 @@ function hairLocks(style, g, hm, T, R) {
       for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push(at(th0 + (th1 - th0) * t, sy + (y1 - sy) * Math.pow(t, 1.3), T + (1 - u) * 0.01 + R0 * (0.6 * sm01(t / 0.12) - 0.4 * (1 - sm01(t / 0.12))) + 0.004 * t)); }
       geos.push(lockGeo(pts, R0, 0.62, true)); }
   }
-  const lm = M(mergeGeometries(geos), hm, g); lm.userData.locks = true; R.hairLocks = lm; }
+  const lm = M(mergeGeometries(geos), hm, g); lm.userData.locks = true; lm.userData.hair = true; R.hairLocks = lm; }
 
 function buildHand(skin, s) {
   const g = new THREE.Group(), sk = clay(skin), H = { g, fingers: [] };
@@ -230,7 +290,7 @@ function buildHand(skin, s) {
   H.set(); return H;
 }
 
-export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, seated = false, outfit = 'robe', pants = '#2f3a52', shoes = '#ece6da', earrings = null, legLen = 0, chest = 0, hips = 0, waist = 0, bust = 0, shoulderIn = 0, skirt = null, ...h }) {
+export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, seated = false, outfit = 'robe', pants = '#2f3a52', shoes = '#ece6da', earrings = null, legLen = 0, chest = 0, hips = 0, waist = 0, bust = 0, shoulderIn = 0, skirt = null, armLen = 1, ...h }) {
   const root = new THREE.Group(), R = { root, earrings };
   R.body = new THREE.Group(); root.add(R.body); // pivot at the feet: lean, sway, bob
   const modern = outfit === 'modern';
@@ -290,7 +350,9 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   }
   if (chest) R.arms.forEach(a => { a.sh.position.x += chest * 0.4 * a.s; });
   if (shoulderIn) R.arms.forEach(a => { a.sh.position.x -= shoulderIn * 0.6 * a.s; });
-  if (modern) { R.arms.forEach(a => { a.sh.children[0].scale.setScalar(0.72); a.sh.children[1].scale.set(0.8, 1, 0.8); a.sh.position.x -= 0.065 * a.s; a.sh.position.y -= 0.05; a.sh.children[1].geometry = lathe([[0, -0.245], [0.057, -0.24], [0.058, -0.12], [0.058, 0.0], [0.04, 0.026], [0, 0.03]], 40) /* points bottom-up: normals face out */; a.sh.children[1].position.set(0, 0, 0); a.sh.children[1].quaternion.identity(); a.sh.children[1].scale.set(1, 1, 1); /* lathe sleeve: even knit, no stretched capsule UVs */ a.el.children[0].geometry = lathe([[0.056, 0.0], [0.055, -0.08], [0.051, -0.16], [0.052, -0.19], [0.05, -0.205], [0.043, -0.214], [0.038, -0.2]], 40); /* a straight sleeve the same width as the upper arm, with a soft rolled cuff */ const j = M(new THREE.SphereGeometry(0.056, 24, 16), tm, a.el); j.userData.elbow = true; }); /* one continuous sleeve: matching radii and a rounded elbow, no stacked posts */ /* the arm grows out of the sloping shoulder, half inside the sweater */
+  let tmDouble = null;
+  if (modern) { R.arms.forEach(a => { a.sh.children[0].scale.setScalar(0.72); a.sh.children[1].scale.set(0.8, 1, 0.8); a.sh.position.x -= 0.065 * a.s; a.sh.position.y -= 0.05; a.sh.children[1].geometry = lathe([[0, -0.245], [0.057, -0.24], [0.058, -0.12], [0.058, 0.0], [0.04, 0.026], [0, 0.03]], 40) /* points bottom-up: normals face out */; a.sh.children[1].position.set(0, 0, 0); a.sh.children[1].quaternion.identity(); a.sh.children[1].scale.set(1, 1, 1); /* lathe sleeve: even knit, no stretched capsule UVs */ a.el.children[0].geometry = lathe([[0.056, 0.0], [0.055, -0.08], [0.051, -0.16], [0.052, -0.19], [0.05, -0.205], [0.043, -0.214], [0.038, -0.2]], 40); /* a straight sleeve the same width as the upper arm, with a soft rolled cuff */ const j = M(new THREE.SphereGeometry(0.056, 24, 16), tm, a.el); j.userData.elbow = true; if (h.lidStyle === 'flat') { if (!tmDouble) { tmDouble = tm.clone(); tmDouble.side = THREE.DoubleSide; } a.el.children[0].material = tmDouble; } /* L35: the forearm sleeve is the same knit as the upper arm (it was plain clay: a visible texture jump at the elbow) */ }); /* one continuous sleeve: matching radii and a rounded elbow, no stacked posts */ /* the arm grows out of the sloping shoulder, half inside the sweater */
+    if (armLen !== 1) R.arms.forEach(a => { a.sh.children[1].scale.y *= armLen; a.el.position.y *= armLen; a.el.children[0].scale.y *= armLen; { const sk = a.el.children[1]; if (sk.geometry.type === 'CapsuleGeometry') { const pr = sk.geometry.parameters; sk.geometry = new THREE.CapsuleGeometry(pr.radius, pr.length * armLen, 12, 24); } else sk.scale.y *= armLen; sk.position.y *= armLen; } a.wr.position.y *= armLen; }); /* (a capsule is rebuilt longer, never scaled: scaling stretched its round end out of the elbow joint as a skin patch on the outside of a bent elbow) */ /* L36 (modern only, option armLen): the big-head body has arms too short to hold a phone near the face, so the arm bones (and their sleeves) are lengthened */
     R.head.position.y -= 0.035; } /* slimmer sleeves, shoulders tucked in: not a bodybuilder */ /* smaller shoulder balls tucked into the sweater: no puffed epaulettes */
 
   // ---------- posing API (all angles in radians) ----------
@@ -301,15 +363,17 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     R.faceState = { blink, lid }; /* read by the gate (G13 closed-lid integrity) */
     const close = Math.max(lid >= 0 ? lid * 0.75 : lid * 0.6, blink * 1.35); // expression lids stay readable; only a blink fully shuts
     const shut = close > 0.95, pk = Math.min(1, Math.max(0, (close - 0.3) / 0.5)); /* pk: the pupil sinks back into the eyeball as the lid passes over it */
-    R.eyes.forEach(({ aim, top, bot, s, tilt = 0, shutG, crease, pupil, pz, eR, lidTop }) => {
+    R.eyes.forEach(({ aim, top, bot, s, tilt = 0, shutG, crease, pupil, pz, eR, lidTop, flat }) => {
       pupil.position.z = pz - 0.14 * pk * eR; pupil.scale.set(1 - 0.3 * pk, 1 - 0.3 * pk, 0.45 * (1 - 0.3 * pk));
+      if (flat) { aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0); flat.set({ close, blink, lid, squint, angry, sad, phi: aim.rotation.x, look }); top.rotation.set(0.1 + flat.lowered, 0, 0); return; } /* the kit lid groups stay hidden; top.rotation.x mirrors the lid so G9b keeps working */
       shutG.visible = crease.visible = shut; for (const m of top.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; for (const m of bot.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; { const u = Math.min(1, Math.max(0, (close - 0.3) / 0.25)), k = 1 - 0.38 * u * u * (3 - 2 * u); for (const m of top.userData.sides) m.scale.setScalar(k); } shutG.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0);
       aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0);
       top.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0.12 * s * (1 - Math.min(1, soft)) + sad * 0.15 * s); /* soft also levels the lids: their inward tilt is what reads stern */
       bot.rotation.set(Math.PI - 0.1 - squint * 0.35 - blink * 0.2, 0, -0.12 * s);
     });
-    R.brows.forEach(({ g, s, y0 }, i) => { const extra = i === 0 ? browL : 0; g.position.y = y0 + 0.03 * (raise + extra) - 0.018 * angry + 0.008 * sad; g.rotation.z = s * (-0.35 * angry + 0.35 * sad + 0.3 * soft); }); /* soft: relaxed brows (the resting brow reads stern) */
-    R.jaw.rotation.x = 0.16 * open; R.mouth.scale.set(1, 0.15 + 0.85 * open, 0.5); R.lip.position.y = (R.mY ?? 0.062) - 0.03 - 0.03 * open; R.lip.rotation.z = smile > 0 ? Math.PI * 1.19 : Math.PI * 0.19; R.lip.position.y += smile > 0 ? 0.06 : 0; R.mouth.visible = !(smile > 0 && open < 0.05); /* smile: the curve IS the closed mouth (ends at the slit's corners), not a second line under it */
+    R.brows.forEach(({ g, s, y0 }, i) => { const extra = i === 0 ? browL : 0; g.position.y = y0 + 0.03 * (raise + extra) - 0.018 * angry + 0.008 * sad; g.rotation.z = R.flatFace ? s * (0.35 * angry - 0.38 * sad - 0.1 * soft) : s * (-0.35 * angry + 0.35 * sad + 0.3 * soft); }); /* soft: relaxed brows (the resting brow reads stern) */
+    R.jaw.rotation.x = 0.16 * open; R.mouth.scale.set(1, 0.15 + 0.85 * open, 0.5); R.lip.position.y = (R.mY ?? 0.062) - 0.03 - 0.03 * open; R.lip.rotation.z = smile > 0 ? Math.PI * 1.19 : Math.PI * 0.19; R.lip.position.y += smile > 0 ? 0.06 : 0; R.mouth.visible = R.flatFace ? open >= 0.05 : !(smile > 0 && open < 0.05);
+    if (R.lipBase) { /* the flat lip tube is bent onto the curve of the face (a planar arc floated 1 cm off the cheek in 3/4 view as a hook beyond the silhouette) */ const th = R.lip.rotation.z, c = Math.cos(th), sn = Math.sin(th), P = R.lip.geometry.attributes.position, B = R.lipBase; for (let i = 0; i < P.count; i++) { const x = B[i * 3], y = B[i * 3 + 1], xf = x * c - y * sn; P.setXYZ(i, x, y, B[i * 3 + 2] - 5.5 * xf * xf); } P.needsUpdate = true; R.lip.geometry.computeBoundingSphere(); } /* smile: the curve IS the closed mouth (ends at the slit's corners), not a second line under it */
   };
   // arm: fwd raises forward, out raises sideways, twist rolls, bend folds the elbow; curl 0 open → 1 fist; point
   R.setArm = (side, { fwd = 0.1, out = 0.13, twist = 0, bend = 0.35, wrist = 0, curl = 0.35, point = false } = {}) => {

@@ -31,6 +31,14 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 | G13 | Closed lids: a character blinking (blink >= 0.9) shows skin over the whole eye, no sclera ring, no pupil | camera rays at the eyeball must hit skin, not the eyeball | <= 2% bare |
 | G14 | No particle systems or tiny bright specks (dust motes read as glitches) | scene-graph scan: THREE.Points, Sprite, small (r <= 2 cm) bright / additive meshes outside characters | 0, unless the page declares them in `SCENE().declare.particles` with a reason |
 | G15 | Grip anatomy for declared one-handed holds (`SCENE().grips`): thumb tip height inside the four fingertip heights +-10% of the phone height; every fingertip and the thumb tip within 1 cm of the phone | tip points registered by the hand sculpt, phone-local frame | 0 excess, <= 1 cm |
+| G13b | Eye window (modern `lidStyle:'flat'` faces): looking down >= 10 deg the opening follows the pupil | lid edge elevations from `ch.eyes[].flat.state` vs the pupil (radius 15 deg) | white under the pupil <= 6 deg, lower lid over the pupil <= 1 deg, white above <= 2 deg, upper lid hides <= 70% of the pupil |
+| G1 self | (added) brows vs hair: eyebrow meshes never intersect the hair mass | `userData.brow` vs `userData.hair`, qcSelf | <= 1 mm |
+
+## Sweep routine (modern or any new cast, before the gate)
+1. Render every shot at ss=2 at t = 0 and two idle times (`seek(t)`); crop at >= 2x: each face (eyes, lids, brows, hairline, mouth, ears), the hair from the camera, each hand, every body / furniture contact, garment edges, shoes on the floor, and the background behind every transparent object (L38).
+2. Render each character neutral from front / side / back / top (turnaround) and from 45 deg: one camera hides geometry problems (L39).
+3. Render the face at nod 0 and at the shot's nod with look straight / down, lid 0 / sleepy, blink 0 / 0.5 / 1, and the shot's expression next to angry / sad / happy (L35, L40).
+4. Write the list to ISSUES.md BEFORE fixing; fix; re-render and re-check EVERY crop; max 5 rounds.
 
 ## Reviewer checklist (needs eyes)
 - **Stiff bodies:** symmetric upright poses, both hands doing the same thing, no weight shift. Every pose needs: weight shifted (hip sway + torso twist), one shoulder higher, a head tilt, and each hand doing something different.

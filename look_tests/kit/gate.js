@@ -116,6 +116,7 @@ function claycharSelf(ch, c = {}) {
     for (const part of ['.upper', '.fore', '.hand']) pairs.push({ a: n + part, b: 'lower', zones: zz });
     if (i === 0) { pairs.push({ a: 'armL.fore', b: 'armR.fore', zones: zz }, { a: 'armL.hand', b: 'armR.fore', zones: zz }, { a: 'armR.hand', b: 'armL.fore', zones: zz }, { a: 'armL.upper', b: 'armR.fore', zones: zz }, { a: 'armR.upper', b: 'armL.fore', zones: zz }); } });
   if (modern) { pairs.push({ a: 'upper', b: 'lower', zones: zz, why: 'the sweater and its ribbed hem sit over the lower garment' }); if (ch.thighs && ch.feetG) pairs.push({ a: 'thighs', b: 'shins', zones: zz }); if (ch.skirt2 && ch.feetG) pairs.push({ a: [ch.skirt2], b: 'shins', zones: zz }); }
+  { const hair = [], brows = []; ch.head.traverse(o => { if (o.isMesh && o.userData.hair) hair.push(o); if (o.isMesh && o.userData.brow) brows.push(o); }); if (hair.length && brows.length) { groups.hair = hair; groups.brows = brows; pairs.push({ a: 'brows', b: 'hair', tol: 0.001, why: 'L35: eyebrows sit on the skin and never intersect the hair' }); } }
   for (const p of c.selfPairs || []) pairs.push(p);
   return { groups, pairs, tol: c.selfTol }; }
 const bodyParts = { claycharSelf, visibleBox, pointsBox, gapObj, gapY, pieceBox, unionBox, neckGapPx, nearGapPx, claycharFace, claycharFaceCentres, claycharNeck, shown, projPx };
@@ -227,6 +228,13 @@ function g11(S, shot) { const rows = [], o = S.g1; if (!o || !o.world || S.kind 
   return { rows }; }
 
 /* inside-out lathes (L9): single-sided surfaces of revolution whose normals point at the axis render black */
+/* G13b (L35): the eye WINDOW of kit 'flat' lids. When an eye looks down by phi (> 10 deg) the opening must follow the pupil: the lower lid edge may sit at most 6 deg below the pupil's bottom
+   (no white ring under the pupil) and must not cover the pupil (>= 0 deg gap), the upper lid may not leave more than 2 deg of white above the pupil's top and may not hide more than 70% of the pupil. Pupil radius = 15 deg. */
+function g13b(S) { const rows = [];
+  for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.eyes || (c.visible && !c.visible())) continue; let wLow = 0, wUp = 0, cover = 0, ph0 = 0, n = 0; /* values are degrees over the allowance */
+    for (const e of ch.eyes) { const st = e.flat && e.flat.state; if (!st || st.ph < 10 || st.blink > 0.2) continue; n++; ph0 = Math.max(ph0, st.ph); const pb = -st.ph - 15, pt = -st.ph + 15; wLow = Math.max(wLow, pb - st.low - 6, st.low - pb - 1); wUp = Math.max(wUp, st.up - pt - 2); cover = Math.max(cover, (pt - st.up) - 21); }
+    if (n) { rows.push(row('G13', `${c.name}: white under the pupil / lower lid over the pupil, looking down`, wLow, 0.5, { unit: 'deg', note: `looking down ${ph0.toFixed(0)} deg` })); rows.push(row('G13', `${c.name}: white above the pupil when looking down`, wUp, 0.5, { unit: 'deg' })); rows.push(row('G13', `${c.name}: upper lid hides too much of the pupil`, cover, 0.5, { unit: 'deg' })); } }
+  return rows; }
 /* G13 closed-lid integrity: a character whose blink is >= 0.9 must have the eyeball (sclera + pupil) fully hidden behind skin from the camera.
    Rays from the camera to a fan of points on each eyeball; the first thing hit must not be the eyeball itself. (Old kit: the lid cap left a ring of sclera and the pupil poking through, L24.) */
 function g13(S) { const rows = [], cam = CTX.camera; cam.updateMatrixWorld(true); const C = cam.getWorldPosition(V3()), rc = new THREE.Raycaster();
@@ -288,7 +296,7 @@ export function installGate() {
       const gz = g9(S); rows.push(...gz.rows); if (!gz.rows.length) na.push('G9');
       const gg = g10(S); rows.push(...gg.rows); if (!gg.rows.length) na.push('G10');
       const cm = g11(S, shot); rows.push(...cm.rows); if (cm.na) na.push('G11');
-      rows.push(...insideOut(S)); rows.push(...g13(S));
+      rows.push(...insideOut(S)); rows.push(...g13(S)); rows.push(...g13b(S));
       { const p15 = gGrips(S); rows.push(...p15.rows); if (!p15.rows.length) na.push('G15'); }
       { const p14 = g14(S); rows.push(...p14.rows); allowed.push(...p14.allowed); if (p14.na) na.push('G14'); }
       const fr = await grab(t); const pr = pixelRows(S, fr.data); rows.push(...pr.rows);
