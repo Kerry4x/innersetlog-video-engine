@@ -16,7 +16,7 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 ## Automatic checks (gate)
 | # | Check | Measured how | Default limit |
 |---|---|---|---|
-| G1 | Interpenetration: body parts vs props, other characters, own body (hands into torso) | `kit/qc.js` ray-parity inside test | ≤ 6 mm, or a listed allowance with a reason |
+| G1 | Interpenetration: body parts vs props, other characters, the world, AND the character's OWN parts: arm / forearm / hand vs its torso, lower garment and other arm; sweater + hem vs trousers / skirt / thighs; thighs and skirt vs shins; hand vs the prop it holds (`g1.holds`) | `kit/qc.js` ray-parity inside test; `qcSelf` for own parts and holds. Self checks are **default-on** for every clay character (derived from `characters[].ch`), no page opt-in | ≤ 6 mm, or a listed allowance with a reason. Allowed only: shoulder socket (12 cm), knee hinge, declared grips (contact depth stated) |
 | G2 | Attachment: head↔neck↔torso, hands↔wrists, paper puppet parts sharing their joint | distance between joint anchors / rendered alpha gap at the joint | 0 gap (≤ 1 px at final size) |
 | G3 | Floating / contact: feet on the floor or seat, sitter's pelvis on the seat, hands on a declared contact surface, accessories (crown, glasses) on the head | `gap()` | 0–10 mm |
 | G4 | Scale: props sized to the character's own body: seat = knee height, table = seated elbow, cup ≈ 0.8× fist, animal sizes vs person (lamb ≈ knee-to-hip height of an adult) | ratios from the scene's declared measurements | ±15 % |
@@ -29,8 +29,10 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 | G11 | Camera never inside geometry | ray from the camera to the subject | clear |
 | G12 | Acting: faces change on every voiceover line (brows, lids, mouth, head), blinks present, no line with a frozen face | count of distinct face states per line | ≥ 2 per line |
 | G13 | Closed lids: a character blinking (blink >= 0.9) shows skin over the whole eye, no sclera ring, no pupil | camera rays at the eyeball must hit skin, not the eyeball | <= 2% bare |
+| G14 | No particle systems or tiny bright specks (dust motes read as glitches) | scene-graph scan: THREE.Points, Sprite, small (r <= 2 cm) bright / additive meshes outside characters | 0, unless the page declares them in `SCENE().declare.particles` with a reason |
 
 ## Reviewer checklist (needs eyes)
+- **Stiff bodies:** symmetric upright poses, both hands doing the same thing, no weight shift. Every pose needs: weight shifted (hip sway + torso twist), one shoulder higher, a head tilt, and each hand doing something different.
 - **Stiff or dead faces**, poses that don't match the line, hands that read as beads or fists where they should be open.
 - **Shapes reading wrongly:** hair through skin, seams, z-fighting lines, open shells, a nose like a ball on a stick, a jaw like a box.
 - **Tangents and slivers** at frame edges, dark blobs behind heads.
@@ -43,6 +45,7 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 - **Acting per line:** each voiceover line gets an expression and a gesture, plus a change in head and eyes. Stillness only on purpose.
 - **Camera energy:** about 7 cuts per 10 s, push-ins on key lines, a move with a reason (CLAY_CAMERA_SPEC.md).
 - **Premium vs cheap:** one sentence: "The real thing is …; the cheap version is …".
+- **Life:** per character, one line: the weight shift, the head tilt, what each hand is doing. Stills still get `seek(t)` idle (breathing, head drift, blinks), zero at t = 0.
 - **Banned:** explicit negatives for the scene (always including the LESSONS list).
 
 ## Scene API (every page)
@@ -55,5 +58,8 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
   - the camera;
   - the shot list: [t0, t1, name, which characters should be in frame, acting notes];
   - allowances, each with a reason;
+  - `characters[].ch` (a clay rig): enables the default-on self-intersection check; `characters[].selfGroups` / `selfPairs` add custom parts (a mounted grip), `ch.selfZones` declare real joint overlaps (knee hinge);
+  - `g1.holds`: `[{ id, a: hand objects, b: held prop, tol, why }]`; `selfChecks`: `[{ id, groups, pairs, tol }]` for sculpts that are not clay rigs;
+  - `declare.particles`: `[{ id, why }]` for dust / sparks that are meant to be there (G14);
   - body measurements (knee, seated elbow, fist).
 - 2D paper pages expose the same structure: puppet parts with joint anchors, and the ground line.

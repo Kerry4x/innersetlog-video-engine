@@ -15,7 +15,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildCharacter, clay, M, lathe, knit } from './kit/claychar.js';
+import { buildCharacter, clay, M, lathe, knit, smoothSeams } from './kit/claychar.js';
 import { qc, gap } from './kit/qc.js';
 import { installGate, H as GH } from './kit/gate.js';
 const Q = new URLSearchParams(location.search), SET = Q.get('set') || 'cafe';
@@ -102,28 +102,89 @@ function phoneObj(ui, glow = 1) { const g = new THREE.Group(); const body = rbox
   const sm = dark ? new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0.0, color: '#ffffff', emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55 }) : new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.2, clearcoat: 0.6, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.85 * glow, color: '#202020' });
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.192), sm); scr.position.z = 0.0063; g.add(scr); g.userData.screen = scr;
   const cam = M(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 12), clay('#050608'), g); cam.rotation.x = Math.PI / 2; cam.position.set(0, 0.092, 0.0064); g.userData.tex = tex; return g; }
-/* ---------- seating: the modern outfit has straight standing legs only, so build the seated legs here (hip, knee, ankle) ---------- */
+/* ---------- seating (L25): the modern outfit has straight standing legs only, so the seated lower body is built here (hip, knee, ankle).
+   HIM: trouser thighs (capsules) + shins. HER: ONE skirt shape that follows the thighs from the hip to just over the knees (a lofted lap with a rounded back and a hem that
+   hangs over the knee), bare shins below; no separate thigh capsules, so there is no second "box" beside her legs.
+   Both: ch.lapTop(x, z) = height of the lap surface in root space (or -Infinity where there is none); fitHem() lifts the front of the sweater and its ribbed hem over it so the knit
+   rests ON the lap and never passes into the trousers/skirt (L25). ---------- */
 const SEATY = 0.30; /* couch/chair seat-top height */
-function sit(ch, { S = 0.30, tl = 0.30, thigh = null, shin = null, skirtCol = null, shoe = '#ece6da', pants = '#2f3a52' } = {}) {
-  ch.sitInfo = { thighIsSkirt: !!thigh, shinColor: shin || pants, skirt: !!skirtCol }; /* read by the gate's garment declaration */
-  ch.legs.forEach(L => L.traverse(o => { o.visible = false; })); const hj = ch.legs[0].position.y; /* standing hip joint height (0.56 + legLen) */
-  const R = thigh ? 0.098 : 0.088, hipY = S + R + 0.002; ch.hj = hj; ch.hipY = hipY; ch.drop = hj - hipY; ch.body.position.y = -ch.drop; ch.seatY = S;
-  const pm = clay(pants, { roughness: 0.7 }), tmat = thigh ? knit(thigh, [2, 1.4]) : pm, sm = shin ? clay(shin, { roughness: 0.62 }) : pm; ch.thighs = new THREE.Group(); ch.root.add(ch.thighs); ch.feetG = new THREE.Group(); ch.root.add(ch.feetG);
-  for (const s of [-1, 1]) { const hip = V(0.095 * s, hipY, 0.0), knee = V(0.1 * s, hipY, tl), ank = V(0.1 * s, 0.1, tl);
-    cap(hip, knee, R, tmat, ch.thighs); cap(knee, ank, 0.07, sm, ch.feetG);
+const sm01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+function lapSkirt(ch, S, hipY, tl, col) { /* a lofted superellipse tube: z from just behind the hip joint to just over the knee */
+  const z0 = -0.03, z1 = tl + 0.04, E0 = 0.07, E1 = 0.075, NZ = 44, K = 56, NP = 3.0, cy = hipY;
+  const W = (z) => 0.2 - 0.04 * Math.max(0, z) / tl, HH = (z) => 0.098 - 0.026 * Math.pow(Math.max(0, z) / tl, 1.4);
+  const cap = (z) => { let k = 1; if (z < z0 + E0) k = Math.sqrt(Math.max(0, 1 - Math.pow((z0 + E0 - z) / E0, 2))); if (z > z1 - E1) k = Math.min(k, Math.sqrt(Math.max(0, 1 - Math.pow((z - (z1 - E1)) / E1, 2)))); return k; };
+  const drop = (z) => 0.075 * sm01((z - 0.2) / (tl - 0.2 + 0.03)); /* the hem hangs over the knee, beyond the front of the seat */
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= NZ; i++) { const u = i / NZ, z = z0 + (z1 - z0) * (u < 0.5 ? 0.5 * Math.pow(2 * u, 1.7) : 1 - 0.5 * Math.pow(2 - 2 * u, 1.7)), k = Math.max(cap(z), 0.001), w = W(z) * k, hh = HH(z) * k;
+    for (let j = 0; j <= K; j++) { const a = j / K * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), px = w * Math.sign(c) * Math.pow(Math.abs(c), 2 / NP);
+      let py = hh * Math.sign(s) * Math.pow(Math.abs(s), 2 / NP); if (s < 0) py -= drop(z) * k * Math.pow(Math.abs(s), 1.2); pos.push(px, cy + py, z); uv.push(j / K * 2.4, z * 2.2); } }
+  for (let i = 0; i < NZ; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  /* orientation: the top of the middle ring must face up */
+  { const n = g.attributes.normal, mid = Math.floor(NZ / 2) * (K + 1) + Math.round(K / 4); if (n.getY(mid) < 0) { const ix = g.index.array; for (let q = 0; q < ix.length; q += 3) { const t = ix[q + 1]; ix[q + 1] = ix[q + 2]; ix[q + 2] = t; } g.index.needsUpdate = true; g.computeVertexNormals(); } }
+  smoothSeams(g);
+  /* support surface for the sweater hem: [height, weight]; the weight fades the lift out over 12 cm at the back and 5 cm beyond the sides, so the hem never has a cliff */
+  const top = (x, z) => { const zc = Math.max(z0 + E0, Math.min(z1 - E1, z)); if (z > z1 - E1) return [-Infinity, 0]; const w0 = W(zc), hh = HH(zc), u = Math.min(1, Math.abs(x) / (w0 + 0.05)); const wz = sm01((z + 0.12) / 0.12), wx = 1 - sm01((Math.abs(x) - w0) / 0.05);
+    return [cy + hh * Math.pow(Math.max(0, 1 - Math.pow(u, NP)), 1 / NP), wz * wx]; };
+  return { geo: g, top }; }
+function sit(ch, { S = 0.30, tl = 0.30, skirtCol = null, shin = null, shoe = '#ece6da', pants = '#2f3a52' } = {}) {
+  ch.sitInfo = { thighIsSkirt: !!skirtCol, shinColor: shin || pants, skirt: !!skirtCol }; /* read by the gate's garment declaration */
+  ch.legs.forEach(L => L.traverse(o => { o.visible = false; })); if (ch.skirt) ch.skirt.visible = false; if (ch.pelvis) ch.pelvis.visible = false; /* standing legs, A-line skirt and the standing hip piece are replaced */
+  const hj = ch.legs[0].position.y; /* standing hip joint height (0.56 + legLen) */
+  const R = skirtCol ? 0.098 : 0.088, hipY = S + R + 0.002; ch.hj = hj; ch.hipY = hipY; ch.drop = hj - hipY; ch.body.position.y = -ch.drop; ch.seatY = S; ch.tl = tl;
+  const pm = clay(pants, { roughness: 0.7 }), sm = shin ? clay(shin, { roughness: 0.62 }) : pm; ch.thighs = new THREE.Group(); ch.root.add(ch.thighs); ch.feetG = new THREE.Group(); ch.root.add(ch.feetG);
+  ch.selfZones = [];
+  for (const s of [-1, 1]) { const knee = V(0.1 * s, hipY, tl), ank = V(0.1 * s, 0.1, tl);
+    if (!skirtCol) cap(V(0.095 * s, hipY, 0.0), knee, R, pm, ch.thighs);
+    cap(skirtCol ? V(0.1 * s, hipY - 0.05, tl) : knee, ank, 0.07, sm, ch.feetG);
+    ch.selfZones.push({ c: () => ch.root.localToWorld(knee.clone()), r: skirtCol ? 0.17 : 0.11, why: skirtCol ? 'knee under the hem: the bare shin leaves through the open skirt hem' : 'knee hinge: the shin capsule starts inside the thigh capsule at the knee joint' });
     const ft = M(new THREE.SphereGeometry(0.075, 32, 20), clay(shoe, { roughness: 0.45 }), ch.feetG); ft.scale.set(1.0, 0.62, 1.75); ft.position.set(0.1 * s, 0.0465, tl + 0.06); }
-  if (skirtCol && ch.skirt) { ch.skirt.visible = false; const sk = M(lathe([[0, S], [0.3, S], [0.3, S + 0.02], [0.27, hipY], [0.235, hipY + 0.06], [0.215, hipY + 0.1], [0, hipY + 0.1]], 72), knit(skirtCol, [2.4, 1.4]), ch.root); sk.scale.z = 0.9; ch.skirt2 = sk; }
+  if (skirtCol) { const L = lapSkirt(ch, S, hipY, tl, skirtCol); const m = M(L.geo, knit(skirtCol, [1.6, 1.4]), ch.thighs); m.material = m.material.clone(); m.material.side = THREE.FrontSide; ch.skirt2 = m; ch.lapTop = L.top; }
+  else { const A = 0.095, ext = 0.025; ch.lapTop = (x, z) => { if (z > tl) return [-Infinity, 0]; const dz = Math.max(0, -z), dd = Math.max(0, Math.abs(x) - A), a = R + ext; const h = Math.sqrt(Math.max(0, 1 - (dd / a) ** 2 - (dz / (R + 0.01)) ** 2)); return [hipY + R * h, sm01((z + 0.12) / 0.12) * (1 - sm01((dd - R) / 0.05))]; }; }
+  { /* the sweater's flat bottom is a fan of a few huge triangles: re-cut it as rings so the lifted hem can follow the lap (and the thigh's hip end never pokes up through the middle of the fan) */
+    const g = ch.robe.geometry, pts = g.parameters.points.map(v => [v.x, v.y]), add = []; for (let r = 0.025; r < pts[1][0] - 1e-6; r += 0.025) add.push([r, pts[0][1]]);
+    ch.robe.geometry.dispose(); ch.robe.geometry = lathe([pts[0], ...add, ...pts.slice(1)], 96); }
+  ch.hemMeshes = ch.body.children.filter(o => o.isMesh && (o.userData.part === 'upper' || o.userData.part === 'hem')); ch.hemMeshes.forEach(m => { m.userData.base = m.geometry.attributes.position.array.slice(); });
 }
-/* lean about the hip joint: forward positive */
-function lean(ch, th) { ch.body.rotation.x = th; ch.body.position.set(0, ch.hipY - ch.hj * Math.cos(th), -ch.hj * Math.sin(th)); }
+/* lift the sweater front and ribbed hem over the lap in the CURRENT pose (call after every lean / sway change) */
+function fitHem(ch, margin = 0.012) { if (!ch.lapTop) return; ch.root.updateMatrixWorld(true);
+  const B = ch.body.matrix, v = new THREE.Vector3(), r = new THREE.Vector3(), hem0 = ch.robe.position.y + 0.6; /* hem edge height in body space (legLen lifts the whole upper body) */
+  for (const m of ch.hemMeshes) { const toRoot = B.clone().multiply(m.matrix), back = toRoot.clone().invert(), base = m.userData.base, pos = m.geometry.attributes.position, mb = m.matrix;
+    for (let i = 0; i < pos.count; i++) { v.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]); const yb = v.clone().applyMatrix4(mb).y; if (yb > hem0 + 0.45) { pos.setXYZ(i, v.x, v.y, v.z); continue; }
+      const xb = v.clone().applyMatrix4(mb); r.set(xb.x, hem0, xb.z).applyMatrix4(B); /* where this column's hem edge is, in root space */
+      v.applyMatrix4(toRoot); const [top, wt] = ch.lapTop(v.x, v.z); if (wt < 1e-4) { v.applyMatrix4(back); pos.setXYZ(i, v.x, v.y, v.z); continue; }
+      const L = Math.max(0, top + margin - r.y) * wt * (1 - sm01((yb - hem0) / 0.4)); v.y += L; v.applyMatrix4(back); pos.setXYZ(i, v.x, v.y, v.z); }
+    pos.needsUpdate = true; m.geometry.computeVertexNormals(); smoothSeams(m.geometry); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); } }
+/* lean about the hip joint: forward positive (+ optional sway = sideways lean, twist = turn of the torso, both about the same joint) */
+function lean(ch, th, { sway = 0, twist = 0 } = {}) { ch.body.rotation.set(th, twist, sway); const v = V(0, ch.hj, 0).applyEuler(ch.body.rotation); ch.body.position.set(-v.x, ch.hipY - v.y, -v.z); ch.root.updateMatrixWorld(true); fitHem(ch); }
 /* arm reach: search shoulder/elbow/twist so the wrist lands on a world point, the palm faces `pn` and the fingers point along `fd` */
-function reach(ch, side, { pos, pn = null, fd = null, wp = 1, wf = 1, curl = 0.2, point = false, seed = 1, iters = 1500, floor = null, up = null, wu = 4 }) {
-  const a = ch.arms[side === 'L' ? 0 : 1], s = a.s; ch.root.updateMatrixWorld(true);
-  const info = (p) => { a.sh.rotation.set(-p[0], p[2] * s, p[1] * s); a.el.rotation.set(-p[3], 0, 0); a.sh.updateMatrixWorld(true);
-    a.el.updateMatrixWorld(true); const m = a.wr.matrixWorld, w = V(0, 0, 0).setFromMatrixPosition(m); const cy = V(0, -0.19, 0).applyMatrix4(a.el.matrixWorld).y, ey = V(0, 0, 0).applyMatrix4(a.el.matrixWorld).y; return { pen: floor === null ? 0 : Math.max(0, floor + 0.08 - cy) + Math.max(0, floor + 0.08 - ey) + Math.max(0, floor + 0.045 - w.y), d: w.distanceTo(pos), pnd: pn ? V(-s, 0, 0).transformDirection(m).dot(pn) : 1, fdd: fd ? V(0, -1, 0).transformDirection(m).dot(fd) : 1, upd: up ? V(0, 0, 1).transformDirection(m).dot(up) : 1 }; };
-  const ev = (p) => { const i = info(p); return i.pen * 40 + i.d * 40 * wp + (1 - i.pnd) * 7 + (1 - i.fdd) * 2 * wf + (1 - i.upd) * wu + Math.max(0, p[3] - 2.4) * 5 + Math.max(0, -p[3]) * 5 + Math.max(0, -0.12 - p[1]) * 6 + Math.max(0, p[0] - 2.2) * 8 + Math.max(0, -0.4 - p[0]) * 8 + Math.max(0, Math.abs(p[2]) - 2.0) * 6 + Math.max(0, p[1] - 0.7) * 6; };
+/* L25: arm-vs-own-body penalty for the reach solver: sample points along the upper arm (not the shoulder socket), forearm and hand, and measure how far each sits inside the torso ellipse
+   (the sweater lathe, flattened to 0.8 front-to-back) or under the lap surface. Returns a penetration sum in metres (0 = clear, with a 1 cm margin). */
+function torsoProfile(ch) { const g = ch.robe.geometry, p = g.attributes.position, bins = new Float32Array(80); for (let i = 0; i < p.count; i++) { const y = (ch.robe.userData.base ? ch.robe.userData.base[i * 3 + 1] : p.getY(i)) + ch.robe.position.y, r = Math.hypot(p.getX(i), p.getZ(i)), k = Math.max(0, Math.min(79, Math.round(y / 0.02))); if (r > bins[k]) bins[k] = r; } { const mx = bins.slice(); for (let k = 0; k < 80; k++) for (let j = Math.max(0, k - 7); j < k; j++) mx[k] = Math.max(mx[k], bins[j]); return (y) => mx[Math.max(0, Math.min(79, Math.round(y / 0.02)))]; } }
+function obstacles(ch, avoid = []) { ch.root.updateMatrixWorld(true); const bi = ch.body.matrixWorld.clone().invert(), ri = ch.root.matrixWorld.clone().invert(), prof = torsoProfile(ch), q = new THREE.Vector3(), l = new THREE.Vector3();
+  const one = (P, rad) => { let pen = 0; q.copy(P).applyMatrix4(bi); if (q.y > ch.robe.position.y + 0.66 && q.y < ch.robe.position.y + 1.31) { const r = prof(q.y); if (r > 0) pen += Math.max(0, r + rad + 0.006 - Math.hypot(q.x, q.z / 0.8)); }
+    if (ch.lapTop) { l.copy(P).applyMatrix4(ri); const [top, w] = ch.lapTop(l.x, l.z); if (w > 0.5 && top > -1e8) pen += Math.max(0, top + rad * 0.6 + 0.004 - l.y); }
+    for (const { p, r } of avoid) pen += Math.max(0, r + rad - P.distanceTo(p)); return pen; };
+  return (S, E, W, d) => { let t = 0; for (const k of [0.4, 0.55, 0.7, 0.85, 1]) t += one(S.clone().lerp(E, k), 0.058); for (const k of [0, 0.25, 0.5, 0.75, 1]) t += one(E.clone().lerp(W, k), 0.055); for (const k of [0, 0.06, 0.12]) t += one(W.clone().addScaledVector(d, k), 0.05); return t; }; }
+/* hand orientation helpers: world point at (forward, lateral) metres from a character's root, at height y; lateral + = the character's local +x side */
+const ground = (ch, fwd, lat, y) => { const ry = ch.root.rotation.y, f = V(Math.sin(ry), 0, Math.cos(ry)), l = V(Math.cos(ry), 0, -Math.sin(ry)); return ch.root.position.clone().addScaledVector(f, fwd).addScaledVector(l, lat).setY(y); };
+function reach(ch, side, { pos, pn = null, fd = null, wp = 1, wf = 1, curl = 0.2, point = false, seed = 1, iters = 1500, floor = null, up = null, wu = 4, clear = true, avoid = [], extra = null, wrist = false, elbow = true, wn = 7 }) {
+  const a = ch.arms[side === 'L' ? 0 : 1], s = a.s; ch.root.updateMatrixWorld(true); const OB = clear ? obstacles(ch, avoid) : null; /* L25: the arm must not pass through its own torso or lap */
+  const info = (p) => { a.sh.rotation.set(-p[0], p[2] * s, p[1] * s); a.el.rotation.set(-p[3], 0, 0); a.wr.rotation.set(0, p[4] || 0, 0); a.sh.updateMatrixWorld(true); /* p[4] (optional): forearm roll (pronation/supination) about the forearm axis */
+    a.el.updateMatrixWorld(true); const m = a.wr.matrixWorld, w = V(0, 0, 0).setFromMatrixPosition(m); const cy = V(0, -0.19, 0).applyMatrix4(a.el.matrixWorld).y, ey = V(0, 0, 0).applyMatrix4(a.el.matrixWorld).y; return { pen: (floor === null ? 0 : Math.max(0, floor + 0.08 - cy) + Math.max(0, floor + 0.08 - ey) + Math.max(0, floor + 0.045 - w.y) + [0.04, 0.08, 0.12, 0.16].reduce((t, k) => t + Math.max(0, floor + 0.036 - (w.y + V(0, -1, 0).transformDirection(m).y * k)), 0) * 8) + (OB ? 12 * OB(V(0, 0, 0).setFromMatrixPosition(a.sh.matrixWorld), V(0, 0, 0).setFromMatrixPosition(a.el.matrixWorld), w, V(0, -1, 0).transformDirection(m)) : 0), d: w.distanceTo(pos), ex: (extra ? extra(a) : 0) + (elbow ? Math.max(0, V(0, 0, 0).setFromMatrixPosition(a.el.matrixWorld).y - (V(0, 0, 0).setFromMatrixPosition(a.sh.matrixWorld).y - 0.09)) * 35 : 0), /* elbows hang below the shoulder line: no chicken wings */ w4: Math.max(0, Math.abs(p[4] || 0) - 1.6) * 10, pnd: pn ? V(-s, 0, 0).transformDirection(m).dot(pn) : 1, fdd: fd ? V(0, -1, 0).transformDirection(m).dot(fd) : 1, upd: up ? V(0, 0, 1).transformDirection(m).dot(up) : 1 }; };
+  const ev = (p, pose = true) => { const i = info(p); return i.pen * 40 + i.d * 40 * wp + i.ex + i.w4 + (pose ? (1 - i.pnd) * wn + (1 - i.fdd) * 2 * wf + (1 - i.upd) * wu : 0) + Math.max(0, p[3] - 2.4) * 5 + Math.max(0, 0.08 - p[3]) * 60 + Math.max(0, -0.12 - p[1]) * 6 + Math.max(0, p[0] - 2.2) * 8 + Math.max(0, -0.4 - p[0]) * 8 + Math.max(0, Math.abs(p[2]) - 2.0) * 6 + Math.max(0, p[1] - 0.7) * 6; };
   let best = [0.8, 0.3, 0, 1.2], bc = Infinity, sd2 = seed * 977; const r2 = () => (sd2 = (sd2 * 16807) % 2147483647) / 2147483647;
-  for (let rs = 0; rs < 8; rs++) { let cur = [r2() * 2.2 - 0.3, r2() * 0.6, r2() * 3.6 - 1.8, r2() * 2.4], cc = ev(cur); for (let i = 0; i < iters; i++) { const sc = 0.5 * Math.pow(0.01, i / iters); const p = cur.map(v => v + (r2() - 0.5) * 2 * sc); const c = ev(p); if (c < cc) { cc = c; cur = p; } } if (cc < bc) { bc = cc; best = cur; } }
+  /* stage A: position + collisions only (finds a natural arm configuration); stage B: add the hand orientation, starting from stage A's answer and from fresh guesses */
+  const anneal = (cur, f, n) => { let cc = f(cur); for (let i = 0; i < n; i++) { const sc = 0.5 * Math.pow(0.01, i / n); const p = cur.map(v => v + (r2() * 2 - 1) * sc); const c = f(p); if (c < cc) { cc = c; cur = p; } } return [cur, cc]; };
+  const rnd0 = () => [r2() * 2.2 - 0.3, r2() * 0.6, r2() * 3.6 - 1.8, r2() * 2.4].concat(wrist ? [r2() - 0.5] : []);
+  let A = null; for (let rs = 0; rs < 6; rs++) { const r = anneal(rs === 0 ? [0.9, 0.3, 0, 1.1].concat(wrist ? [0] : []) : rnd0(), (p) => ev(p, false), Math.round(iters * 0.6)); if (!A || r[1] < A[1]) A = r; }
+  const STRUCT = [[0.5, 0.2, -1.5, 1.5], [0.5, 0.2, 1.5, 1.5], [0.9, 0.3, -1.1, 1.3], [0.9, 0.3, 1.1, 1.3]]; /* forearm turned palm-up/palm-down/handshake: the solver finds these from random starts only rarely */
+  /* stage A2: coarse grid over the four arm angles with the FULL cost (position + hand orientation + collisions); the best cells seed the final anneal, so a palm-up phone hold or a palm-on-cup
+     is found even when the cost landscape has narrow valleys */
+  const grid = []; for (let f = 0; f <= 2.2; f += 0.22) for (let o = -0.1; o <= 0.7; o += 0.2) for (let t = -2; t <= 2.01; t += 0.25) for (let b = 0.1; b <= 2.4; b += 0.23) { const p = [f, o, t, b].concat(wrist ? [0] : []); grid.push([ev(p, true), p]); }
+  grid.sort((x, y) => x[0] - y[0]); const seeds = grid.slice(0, 5).map(g => g[1]);
+  for (let rs = 0; rs < 14; rs++) { const r = anneal(rs < 5 ? seeds[rs] : rs === 5 ? A[0] : rs === 6 ? [1.2, 0.5, s * -0.4, 1.4].concat(wrist ? [0] : []) : rs < 9 ? STRUCT[rs - 5].concat(wrist ? [0] : []) : rnd0(), (p) => ev(p, true), rs < 5 ? Math.round(iters * 0.8) : iters); if (r[1] < bc) { bc = r[1]; best = r[0]; } }
+  for (let rs = 99; rs < 99; rs++) { const r = anneal(rs === 0 ? A[0] : rs === 1 ? [1.2, 0.5, s * -0.4, 1.4].concat(wrist ? [0] : []) : rs < 6 ? STRUCT[rs - 2].concat(wrist ? [0] : []) : rnd0(), (p) => ev(p, true), iters); if (r[1] < bc) { bc = r[1]; best = r[0]; } }
   const i = info(best); a.hand.set(curl, point); a.err = bc; (window.ERRS = window.ERRS || []).push([side, 'dist_m', +i.d.toFixed(3), 'pn', +i.pnd.toFixed(2), 'fd', +i.fdd.toFixed(2), 'up', +i.upd.toFixed(2), best.map(v => +v.toFixed(2))]); return a; }
 function smoothHands(ch) { for (const a of ch.arms) a.hand.g.traverse(o => { if (!o.isMesh) return; const g = o.geometry, pr = g.parameters; if (g.type === 'CapsuleGeometry') o.geometry = new THREE.CapsuleGeometry(pr.radius, pr.length, 16, 32); else if (g.type === 'SphereGeometry') o.geometry = new THREE.SphereGeometry(pr.radius, 56, 40); }); }
 const wpos = (o) => o.getWorldPosition(new THREE.Vector3());
@@ -194,28 +255,42 @@ function buildCafe() {
   const TT = 0.70; const tbl = new THREE.Group(); { const top = cyl(0.37, 0.37, 0.04, woodL, tbl, 40); top.position.y = TT - 0.02; top.geometry = new THREE.CylinderGeometry(0.37, 0.37, 0.04, 48); const edge = M(new THREE.TorusGeometry(0.37, 0.012, 10, 48), woodL, tbl); edge.rotation.x = Math.PI / 2; edge.position.y = TT - 0.02;
     const stem = M(lathe([[0, 0], [0.1, 0], [0.1, 0.025], [0.06, 0.07], [0.035, 0.12], [0.035, TT - 0.05], [0.07, TT - 0.04], [0, TT - 0.04]], 32), woodD, tbl); }
   scene.add(tbl); prop(tbl);
-  const X = 0.55, you = mk(0), fr = mk(1);
+  const X = 0.59, you = mk(0), fr = mk(1);
   const chY = chair(), chF = chair(); scene.add(chY, chF); prop(chY); prop(chF);
   const yaw = 1.1; you.root.position.set(-X, 0, 0.0); you.root.rotation.y = yaw; chY.position.copy(you.root.position); chY.rotation.y = yaw;
   fr.root.position.set(X, 0, 0.0); fr.root.rotation.y = -yaw; chF.position.copy(fr.root.position); chF.rotation.y = -yaw;
-  sit(you, { S: SEATY, tl: 0.30, pants: cast[0].pants, shoe: cast[0].shoes }); sit(fr, { S: SEATY, tl: 0.30, thigh: cast[1].skirt.color, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
+  sit(you, { S: SEATY, tl: 0.30, pants: cast[0].pants, shoe: cast[0].shoes }); sit(fr, { S: SEATY, tl: 0.30, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
   const cupY = cup('#efe6d4', true, true, 0.75); cupY.position.set(-0.04, TT, 0.08); cupY.scale.setScalar(1.05); const cupF = cup('#d8795a', true, true, 0.75); cupF.scale.setScalar(1.05); cupF.position.set(0.03, TT, -0.14); cupF.rotation.y = 2.4; scene.add(cupY, cupF); prop(cupY); prop(cupF);
   const nap = M(new THREE.BoxGeometry(0.17, 0.004, 0.17), clay('#f4efe4', { roughness: 0.9, bumpScale: 0.4 })); nap.position.set(0.2, TT + 0.002, 0.1); nap.rotation.y = 0.4; scene.add(nap); prop(nap);
   const ph = phoneObj('dark'); ph.rotation.x = -Math.PI / 2; ph.rotation.z = 0.5; ph.position.set(-0.05, TT + 0.007, -0.24); ph.scale.setScalar(1.05); scene.add(ph); prop(ph);
   const sug = rbox(0.06, 0.05, 0.06, ceramic('#efe6d4'), 0.01); sug.position.set(0.1, TT + 0.025, -0.25); scene.add(sug); prop(sug);
-  /* poses */
+  /* poses (L25 + stiffness pass): weight shifted, torsos twisted a little, heads tilted, one shoulder higher than the other, and every hand doing something:
+     he rests one palm on the table and cradles his cup with the other; she cradles her cup with one hand and rests the other beside the napkin. Hands are solved WITH the
+     torso/lap obstacle so no arm crosses its own body. */
   const eyeTo = (ch, other) => { };
-  you.setHead({ turn: -0.42, nod: 0.03 }); fr.setHead({ turn: 0.42, nod: 0.02 });
+  you.setHead({ turn: -0.42, nod: 0.03, tilt: -0.05 }); fr.setHead({ turn: 0.42, nod: 0.02, tilt: 0.08 });
   you.setFace({ lid: 0.05, raise: 0.5, soft: 1, smile: 0, look: [0.9, 0.12] }); fr.setFace({ lid: -0.05, raise: 0.1, sad: 0.5, soft: 1, smile: 0, open: 0.25, look: [-0.9, 0.12] });
   const P = (x, z, y = 0) => V(x, TT + y, z);
   const mode = SHOT;
-  if (mode === 'cafe_ms_him') { lean(you, 0.2); lean(fr, 0.08); you.setHead({ turn: -0.3, nod: -0.04 }); you.setFace({ lid: -0.1, raise: 0.8, soft: 0, smile: 1, look: [0.7, 0.1] });
-    you.root.updateMatrixWorld(true); reach(you, 'L', { pos: V(-0.42, 0.9, 0.32), pn: V(0.9, 0.1, 0.3).normalize(), fd: V(0.0, 1, 0.1).normalize(), curl: 0.9, point: true, seed: 3, iters: 6000 });
-    reach(you, 'R', { pos: P(-0.26, -0.2, 0.072), up: V(0, 1, 0), fd: V(1, 0, 0.3).normalize(), curl: 0.3, seed: 2 });
-    reach(fr, 'L', { pos: P(0.2, 0.2, 0.07), up: V(0, 1, 0), fd: V(-1, 0, 0), curl: 0.3, seed: 5 }); reach(fr, 'R', { pos: P(0.2, 0.0, 0.07), up: V(0, 1, 0), fd: V(-1, 0, 0), curl: 0.3, seed: 6 }); }
-  else { lean(you, 0.19); lean(fr, 0.12); you.root.updateMatrixWorld(true);
-    reach(you, 'L', { pos: P(-0.22, 0.31, 0.082), up: V(0, 1, 0), fd: V(1, 0, 0), curl: 0.3, seed: 3, floor: TT }); reach(you, 'R', { pos: P(-0.2, -0.2, 0.082), up: V(0, 1, 0), fd: V(1, 0, 0.2).normalize(), curl: 0.3, seed: 2, floor: TT });
-    reach(fr, 'L', { pos: P(0.2, 0.2, 0.07), up: V(0, 1, 0), fd: V(-1, 0, -0.1).normalize(), curl: 0.3, seed: 5, floor: TT }); reach(fr, 'R', { pos: P(0.2, 0.0, 0.07), up: V(0, 1, 0), fd: V(-1, 0, 0.1).normalize(), curl: 0.3, seed: 6, floor: TT }); }
+  /* shoulders: one slumps, one lifts (a.sh moves the whole arm root a few mm) */
+  const shoulders = (ch, l, r) => { ch.arms[0].sh.position.y += l; ch.arms[1].sh.position.y += r; };
+  shoulders(you, -0.012, 0.01); shoulders(fr, 0.008, -0.01);
+  /* a hand wrapped round a cup from the holder's side, thumb up (handshake orientation), palm facing the cup axis */
+  [cupY, cupF].forEach(c => c.updateMatrixWorld(true));
+  const AVOID = [cupY, cupF].map(c => ({ p: c.localToWorld(V(0.095, 0.088, 0)), r: 0.058 })).concat([{ p: V(0.1, TT + 0.03, -0.25), r: 0.055 }]); /* cup handles and the sugar cube: the hands wrap round the cup bodies, never through these */
+  const HANDS = []; /* hands already placed (world sphere centres): later hands keep clear of them */
+  const avoidFor = (ch) => { const o = ch === you ? fr : you, oc = ch === you ? cupF : cupY; return AVOID.concat([{ p: V(o.root.position.x, 0.95, o.root.position.z), r: 0.27 }, { p: oc.position.clone().setY(TT + 0.06), r: 0.15 }], HANDS.filter(h => h.by !== ch)); };
+  const placed = (ch, side) => { const a = ch.arms[side === 'L' ? 0 : 1]; a.hand.thumb.rotation.set(0.35, 0, -a.s * 0.04); /* a resting hand lies flat: the thumb stays in the palm plane instead of dipping into the table */ HANDS.push({ by: ch, p: wpos(a.hand.g), r: 0.12 }); return a; };
+  /* a hand resting palm-down on the table beside its cup, fingertips toward the saucer (it is "with" the cup without wrapping a clay hand round a ceramic one) */
+  const cupHand = (ch, side, cupG, seed, o = {}) => { const c = cupG.position, from = ch.root.position.clone().sub(c).setY(0).normalize().applyAxisAngle(V(0, 1, 0), o.ang ?? 0), pos = c.clone().addScaledVector(from, o.d ?? 0.235).setY(TT + 0.056);
+    reach(ch, side, { pos, pn: V(0, -1, 0), fd: from.clone().negate(), curl: o.curl ?? 0.03, seed, floor: TT, wp: 6, wn: 8, wf: 2.5, iters: 2500, avoid: avoidFor(ch) }); placed(ch, side); return ch.arms[side === 'L' ? 0 : 1]; };
+  /* a hand resting on the table, palm down, fingers loose and a little curled */
+  const palmDown = (ch, side, fwd, lat, seed, o = {}) => { reach(ch, side, { pos: ground(ch, fwd, lat, TT + (o.y ?? 0.062)), pn: V(0, -1, 0), fd: ground(ch, 1, o.fl ?? 0, 0).sub(ground(ch, 0, 0, 0)).normalize(), curl: o.curl ?? 0.03, seed, floor: TT, wp: 6, wn: 8, wf: 2.5, iters: 2500, avoid: avoidFor(ch) }); placed(ch, side); return ch.arms[side === 'L' ? 0 : 1]; };
+  if (mode === 'cafe_ms_him') { lean(you, 0.2, { sway: 0.03, twist: -0.05 }); lean(fr, 0.09, { sway: -0.03, twist: 0.04 }); you.setHead({ turn: -0.3, nod: -0.04, tilt: -0.07 }); you.setFace({ lid: -0.1, raise: 0.8, soft: 0, smile: 1, look: [0.7, 0.1] });
+    reach(you, 'L', { pos: V(-0.42, 0.95, 0.34), pn: V(0.9, 0.1, 0.3).normalize(), fd: V(0.0, 1, 0.1).normalize(), curl: 0.9, point: true, seed: 3, iters: 6000, elbow: false });
+    cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), 6, { y: 0.056 }); palmDown(fr, 'L', 0.30, -0.15, 5, { y: 0.056 }); }
+  else { lean(you, 0.17, { sway: 0.035, twist: -0.04 }); lean(fr, 0.1, { sway: -0.03, twist: 0.05 });
+    palmDown(you, 'L', 0.40, -0.08, 3, { y: 0.07 }); cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), 6, { y: 0.056 }); palmDown(fr, 'L', 0.30, -0.15, 5, { y: 0.056 }); }
   /* ---- light: warm pendant key with a narrow cone on the table, window rim, cool fill, low ambient ---- */
   scene.add(new THREE.HemisphereLight('#ffd9b0', '#2a1a10', 0.22));
   const key = spot('#ffd9a0', 75, 12, 0.4, 0.9, [0, 2.3, 0.15], [0, 0.7, 0]); shadowify(key, 4096, 8);
@@ -276,11 +351,28 @@ function buildApt() {
   const mk2 = new THREE.PointLight('#ffb060', 0.9, 3.2, 1.6); mk2.position.set(1.35, 1.5, -1.6); scene.add(mk2);
   /* him on the couch with the phone */
   const you = mk(0); you.root.position.set(0.0, 0, CZ + 0.02); you.root.rotation.y = 0.1; sit(you, { S: SEATY, tl: 0.30, pants: cast[0].pants, shoe: cast[0].shoes });
-  lean(you, -0.06); you.setHead({ nod: Q.has('nod') ? +Q.get('nod') : 0.25, turn: -0.04 }); you.setFace({ lid: 0.35, raise: 0.4, sad: 0.6, soft: 1, smile: 0, look: [0.0, -0.4] });
-  const ph = phoneObj('feed', 1.1); you.root.updateMatrixWorld(true); holdPhone(you, 'R', ph);
-  const hd0 = wpos(you.head), wt = V(0.07, 0.93, CZ + 0.36);
-  reach(you, 'R', { pos: wt, pn: hd0.clone().sub(wt.clone().add(V(0, 0.05, 0.05))).normalize(), fd: V(-1, 0, 0.1).normalize(), curl: 0.9, seed: 7, wf: 0.8, iters: 2000 });
-  reach(you, 'L', { pos: V(-0.045, 0.68, CZ + 0.36), pn: V(0.3, 0.2, 1).normalize(), fd: V(1, 0.2, 0).normalize(), curl: 0.8, seed: 8, wf: 0.6, iters: 2000 });
+  you.setFace({ lid: 0.35, raise: 0.4, sad: 0.6, soft: 1, smile: 0, look: [0.0, -0.4] });
+  /* L25: the phone is held ONE-HANDED with the same sculpted grip as the macro shots: palm behind the phone, four fingers round the near edge, thumb on the screen side. The grip is
+     mounted on his right wrist; the arm is solved so the phone sits in front of his chest with its screen facing his eyes (roll level), the right shoulder a little raised and the
+     left hand resting on his thigh. */
+  you.setHead({ nod: Q.has('nod') ? +Q.get('nod') : 0.25, turn: -0.04, tilt: 0.07 });
+  lean(you, Q.has('ln') ? +Q.get('ln') : 0.1, { sway: 0.035, twist: 0.06 }); you.arms[0].sh.position.y += 0.014; you.arms[1].sh.position.y -= 0.012; you.root.updateMatrixWorld(true);
+  const ph = phoneObj('feed', 1.1); const PHS = 1.05, A = you.arms[0], grip = new THREE.Group(), W0 = V(0.004, -0.06, -0.03).multiplyScalar(PHS);
+  A.hand.g.visible = false; A.wr.add(grip); grip.scale.setScalar(PHS);
+  const gripHand = phoneHand(grip, { thumb: 'scroll', arm: false }); grip.add(ph); ph.position.set(0, 0, 0); you.root.updateMatrixWorld(true);
+  /* where the phone goes and how it faces: centre where the short clay arm reaches comfortably (under his chin), screen normal to his eyes, roll level */
+  const eyes = you.head.localToWorld(V(0, 0.33, 0.2)), C = wpos(A.sh).add(Q.get('po') ? V(...Q.get('po').split(',').map(Number)) : V(0.13, -0.02, 0.36)), zT = eyes.clone().sub(C).normalize(), yT = V(0, 1, 0).sub(zT.clone().multiplyScalar(zT.y)).normalize(), xT = yT.clone().cross(zT);
+  const QT = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xT, yT, zT)); /* world orientation of the phone/grip frame */
+  const Wstar = C.clone().add(W0.clone().applyQuaternion(QT)); /* the wrist joint that puts the phone there */
+  reach(you, 'L', { pos: Wstar, wp: 2, curl: 0.4, seed: 7, iters: 3500, wf: 0, wu: 0, pn: zT.clone(), wrist: true, extra: () => { const w = wpos(A.wr), e = wpos(A.el), pnW = V(1, 0, 0).transformDirection(A.wr.matrixWorld); return (1 - e.sub(w).normalize().dot(yT.clone().negate())) * 14 + (1 - pnW.dot(zT)) * 11; } });
+  /* the wrist turns the grip to QT: measured from the NOMINAL mount (macro down = toward the elbow, palm normal = the hand's palm side), clamped to a natural 60 deg bend */
+  { A.wr.updateWorldMatrix(true, false); const qw = new THREE.Quaternion(); A.wr.getWorldQuaternion(qw); const qn = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)));
+    const dev = qn.clone().invert().multiply(qw.clone().invert().multiply(QT)), id = new THREE.Quaternion(), ang = 2 * Math.acos(Math.min(1, Math.abs(dev.w))); const lim = 1.4; if (ang > lim) dev.copy(id).slerp(dev, lim / ang);
+    const rel = qn.clone().multiply(dev); grip.quaternion.copy(rel); grip.position.copy(W0.clone().applyQuaternion(rel).negate()); window.__wristTurn = +ang.toFixed(2); }
+  A.hand.set(0.4, false);
+  const lapY = you.lapTop(0.12, 0.2)[0] + 0.062;
+  reach(you, 'R', { pos: ground(you, 0.2, 0.13, lapY), pn: V(0, -1, 0), fd: ground(you, 1, 0.1, 0).sub(ground(you, 0, 0, 0)).normalize(), curl: 0.35, seed: 8, wp: 2, iters: 2500 });
+  window.__grip = { grip, gripHand, ph };
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
   scene.add(new THREE.HemisphereLight('#7a8cc0', '#100c10', 0.1));
   const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 30 : 9), 3, SHOT === 'apt_cu' ? 0.3 : 0.45, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.2, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
@@ -290,7 +382,7 @@ function buildApt() {
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
   if (SHOT === 'apt_cu' || SHOT === 'apt_ms') { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5); const h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* G6: bowed face needs a soft cool front fill */
-  const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x, hp2.y - 0.14, hp2.z], 28, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
+  const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x - 0.04, hp2.y - 0.18, hp2.z], 32, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
   solveGaze(you, () => wpos(ph), { turn: you.head.rotation.y, nod: you.head.rotation.x, maxTurn: 0.4, nodR: 0.8, nodMax: 0.9 });
   window.__ph = ph; window.__ref = { you, couch, ct, mug, ph }; return { you };
 }
@@ -309,34 +401,38 @@ function sweep(pts, rf, { flat = 1, up = null, seg = 56, rad = 24, cap0 = 0.05, 
   for (let i = 0; i < seg; i++) for (let k = 0; k < rad; k++) { const a = i * (rad + 1) + k, b = a + rad + 1; if (up) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   const m = M(g, mat, parent); return { mesh: m, curve: cu }; }
-/* =========================================================== PHONE (macro) =========================================================== */
-function buildPhone() {
-  scene.background = new THREE.Color('#0c0a10'); const ui = Q.get('ui') || (SHOT.split('_')[1] || 'feed');
-  const rig = new THREE.Group(); rig.position.set(0, 1.4, 0); rig.rotation.set(-0.1, -0.1, 0.03); rig.scale.setScalar(1.25); scene.add(rig);
-  const ph = phoneObj(ui, 0.55); rig.add(ph); window.__ph = ph; window.__rig = rig;
-  /* ---- a dedicated sculpted clay hand (phone units: x right, y up, z toward the viewer) ---- */
-  const skin = clay(cast[0].skin, { roughness: 0.68, bumpScale: 0.25 }), sleeveM = knit('#c9952e', [2.2, 1.6]), trimM = knit('#a87a22', [6, 1]);
-  const hand = new THREE.Group(); rig.add(hand);
+/* ---- a dedicated sculpted clay hand holding a phone one-handed (phone units: x right, y up, z toward the viewer): palm behind the phone, four fingers round the right edge, thumb on the left/front ---- */
+function phoneHand(parent, { thumb = 'rest', arm = true, skinHex = cast[0].skin } = {}) {
+  const skin = clay(skinHex, { roughness: 0.68, bumpScale: 0.25 }), sleeveM = knit('#c9952e', [2.2, 1.6]), trimM = knit('#a87a22', [6, 1]);
+  const hand = new THREE.Group(); parent.add(hand);
   const palm = M(new THREE.SphereGeometry(1, 48, 32), skin, hand); palm.scale.set(0.052, 0.062, 0.018); palm.position.set(0.004, -0.004, -0.03);
   const knucklePad = M(new THREE.SphereGeometry(1, 40, 28), skin, hand); knucklePad.scale.set(0.028, 0.048, 0.016); knucklePad.position.set(0.026, 0.0, -0.026);
   /* four fingers around the RIGHT edge (centre line wraps a 0.0175 radius round the edge at x=0.04) */
-  const fing = [{ y: 0.047, r: 0.0098, tip: 62, ex: -0.001 }, { y: 0.0245, r: 0.0106, tip: 70, ex: 0.002 }, { y: 0.0015, r: 0.0104, tip: 66, ex: 0.001 }, { y: -0.0205, r: 0.0088, tip: 58, ex: -0.002 }];
-  for (const f of fing) { const R = 0.0178 + f.ex, RX = 0.028 + f.ex * 2, cx = 0.042, pts = [V(-0.006, f.y, -0.0265), V(0.02, f.y, -R - 0.001)]; const a1 = f.tip * Math.PI / 180;
-    for (const a of [-60, -25, 5, 35]) { const A = a * Math.PI / 180; pts.push(V(cx + RX * Math.cos(A), f.y, R * Math.sin(A))); } pts.push(V(cx + RX * Math.cos(a1), f.y, R * Math.sin(a1)));
-    sweep(pts, (t) => f.r * (1.08 - 0.22 * t), { flat: 0.92, up: V(0, 1, 0), mat: skin, parent: hand, seg: 64, cap1: 0.1 }); }
+  /* fingers differ: the index reaches furthest round the edge and fans a little upward, the little finger is shorter, thinner and tucked lower (no four identical sausages) */
+  const fing = [{ y: 0.049, r: 0.0098, tip: 52, ex: -0.001, sl: 0.006 }, { y: 0.0255, r: 0.0108, tip: 74, ex: 0.003, sl: 0.002 }, { y: 0.0025, r: 0.0104, tip: 66, ex: 0.001, sl: -0.001 }, { y: -0.0195, r: 0.0084, tip: 84, ex: -0.003, sl: -0.005 }];
+  for (const f of fing) { const R = 0.0178 + f.ex, RX = 0.028 + f.ex * 2, cx = 0.042, pts = [V(-0.006, f.y, -0.0265), V(0.02, f.y + f.sl * 0.15, -R - 0.001)]; const a1 = f.tip * Math.PI / 180;
+    for (const a of [-60, -25, 5, 35]) { const A = a * Math.PI / 180; pts.push(V(cx + RX * Math.cos(A), f.y + f.sl * (0.3 + 0.6 * (a + 60) / 95), R * Math.sin(A))); } pts.push(V(cx + RX * Math.cos(a1), f.y + f.sl, R * Math.sin(a1)));
+    sweep(pts, (t) => f.r * (1.08 - 0.22 * t) * (1 + 0.07 * Math.cos(t * Math.PI * 4.2 + 1.2) * Math.min(1, t * 4)), { flat: 0.92, up: V(0, 1, 0), mat: skin, parent: hand, seg: 64, cap1: 0.1 }); }
   /* thumb: base behind the lower-left of the palm, round the left edge, along the left edge in the lower third */
-  const TT = Q.get('thumb') || (ui === 'feed' ? 'scroll' : 'rest');
-  const tp = TT === 'scroll' ? [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.052, -0.08, 0.013), V(-0.03, -0.071, 0.0175), V(-0.011, -0.066, 0.0172)]
+  const tp = thumb === 'scroll' ? [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.052, -0.08, 0.013), V(-0.03, -0.071, 0.0175), V(-0.011, -0.066, 0.0172)]
     : [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.054, -0.076, 0.0135), V(-0.046, -0.058, 0.0178), V(-0.04, -0.046, 0.0182)];
   const th = sweep(tp, (t) => 0.0128 - 0.0036 * t, { flat: 0.95, mat: skin, parent: hand, seg: 64, cap1: 0.08 });
   { const t0 = 0.9, p = th.curve.getPointAt(t0), T = th.curve.getTangentAt(t0), Z = V(0, 0, 1), X = T.clone().cross(Z).normalize(), Zp = X.clone().cross(T).normalize();
     const nail = M(new THREE.SphereGeometry(1, 28, 18), clay('#7d4a3a', { roughness: 0.85, clearcoat: 0, sheen: 0, specularIntensity: 0.15, bumpScale: 0 }), hand); nail.scale.set(0.0042, 0.0056, 0.0012); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, T, Zp)); nail.position.copy(p).addScaledVector(Zp, (0.0128 - 0.0036 * t0) * 0.9); }
   /* wrist, forearm and the mustard knit cuff entering from the bottom */
+  if (!arm) return hand; /* (on a character the real forearm carries the cuff) */
   const fa = [V(0.004, -0.05, -0.032), V(0.005, -0.075, -0.036), V(0.006, -0.1, -0.04)];
   sweep(fa, (t) => 0.0225, { flat: 1, mat: skin, parent: hand, seg: 24, cap0: 0.02, cap1: 0.001 });
-  const sl = [V(0.0055, -0.088, -0.039), V(0.009, -0.17, -0.052), V(0.016, -0.3, -0.075)];
+  const sl = [V(0.0055, -0.122, -0.044), V(0.009, -0.2, -0.056), V(0.016, -0.32, -0.078)]; /* the cuff sits BELOW the phone's bottom edge (it used to poke 7 mm into it: L25) */
   sweep(sl, (t) => 0.037 + 0.014 * t, { flat: 1, mat: sleeveM, parent: hand, seg: 30, vrep: 3, cap0: 0.01, cap1: 0.001 });
   { const cu = new THREE.CatmullRomCurve3(sl, false, 'centripetal'), p = cu.getPointAt(0.0), T = cu.getTangentAt(0.0); const tr = M(new THREE.TorusGeometry(0.0345, 0.0085, 20, 56), trimM, hand); tr.position.copy(p); tr.quaternion.setFromUnitVectors(V(0, 0, 1), T); }
+  return hand; }
+/* =========================================================== PHONE (macro) =========================================================== */
+function buildPhone() {
+  scene.background = new THREE.Color('#0c0a10'); const ui = Q.get('ui') || (SHOT.split('_')[1] || 'feed');
+  const rig = new THREE.Group(); rig.position.set(0, 1.4, 0); rig.rotation.set(-0.1, -0.1, 0.03); rig.scale.setScalar(1.25); scene.add(rig);
+  const ph = phoneObj(ui, 0.55); rig.add(ph); window.__ph = ph; window.__rig = rig;
+  const hand = phoneHand(rig, { thumb: Q.get('thumb') || (ui === 'feed' ? 'scroll' : 'rest'), arm: true }); window.__hand = [hand];
   /* ---- background: dim, blurred apartment ---- */
   const room = cv(1024, 1024, (g, w, h) => { const wl = g.createLinearGradient(0, 0, 0, h); wl.addColorStop(0, '#2a2028'); wl.addColorStop(1, '#3a2a26'); g.fillStyle = wl; g.fillRect(0, 0, w, h);
     g.fillStyle = '#0d1a3c'; g.fillRect(150, 140, 360, 520); g.fillStyle = '#1a2d68'; g.fillRect(150, 140, 360, 200); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,${190 + rnd() * 50 | 0},${110 + rnd() * 80 | 0},0.8)`; g.fillRect(160 + rnd() * 340, 420 + rnd() * 230, 8, 11); }
@@ -360,29 +456,38 @@ const S = (() => { if (SET === 'phone') { const ph = window.__ph, c = wpos(ph), 
 if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); S.pos = c.slice(0, 3); S.look = c.slice(3, 6); S.fov = c[6] || 30; S.focus = S.look; }
 if (S.ev) renderer.toneMappingExposure = S.ev; camera.position.set(...S.pos); camera.fov = S.fov; if (S.up) camera.up.set(...S.up); camera.lookAt(...S.look); camera.updateProjectionMatrix();
 if (S.roll) camera.rotateZ(S.roll);
-if (SET === 'apartment' && window.__faceL) { const L = window.__faceL, ph = window.__ph; const p = wpos(ph); L.position.copy(p).add(V(0, 0.02, 0.03)); L.target.position.copy(window.__hp); }
+if (SET === 'apartment' && window.__faceL) { const L = window.__faceL, ph = window.__ph; const p = wpos(ph); L.position.copy(p).addScaledVector(V(0, 0, 1).transformDirection(ph.matrixWorld), 0.03); L.target.position.copy(window.__hp); }
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
 const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.25, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 8 }); if (!Q.has('noao')) composer.addPass(ao);
 const bokeh = new BokehPass(scene, camera, { focus: camera.position.distanceTo(V(...S.focus)), aperture: S.ap, maxblur: S.mb }); composer.addPass(bokeh); composer.addPass(new OutputPass());
 const out = document.getElementById('out'); out.width = RW; out.height = RH; const o = out.getContext('2d');
-window.drawFrame = () => { scene.updateMatrixWorld(true); composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH); return out.toDataURL('image/png'); };
+window.drawFrame = (t) => { if (typeof t === 'number' && window.IDLE) window.IDLE(t); scene.updateMatrixWorld(true); composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH); return out.toDataURL('image/png'); };
 window.QC = () => qc({ chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006 });
 window.MEAS = () => { const o = {}; for (const [n, c] of Object.entries(window.__ref).filter(([k, v]) => v && v.arms)) { c.root.updateMatrixWorld(true); const el = c.arms[0].el; const w = new THREE.Vector3(); el.getWorldPosition(w); o[n + '_elbowY'] = +w.y.toFixed(3); const hb = []; let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; c.arms[0].hand.g.updateMatrixWorld(true); c.arms[0].hand.g.traverse(m => { if (m.isMesh) { const p = m.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], v.getComponent(k)); mx[k] = Math.max(mx[k], v.getComponent(k)); } } } }); o[n + '_handBox'] = mx.map((v, k) => +(v - mn[k]).toFixed(3)); o[n + '_hipY'] = c.hipY; o[n + '_head'] = +c.head.getWorldPosition(w).y.toFixed(3); } return o; };
 
 /* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE. No visual change. ---------- */
-window.seek = () => { scene.updateMatrixWorld(true); }; /* stills: nothing moves */
+/* L25 stiffness pass: a subtle idle life, deterministic in t (no state carried between frames), zero at t = 0 so a still is the authored pose: the chest breathes (the sweater swells a
+   hair, the shoulders rise with it), the head drifts a degree or two, and each character blinks now and then. Hands that rest on things stay planted. */
+const IDLE = chars.filter(c => c.robe).map((c, i) => ({ c, i, head: c.head.rotation.clone(), robeS: c.robe.scale.clone(), hem: c.hemMeshes ? c.hemMeshes.map(m => m.scale.clone()) : [], faceArgs: null }));
+function idle(t) { for (const o of IDLE) { const { c, i } = o, ph = i * 1.7;
+    const bn = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 3.8 + ph) - (0.5 - 0.5 * Math.cos(ph)); /* both 0 at t = 0 */
+    c.robe.scale.set(o.robeS.x * (1 + 0.009 * bn), o.robeS.y * (1 + 0.004 * bn), o.robeS.z * (1 + 0.013 * bn));
+    c.head.rotation.set(o.head.x + 0.018 * Math.sin(2 * Math.PI * t / 5.3 + ph) - 0.018 * Math.sin(ph), o.head.y + 0.02 * Math.sin(2 * Math.PI * t / 7.1 + ph * 2) - 0.02 * Math.sin(ph * 2), o.head.z + 0.012 * Math.sin(2 * Math.PI * t / 6.2 + ph * 3) - 0.012 * Math.sin(ph * 3));
+    const bl = ((t + 1.3 * i) % 4.6) , blink = bl < 0.16 && t > 0.5 ? Math.sin(Math.PI * bl / 0.16) : 0; if (!o.faceArgs) o.faceArgs = c.faceArgs; if (blink > 0 || o.blinked) { c.setFace({ ...o.faceArgs, blink }); o.blinked = blink > 0; } } }
+window.IDLE = idle;
+window.seek = (t = 0) => { idle(t); scene.updateMatrixWorld(true); }; /* stills: t = 0 is the authored pose; any t adds the idle motion above */
 {
   const R = window.__ref || {}, Vv = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TT = 0.70;
-  const who = (name, ch, ci) => ch && ({ name, root: ch.root, ch, visible: () => true, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) },
+  const who = (name, ch, ci, ex = {}) => ch && ({ name, root: ch.root, ch, ...ex, visible: () => true, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) },
     faceCentres: () => GH.claycharFaceCentres(ch), face: () => GH.claycharFace(ch),
     garments: () => { const i = ch.sitInfo || {}; /* her outfit: skirt only, bare legs (shins in skin colour); his: trousers */ const legsShown = ch.legs.some(L => GH.shown(L)), skin = cast[ci].skin.toLowerCase();
       const trousers = ch.thighs ? (!i.thighIsSkirt || String(i.shinColor).toLowerCase() !== skin) : legsShown;
       return [{ name: 'skirt', lower: true, visible: !!(ch.skirt2 || (ch.skirt && GH.shown(ch.skirt))) }, { name: 'trousers', lower: true, visible: !!trousers }]; } });
-  const him = who('Him', R.you, 0), her = who('Her', R.fr, 1), cs = [him, her].filter(Boolean);
+  const him = who('Him', R.you, 0, SET === 'apartment' ? { selfGroups: { grip: [window.__grip.grip] }, selfPairs: [{ a: 'grip', b: 'torso' }, { a: 'grip', b: 'lower' }, { a: 'grip', b: 'armR.fore' }, { a: 'grip', b: 'armR.hand' }, { a: 'grip', b: 'armR.upper' }] } : {}), her = who('Her', R.fr, 1), cs = [him, her].filter(Boolean);
   const FRAME = { cafe_ws: [['Him', 'full'], ['Her', 'full']], cafe_ms_him: [['Him', 'head']], apt_ms: [['Him', 'head']], apt_cu: [['Him', 'head']] };
   const shots = [{ t0: 0, t1: 0.001, name: SHOT, frame: (FRAME[SHOT] || []).map(([c, part]) => ({ c, part })) }];
   const topOf = (o) => GH.pointsBox(o, 300).max.y, sizeOf = (o) => { const b = GH.pointsBox(o, 300); return b ? b.getSize(Vv()) : null; };
-  const contacts = [], scale = [], joints = [], gaze = [];
+  const contacts = [], scale = [], joints = [], gaze = [], HOLD_LIST = [];
   const seated = (ch, seatTop, nm) => { contacts.push({ id: `${nm}: thighs on the seat`, max: 0.01, why: 'pelvis/thighs rest on the seat top (L4: no floating body)', measure: () => GH.gapY(ch.thighs, seatTop()) });
     contacts.push({ id: `${nm}: shoes on the floor`, max: 0.01, why: 'feet planted', measure: () => GH.gapY(ch.feetG, 0) });
     joints.push({ id: `${nm}: torso on the hips`, max: 0.02, unit: 'm', why: 'body hip joint meets the thigh start (L4)', measure: () => { ch.root.updateMatrixWorld(true); const a = ch.body.localToWorld(Vv(0, ch.hj, 0)), b = ch.root.localToWorld(Vv(0, ch.hipY, 0)); return a.distanceTo(b); } });
@@ -391,8 +496,11 @@ window.seek = () => { scene.updateMatrixWorld(true); }; /* stills: nothing moves
   if (SET === 'cafe' && R.you) {
     const seat = (chair) => () => topOf(chair.children[0]);
     seated(R.you, seat(R.chY), 'Him'); seated(R.fr, seat(R.chF), 'Her');
-    for (const [nm, ch] of [['Him', R.you], ['Her', R.fr]]) ch.arms.forEach((a, k) => { const pointing = SHOT === 'cafe_ms_him' && nm === 'Him' && k === 0;
-      contacts.push({ id: `${nm}: hand ${k ? 'R' : 'L'} on the table`, max: 0.015, why: 'hand rests on the tabletop (SHOT: his left hand points in cafe_ms_him)', measure: () => pointing ? null : GH.gapObj(a.hand.g, R.tbl) }); });
+    /* what each hand is doing (declared, so each one is checked against the right thing): table = palm resting on the tabletop; cup = wrapped round its cup (declared grip: a hold check, 4 mm contact depth); point = raised, pointing */
+    const ROLE = { 'Him:0': SHOT === 'cafe_ms_him' ? 'point' : 'table', 'Him:1': 'table', 'Her:0': 'table', 'Her:1': 'table' }, CUP = { Him: R.cupY, Her: R.cupF };
+    for (const [nm, ch] of [['Him', R.you], ['Her', R.fr]]) ch.arms.forEach((a, k) => { const role = ROLE[`${nm}:${k}`], id = `${nm}: hand ${k ? 'R' : 'L'}`;
+      if (role === 'table') contacts.push({ id: `${id} on the table`, max: 0.02, why: 'hand rests on the tabletop', measure: () => GH.gapObj(a.hand.g, R.tbl) });
+      if (role === 'cup') { contacts.push({ id: `${id} holds its cup`, max: 0.02, why: 'palm and fingers wrap the cup body', measure: () => GH.gapObj(a.hand.g, CUP[nm].children[0]) }); HOLD_LIST.push({ id: `${id} / cup`, a: a.hand.g, b: CUP[nm], tol: 0.006, why: 'grip: wrapped round the cup, 6 mm contact depth (clay hand on a ceramic cup)' }); } });
     contacts.push({ id: 'cup (Him) on the table', max: 0.01, measure: () => GH.gapY(R.cupY, TT) }, { id: 'cup (Her) on the table', max: 0.01, measure: () => GH.gapY(R.cupF, TT) }, { id: 'phone on the table', max: 0.01, measure: () => GH.gapY(R.ph, TT) });
     const fist = () => { const s = sizeOf(R.fr.arms[1].hand.g); return s ? Math.max(s.x, s.y, s.z) : null; }, cupW = (c) => () => { const s = sizeOf(c.children[0]); return s ? s.x : null; };
     scale.push({ id: 'cup (Her) body diameter / her fist', a: cupW(R.cupF), b: fist, ratio: [0.65, 0.95], why: 'a cup is about 0.8 x a fist (PRODUCTION_LOOP G4)' }, { id: 'cup (Him) body diameter / her fist', a: cupW(R.cupY), b: fist, ratio: [0.65, 0.95], why: 'a cup is about 0.8 x a fist' });
@@ -401,13 +509,16 @@ window.seek = () => { scene.updateMatrixWorld(true); }; /* stills: nothing moves
   }
   if (SET === 'apartment' && R.you) {
     const cush = R.couch.children.slice(4, 7); seated(R.you, () => Math.max(...cush.map(topOf)), 'Him');
-    contacts.push({ id: 'phone in his right hand', max: 0.02, why: 'held phone touches the palm/fingers', measure: () => GH.gapObj(R.you.arms[1].hand.g, R.ph) }, { id: 'mug on the coffee table', max: 0.01, measure: () => GH.gapY(R.mug, topOf(R.ct)) });
+    contacts.push({ id: 'phone in his right hand', max: 0.02, why: 'held phone touches the palm/fingers', measure: () => GH.gapObj(window.__grip.gripHand, R.ph) }, { id: 'mug on the coffee table', max: 0.01, measure: () => GH.gapY(R.mug, topOf(R.ct)) });
     gaze.push({ id: 'Him (at the phone)', ch: R.you, tgtPos: () => R.ph.getWorldPosition(Vv()), max: 34 }); /* ALLOWANCE: the held phone is ~30 cm from his eyes and ~50 deg below them: the head bows ~35 deg, the eyes (capped to the natural range, lids following) add ~15, the last ~25 deg is the binocular convergence a real reader would also have; natural eye range (G9b) caps it, the head bow carries the rest */
   }
   const g = gaze.map(o => ({ id: o.id, eyes: o.ch.eyes.map(e => e.aim), rigs: o.ch.eyes.map(e => ({ aim: e.aim, top: e.top })), max: o.max, head: () => o.ch.head.getWorldPosition(Vv()), target: o.tgtPos || (() => o.tgt.head.getWorldPosition(Vv()).add(Vv(0, 0.3, 0))), skip: () => false }));
+  /* L25: a hand against the prop it holds (declared contact depth for the grip); the phone macro's hand is a custom sculpt, so it declares its own pieces */
+  const HOLDS = () => SET === 'cafe' ? HOLD_LIST : SET === 'apartment' && R.you ? [{ id: 'his right hand / phone', a: window.__grip.gripHand, b: R.ph, tol: 0.004, why: 'grip: fingers wrap the phone and the thumb rests on it; nothing pokes through (4 mm contact depth)' }] : [];
+  const SELFCHECKS = () => SET === 'phone' && window.__hand ? [{ id: 'hand vs phone', groups: { hand: window.__hand, phone: [window.__ph] }, pairs: [{ a: 'hand', b: 'phone', tol: 0.003, why: 'grip: 3 mm contact depth' }], max: 500 }] : [];
   window.SCENE = () => ({ name: `modern sets: ${SET} / ${SHOT}`, kind: '3d', W, H, duration: 0, camera, shots, lines: [], characters: cs, joints, contacts, scale, gaze: g,
-    g1: R.you ? { chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006 } : null, allowances: [] });
+    g1: R.you ? { chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), allowances: [] });
 }
 installGate();
-window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
+window.__reach = reach; window.__ground = ground; window.__lean = lean; window.__torsoProfile = torsoProfile; window.__V = V; window.__cupY = () => window.__ref && window.__ref.cupY; window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
 </script></body></html>

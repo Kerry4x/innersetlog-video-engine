@@ -238,22 +238,22 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   const T = modern ? [[0, 0.6], [0.2, 0.6], [0.212, 0.63]].concat(smoothProfile([[0.214, 0.66], [0.208 + hips, 0.7], [0.2 + chest * 0.3 + hips * 0.2 + waist, 0.84], [0.214 + chest * 0.6 + bust, 0.98], [0.222 + chest + bust * 0.8, 1.08], [0.208 + chest * 0.8 - shoulderIn, 1.17], [0.16 - shoulderIn * 0.6, 1.245], [0.1 - shoulderIn * 0.3, 1.295]]), [[0.08, 1.31], [0, 1.31]]) /* modern: a soft waist and sloping shoulders (no box) */ /* shirt/sweater over the hips */
                    : [[0, 0.04], [0.3, 0.04], [0.31, 0.1], [0.28, 0.35], [0.235, 0.6], [0.222, 0.72], [0.232, 0.86], [0.238, 1.02], [0.238, 1.14], [0.22, 1.23], [0.13, 1.29], [0.08, 1.31], [0, 1.31]]; /* cinched at the belt so arms can hang */
   if (modern && skirt) { /* a knit A-line skirt over the top of the legs, hem at mid-shin; the legs stay inside its radius */
-    const sk = M(lathe([[0, 0.24], [0.3, 0.24], [0.29, 0.26], [0.258, 0.37], [0.222, 0.5], [0.206, 0.62], [0.2, 0.66], [0, 0.66]], 72) /* points bottom-up: normals face out */, knit(skirt.color || '#6a4a5a', [2.4, 1.4]), R.body); sk.scale.z = 0.86; R.skirt = sk; }
+    const sk = M(lathe([[0, 0.24], [0.3, 0.24], [0.29, 0.26], [0.258, 0.37], [0.222, 0.5], [0.206, 0.62], [0.2, 0.66], [0, 0.66]], 72) /* points bottom-up: normals face out */, knit(skirt.color || '#6a4a5a', [2.4, 1.4]), R.body); sk.scale.z = 0.86; R.skirt = sk; sk.userData.part = 'skirt'; }
   if (modern) { /* modern clothes: sweater or shirt, jeans as two legs that swing from the hip, shoes */
-    R.robe = M(lathe(T, 96), knit(tunic, [2.2, 1.6]), R.body); R.robe.scale.z = 0.8; /* an oval chest, flatter front to back than a tube */
-    { const rib = M(new THREE.TorusGeometry(0.212, 0.022, 14, 72), clay(new THREE.Color(tunic).multiplyScalar(0.9).getStyle()), R.body); rib.rotation.x = Math.PI / 2; rib.position.y = 0.625; rib.scale.set(1, 0.8, 0.8); /* torus: scale y is the depth after the rotation */ } /* ribbed sweater hem */
-    const pm = clay(pants, { roughness: 0.7 }); { const hp = M(lathe([[0, 0.5], [0.19, 0.5], [0.198, 0.58], [0.2, 0.64], [0, 0.64]], 48), pm, R.body); hp.scale.z = 0.8; } /* hips oval like the sweater */
+    R.robe = M(lathe(T, 96), knit(tunic, [2.2, 1.6]), R.body); R.robe.scale.z = 0.8; R.robe.userData.part = 'upper'; /* gate tag (L25 self-intersection groups) */ /* an oval chest, flatter front to back than a tube */
+    { const rib = M(new THREE.TorusGeometry(0.212, 0.022, 14, 72), clay(new THREE.Color(tunic).multiplyScalar(0.9).getStyle()), R.body); rib.userData.part = 'hem'; rib.rotation.x = Math.PI / 2; rib.position.y = 0.625; rib.scale.set(1, 0.8, 0.8); /* torus: scale y is the depth after the rotation */ } /* ribbed sweater hem */
+    const pm = clay(pants, { roughness: 0.7 }); { const hp = M(lathe([[0, 0.5], [0.19, 0.5], [0.198, 0.58], [0.2, 0.64], [0, 0.64]], 48), pm, R.body); hp.scale.z = 0.8; hp.userData.part = 'pelvis'; R.pelvis = hp; } /* hips oval like the sweater */
     R.legs = [-1, 1].map(sd => { const L = new THREE.Group(); L.position.set(0.095 * sd, 0.56, 0); R.body.add(L); sausage(V(0, 0, 0), V(0, -0.47, 0.0), 0.088, pm, L);
       const ft = M(new THREE.SphereGeometry(0.075, 32, 20), clay(shoes, { roughness: 0.45 }), L); ft.scale.set(1.0, 0.62, 1.75); ft.position.set(0, -0.52, 0.075);
         return L; });
     R.feet = R.legs.map(L => L.children[1]);
   } else if (!seated) {
-    R.robe = M(folds(lathe(T, 72), 0.012, 9, 0.05, 0.7), tm, R.body);
+    R.robe = M(folds(lathe(T, 72), 0.012, 9, 0.05, 0.7), tm, R.body); R.robe.userData.part = 'upper';
     R.feet = [-1, 1].map(s => { const ft = M(new THREE.SphereGeometry(0.075, 24, 16), clay('#6a4426'), root); ft.scale.set(0.85, 0.5, 1.5); ft.position.set(0.1 * s, 0.035, 0.22); return ft; });
   } else {
     /* seated: the robe's upper body sits on the seat at y = 0.55; the skirt drapes over the thighs and down the shins.
        Place the root so y = 0.55 is the seat top; the feet land 0.5 below it. */
-    R.robe = M(folds(lathe([[0, 0.5], [0.27, 0.5], [0.275, 0.56], [0.235, 0.62], ...T.filter(([, y]) => y > 0.62)], 72), 0.008, 9, 0.5, 0.75), tm, R.body);
+    R.robe = M(folds(lathe([[0, 0.5], [0.27, 0.5], [0.275, 0.56], [0.235, 0.62], ...T.filter(([, y]) => y > 0.62)], 72), 0.008, 9, 0.5, 0.75), tm, R.body); R.robe.userData.part = 'upper';
     for (const sd of [-1, 1]) {
       const th = M(new THREE.CapsuleGeometry(0.12, 0.34, 10, 24), tm, R.body); th.rotation.x = Math.PI / 2; th.position.set(0.12 * sd, 0.6, 0.2);
       const sh = M(lathe([[0, 0], [0.13, 0], [0.12, 0.25], [0.105, 0.48], [0, 0.5]], 40, 0, Math.PI * 2), tm, R.body); sh.position.set(0.12 * sd, 0.05, 0.39);
@@ -265,7 +265,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     R.feet = [-1, 1].map(sd => { const ft = M(new THREE.SphereGeometry(0.075, 24, 16), clay('#8a5a34'), root); ft.scale.set(0.85, 0.5, 1.5); ft.position.set(0.12 * sd, 0.058, 0.58); /* toes show past the hem, resting on the floor */ return ft; });
   }
   const neck = M(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 28), clay(skin), R.body); neck.position.y = 1.33;
-  const col = M(new THREE.TorusGeometry(0.12, 0.024, 14, 40), clay(trim), R.body); col.rotation.x = Math.PI / 2 + 0.25; col.position.set(0, 1.3, 0.015);
+  const col = M(new THREE.TorusGeometry(0.12, 0.024, 14, 40), clay(trim), R.body); col.userData.part = 'collar'; col.rotation.x = Math.PI / 2 + 0.25; col.position.set(0, 1.3, 0.015);
   if (!modern) { const belt = M(new THREE.TorusGeometry(0.232, 0.028, 14, 56), clay(sash), R.body); belt.rotation.x = Math.PI / 2; belt.position.y = 0.72;
   const knot = M(new THREE.SphereGeometry(0.038, 16, 12), clay(sash), R.body); knot.position.set(0.07, 0.71, 0.222);
   for (const s of [-1, 1]) { const tail = M(new THREE.CapsuleGeometry(0.02, 0.17, 8, 12), clay(sash), R.body); tail.position.set(0.08 + s * 0.016, 0.59, 0.228); tail.rotation.z = 0.08 * s; } }

@@ -49,3 +49,27 @@ export function qc({ chars, world = [], ignore = [], allow = [], floorY = null, 
 export function gap(a, b) { a.updateMatrixWorld(true); b.updateMatrixWorld(true); let best = Infinity; const tm = meshes(b);
   for (const m of meshes(a)) for (const P of samples(m, 80)) for (const t of tm) for (const d of DIRS) { rc.set(P, d); rc.far = best; const h = rc.intersectObject(t, false)[0]; if (h) best = Math.min(best, h.distance); }
   rc.far = Infinity; return +best.toFixed(3); }
+
+/* ============================================================================================================================
+   SELF-INTERSECTION (L25): one character's own parts against each other (arm vs torso, hem vs trousers, skirt vs thigh, hand vs held prop).
+   The pair check above only compares a character with the WORLD and with OTHER characters, so an arm through its own body, a sweater hem through
+   the trousers or a hand through the cup it holds never failed.
+     groups: { name: [Object3D, ...] }                          named parts of the character (every mesh under each object counts)
+     pairs:  [{ a, b, tol?, zones?, why? }]                     a, b = group names (or an array of Object3D for a held prop); both directions are tested
+     zones:  [{ c: Vector3 | () => Vector3, r }]                real joint overlaps (shoulder socket, neck): sample points inside a zone are ignored; each one is reported as an allowance
+   returns { issues, allowed } like qc().
+   ============================================================================================================================ */
+const visibleUp = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+export function partMeshes(objs) { const out = []; for (const o of [].concat(objs)) { if (!o) continue; o.updateWorldMatrix(true, true); for (const m of meshes(o)) if (visibleUp(m)) out.push(m); } return [...new Set(out)]; }
+export function qcSelf({ groups, pairs, tol = 0.006, max = 260 }) {
+  const cache = new Map(), get = (k) => { if (!cache.has(k)) { const objs = typeof k === 'string' ? groups[k] : k; cache.set(k, partMeshes(objs || []).map(m => ({ m, box: new THREE.Box3().setFromObject(m) }))); } return cache.get(k); };
+  const issues = [], allowed = [];
+  const run = (A, B, nameA, nameB, p) => { const zones = (p.zones || []).map(z => ({ c: typeof z.c === 'function' ? z.c() : z.c, r: z.r, why: z.why }));
+    for (const { m, box } of A) { const pts = samples(m, max); for (const { m: t, box: tb } of B) { if (m === t || !box.intersectsBox(tb)) continue; let n = 0, worst = 0, at = null, zn = 0, zworst = 0, zwhy = '';
+        for (const P of pts) { if (!tb.containsPoint(P)) continue; const d = inside(P, t); if (d <= (p.tol ?? tol)) continue; const z = zones.find(z => z.c.distanceTo(P) < z.r);
+          if (z) { zn++; if (d > zworst) { zworst = d; zwhy = z.why || 'joint overlap'; } continue; } n++; if (d > worst) { worst = d; at = P.toArray(); } }
+        if (n) issues.push({ part: `${nameA}:${label(m)}`, into: `${nameB}:${label(t)}`, points: n, depth: +worst.toFixed(3), at, self: true, why: p.why });
+        else if (zn) allowed.push({ part: `${nameA}:${label(m)}`, into: `${nameB}:${label(t)}`, points: zn, depth: +zworst.toFixed(3), why: zwhy }); } } };
+  for (const p of pairs) { const A = get(p.a), B = get(p.b), na = typeof p.a === 'string' ? p.a : 'prop', nb = typeof p.b === 'string' ? p.b : 'prop'; run(A, B, na, nb, p); run(B, A, nb, na, p); }
+  return { issues: issues.sort((a, b) => b.depth - a.depth), allowed };
+}

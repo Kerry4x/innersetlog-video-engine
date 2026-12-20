@@ -1,4 +1,4 @@
-// The automatic quality GATE (library/PRODUCTION_LOOP.md, checks G1-G13), as a browser module every page plugs into.
+// The automatic quality GATE (library/PRODUCTION_LOOP.md, checks G1-G14), as a browser module every page plugs into.
 //
 //   import { installGate, H } from './kit/gate.js';
 //   window.seek = (t) => ...;               // deterministic pose + camera + solve at time t (no render)
@@ -17,11 +17,16 @@
 //   scale:      [{ id, a() => number|null, b() => number|null, ratio: [lo, hi], why }]         G4 (a / b must fall inside ratio)
 //   gaze:       [{ id, eyes: [aimGroup], target() => V3, skip() => bool, head() => V3, max }]  G9 (aimGroup.children[0] is the eye's forward marker)
 //   aim:        [{ id, from() => V3, to() => V3, target() => V3, max, active() => bool }]      G9 (a pointing arm)
+//   characters[].ch (a clay rig) switches on the default-on G1 SELF check (L25): arms / hands vs torso, lower garment and each other, sweater + hem vs trousers / skirt / thighs, thighs and skirt vs shins.
+//               optional per character: selfGroups { name: [Object3D] }, selfPairs [{ a, b, zones?, tol? }], selfTol, ch.selfZones [{ c: () => V3, r, why }] (real joints only: knee hinge)
+//   g1.holds:   [{ id, a: hand object(s), b: held prop(s), tol, why }]   a hand against the prop it holds, with its declared contact depth
+//   selfChecks: [{ id, groups: { name: [Object3D] }, pairs: [{ a, b, tol, why }], tol }]   custom sculpts (e.g. the macro phone hand) that are not clay rigs
+//   declare:    { particles: [{ id, why }] }   dust / sparks that are meant to be there (G14 fails on any other THREE.Points / Sprite / tiny bright mesh)
 //   allowances: [{ check, id, why }]  (documentation of designed exceptions; every one is printed in the report)
 //
 // Geometry helpers for the pages live in `H` (visible boxes, alpha boxes of paper pieces, gap measures, face snapshots).
 import * as THREE from 'three';
-import { qc, gap, meshes, samples, inside, label } from './qc.js';
+import { qc, qcSelf, partMeshes, gap, meshes, samples, inside, label } from './qc.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const CTX = { camera: null, W: 1080, H: 1920 };
@@ -91,7 +96,28 @@ function claycharFace(ch) { const e = ch.eyes[0], br = ch.brows; return [e.aim.r
 const claycharFaceCentres = (ch) => { ch.root.updateMatrixWorld(true); return [ch.head.localToWorld(V3(0, 0.3, 0.14)), ch.head.localToWorld(V3(0, 0.08, 0.17))]; };
 /* the clay character's neck mesh (CylinderGeometry r 0.1 / 0.12, h 0.1) */
 const claycharNeck = (ch) => { let n = null; ch.body.children.forEach(o => { const p = o.geometry && o.geometry.parameters; if (o.isMesh && p && p.radiusTop === 0.1 && p.radiusBottom === 0.12 && p.height === 0.1) n = o; }); return n; };
-const bodyParts = { visibleBox, pointsBox, gapObj, gapY, pieceBox, unionBox, neckGapPx, nearGapPx, claycharFace, claycharFaceCentres, claycharNeck, shown, projPx };
+
+/* ---- L25 self-intersection groups of a clay character (kit/claychar.js): arms (upper arm / forearm / hand), the torso, the upper garment (sweater + ribbed hem), the lower garments
+   (trousers, skirt, thighs, shins) ---- Pages may add pieces they build themselves (ch.thighs, ch.feetG, ch.skirt2, ch.selfZones) or override with c.self. */
+function claycharSelf(ch, c = {}) {
+  const groups = {}, tag = (m) => m.userData && m.userData.part, neck = claycharNeck(ch);
+  ch.arms.forEach((a, i) => { const n = i ? 'armR' : 'armL'; groups[n + '.upper'] = a.sh.children.filter(k => k !== a.el); groups[n + '.fore'] = a.el.children.filter(k => k !== a.wr); groups[n + '.hand'] = [a.hand.g]; });
+  const upper = [], hem = [], torso = [], lower = [];
+  for (const k of ch.body.children) { if (!k.isMesh || k === neck) continue; const t = tag(k); if (t === 'upper') upper.push(k); else if (t === 'hem') hem.push(k); else if (t === 'pelvis' || t === 'skirt') lower.push(k); else if (t === 'collar') continue; else torso.push(k); }
+  for (const L of ch.legs || []) lower.push(L); if (ch.thighs) lower.push(ch.thighs); if (ch.feetG) lower.push(ch.feetG); if (ch.skirt2) lower.push(ch.skirt2);
+  const modern = upper.length > 0; groups.upper = upper.concat(hem); groups.torso = upper.concat(hem, torso); groups.lower = lower; groups.thighs = ch.thighs ? [ch.thighs] : []; groups.shins = ch.feetG ? [ch.feetG] : [];
+  Object.assign(groups, c.selfGroups || {});
+  const slim = ch.arms.some(a => a.el.children.some(k => k.userData && k.userData.elbow)); /* modern sleeves are slim (r 5.8 cm); the robe cast has a padded 7 cm sleeve and shoulder cap */
+  const shoulder = (i) => ({ c: () => ch.arms[i].sh.getWorldPosition(V3()), r: slim ? 0.12 : 0.16, why: slim ? 'shoulder socket: the sleeve grows out of the armhole (half inside the sweater by design)' : 'shoulder socket: padded robe sleeve and shoulder cap sit in the armhole' });
+  const zz = ch.selfZones || [], pairs = [];
+  ch.arms.forEach((a, i) => { const n = i ? 'armR' : 'armL', o = i ? 'armL' : 'armR';
+    pairs.push({ a: n + '.upper', b: 'torso', zones: [shoulder(i), ...zz] }, { a: n + '.fore', b: 'torso', zones: zz }, { a: n + '.hand', b: 'torso', zones: zz });
+    for (const part of ['.upper', '.fore', '.hand']) pairs.push({ a: n + part, b: 'lower', zones: zz });
+    if (i === 0) { pairs.push({ a: 'armL.fore', b: 'armR.fore', zones: zz }, { a: 'armL.hand', b: 'armR.fore', zones: zz }, { a: 'armR.hand', b: 'armL.fore', zones: zz }, { a: 'armL.upper', b: 'armR.fore', zones: zz }, { a: 'armR.upper', b: 'armL.fore', zones: zz }); } });
+  if (modern) { pairs.push({ a: 'upper', b: 'lower', zones: zz, why: 'the sweater and its ribbed hem sit over the lower garment' }); if (ch.thighs && ch.feetG) pairs.push({ a: 'thighs', b: 'shins', zones: zz }); if (ch.skirt2 && ch.feetG) pairs.push({ a: [ch.skirt2], b: 'shins', zones: zz }); }
+  for (const p of c.selfPairs || []) pairs.push(p);
+  return { groups, pairs, tol: c.selfTol }; }
+const bodyParts = { claycharSelf, visibleBox, pointsBox, gapObj, gapY, pieceBox, unionBox, neckGapPx, nearGapPx, claycharFace, claycharFaceCentres, claycharNeck, shown, projPx };
 export const H = bodyParts; export const g13Rows = (S, camera) => { CTX.camera = camera; return g13(S); }; /* for tests */
 
 /* ============================================================ the checks ============================================================ */
@@ -103,8 +129,16 @@ function row(check, key, value, limit, o = {}) { /* sev > 1 = fail; the worst ro
   return { check, key, value: +(+value).toFixed(4), limit, unit: o.unit || '', sev: +sev.toFixed(3), fail: sev > 1, warn: !!o.warn, px: o.px || null, note: o.note || '' }; }
 const pxOf = (at) => { if (!at) return null; if (Array.isArray(at) && at.length === 2 && !at.isVector3) return at; const P = Array.isArray(at) ? V3(...at) : at; const s = projPx(P); return s.behind ? null : [s.x, s.y]; };
 
-function g1(S) { const o = S.g1, rows = [], allowed = []; if (!o) return { rows, allowed, na: true };
-  const one = (opts, tag) => { const r = qc(opts); for (const h of r.issues) rows.push(row('G1', `${tag}${h.part} -> ${h.into}`, h.depth, opts.tol ?? LIM.G1, { unit: 'm', px: pxOf(h.at), note: `${h.points || ''} pts` })); for (const a of r.allowed) allowed.push({ check: 'G1', key: `${a.part} -> ${a.into}`, depth: a.depth, why: a.why }); return r; };
+/* L25: a character against ITSELF (arm vs torso, hem vs trousers, skirt vs thigh) and a hand against the prop it holds. Default-on for every clay character; c.self === false is not allowed. */
+function g1self(S, rows, allowed) { let n = 0;
+  const emit = (tag, r, tol) => { for (const h of r.issues) rows.push(row('G1', `${tag}${h.part} -> ${h.into}`, h.depth, tol, { unit: 'm', px: pxOf(h.at), note: `${h.points || ''} pts at ${(h.at || []).map(v => v.toFixed(2)).join(',')} ${h.why || ''}`.trim() })); for (const a of r.allowed) allowed.push({ check: 'G1', key: `${tag}${a.part} -> ${a.into}`, depth: a.depth, why: a.why }); };
+  for (const c of S.characters || []) { if (!c.ch || (c.visible && !c.visible())) continue; const sp = c.self || claycharSelf(c.ch, c); n++; const tol = sp.tol ?? LIM.G1;
+    emit(`self ${c.name}: `, qcSelf({ groups: sp.groups, pairs: sp.pairs, tol, max: 300 }), tol); }
+  for (const h of (S.g1 && S.g1.holds) || []) { n++; const tol = h.tol ?? LIM.G1; emit(`hold ${h.id}: `, qcSelf({ groups: {}, pairs: [{ a: [].concat(h.a), b: [].concat(h.b), tol, zones: h.zones, why: h.why }], tol, max: 400 }), tol); }
+  for (const s of (S.selfChecks || [])) { n++; const tol = s.tol ?? LIM.G1; emit(`${s.id}: `, qcSelf({ groups: s.groups, pairs: s.pairs, tol, max: s.max || 300 }), tol); }
+  return n; }
+function g1(S) { const o = S.g1, rows = [], allowed = []; const nSelf = g1self(S, rows, allowed); if (nSelf) rows.push(row('G1', `self-intersection: ${nSelf} subject(s) checked`, 0, LIM.G1, { unit: 'm' })); if (!o) return { rows, allowed, na: !nSelf };
+  const one = (opts, tag) => { const r = qc(opts); for (const h of r.issues) rows.push(row('G1', `${tag}${h.part} -> ${h.into}`, h.depth, opts.tol ?? LIM.G1, { unit: 'm', px: pxOf(h.at), note: `${h.points || ''} pts${h.at ? ' at ' + h.at.map(v => v.toFixed(2)).join(',') : ''}` })); for (const a of r.allowed) allowed.push({ check: 'G1', key: `${a.part} -> ${a.into}`, depth: a.depth, why: a.why }); return r; };
   if (o.chars) one({ chars: o.chars, world: o.world || [], ignore: o.ignore || [], allow: o.allow || [], floorY: o.floorY ?? null, floors: o.floors || [], walls: o.walls || [], tol: o.tol ?? LIM.G1, pairs: o.pairs ?? true }, '');
   for (const s of o.own || []) one({ chars: s.chars, world: s.world, pairs: false, tol: s.tol ?? LIM.G1 }, (s.label || 'own') + ': ');
   for (const h of (o.custom ? o.custom() : [])) rows.push(row('G1', `${h.part} -> ${h.into}`, h.depth, LIM.G1, { unit: 'm', px: pxOf(h.at), note: h.note || '' }));
@@ -149,6 +183,25 @@ function g9(S) { const rows = []; const cam = CTX.camera;
 
 function g10(S) { const rows = []; for (const c of S.characters || []) { if (!c.garments || (c.visible && !c.visible())) continue; const lower = c.garments().filter(g => g.lower && g.visible);
   rows.push(row('G10', `${c.name}: ${lower.map(g => g.name).join(' + ') || 'none'}`, lower.length, 1, { unit: 'lower garments', note: lower.length > 1 ? 'more than one lower garment visible' : '' })); } return { rows }; }
+
+
+/* G14 (L26): no particle systems or tiny bright specks (dust motes read as glitches to the viewer). Fails on any THREE.Points / Sprite, and on any small (bounding radius <= 2 cm)
+   bright or additive mesh that is not part of a character, unless the page declares it: SCENE().declare = { particles: [{ id, why }] }. */
+function g14(S) { const rows = [], allowed = []; const roots = new Set();
+  const top = (o) => { let p = o; while (p && p.parent) p = p.parent; return p; };
+  for (const w of (S.g1 && S.g1.world) || []) roots.add(top(w)); for (const c of S.characters || []) if (c.root) roots.add(top(c.root)); if (S.scene) roots.add(S.scene);
+  if (!roots.size) return { rows, allowed, na: true };
+  const chars = (S.characters || []).map(c => c.root), isChar = (m) => chars.some(c => { for (let p = m; p; p = p.parent) if (p === c) return true; return false; });
+  const finds = [], bs = new THREE.Sphere();
+  for (const r of roots) r.traverse(o => { if (!shown(o) || isChar(o)) return; const why = (k) => finds.push({ k, name: label(o) });
+    if (o.isPoints) return why('THREE.Points particle system'); if (o.isSprite) return why('Sprite');
+    if (o.isMesh && o.geometry && o.material && !Array.isArray(o.material)) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.updateWorldMatrix(true, false); const sc = o.matrixWorld.getMaxScaleOnAxis(), rad = o.geometry.boundingSphere.radius * sc * (o.isInstancedMesh ? 1 : 1);
+      const m = o.material, add = m.blending === THREE.AdditiveBlending, em = m.isMeshBasicMaterial ? m.color : (m.emissive && m.emissiveIntensity > 0.3 ? m.emissive.clone().multiplyScalar(m.emissiveIntensity) : null), lum = em ? Math.max(em.r, em.g, em.b) : 0;
+      if (rad <= 0.02 && (add || lum >= 0.6)) why(`tiny bright mesh (r ${(rad * 1000).toFixed(0)} mm)`); } });
+  const decl = (S.declare && S.declare.particles) || [];
+  if (finds.length && decl.length) { for (const d of decl) allowed.push({ check: 'G14', key: `declared: ${d.id}`, depth: 0, why: d.why }); rows.push(row('G14', `particles / specks (declared: ${decl.map(d => d.id).join(', ')})`, 0, 0.5, { unit: 'objects', note: `${finds.length} found` })); }
+  else rows.push(row('G14', finds.length ? `undeclared: ${[...new Set(finds.map(f => f.k))].join('; ')} e.g. ${finds[0].name}` : 'no particle systems or bright specks', finds.length, 0.5, { unit: 'objects', note: finds.slice(0, 3).map(f => f.name).join('; ') }));
+  return { rows, allowed }; }
 
 /* camera inside geometry: parity test at the camera point on every world mesh whose box contains it, plus the ray to each framed subject must not hit world geometry */
 function g11(S, shot) { const rows = [], o = S.g1; if (!o || !o.world || S.kind === '2d') return { rows, na: true }; const cam = CTX.camera; cam.updateMatrixWorld(true); const P = cam.getWorldPosition(V3());
@@ -218,6 +271,7 @@ export function installGate() {
       const gg = g10(S); rows.push(...gg.rows); if (!gg.rows.length) na.push('G10');
       const cm = g11(S, shot); rows.push(...cm.rows); if (cm.na) na.push('G11');
       rows.push(...insideOut(S)); rows.push(...g13(S));
+      { const p14 = g14(S); rows.push(...p14.rows); allowed.push(...p14.allowed); if (p14.na) na.push('G14'); }
       const fr = await grab(t); const pr = pixelRows(S, fr.data); rows.push(...pr.rows);
       const out = { t, shot: shot ? shot.name : null, rows, allowed, na, stats: pr.stats, thumb: thumb(null, thumbW, thumbH), crops: [] };
       if (crops) { const seen = new Set(); for (const r of rows.filter(r => (r.fail || r.warn) && r.px && r.sev > 1).sort((a, b) => b.sev - a.sev)) { const k = r.check + r.key; if (seen.has(k) || out.crops.length >= 4) continue; seen.add(k); out.crops.push({ check: r.check, key: r.key, value: r.value, unit: r.unit, px: r.px, img: crop(r.px) }); } }

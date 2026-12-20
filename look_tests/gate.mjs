@@ -64,7 +64,7 @@ if (!opt['no-flicker'] && meta.duration && !opt.times) for (const [tm, si] of mi
 if (!opt['no-acting'] && meta.lines.length && meta.duration) { for (let i = 0; i < meta.lines.length; i++) { const r = await page.evaluate(i => window.GATE.acting(i), i); if (!r) continue; for (const x of r.rows) all.push({ ...x, t: r.t0, shot: 'line ' + i }); } log(`acting: ${meta.lines.length} lines`); }
 
 /* ---------------- report ---------------- */
-const CHECKS = { G1: 'interpenetration', G2: 'attachment', G3: 'floating / contact', G4: 'scale', G5: 'framing', G6: 'face light', G7: 'empty / broken frames', G8: 'flicker in a shot', G9: 'gaze / aim', G9b: 'natural eyes (no rolled eyes)', G10: 'garments', G11: 'camera inside geometry', G12: 'acting per line (warn only)' };
+const CHECKS = { G1: 'interpenetration', G2: 'attachment', G3: 'floating / contact', G4: 'scale', G5: 'framing', G6: 'face light', G7: 'empty / broken frames', G8: 'flicker in a shot', G9: 'gaze / aim', G9b: 'natural eyes (no rolled eyes)', G10: 'garments', G11: 'camera inside geometry', G12: 'acting per line (warn only)', G13: 'closed lids', G14: 'no particles / bright specks' };
 const summary = {}; let anyFail = false;
 for (const id of Object.keys(CHECKS)) { const rows = all.filter(r => r.check === id), f = rows.filter(r => r.fail), hard = f.filter(r => !r.warn);
   if (!rows.length) { summary[id] = { name: CHECKS[id], status: 'n/a (no data declared)' }; continue; }
