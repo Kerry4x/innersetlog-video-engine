@@ -17,3 +17,5 @@ production/david/T/log_*.txt
 production/david/P/frames/
 production/david/P/log_*.txt
 production/david/*/log*.txt
+production/david/*/qc_*.json
+production/david/*/progress.txt
