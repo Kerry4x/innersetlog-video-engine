@@ -9,3 +9,12 @@ shot 8: done 2453 frames, 26 rendered, 0 frames with issues
 shot 9: done 2453 frames, 19 rendered, 0 frames with issues
 shot 10: done 2453 frames, 34 rendered, 0 frames with issues
 shot 1: done 2453 frames, 0 rendered, 0 frames with issues
+shot 2: done 2453 frames, 0 rendered, 0 frames with issues
+shot 3: done 2453 frames, 0 rendered, 0 frames with issues
+shot 4: done 2453 frames, 0 rendered, 0 frames with issues
+shot 5: done 2453 frames, 0 rendered, 0 frames with issues
+shot 6: done 2453 frames, 0 rendered, 0 frames with issues
+shot 7: done 2453 frames, 0 rendered, 0 frames with issues
+shot 8: done 2453 frames, 0 rendered, 0 frames with issues
+shot 9: done 2453 frames, 0 rendered, 0 frames with issues
+shot 10: done 2453 frames, 0 rendered, 0 frames with issues
