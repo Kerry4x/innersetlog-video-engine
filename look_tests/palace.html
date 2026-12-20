@@ -71,7 +71,7 @@ const flagT = (() => { const N = 2048, c = cv(N, N), b = cv(N, N), g = c.getCont
       const gr = g.createLinearGradient(x, y, x + w, y + rh); gr.addColorStop(0, 'rgba(255,240,210,0.10)'); gr.addColorStop(1, 'rgba(70,45,20,0.14)'); g.fillStyle = gr; g.fill();
       h.fillStyle = `rgb(${175 + rand() * 60 | 0},${175 + rand() * 60 | 0},${175 + rand() * 60 | 0})`; h.beginPath(); h.roundRect(x + 11, y + 11, w - 22, rh - 22, 28); h.fill(); x += w; } y += rh; }
   for (let i = 0; i < 2600; i++) { const x = rand() * N, yy = rand() * N, r = 3 + rand() * 24, q = g.createRadialGradient(x, yy, 0, x, yy, r), l = rand() > 0.5; q.addColorStop(0, l ? 'rgba(255,240,205,0.11)' : 'rgba(95,70,40,0.13)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, yy - r, r * 2, r * 2); }
-  for (let i = 0; i < 9000; i++) { const x = rand() * N, yy = rand() * N; g.fillStyle = rand() > 0.5 ? 'rgba(230,205,150,0.55)' : 'rgba(40,28,16,0.5)'; g.fillRect(x, yy, 2 + rand() * 3, 2 + rand() * 2); } /* sand and grit, mostly in the joints */
+  for (let i = 0; i < 9000; i++) { const x = rand() * N, yy = rand() * N, lt = rand() > 0.5, w = 2 + rand() * 3, hh = 2 + rand() * 2; if (lt) { g.fillStyle = 'rgba(230,205,150,0.18)'; g.fillRect(x, yy, w, hh); } } /* sand grit: only faint light grains (the dark specks read as black blobs on the near paving at the low camera) */
   for (let k = 0; k < 16; k++) { let x = rand() * N, yy = rand() * N, a = rand() * 6.28; g.strokeStyle = 'rgba(50,36,22,0.7)'; h.strokeStyle = 'rgba(20,20,20,0.9)'; g.lineWidth = h.lineWidth = 2 + rand() * 2; g.beginPath(); h.beginPath(); g.moveTo(x, yy); h.moveTo(x, yy); for (let j = 0; j < 9; j++) { a += (rand() - 0.5) * 1.0; x += Math.cos(a) * 26; yy += Math.sin(a) * 26; g.lineTo(x, yy); h.lineTo(x, yy); } g.stroke(); h.stroke(); }
   const map = new THREE.CanvasTexture(c), bm = new THREE.CanvasTexture(b); map.colorSpace = THREE.SRGBColorSpace; for (const t of [map, bm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; } return { map, bm }; })();
 const paving = stone(4, 4, flagT, { roughness: 0.88, bumpScale: 9 });
@@ -219,9 +219,9 @@ const CAMA = { pos: [2.0, 0.45, -15.8], look: [-1.5, 4.5, -5.5], fov: 62 };
 { const u = V(CAMA.look[0] - CAMA.pos[0], 0, CAMA.look[2] - CAMA.pos[2]).normalize(), r = V(-u.z, 0, u.x), C = V(...CAMA.pos);
   for (let k = 0; k < 7; k++) { const g = new THREE.Group(); g.userData.noQC = true; const lat = (k - 3) * 20 + (rand() - 0.5) * 10, h = 85 + rand() * 45; g.position.copy(C).addScaledVector(u, 160 + rand() * 40).addScaledVector(r, lat); g.position.y = h;
     for (let q = 0; q < 4; q++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: q % 2 ? '#fff3e0' : '#f6e2c6', fog: false })); m.userData.noQC = true; m.scale.set(16 + rand() * 8, 5.5 + rand() * 2.5, 7); m.position.set((q - 1.5) * 8, rand() * 1.5, rand() * 2); g.add(m); } scene.add(g); } }
-/* dust motes drifting in the sun shaft at the door (deterministic in time) */
-const MOTES = (() => { const n = 70, g = new THREE.BufferGeometry(), base = new Float32Array(n * 3); for (let i = 0; i < n; i++) base.set([CX + (rand() - 0.5) * 2.4, 0.4 + rand() * 3.0, ZF - 0.2 - rand() * 2.6], i * 3);
-  g.setAttribute('position', new THREE.BufferAttribute(base.slice(), 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff0c8', size: 0.05, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); pts.userData.noQC = true; scene.add(pts); window.MOTEBASE = base; return pts; })();
+/* (dust motes removed: they read as white glitch dots) */
+for (let i = 0; i < 70 * 3 + 0; i++) rand(); /* keep the random sequence of everything after unchanged */
+
 // ---------- characters: Nathan (config copied from throne.html) and the two guards ----------
 const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: 0.12, beardDepth: 0.85, beardLocks: 0, lidTop: 0.36 });
 scene.add(nathan.root); nathan.root.name = 'Nathan';
@@ -265,7 +265,7 @@ const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x
 const camAt = (t) => { const k = ease(t / 2); const pos = V(...CAMA.pos), look = V(...CAMA.look); pos.y += lerp(0.15, 0, k); /* crane down 0.15 m */ const push = 0.02 * k; pos.lerp(look, push); camera.position.copy(pos); camera.lookAt(look);
   bokeh.uniforms.focus.value = camera.position.distanceTo(V(nathan.root.position.x, 1.2, nathan.root.position.z)); };
 window.DURATION = 2.0;
-window.POSE = (t) => { { const pa = MOTES.geometry.attributes.position, bs = window.MOTEBASE; for (let i = 0; i < pa.count; i++) pa.setXYZ(i, bs[i * 3] + Math.sin(t * 0.9 + i) * 0.12, bs[i * 3 + 1] + Math.sin(t * 0.6 + i * 1.7) * 0.1 + t * 0.05, bs[i * 3 + 2] + Math.cos(t * 0.7 + i) * 0.1); pa.needsUpdate = true; } walkPose(t); guardPose(t); const f = flick(t); lampIn.intensity = 7 * f; lampL.forEach((l, i) => l.intensity = 1.1 * flick(t + i * 0.7)); LAMPS.forEach((m, i) => m.scale.setScalar(0.92 + 0.12 * (flick(t + i * 0.7) - 0.9))); };
+window.POSE = (t) => { walkPose(t); guardPose(t); const f = flick(t); lampIn.intensity = 7 * f; lampL.forEach((l, i) => l.intensity = 1.1 * flick(t + i * 0.7)); LAMPS.forEach((m, i) => m.scale.setScalar(0.92 + 0.12 * (flick(t + i * 0.7) - 0.9))); };
 window.PREP = (t = 0) => { window.POSE(t); camAt(t); scene.updateMatrixWorld(true); nathan.solve(); guards.forEach(g => g.solve()); };
 const out = document.getElementById('out'); out.width = RW; out.height = RH; const o2 = out.getContext('2d');
 window.drawFrame = (t = 0) => { window.PREP(t); composer.render(); o2.drawImage(renderer.domElement, 0, 0, RW, RH);
