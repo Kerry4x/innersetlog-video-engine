@@ -63,7 +63,18 @@ const stone = (rw = 5, rh = 3.2, T = stoneT, o = {}) => { const m = T.map.clone(
 const plasterM = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.95, bumpMap: fineBump, bumpScale: 1.2, ...o });
 const cedar = new THREE.MeshPhysicalMaterial({ color: '#7a3f24', roughness: 0.55, bumpMap: grain, bumpScale: 1.5, sheen: 0.1 }), cedarL = new THREE.MeshPhysicalMaterial({ color: '#8c4b2c', roughness: 0.5, bumpMap: grain, bumpScale: 1.5, sheen: 0.1 });
 const terra = clay('#b0643c'), terraD = clay('#8a4a2c'), gold = clay('#d6a640', { roughness: 0.38 }), bronze = clay('#a8742e', { roughness: 0.4, metalness: 0.5 });
-const paving = stone(4, 4, payT, { roughness: 0.92 });
+/* real paving: large worn limestone flags, dark joints with sand, colour variation, cracks; a bump map so raking light catches the edges */
+const flagT = (() => { const N = 2048, c = cv(N, N), b = cv(N, N), g = c.getContext('2d'), h = b.getContext('2d'); g.fillStyle = '#3d3022'; g.fillRect(0, 0, N, N); h.fillStyle = '#202020'; h.fillRect(0, 0, N, N);
+  const rows = 4, rh = N / rows; let y = 0; const flags = [];
+  for (let r = 0; r < rows; r++) { let x = -rand() * 300; while (x < N) { const w = 330 + rand() * 360, hh = rh * (0.96 + rand() * 0.04); const k = 0.82 + rand() * 0.36, hue = (rand() - 0.5) * 0.04, col = new THREE.Color('#dccaa2').multiplyScalar(k); col.offsetHSL(hue, 0, 0); flags.push([x, y, w, rh]);
+      g.fillStyle = `#${col.getHexString()}`; g.beginPath(); g.roundRect(x + 9, y + 9, w - 18, rh - 18, 26); g.fill();
+      const gr = g.createLinearGradient(x, y, x + w, y + rh); gr.addColorStop(0, 'rgba(255,240,210,0.10)'); gr.addColorStop(1, 'rgba(70,45,20,0.14)'); g.fillStyle = gr; g.fill();
+      h.fillStyle = `rgb(${175 + rand() * 60 | 0},${175 + rand() * 60 | 0},${175 + rand() * 60 | 0})`; h.beginPath(); h.roundRect(x + 11, y + 11, w - 22, rh - 22, 28); h.fill(); x += w; } y += rh; }
+  for (let i = 0; i < 2600; i++) { const x = rand() * N, yy = rand() * N, r = 3 + rand() * 24, q = g.createRadialGradient(x, yy, 0, x, yy, r), l = rand() > 0.5; q.addColorStop(0, l ? 'rgba(255,240,205,0.11)' : 'rgba(95,70,40,0.13)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, yy - r, r * 2, r * 2); }
+  for (let i = 0; i < 9000; i++) { const x = rand() * N, yy = rand() * N; g.fillStyle = rand() > 0.5 ? 'rgba(230,205,150,0.55)' : 'rgba(40,28,16,0.5)'; g.fillRect(x, yy, 2 + rand() * 3, 2 + rand() * 2); } /* sand and grit, mostly in the joints */
+  for (let k = 0; k < 16; k++) { let x = rand() * N, yy = rand() * N, a = rand() * 6.28; g.strokeStyle = 'rgba(50,36,22,0.7)'; h.strokeStyle = 'rgba(20,20,20,0.9)'; g.lineWidth = h.lineWidth = 2 + rand() * 2; g.beginPath(); h.beginPath(); g.moveTo(x, yy); h.moveTo(x, yy); for (let j = 0; j < 9; j++) { a += (rand() - 0.5) * 1.0; x += Math.cos(a) * 26; yy += Math.sin(a) * 26; g.lineTo(x, yy); h.lineTo(x, yy); } g.stroke(); h.stroke(); }
+  const map = new THREE.CanvasTexture(c), bm = new THREE.CanvasTexture(b); map.colorSpace = THREE.SRGBColorSpace; for (const t of [map, bm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; } return { map, bm }; })();
+const paving = stone(4, 4, flagT, { roughness: 0.88, bumpScale: 9 });
 const FACE = stone(5, 3.2);
 
 // ---------- the palace: facade slab with the arched door and window openings, body, roof ----------
@@ -159,7 +170,10 @@ terr.B.position.z = ZF - 0.7; terr.A.position.z = ZF - 0.98; terr.A.scale.z = 1.
   const jarProf = [[0, 0], [0.18, 0], [0.28, 0.25], [0.26, 0.5], [0.14, 0.66], [0.15, 0.72], [0, 0.72]];
   const bigJar = M(lathe(jarProf, 36), terra, yardG); bigJar.scale.setScalar(1.4); bigJar.position.set(-0.45, 0, -5.4); bigJar.name = 'big jar'; window.JAR = bigJar;
   const j2 = M(lathe(jarProf, 28), terraD, yardG); j2.scale.setScalar(0.85); j2.position.set(-3.1, 0, -4.2); j2.name = 'jar 2'; const j3 = M(lathe(jarProf, 28), terra, yardG); j3.scale.setScalar(0.65); j3.position.set(-3.45, 0, -4.9); j3.name = 'jar 3'; window.JARS = [bigJar, j2, j3];
-  const fj = M(lathe(jarProf, 36), terraD, yardG); fj.scale.setScalar(1.8); fj.position.set(1.4, 0, -15.0); fj.visible = false; fj.name = 'fore jar'; window.FJAR = fj;
+  const fj = M(lathe(jarProf, 36), terraD, yardG); fj.scale.setScalar(1.7); fj.position.set(2.1, 0, -12.6); fj.name = 'fore jar'; window.FJAR = fj;
+  const basket2 = M(new THREE.CylinderGeometry(0.24, 0.17, 0.3, 20), clay('#b9944c'), yardG); basket2.position.set(-3.6, 0.15, -8.4); basket2.name = 'basket2'; window.BASKET2 = basket2;
+  const sack = M(new THREE.SphereGeometry(0.2, 18, 12).scale(1, 0.75, 0.9), clay('#c8b690'), yardG); sack.position.set(-4.4, 0.15, -9.0); sack.name = 'sack'; window.SACK = sack;
+  for (let i = 0; i < 70; i++) { const st = M(new THREE.CylinderGeometry(0.005, 0.005, 0.18 + rand() * 0.2, 5), clay(rand() > 0.5 ? '#d9bd6a' : '#c4a458'), yardG); st.rotation.z = Math.PI / 2; st.rotation.y = rand() * 6.28; const a = rand() * 6.28, rr = rand() * 1.1, cxs = i % 2 ? -3.6 : -4.4, czs = i % 2 ? -8.4 : -9.0; st.position.set(cxs + Math.cos(a) * rr, 0.012, czs + Math.sin(a) * rr); st.userData.noQC = true; st.castShadow = false; } /* scattered straw */
   const basket = M(new THREE.CylinderGeometry(0.28, 0.2, 0.34, 20), clay('#c9a45a'), yardG); basket.position.set(0.9, 0.17, -4.75); basket.name = 'basket'; window.BASKET = basket;
   for (let i = 0; i < 5; i++) { const fg = M(new THREE.SphereGeometry(0.07, 12, 8), clay(i % 2 ? '#5a2f4a' : '#c88a4a'), yardG); fg.position.set(0.9 + (rand() - 0.5) * 0.25, 0.34 + 0.04, -4.75 + (rand() - 0.5) * 0.25); fg.userData.noQC = true; } }
 
@@ -193,7 +207,7 @@ const skyTex = (() => { const c = cv(8, 512), g = c.getContext('2d'), gr = g.cre
 }
 { const cc = cv(512, 128), g = cc.getContext('2d'); g.fillStyle = 'rgba(255,236,210,0)'; g.fillRect(0, 0, 512, 128); for (let i = 0; i < 40; i++) { const x = 40 + rand() * 430, y = 50 + rand() * 30, r = 14 + rand() * 30; g.save(); g.translate(x, y); g.scale(3.2, 1); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(255,240,222,0.5)'); q.addColorStop(1, 'rgba(255,236,210,0)'); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); }
   const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace; window.CLOUDTEX = ct; }
-const CAMA = { pos: [2.0, 1.15, -15.8], look: [-1.5, 3.4, -5.5], fov: 62 };
+const CAMA = { pos: [2.0, 0.45, -15.8], look: [-1.5, 4.5, -5.5], fov: 62 };
 { const u = V(CAMA.look[0] - CAMA.pos[0], 0, CAMA.look[2] - CAMA.pos[2]).normalize(), C = V(...CAMA.pos);
   [[70, 8, 18, '#a98c62', 0.016, 1], [88, 13, 24, '#b9a07a', 0.012, 2], [112, 19, 30, '#cdb893', 0.009, 3], [145, 26, 38, '#dfcfb0', 0.007, 4], [190, 34, 46, '#ebdfc6', 0.005, 5]].forEach(([dist, base, amp, col, fq, ph]) => { const sh = new THREE.Shape(), Wd = 260; sh.moveTo(-Wd, -30);
     for (let i = -Wd; i <= Wd; i += 4) sh.lineTo(i, base + amp * (0.5 + 0.28 * Math.sin(i * fq + ph) + 0.18 * Math.sin(i * fq * 2.7 + ph * 2.1) + 0.06 * Math.sin(i * fq * 7 + ph))); sh.lineTo(Wd, -30); sh.lineTo(-Wd, -30);
@@ -203,8 +217,8 @@ const CAMA = { pos: [2.0, 1.15, -15.8], look: [-1.5, 3.4, -5.5], fov: 62 };
 
 /* soft clay clouds: squashed spheres, lit warm on top */
 { const u = V(CAMA.look[0] - CAMA.pos[0], 0, CAMA.look[2] - CAMA.pos[2]).normalize(), r = V(-u.z, 0, u.x), C = V(...CAMA.pos);
-  for (let k = 0; k < 7; k++) { const g = new THREE.Group(); g.userData.noQC = true; const lat = (k - 3) * 17 + (rand() - 0.5) * 10, h = 28 + rand() * 22; g.position.copy(C).addScaledVector(u, 160 + rand() * 40).addScaledVector(r, lat); g.position.y = h;
-    for (let q = 0; q < 4; q++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: q % 2 ? '#fff3e0' : '#f6e2c6', fog: false })); m.userData.noQC = true; m.scale.set(9 + rand() * 5, 3.2 + rand() * 1.5, 4.5); m.position.set((q - 1.5) * 8, rand() * 1.5, rand() * 2); g.add(m); } scene.add(g); } }
+  for (let k = 0; k < 7; k++) { const g = new THREE.Group(); g.userData.noQC = true; const lat = (k - 3) * 20 + (rand() - 0.5) * 10, h = 85 + rand() * 45; g.position.copy(C).addScaledVector(u, 160 + rand() * 40).addScaledVector(r, lat); g.position.y = h;
+    for (let q = 0; q < 4; q++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: q % 2 ? '#fff3e0' : '#f6e2c6', fog: false })); m.userData.noQC = true; m.scale.set(16 + rand() * 8, 5.5 + rand() * 2.5, 7); m.position.set((q - 1.5) * 8, rand() * 1.5, rand() * 2); g.add(m); } scene.add(g); } }
 /* dust motes drifting in the sun shaft at the door (deterministic in time) */
 const MOTES = (() => { const n = 70, g = new THREE.BufferGeometry(), base = new Float32Array(n * 3); for (let i = 0; i < n; i++) base.set([CX + (rand() - 0.5) * 2.4, 0.4 + rand() * 3.0, ZF - 0.2 - rand() * 2.6], i * 3);
   g.setAttribute('position', new THREE.BufferAttribute(base.slice(), 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff0c8', size: 0.05, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); pts.userData.noQC = true; scene.add(pts); window.MOTEBASE = base; return pts; })();
@@ -246,9 +260,9 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 7;
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
 const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.3, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 8 }); if (!P.has('noao')) composer.addPass(ao);
-const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.00055, maxblur: 0.012 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
+const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0011, maxblur: 0.02 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
 const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const camAt = (t) => { const k = ease(t / 2); const pos = V(...CAMA.pos), look = V(...CAMA.look); pos.y += lerp(0.3, 0, k); /* crane down 0.3 m */ const push = 0.02 * k; pos.lerp(look, push); camera.position.copy(pos); camera.lookAt(look);
+const camAt = (t) => { const k = ease(t / 2); const pos = V(...CAMA.pos), look = V(...CAMA.look); pos.y += lerp(0.15, 0, k); /* crane down 0.15 m */ const push = 0.02 * k; pos.lerp(look, push); camera.position.copy(pos); camera.lookAt(look);
   bokeh.uniforms.focus.value = camera.position.distanceTo(V(nathan.root.position.x, 1.2, nathan.root.position.z)); };
 window.DURATION = 2.0;
 window.POSE = (t) => { { const pa = MOTES.geometry.attributes.position, bs = window.MOTEBASE; for (let i = 0; i < pa.count; i++) pa.setXYZ(i, bs[i * 3] + Math.sin(t * 0.9 + i) * 0.12, bs[i * 3 + 1] + Math.sin(t * 0.6 + i * 1.7) * 0.1 + t * 0.05, bs[i * 3 + 2] + Math.cos(t * 0.7 + i) * 0.1); pa.needsUpdate = true; } walkPose(t); guardPose(t); const f = flick(t); lampIn.intensity = 7 * f; lampL.forEach((l, i) => l.intensity = 1.1 * flick(t + i * 0.7)); LAMPS.forEach((m, i) => m.scale.setScalar(0.92 + 0.12 * (flick(t + i * 0.7) - 0.9))); };
@@ -272,6 +286,7 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
     ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} feet on the terrace`, max: 0.01, why: 'standing, feet on the terrace top (0.2)', measure: () => gap(g.feet, 0.2) })),
     ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} spear butt on the terrace`, max: 0.02, why: 'the spear is planted, not floating', measure: () => gap(g.spear, 0.2) })),
     { id: 'big jar stands on the paving', max: 0.01, why: 'a prop on the ground', measure: () => gap(JAR, 0.004) }, { id: 'jar 2 on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(JARS[1], 0.004) }, { id: 'jar 3 on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(JARS[2], 0.004) },
+    { id: 'basket 2 on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(BASKET2, 0.004) }, { id: 'sack on the paving', max: 0.015, why: 'a sack settles on the ground', measure: () => gap(SACK, 0.004) }, { id: 'foreground jar on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(FJAR, 0.004) },
     { id: 'basket on the paving', max: 0.01, why: 'prop on the ground', measure: () => gap(BASKET, 0.004) }, { id: 'palm trunk on the paving', max: 0.01, why: 'tree on the ground', measure: () => gap(PALM, 0.004) }, { id: 'palm 2 trunk on the paving', max: 0.01, why: 'tree on the ground', measure: () => gap(PALM2, 0.004) },
     ...guards.map((g, i) => ({ id: `${i ? 'Guard R' : 'Guard L'} helmet on the head`, max: 0.02, why: 'bronze cap on the hair', measure: () => { const hl = g.head.children.find(c => c.geometry && c.geometry.type === 'LatheGeometry' && c.material === bronze), others = g.head.children.filter(c => c !== hl && !(c.geometry && c.geometry.type === 'TorusGeometry' && c.material === gold)); return hl ? GH.gapObj(hl, others) : null; } })) ];
   const scale = [
