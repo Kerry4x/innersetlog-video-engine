@@ -7,7 +7,7 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 ## The loop
 1. **Brief** (before building anything): see "Creative brief" below. Written into the scene's page header or its shot list.
 2. **Build:** the page exposes the standard scene API (see "Scene API").
-3. **Gate:** run `node look_tests/gate.mjs <page> [query]`. It samples frames, runs every automatic check below, and writes `gate_report.json` plus an evidence sheet (sampled frames, failures outlined, 4x crops at joints).
+3. **Gate:** run `node look_tests/gate.mjs "<page>?<query>" [--fps 2] [--ss 1] [--out DIR]` (pages expose `window.SCENE()`/`seek()`, see kit/gate.js header). It samples frames, runs every automatic check below, and writes `gate_report.json` plus an evidence sheet (sampled frames, failures outlined, 4x crops at joints).
 4. **Fix and repeat** until the gate passes. Stop after 5 rounds: report what's still failing instead of looping.
 5. **Review:** a separate reviewer (not the builder) sees only the evidence sheet, the brief and this checklist. It scores each item pass or fail, with the frame as evidence. The director (main session) makes the final call.
 6. **Present:** only then does it go to Kerry, with the evidence sheet available.

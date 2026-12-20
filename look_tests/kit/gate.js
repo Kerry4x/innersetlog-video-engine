@@ -125,7 +125,9 @@ function ndcPoints(objs) { const cam = CTX.camera; cam.updateMatrixWorld(true); 
   for (const root of [].concat(objs)) { root.updateWorldMatrix(true, true); for (const m of meshes(root)) { if (!shown(m) || (m.material.transparent && m.material.opacity < 0.6)) continue; for (const P of samples(m, 250)) { const vz = P.clone().applyMatrix4(cam.matrixWorldInverse).z; if (vz > -cam.near) { behind = true; continue; } const v = P.project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); n++; } } }
   return n ? { x0, x1, y0, y1, behind } : null; }
 function g5(S, shot) { const rows = []; if (!shot || !shot.frame) return { rows, na: true };
-  for (const f of shot.frame) { const c = (S.characters || []).find(k => k.name === f.c); if (!c) continue; const b = c.boxes && c.boxes[f.part || 'full'] && c.boxes[f.part || 'full']();
+  for (const f of shot.frame) { const c = (S.characters || []).find(k => k.name === f.c); if (!c) continue;
+    if (f.part === 'face') { /* close-ups: the head may fill the frame, but the eyes and mouth must stay inside it */ const pts = c.faceCentres().map(P => projPx(P)); const over = pts.length ? Math.max(...pts.map(p => p.behind ? 9 : Math.max(Math.abs(p.ndc[0]), Math.abs(p.ndc[1])))) : 9; rows.push(row('G5', `${f.c}.face (eyes + mouth)`, over, LIM.G5, { unit: 'NDC', px: pts[0] ? [pts[0].x, pts[0].y] : null })); continue; }
+    const b = c.boxes && c.boxes[f.part || 'full'] && c.boxes[f.part || 'full']();
     if (!b) { rows.push(row('G5', `${f.c}.${f.part || 'full'}`, 9, 1, { unit: 'NDC', note: 'not visible' })); continue; }
     const pp = c.parts && c.parts[f.part || 'full'], n = (pp && ndcPoints(pp)) || ndcBox(b), over = n.behind ? 9 : Math.max(Math.abs(n.x0), Math.abs(n.x1), Math.abs(n.y0), Math.abs(n.y1));
     const ctr = b.getCenter(V3()), edge = [n.x0, n.x1, n.y0, n.y1].map(Math.abs).indexOf(over);
@@ -171,7 +173,7 @@ function pixelRows(S, data) { const rows = [], st = frameStats(data);
   rows.push(row('G7', 'frame variance', st.std, LIM.G7std, { min: true, unit: 'std', note: `mean luma ${st.mean.toFixed(2)}` }));
   rows.push(row('G7', 'frame brightness', st.mean, 0, { range: [LIM.G7lo, LIM.G7hi], unit: 'luma' }));
   for (const c of S.characters || []) { if (!c.faceCentres || (c.visible && !c.visible())) continue; const pts = c.faceCentres().map(P => projPx(P)).filter(s => !s.behind && Math.abs(s.ndc[0]) < 0.97 && Math.abs(s.ndc[1]) < 0.97); if (!pts.length) continue;
-    const ps = pts.map(s => patch(data, s.x, s.y, 14)).filter(Boolean); if (!ps.length) continue; const mean = ps.reduce((a, p) => a + p.mean, 0) / ps.length, p98 = Math.max(...ps.map(p => p.p98)), at = [pts[0].x, pts[0].y];
+    const ps = pts.map(s => patch(data, s.x, s.y, 40)).filter(Boolean); if (!ps.length) continue; const mean = ps.reduce((a, p) => a + p.mean, 0) / ps.length, p98 = Math.max(...ps.map(p => p.p98)), at = [pts[0].x, pts[0].y];
     rows.push(row('G6', `${c.name} face light`, mean, 0, { range: LIM.G6, unit: 'luma', px: at })); rows.push(row('G6', `${c.name} face clip (p98)`, p98, LIM.G6clip, { unit: 'luma', px: at })); }
   return { rows, stats: st }; }
 

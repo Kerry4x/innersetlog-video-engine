@@ -481,7 +481,7 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
   const D = cc('David', david), N = cc('Nathan', nathan), E = window.EDIT, T = () => window.__gt || 0;
   const cush = throne.children.find(o => o.geometry && o.geometry.parameters && o.geometry.parameters.radius === 0.38);
   let crown = null; david.head.traverse(o => { const p = o.geometry && o.geometry.parameters; if (o.isMesh && p && p.radiusTop === 0.222) crown = o; });
-  const FRAME = { est: [['David', 'full']], ws: [['David', 'full'], ['Nathan', 'full']], wsl: [['David', 'full']], msl: [['David', 'head']], ms: [['David', 'head']], ms2: [['Nathan', 'head']], ms3: [['Nathan', 'head']], cu: [['David', 'head']], cun: [['Nathan', 'head']], ins: [['David', 'hands']], insn: [['Nathan', 'hands']] };
+  const FRAME = { est: [['David', 'full']], ws: [['David', 'full'], ['Nathan', 'full']], wsl: [['David', 'full']], msl: [['David', 'head']], ms: [['David', 'head']], ms2: [['Nathan', 'head']], ms3: [['Nathan', 'head']], cu: [['David', 'face']], cun: [['Nathan', 'face']] }; /* ins / insn are macro inserts of one hand: cropped on purpose, no frame rule */
   const frameOf = (name, t0) => (name === 'ws' && t0 === 2.0 ? [['Nathan', 'full']] /* the pan follows Nathan walking in; David is off-frame on purpose */ : FRAME[name] || []).map(([c, part]) => ({ c, part }));
   const shots = E ? E.map(e => ({ t0: e[0], t1: e[1], name: `${e[2]}${e[3] && e[3].push ? ' push' : ''}`, frame: frameOf(e[2], e[0]) })) : [{ t0: 0, t1: window.DURATION || 0.001, name: SHOT, frame: frameOf(SHOT, -1) }];
   const sceneOpts = { chars: [david.root, nathan.root], world: [scene], floorY: 0, floors: [{ y: 0.2, minX: -0.2, maxX: 2.2, minZ: -2.2, maxZ: -0.5 }], tol: 0.006,
