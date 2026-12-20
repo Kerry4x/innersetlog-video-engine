@@ -28,6 +28,7 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 | G10 | Garments: one lower garment (skirt OR trousers OR robe); nothing pokes through cloth | declared outfit + G1 | — |
 | G11 | Camera never inside geometry | ray from the camera to the subject | clear |
 | G12 | Acting: faces change on every voiceover line (brows, lids, mouth, head), blinks present, no line with a frozen face | count of distinct face states per line | ≥ 2 per line |
+| G13 | Closed lids: a character blinking (blink >= 0.9) shows skin over the whole eye, no sclera ring, no pupil | camera rays at the eyeball must hit skin, not the eyeball | <= 2% bare |
 
 ## Reviewer checklist (needs eyes)
 - **Stiff or dead faces**, poses that don't match the line, hands that read as beads or fists where they should be open.

@@ -571,6 +571,7 @@ window.DBG = () => { const cols = ["#ff0000","#00ff00","#0000ff","#ffff00","#ff0
 window.PICK = (x, y) => { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(x, y), camera); return rc.intersectObjects(scene.children, true).filter(h => h.object.isMesh && !h.object.material.transparent).slice(0, 3).map(h => { const o = h.object, wp = o.getWorldPosition(new THREE.Vector3()); return [o.geometry.type, o.geometry.attributes.position.count, o.material.color?.getHexString(), o.material.side, wp.toArray().map(v => +v.toFixed(3)), h.point.toArray().map(v => +v.toFixed(3)), o.parent?.type, o.parent?.children.indexOf(o)]; }); };
 window.HANDPOS = () => [0, 1].map(i => nathan.arms[i].hand.g.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(3)));
 window.PREP = (t = 0) => { if (window.POSE) window.POSE(t); applyCam(camAt(t) || { name: SHOT, t0: -1, k: 0 }); david.solve(); nathan.solve(); }; /* pose + camera + collision solve, no render (for checks) */
+window.CH = { david, nathan }; /* test hook: set faces from Playwright (blink regression, G13) */
 window.drawFrame = (t = 0) => {
   if (window.POSE) window.POSE(t); applyCam(camAt(t) || { name: SHOT, t0: -1, k: 0 }); /* stills use the same shot setup as the edit */
   david.solve(); nathan.solve();

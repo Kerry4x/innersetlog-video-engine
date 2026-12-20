@@ -1,4 +1,4 @@
-// The automatic quality GATE (library/PRODUCTION_LOOP.md, checks G1-G12), as a browser module every page plugs into.
+// The automatic quality GATE (library/PRODUCTION_LOOP.md, checks G1-G13), as a browser module every page plugs into.
 //
 //   import { installGate, H } from './kit/gate.js';
 //   window.seek = (t) => ...;               // deterministic pose + camera + solve at time t (no render)
@@ -92,7 +92,7 @@ const claycharFaceCentres = (ch) => { ch.root.updateMatrixWorld(true); return [c
 /* the clay character's neck mesh (CylinderGeometry r 0.1 / 0.12, h 0.1) */
 const claycharNeck = (ch) => { let n = null; ch.body.children.forEach(o => { const p = o.geometry && o.geometry.parameters; if (o.isMesh && p && p.radiusTop === 0.1 && p.radiusBottom === 0.12 && p.height === 0.1) n = o; }); return n; };
 const bodyParts = { visibleBox, pointsBox, gapObj, gapY, pieceBox, unionBox, neckGapPx, nearGapPx, claycharFace, claycharFaceCentres, claycharNeck, shown, projPx };
-export const H = bodyParts;
+export const H = bodyParts; export const g13Rows = (S, camera) => { CTX.camera = camera; return g13(S); }; /* for tests */
 
 /* ============================================================ the checks ============================================================ */
 const LIM0 = { G1: 0.006, G2m: 0.02, G2px: 1, G3: 0.01, G5: 0.92, G6: [0.25, 0.85], G6clip: 0.98, G7std: 0.035, G7lo: 0.04, G7hi: 0.97, G8: 0.03, G9: 12, G9b: 1.03, G9c: 0.06, G11: 0.12, G12: 2 };
@@ -164,6 +164,20 @@ function g11(S, shot) { const rows = [], o = S.g1; if (!o || !o.world || S.kind 
   return { rows }; }
 
 /* inside-out lathes (L9): single-sided surfaces of revolution whose normals point at the axis render black */
+/* G13 closed-lid integrity: a character whose blink is >= 0.9 must have the eyeball (sclera + pupil) fully hidden behind skin from the camera.
+   Rays from the camera to a fan of points on each eyeball; the first thing hit must not be the eyeball itself. (Old kit: the lid cap left a ring of sclera and the pupil poking through, L24.) */
+function g13(S) { const rows = [], cam = CTX.camera; cam.updateMatrixWorld(true); const C = cam.getWorldPosition(V3()), rc = new THREE.Raycaster();
+  for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.eyes || !ch.faceState || ch.faceState.blink < 0.9 || (c.visible && !c.visible())) continue;
+    ch.root.updateWorldMatrix(true, true); const targets = []; ch.root.traverse(m => { if (m.isMesh && shown(m)) targets.push(m); });
+    let tot = 0, bare = 0, px = null;
+    for (const e of ch.eyes) { const ball = e.aim.parent, ctr = ball.getWorldPosition(V3()); const eR = e.eR || 0.076, toC = C.clone().sub(ctr).normalize(), up = Math.abs(toC.y) > 0.9 ? V3(1, 0, 0) : V3(0, 1, 0), a = up.clone().cross(toC).normalize(), b = toC.clone().cross(a);
+      if (projPx(ctr).behind) continue;
+      for (let r = 0; r <= 3; r++) for (let k = 0; k < (r ? 12 : 1); k++) { const ang = k / 12 * Math.PI * 2, rr = r / 3 * 0.92; /* the camera-facing disc of the eyeball */
+        const P = ctr.clone().addScaledVector(a, Math.cos(ang) * rr * eR).addScaledVector(b, Math.sin(ang) * rr * eR).addScaledVector(toC, Math.sqrt(1 - rr * rr) * eR * 0.98);
+        rc.set(C, P.clone().sub(C).normalize()); const h = rc.intersectObjects(targets, false)[0]; if (!h) continue; tot++; if (h.object.userData.eyeball) { bare++; px = px || (() => { const q = projPx(P); return [q.x, q.y]; })(); } } }
+    rows.push(row('G13', `${c.name}: eyeball showing through a closed lid`, tot ? bare / tot : 0, 0.02, { unit: 'of eye', px, note: `${bare}/${tot} rays hit sclera or pupil at blink ${ch.faceState.blink}` })); }
+  return rows; }
+
 function insideOut(S) { const rows = []; for (const c of S.characters || []) { if (!c.root || (c.visible && !c.visible())) continue; let n = 0, bad = [];
   c.root.updateWorldMatrix(true, true); c.root.traverse(m => { if (!m.isMesh || !shown(m) || m.material.side !== THREE.FrontSide || m.geometry.type !== 'LatheGeometry') return; const p = m.geometry.attributes.position, nn = m.geometry.attributes.normal; if (!nn || p.count < 60) return; n++; let neg = 0, tot = 0;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-3) continue; tot++; if ((nn.getX(i) * x + nn.getZ(i) * z) / r < -0.05) neg++; } if (tot && neg / tot > 0.6) bad.push(label(m)); });
@@ -203,7 +217,7 @@ export function installGate() {
       const gz = g9(S); rows.push(...gz.rows); if (!gz.rows.length) na.push('G9');
       const gg = g10(S); rows.push(...gg.rows); if (!gg.rows.length) na.push('G10');
       const cm = g11(S, shot); rows.push(...cm.rows); if (cm.na) na.push('G11');
-      rows.push(...insideOut(S));
+      rows.push(...insideOut(S)); rows.push(...g13(S));
       const fr = await grab(t); const pr = pixelRows(S, fr.data); rows.push(...pr.rows);
       const out = { t, shot: shot ? shot.name : null, rows, allowed, na, stats: pr.stats, thumb: thumb(null, thumbW, thumbH), crops: [] };
       if (crops) { const seen = new Set(); for (const r of rows.filter(r => (r.fail || r.warn) && r.px && r.sev > 1).sort((a, b) => b.sev - a.sev)) { const k = r.check + r.key; if (seen.has(k) || out.crops.length >= 4) continue; seen.add(k); out.crops.push({ check: r.check, key: r.key, value: r.value, unit: r.unit, px: r.px, img: crop(r.px) }); } }

@@ -57,6 +57,7 @@ const sideOff = (x, y, c) => { const F = FACE.s; if (!F) return 0; const s = sm0
   return d; };
 const SZ = 0.94, surf = (x, y) => { const r = hr(y), z = Math.sqrt(Math.max(0.0001, r ** 2 - x * x)), c = r > 1e-4 ? z / r : 0; return (z + sideOff(x, y, c) * c) * SZ + faceOff(x, y, c); };
 
+const shutCoverK = 0.7;
 function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0 }, R) {
   HP = headShape === 'egg' ? HP_EGG : HP_BASE; /* every feature is placed on hr(): they all follow the shape */
   const g = new THREE.Group(), sk = clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
@@ -70,14 +71,25 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   R.eyes = []; R.brows = [];
   for (const s of [-1, 1]) {
     const e = new THREE.Group(); e.position.set(eX * s, eY, surf(eX, eY) - eR * eyeSink); /* eyeSink: how deep the eyeball sits in the face */ g.add(e);
-    M(new THREE.SphereGeometry(eR, 40, 30), white, e);
-    const aim = new THREE.Group(); e.add(aim); const p = M(new THREE.SphereGeometry(eR * 0.27, 20, 16), ink, aim); p.scale.z = 0.45; p.position.z = eR * 0.98;
+    M(new THREE.SphereGeometry(eR, 40, 30), white, e).userData.eyeball = true; /* G13 looks for these */
+    const aim = new THREE.Group(); e.add(aim); const p = M(new THREE.SphereGeometry(eR * 0.27, 20, 16), ink, aim); p.userData.eyeball = true; p.scale.z = 0.45; p.position.z = eR * 0.98;
     const lid = (cover, tube, flip) => { const LR = eR * 1.06, lg = new THREE.Group();
       M(new THREE.SphereGeometry(LR, 40, 18, 0, Math.PI * 2, 0, Math.PI * cover), sk, lg);
-      const rim = M(new THREE.TorusGeometry(LR * Math.sin(Math.PI * cover), tube, 16, 56), sk, lg); rim.rotation.x = Math.PI / 2; rim.position.y = LR * Math.cos(Math.PI * cover);
+      /* the rim of the old kit was a full ring (56 segments); here the same tessellation is cut into the front arc (the lid EDGE, always shown) and two side arcs
+         that slide in under the cap as the lid closes, so a half-shut lid reads as an edge across the eye and not as a ring round it (L24). Open ends hide in the head. */
+      const SEG = Math.PI * 2 / 56, piece = (a0, n) => { const r = M(new THREE.TorusGeometry(LR * Math.sin(Math.PI * cover), tube, 16, n, n * SEG), sk, lg); r.rotation.set(Math.PI / 2, 0, a0 * SEG + (flip ? Math.PI : 0)); r.position.y = LR * Math.cos(Math.PI * cover); return r; };
+      piece(3, 22); lg.userData.sides = [piece(-4, 7), piece(25, 7)];
       e.add(lg); return lg; };
     const top = lid(lidTop, eR * lidTube, false), bot = lid(0.15, eR * (lidTube > 0.25 ? Math.min(lidTube * 0.84, 0.19) : lidTube * 0.84), true); /* the lower lid stays slim: a thick one reads as tired bags */ if (lidWrap < 1) for (const L of [top, bot]) L.scale.set(lidWrap, 1, 1); /* lidWrap < 1: the lids stay inside the eyeball's outline (no visor wings) */
-    R.eyes.push({ aim, top, bot, s, tilt: lidTilt });
+    /* shut: the closed-lid skin. The lid cap alone leaves the sclera and the pupil showing round its rim once it swings shut (L24), so a wider skin shell
+       follows the top lid, appears only when it is (almost) closed, and carries the lash crease. Rest and normal expressions never show it. */
+    const shutG = new THREE.Group(), shutR = eR * 1.075, shutCover = shutCoverK;
+    M(new THREE.SphereGeometry(shutR, 40, 24, 0, Math.PI * 2, 0, Math.PI * shutCover), sk, shutG);
+    const cm = sk.clone(); cm.color.multiplyScalar(0.62);
+    const cpts = []; for (let k = -10; k <= 10; k++) { const t = k / 10, x = eR * 0.66 * t, y = eR * (0.0 - 0.16 * (1 - t * t)); cpts.push(new THREE.Vector3(x, y, Math.sqrt(shutR * shutR - x * x - y * y) + eR * 0.012)); }
+    const crease = M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cpts), 24, eR * 0.032, 6), cm, e); /* the lash line of a shut eye */
+    e.add(shutG); shutG.visible = crease.visible = false;
+    R.eyes.push({ aim, top, bot, s, tilt: lidTilt, shutG, crease, pupil: p, pz: p.position.z, eR, lidTop });
     const bg = new THREE.Group(); bg.position.set(eX * s + 0.004 * s, eY + browY, surf(eX, eY + browY + 0.03) + 0.002); g.add(bg);
     const bw = M(arcTube(0.062, 0.019 * browW, 14, 40, Math.PI * 0.62), clay(browC), bg); bw.rotation.set(-0.25, 0, Math.PI * 0.19 + (s > 0 ? -0.08 : 0.08)); bw.scale.set(1, 1, 1.3);
     R.brows.push({ g: bg, s, y0: bg.position.y });
@@ -286,8 +298,12 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   R.setHead = ({ nod = 0, turn = 0, tilt = 0 } = {}) => R.head.rotation.set(nod, turn, tilt);
   // lid: + closes (1 = shut), - widens; squint raises the lower lid; brows: raise (up/down), angry (inner down), sad (inner up)
   R.setFace = ({ lid = 0, blink = 0, look = [0, 0], squint = 0, raise = 0, angry = 0, sad = 0, open = 0, browL = 0, soft = 0, smile = 0 } = {}) => {
+    R.faceState = { blink, lid }; /* read by the gate (G13 closed-lid integrity) */
     const close = Math.max(lid >= 0 ? lid * 0.75 : lid * 0.6, blink * 1.35); // expression lids stay readable; only a blink fully shuts
-    R.eyes.forEach(({ aim, top, bot, s, tilt = 0 }) => {
+    const shut = close > 0.95, pk = Math.min(1, Math.max(0, (close - 0.3) / 0.5)); /* pk: the pupil sinks back into the eyeball as the lid passes over it */
+    R.eyes.forEach(({ aim, top, bot, s, tilt = 0, shutG, crease, pupil, pz, eR, lidTop }) => {
+      pupil.position.z = pz - 0.14 * pk * eR; pupil.scale.set(1 - 0.3 * pk, 1 - 0.3 * pk, 0.45 * (1 - 0.3 * pk));
+      shutG.visible = crease.visible = shut; for (const m of top.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; for (const m of bot.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; { const u = Math.min(1, Math.max(0, (close - 0.3) / 0.25)), k = 1 - 0.38 * u * u * (3 - 2 * u); for (const m of top.userData.sides) m.scale.setScalar(k); } shutG.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0);
       aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0);
       top.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0.12 * s * (1 - Math.min(1, soft)) + sad * 0.15 * s); /* soft also levels the lids: their inward tilt is what reads stern */
       bot.rotation.set(Math.PI - 0.1 - squint * 0.35 - blink * 0.2, 0, -0.12 * s);
