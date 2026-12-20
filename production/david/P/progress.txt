@@ -1,1 +1,2 @@
 shot 0: done 2453 frames, 21 rendered, 0 frames with issues
+shot 1: done 2453 frames, 14 rendered, 0 frames with issues
