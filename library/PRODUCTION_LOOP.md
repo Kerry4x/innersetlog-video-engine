@@ -30,6 +30,7 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 | G12 | Acting: faces change on every voiceover line (brows, lids, mouth, head), blinks present, no line with a frozen face | count of distinct face states per line | ≥ 2 per line |
 | G13 | Closed lids: a character blinking (blink >= 0.9) shows skin over the whole eye, no sclera ring, no pupil | camera rays at the eyeball must hit skin, not the eyeball | <= 2% bare |
 | G14 | No particle systems or tiny bright specks (dust motes read as glitches) | scene-graph scan: THREE.Points, Sprite, small (r <= 2 cm) bright / additive meshes outside characters | 0, unless the page declares them in `SCENE().declare.particles` with a reason |
+| G15 | Grip anatomy for declared one-handed holds (`SCENE().grips`): thumb tip height inside the four fingertip heights +-10% of the phone height; every fingertip and the thumb tip within 1 cm of the phone | tip points registered by the hand sculpt, phone-local frame | 0 excess, <= 1 cm |
 
 ## Reviewer checklist (needs eyes)
 - **Stiff bodies:** symmetric upright poses, both hands doing the same thing, no weight shift. Every pose needs: weight shifted (hip sway + torso twist), one shoulder higher, a head tilt, and each hand doing something different.

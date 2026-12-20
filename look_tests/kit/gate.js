@@ -24,6 +24,7 @@
 //   declare:    { particles: [{ id, why }] }   dust / sparks that are meant to be there (G14 fails on any other THREE.Points / Sprite / tiny bright mesh)
 //   allowances: [{ check, id, why }]  (documentation of designed exceptions; every one is printed in the report)
 //
+//   grips:      [{ id, phone, hand }]   declared one-handed grips (G15, hand anatomy: thumb among the fingers, tips on the phone)
 // Geometry helpers for the pages live in `H` (visible boxes, alpha boxes of paper pieces, gap measures, face snapshots).
 import * as THREE from 'three';
 import { qc, qcSelf, partMeshes, gap, meshes, samples, inside, label } from './qc.js';
@@ -203,6 +204,15 @@ function g14(S) { const rows = [], allowed = []; const roots = new Set();
   else rows.push(row('G14', finds.length ? `undeclared: ${[...new Set(finds.map(f => f.k))].join('; ')} e.g. ${finds[0].name}` : 'no particle systems or bright specks', finds.length, 0.5, { unit: 'objects', note: finds.slice(0, 3).map(f => f.name).join('; ') }));
   return { rows, allowed }; }
 
+/* G15 (L34): hand anatomy of a declared one-handed grip. S.grips = [{ id, phone: Object3D (phone units: 0.092 x 0.2 x 0.012, centred), hand: Object3D with userData.grip = { thumb, fingers[4: index..little], r[] } (points in the hand's frame) }].
+   Fails if the thumb tip is outside the span of the four fingertip heights +-10% of the phone height (the "fingers high, thumb low" hand), or if any fingertip or the thumb tip is more than 1 cm off the phone surface. */
+function gGrips(S) { const rows = []; for (const g of S.grips || []) { const G = g.hand.userData.grip; if (!G) continue; g.phone.updateWorldMatrix(true, false); g.hand.updateWorldMatrix(true, false); const sc = g.phone.matrixWorld.getMaxScaleOnAxis(), H = 0.2, hx = 0.046, hy = 0.1, hz = 0.006;
+  const loc = (p) => g.phone.worldToLocal(g.hand.localToWorld(p.clone())), fr = (p) => (loc(p).y + hy) / H, off = (p, r) => { const q = loc(p), d = V3(Math.max(Math.abs(q.x) - hx, 0), Math.max(Math.abs(q.y) - hy, 0), Math.max(Math.abs(q.z) - hz, 0)).length(); return Math.max(0, d * sc - r); };
+  const fh = G.fingers.map(fr), lo = Math.min(...fh), hi = Math.max(...fh), th = fr(G.thumb), ex = Math.max(0, lo - 0.1 - th, th - (hi + 0.1));
+  rows.push(row('G15', `${g.id}: thumb tip height ${(th * 100).toFixed(0)}% vs finger span ${(lo * 100).toFixed(0)}-${(hi * 100).toFixed(0)}% (+-10%)`, ex, 0.001, { unit: 'of phone height', note: 'L34: the thumb must sit among the fingers, not below them' }));
+  const worst = Math.max(...G.fingers.map((p, i) => off(p, G.r[i]))); rows.push(row('G15', `${g.id}: fingertips off the phone`, worst, 0.01, { unit: 'm', note: 'every fingertip touches the phone within 1 cm' }));
+  rows.push(row('G15', `${g.id}: thumb tip off the screen`, off(G.thumb, 0.0095), 0.01, { unit: 'm' })); } return { rows }; }
+
 /* camera inside geometry: parity test at the camera point on every world mesh whose box contains it, plus the ray to each framed subject must not hit world geometry */
 function g11(S, shot) { const rows = [], o = S.g1; if (!o || !o.world || S.kind === '2d') return { rows, na: true }; const cam = CTX.camera; cam.updateMatrixWorld(true); const P = cam.getWorldPosition(V3());
   const chars = o.chars || []; const isChar = (m) => chars.some(c => { for (let p = m; p; p = p.parent) if (p === c) return true; return false; });
@@ -279,6 +289,7 @@ export function installGate() {
       const gg = g10(S); rows.push(...gg.rows); if (!gg.rows.length) na.push('G10');
       const cm = g11(S, shot); rows.push(...cm.rows); if (cm.na) na.push('G11');
       rows.push(...insideOut(S)); rows.push(...g13(S));
+      { const p15 = gGrips(S); rows.push(...p15.rows); if (!p15.rows.length) na.push('G15'); }
       { const p14 = g14(S); rows.push(...p14.rows); allowed.push(...p14.allowed); if (p14.na) na.push('G14'); }
       const fr = await grab(t); const pr = pixelRows(S, fr.data); rows.push(...pr.rows);
       const out = { t, shot: shot ? shot.name : null, rows, allowed, na, stats: pr.stats, thumb: thumb(null, thumbW, thumbH), crops: [] };

@@ -408,26 +408,30 @@ function sweep(pts, rf, { flat = 1, up = null, seg = 56, rad = 24, cap0 = 0.05, 
   const m = M(g, mat, parent); return { mesh: m, curve: cu }; }
 /* ---- a dedicated sculpted clay hand holding a phone one-handed (phone units: x right, y up, z toward the viewer): palm behind the phone, four fingers round the right edge, thumb on the left/front ---- */
 function phoneHand(parent, { thumb = 'rest', arm = true, skinHex = cast[0].skin } = {}) {
-  const skin = clay(skinHex, { roughness: 0.68, bumpScale: 0.25 }), sleeveM = knit('#c9952e', [2.2, 1.6]), trimM = knit('#a87a22', [6, 1]);
-  const hand = new THREE.Group(); parent.add(hand);
-  const palm = M(new THREE.SphereGeometry(1, 48, 32), skin, hand); palm.scale.set(0.052, 0.062, 0.018); palm.position.set(0.004, -0.004, -0.03);
-  const knucklePad = M(new THREE.SphereGeometry(1, 40, 28), skin, hand); knucklePad.scale.set(0.028, 0.048, 0.016); knucklePad.position.set(0.026, 0.0, -0.026);
-  /* four fingers around the RIGHT edge (centre line wraps a 0.0175 radius round the edge at x=0.04) */
-  /* fingers differ: the index reaches furthest round the edge and fans a little upward, the little finger is shorter, thinner and tucked lower (no four identical sausages) */
-  const fing = [{ y: 0.049, r: 0.0098, tip: 52, ex: -0.001, sl: 0.006 }, { y: 0.0255, r: 0.0108, tip: 74, ex: 0.003, sl: 0.002 }, { y: 0.0025, r: 0.0104, tip: 66, ex: 0.001, sl: -0.001 }, { y: -0.0195, r: 0.0084, tip: 84, ex: -0.003, sl: -0.005 }];
+  /* L34 anatomy of a one-handed portrait hold (phone units: x right, y up, z toward the viewer; phone 0.092 x 0.2 x 0.012, centred on the origin). The holder's RIGHT hand, palm flat on the BACK lower half
+     with the heel of the palm just below the bottom edge; the FOUR FINGERS wrap the RIGHT edge at overlapping heights (index 60%, middle 46%, ring 34%, little 22% of the phone height), only their last
+     segments curled over the edge; the THUMB grows from the palm at the lower-left, crosses the LEFT edge at about 40% height and lies diagonally up-right across the screen, tip at about 50% height. */
+  const OLD = Q.has('oldgrip'); /* the v5 hand, kept only to prove the grip check fails on it */
+  const skin = clay(skinHex, { roughness: 0.68, bumpScale: 0.25 }), sleeveM = knit('#c9952e', [2.2, 1.6]).clone(), trimM = knit('#a87a22', [6, 1]); sleeveM.side = THREE.DoubleSide; /* the cuff interior is lit knit, not a black hole */
+  const hand = new THREE.Group(); parent.add(hand); const grip = { fingers: [], r: [], thumb: null }; hand.userData.grip = grip;
+  const palm = M(new THREE.SphereGeometry(1, 48, 32), skin, hand); const kp = M(new THREE.SphereGeometry(1, 40, 28), skin, hand);
+  if (OLD) { palm.scale.set(0.052, 0.062, 0.018); palm.position.set(0.004, -0.004, -0.03); kp.scale.set(0.028, 0.048, 0.016); kp.position.set(0.026, 0.0, -0.026); }
+  else { palm.scale.set(0.054, 0.07, 0.017); palm.position.set(0.0, -0.042, -0.03); kp.scale.set(0.026, 0.05, 0.015); kp.position.set(0.03, -0.018, -0.026);
+    const heel = M(new THREE.SphereGeometry(1, 40, 28), skin, hand); heel.scale.set(0.038, 0.032, 0.02); heel.position.set(-0.01, -0.098, -0.03); }
+  const fing = OLD ? [{ y: 0.049, r: 0.0098, tip: 52, ex: -0.001, sl: 0.006 }, { y: 0.0255, r: 0.0108, tip: 74, ex: 0.003, sl: 0.002 }, { y: 0.0025, r: 0.0104, tip: 66, ex: 0.001, sl: -0.001 }, { y: -0.0195, r: 0.0084, tip: 84, ex: -0.003, sl: -0.005 }]
+    : [{ y: 0.02, r: 0.0105, tip: 78, ex: 0.0, sl: 0.002 }, { y: -0.008, r: 0.0108, tip: 90, ex: 0.002, sl: 0.0 }, { y: -0.032, r: 0.0102, tip: 82, ex: 0.001, sl: -0.001 }, { y: -0.056, r: 0.0086, tip: 66, ex: -0.002, sl: -0.002 }];
   for (const f of fing) { const R = 0.0178 + f.ex, RX = 0.028 + f.ex * 2, cx = 0.042, pts = [V(-0.006, f.y, -0.0265), V(0.02, f.y + f.sl * 0.15, -R - 0.001)]; const a1 = f.tip * Math.PI / 180;
-    for (const a of [-60, -25, 5, 35]) { const A = a * Math.PI / 180; pts.push(V(cx + RX * Math.cos(A), f.y + f.sl * (0.3 + 0.6 * (a + 60) / 95), R * Math.sin(A))); } pts.push(V(cx + RX * Math.cos(a1), f.y + f.sl, R * Math.sin(a1)));
+    for (const a of [-60, -25, 5, 35]) { const A = a * Math.PI / 180; pts.push(V(cx + RX * Math.cos(A), f.y + f.sl * (0.3 + 0.6 * (a + 60) / 95), R * Math.sin(A))); } const tipP = V(cx + RX * Math.cos(a1), f.y + f.sl, R * Math.sin(a1)); pts.push(tipP); grip.fingers.push(tipP.clone()); grip.r.push(f.r * 0.86);
     sweep(pts, (t) => f.r * (1.08 - 0.22 * t) * (1 + 0.07 * Math.cos(t * Math.PI * 4.2 + 1.2) * Math.min(1, t * 4)), { flat: 0.92, up: V(0, 1, 0), mat: skin, parent: hand, seg: 64, cap1: 0.1 }); }
-  /* thumb: base behind the lower-left of the palm, round the left edge, along the left edge in the lower third */
-  const tp = thumb === 'scroll' ? [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.052, -0.08, 0.013), V(-0.03, -0.071, 0.0175), V(-0.011, -0.066, 0.0172)]
-    : [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.054, -0.076, 0.0135), V(-0.046, -0.058, 0.0178), V(-0.04, -0.046, 0.0182)];
-  const th = sweep(tp, (t) => 0.0128 - 0.0036 * t, { flat: 0.95, mat: skin, parent: hand, seg: 64, cap1: 0.08 });
+  const tp = OLD ? (thumb === 'scroll' ? [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.052, -0.08, 0.013), V(-0.03, -0.071, 0.0175), V(-0.011, -0.066, 0.0172)] : [V(-0.035, -0.1, -0.03), V(-0.058, -0.096, -0.01), V(-0.054, -0.076, 0.0135), V(-0.046, -0.058, 0.0178), V(-0.04, -0.046, 0.0182)])
+    : [V(-0.03, -0.085, -0.034), V(-0.054, -0.052, -0.016), V(-0.053, -0.026, 0.006), V(-0.036, -0.012, 0.0195), V(-0.019, 0.0, 0.0197)];
+  grip.thumb = tp[tp.length - 1].clone();
+  const th = sweep(tp, (t) => 0.0128 - 0.0034 * t, { flat: 0.95, up: OLD ? null : V(0, 1, 0), mat: skin, parent: hand, seg: 64, cap1: 0.08 });
   { const t0 = 0.9, p = th.curve.getPointAt(t0), T = th.curve.getTangentAt(t0), Z = V(0, 0, 1), X = T.clone().cross(Z).normalize(), Zp = X.clone().cross(T).normalize();
     const nail = M(new THREE.SphereGeometry(1, 28, 18), clay('#7d4a3a', { roughness: 0.85, clearcoat: 0, sheen: 0, specularIntensity: 0.15, bumpScale: 0 }), hand); nail.scale.set(0.0042, 0.0056, 0.0012); nail.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, T, Zp)); nail.position.copy(p).addScaledVector(Zp, (0.0128 - 0.0036 * t0) * 0.9); }
   /* wrist, forearm and the mustard knit cuff entering from the bottom */
   if (!arm) return hand; /* (on a character the real forearm carries the cuff) */
-  { const th2 = M(new THREE.SphereGeometry(1, 40, 28), skin, hand); th2.scale.set(0.034, 0.05, 0.022); th2.position.set(-0.018, -0.078, -0.03); } /* the heel of the palm / thumb muscle, so palm, thumb and wrist read as one hand */
-  const fa = [V(0.004, -0.05, -0.032), V(0.005, -0.1, -0.036), V(0.006, -0.15, -0.042)];
+  const fa = [V(0.0, -0.09, -0.032), V(0.004, -0.12, -0.037), V(0.006, -0.15, -0.042)]; /* the wrist continues straight out of the heel of the palm, skin-coloured */
   sweep(fa, (t) => 0.0245 + 0.003 * t, { flat: 1, mat: skin, parent: hand, seg: 24, cap0: 0.02, cap1: 0.001 });
   const sl = [V(0.0055, -0.148, -0.046), V(0.009, -0.23, -0.058), V(0.016, -0.35, -0.08)]; /* the cuff sits BELOW the phone's bottom edge (it used to poke 7 mm into it: L25) */
   sweep(sl, (t) => 0.037 + 0.014 * t, { flat: 1, mat: sleeveM, parent: hand, seg: 30, vrep: 3, cap0: 0.01, cap1: 0.001 });
@@ -450,15 +454,16 @@ function buildPhone() {
   for (const [x, y, c, r, z] of [[-0.22, 1.62, '#ffb866', 0.04, -1.1], [0.24, 1.18, '#ffa050', 0.045, -1.0], [0.27, 1.62, '#ffc080', 0.035, -1.3], [-0.2, 1.1, '#7fa6ff', 0.03, -1.2], [0.14, 1.75, '#ffd49a', 0.03, -1.4]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), emissive(c, 1.4)); b.position.set(x, y, z); scene.add(b); }
   scene.add(new THREE.HemisphereLight('#d8c8b8', '#3a2c24', 0.4));
   const key = spot('#ffe0b8', 26, 6, 0.6, 0.9, [-0.6, 1.9, 1.0], [0.0, 1.35, 0.0]); shadowify(key, 2048, 4);
-  const rim = spot('#7fa6ff', 12, 6, 0.6, 0.9, [0.9, 1.7, -0.8], [0.0, 1.35, 0.0]); spot('#ffd9b0', 6, 5, 0.8, 1.0, [0.1, 0.8, 1.2], [0.0, 1.15, 0.0]);
-  const fillW = spot('#ffcf9a', 2.5, 6, 0.7, 1.0, [1.3, 0.7, 1.1], [0.0, 1.3, 0.0]);
+  const rim = spot('#7fa6ff', 3.5, 6, 0.6, 0.9, [0.9, 1.7, -0.8], [0.0, 1.35, 0.0]); spot('#ffd9b0', 6, 5, 0.8, 1.0, [0.1, 0.8, 1.2], [0.0, 1.15, 0.0]);
+  const fillW = spot('#ffcf9a', 2.5, 6, 0.7, 1.0, [1.3, 0.7, 1.1], [0.0, 1.3, 0.0]); { const wf = new THREE.PointLight('#ffd9b0', 1.4, 1.8, 1.5); wf.position.set(0.35, 1.0, 0.7); scene.add(wf); } /* the wrist and palm under the phone are lit skin, not a dark tube */
   { const sm = ph.userData.screen.material; sm.clearcoat = 0.1; sm.roughness = 0.5; if (ui === 'dark') { sm.color.set('#0b0d10'); sm.emissiveIntensity = 0.85; sm.roughness = 0.06; sm.clearcoat = 1; sm.clearcoatRoughness = 0.04; sm.specularIntensity = 1; } if (ui !== 'dark') { sm.clearcoat = 0; sm.specularIntensity = 0.15; sm.color.set('#000000'); sm.emissiveIntensity = 1.0; } }
   SHOTS = { phone_feed: 1, phone_dark: 1, phone_message: 1 }; return { dyn: true };
 }
 /* ---------- build ---------- */
 const B = SET === 'apartment' ? buildApt() : SET === 'phone' ? buildPhone() : buildCafe();
 scene.updateMatrixWorld(true);
-const S = (() => { if (SET === 'phone') { const ph = window.__ph, c = wpos(ph), nrm = V(0, 0, 1).transformDirection(ph.matrixWorld), upv = V(0, 1, 0).transformDirection(ph.matrixWorld), rt = V(1, 0, 0).transformDirection(ph.matrixWorld); const dist = SHOT === 'phone_message' ? 0.66 : 0.7; const pos = c.clone().addScaledVector(nrm, dist).addScaledVector(rt, 0.14).addScaledVector(upv, -0.03); const look = c.clone().addScaledVector(upv, -0.04); return { up: upv.toArray(), pos: pos.toArray(), look: look.toArray(), fov: 30, focus: c.toArray(), ap: 0.03, mb: 0.06, ev: 0.95 }; } return SHOTS[SHOT] || Object.values(SHOTS)[0]; })();
+const S = (() => { if (SET === 'phone') { const ph = window.__ph, c = wpos(ph), nrm = V(0, 0, 1).transformDirection(ph.matrixWorld), upv = V(0, 1, 0).transformDirection(ph.matrixWorld), rt = V(1, 0, 0).transformDirection(ph.matrixWorld); const dist = SHOT === 'phone_message' ? 0.66 : 0.7; const pos = c.clone().addScaledVector(nrm, dist).addScaledVector(rt, 0.14).addScaledVector(upv, -0.03); const look = c.clone().addScaledVector(upv, -0.04); return { up: upv.toArray(), pos: pos.toArray(), look: look.toArray(), fov: 30, focus: c.toArray(), ap: +(Q.get('ap') || 0.012), mb: 0.03, ev: 0.95 }; } return SHOTS[SHOT] || Object.values(SHOTS)[0]; })();
+if (Q.get('ev2')) S.ev = +Q.get('ev2');
 if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); S.pos = c.slice(0, 3); S.look = c.slice(3, 6); S.fov = c[6] || 30; S.focus = S.look; }
 if (S.ev) renderer.toneMappingExposure = S.ev; camera.position.set(...S.pos); camera.fov = S.fov; if (S.up) camera.up.set(...S.up); camera.lookAt(...S.look); camera.updateProjectionMatrix();
 if (S.roll) camera.rotateZ(S.roll);
@@ -521,9 +526,10 @@ window.seek = (t = 0) => { idle(t); scene.updateMatrixWorld(true); }; /* stills:
   const g = gaze.map(o => ({ id: o.id, eyes: o.ch.eyes.map(e => e.aim), rigs: o.ch.eyes.map(e => ({ aim: e.aim, top: e.top })), max: o.max, head: () => o.ch.head.getWorldPosition(Vv()), target: o.tgtPos || (() => o.tgt.head.getWorldPosition(Vv()).add(Vv(0, 0.3, 0))), skip: () => false }));
   /* L25: a hand against the prop it holds (declared contact depth for the grip); the phone macro's hand is a custom sculpt, so it declares its own pieces */
   const HOLDS = () => SET === 'cafe' ? HOLD_LIST : SET === 'apartment' && R.you ? [{ id: 'his right hand / phone', a: window.__grip.gripHand, b: R.ph, tol: 0.004, why: 'grip: fingers wrap the phone and the thumb rests on it; nothing pokes through (4 mm contact depth)' }] : [];
+  const GRIPS = () => SET === 'phone' && window.__hand ? [{ id: 'macro hand / phone', phone: window.__ph, hand: window.__hand[0] }] : SET === 'apartment' && window.__grip ? [{ id: 'his hand / phone', phone: R.ph, hand: window.__grip.gripHand }] : [];
   const SELFCHECKS = () => SET === 'phone' && window.__hand ? [{ id: 'hand vs phone', groups: { hand: window.__hand, phone: [window.__ph] }, pairs: [{ a: 'hand', b: 'phone', tol: 0.003, why: 'grip: 3 mm contact depth' }], max: 500 }] : [];
   window.SCENE = () => ({ name: `modern sets: ${SET} / ${SHOT}`, kind: '3d', W, H, duration: 0, camera, shots, lines: [], characters: cs, joints, contacts, scale, gaze: g,
-    g1: R.you ? { chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), allowances: [] });
+    g1: R.you ? { chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), grips: GRIPS(), allowances: [] });
 }
 installGate();
 window.__reach = reach; window.__ground = ground; window.__lean = lean; window.__torsoProfile = torsoProfile; window.__V = V; window.__cupY = () => window.__ref && window.__ref.cupY; window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
