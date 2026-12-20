@@ -298,13 +298,14 @@ const mArmB = piece(0.42, 0.12, [0.0, 0.5], handArm('#6a4a2e', SKIN_D, true, fal
 const MH_EYES = ['tender', 'calm+smile', 'closed'], mHeadV = MH_EYES.map(e => piece(0.36, 0.42, [0.4, 0.92], (g, w, h) => profileHead(g, w, h, { beard: 'short', beardC: '#7a5a42', cloth: 'wrap', clothC: '#d8c39a', eye: e, nose: 1 }), { rim: 9 }));
 const mHead = new THREE.Group(); mHeadV.forEach((v, i) => { v.visible = i === 0; mHead.add(v); }); Mm.add(mHead);
 const mhShow = (e) => mHeadV.forEach((v, i) => v.visible = MH_EYES[i] === e), mhPiece = () => mHeadV.find(v => GH.shown(v));
+const mFloor = front(Mm, 0.78, '#5a3820', 0.05); /* a floor line for the plate shot: the lamb STANDS on it (G3 contact) */
 const lambNuzzle = piece(0.2 * LAMB_KM, 0.16 * LAMB_KM, [0.5, 0.5], (g, w, h) => { sheep(g, w, h); g.fillStyle = '#3a2d26'; }, { rim: 6 }); Mm.add(lambNuzzle);
 
 /* ---------- the lamb alone (teaser and callback insert) ---------- */
 const Ls = mkStage('lambsolo', 60);
 lay(Ls, 1.9, 2.7, 0, -0.2, -0.22, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f2c58a'); gr.addColorStop(1, '#f7e2b8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 0);
 lay(Ls, 1.9, 0.9, 0, 0.6, -0.04, (g, w, h) => { fill(g, '#a9b26a', [[0, h], [0, h * 0.4], [w * 0.3, h * 0.25, w * 0.6, h * 0.35], [w * 0.8, h * 0.3, w, h * 0.38], [w, h]]); }, 8, 6);
-const lambS = piece(0.17 * LAMB_K, 0.14 * LAMB_K, [0.5, 0.95], (g, w, h) => sheep(g, w, h), { rim: 8 }); lambS.position.set(0.0, 0.93, 0.0); Ls.add(lambS);
+const lambS = piece(0.17 * LAMB_K, 0.14 * LAMB_K, [0.5, 0.95], (g, w, h) => sheep(g, w, h), { rim: 8 }); lambS.position.set(0.0, 0.965, 0.0); Ls.add(lambS);
 const lsFront = front(Ls, 0.98, '#6f7a34', 0.03); /* the ground he stands in: darker than the hill, so the feet read as planted */
 
 /* the guest at the rich man's door (12:4), in the village */
@@ -383,8 +384,8 @@ window.POSE = (t0) => { const t = Math.floor(t0 * 12) / 12, S = window.SHOTS.fin
   if (st === 'wedding') { act(davidW, t, t0 < 17.9 ? 'calm' : 'sly', 0, 0.4); act(bathsheba, t, t0 < 17.9 ? 'calm' : 'grief', 0, 0.8); }
   if (st === 'wedding') petals.forEach((p, i) => { const ph = (t * 0.25 + p.userData.ph) % 1; p.position.set(p.userData.x0 + Math.sin(t * 2 + i) * 0.03, lerp(1.25, 0.5, ph), 0.04 + i * 0.003); p.rotation.z = t * 2 + i; });
   if (st === 'memory') { const plate = t0 < 34.58, sleep = t0 >= 34.58 && t0 < 35.9, hold = t0 >= 35.9;
-    mPlate.visible = mHand.visible = lambEat.visible = plate; lambSleep.visible = mArmA.visible = mArmB.visible = sleep; mHead.visible = lambNuzzle.visible = hold; mTorso.visible = !hold;
-    if (plate) { lambEat.scale.x = -1; mPlate.position.set(0.16, 0.9, 0.03); mHand.position.set(0.58, 0.88, 0.036); lambEat.position.set(-0.13, 0.82 + (Math.floor(t * 4) % 2) * 0.006, 0.018); lambEat.rotation.z = -0.2 + (Math.floor(t * 4) % 2) * 0.05; } /* faces the plate, head down into it, the plate's rim in front of her muzzle */ /* his hand holds the plate; her head is down in it */
+    mPlate.visible = mHand.visible = lambEat.visible = mFloor.visible = plate; lambSleep.visible = mArmA.visible = mArmB.visible = sleep; mHead.visible = lambNuzzle.visible = hold; mTorso.visible = !hold;
+    if (plate) { lambEat.scale.x = -1; const nib = Math.floor(t * 4) % 2; /* feet stay on the floor; the head dips into the plate and lifts a little, like chewing */ lambEat.position.set(-0.13, 0.775, 0.018); lambEat.rotation.z = -0.07 - 0.04 * nib; mPlate.position.set(0.08, 0.94, 0.03); mHand.position.set(0.52, 0.92, 0.036); } /* faces the plate, head down into it, the plate's rim in front of her muzzle */ /* his hand holds the plate; her head is down in it */
     if (sleep) { const br = 1 + 0.02 * Math.sin(t * 3); lambSleep.position.set(-0.04, 0.85, 0.02); lambSleep.scale.set(1, br, 1); mArmA.position.set(-0.36, 0.78, 0.035); mArmA.rotation.z = 0.08; mArmB.position.set(0.4, 0.86, 0.01); mArmB.rotation.z = -0.05; }
     if (hold) { mHead.position.set(-0.12, 0.84, 0.02); lambNuzzle.position.set(0.13, 0.76, 0.03); lambNuzzle.rotation.z = -0.1;
       mhShow(t0 < 36.5 ? 'tender' : t0 < 37.0 ? 'calm+smile' : t0 < 37.2 ? 'closed' : 'tender'); mHead.rotation.z = 0.022 * BOB[Math.floor(t / 0.5) & 3]; } } /* the lamb's head against his cheek */
@@ -402,6 +403,7 @@ window.drawFrame = (t = 0) => { window.POSE(t); composer.render(); o.drawImage(r
   return out.toDataURL('image/png'); };
 window.GAZE = () => [];
 window.DBGP = () => { const st = STAGES.lambsolo; st.updateMatrixWorld(true); return st.children.map(c => { const b = new THREE.Box3().setFromObject(c); return [c.visible, b.min.toArray().map(v => +v.toFixed(2)), b.max.toArray().map(v => +v.toFixed(2))]; }); };
+window.DBGE = () => { const b = GH.pieceBox(lambEat); return b ? [b.min.y, b.max.y, b.min.x, b.max.x] : null; };
 window.DBGR = () => [rich.rotation.y, rich.visible, rich.position.toArray()];
 window.DBG3 = () => { const m = lsFront.userData.mesh; m.material.color.set('#ff0000'); window.TEX = m.material.map.image.toDataURL('image/png'); return JSON.stringify([m.material.map.image.width, m.material.map.image.height, m.material.alphaTest, m.visible, lsFront.visible, m.getWorldPosition(new THREE.Vector3()).toArray()]); };
 window.TESTP = () => { const first = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; for (let y = 0; y < im.height; y++) if (d[(y * im.width + (im.width >> 1)) * 4 + 3] > 128) return y; return -1; };
@@ -444,6 +446,13 @@ window.seek = (t) => { window.POSE(t); };
     { id: 'guest / rich man height', a: () => vis(guest) ? adultH(C.guest) : null, b: () => vis(rich) ? adultH(C.rich) : null, ratio: [0.8, 1.25], why: 'two adults share a scale (people differ by up to 20%)' },
     { id: 'poor man / rich man height', a: () => vis(poor) && vis(rich) ? adultH(C.poor) : null, b: () => vis(poor) && vis(rich) ? adultH(C.rich) : null, ratio: [0.8, 1.25], why: 'two adults share a scale (people differ by up to 20%)' }];
   const joints = [], contacts = [];
+  /* G3 for every animal that stands (LESSONS: the plate-shot lamb floated): its feet (lowest opaque pixel) must not be above the surface it stands on. Below is fine: the strip hides the hooves. */
+  /* the surface must be a DRAWN, visible piece (else 'not touching'); feet may sink behind the strip by up to 3 cm (hooves hidden), never float */
+  const feetGap = (piece, surf) => { const b = GH.pieceBox(piece); if (!b) return null; if (!vis(surf)) return Infinity; const top = surf.userData.topY; return Math.max(0, b.min.y - top, top - b.min.y - 0.03); };
+  const strip0 = stage.children.find(c => c.userData.front);
+  contacts.push({ id: 'lamb (standing by the poor man): feet on the ground line', max: 0.01, why: 'a lamb that is not held stands on the ground line', measure: () => feetGap(lambPieces[0], strip0) });
+  contacts.push({ id: 'lamb (memory plate): feet on the floor', max: 0.01, why: 'the lamb eating from the plate stands on a drawn floor', measure: () => feetGap(lambEat, mFloor) });
+  contacts.push({ id: 'lamb (alone): feet on the ground', max: 0.01, why: 'the lone lamb stands on the grass strip', measure: () => feetGap(lambS, lsFront) });
   for (const c of [C.poor, C.rich, C.guest, C.david, C.davidW, C.bath]) { const { P, pr } = c;
     joints.push({ id: `${c.name}: neck (head to body)`, unit: 'px', max: 1, why: 'continuous paper from the head down to the body at the neck', measure: () => vis(P) ? GH.neckGapPx(headOf(P), pr.body, pr.head.getWorldPosition(V())) : null });
     joints.push({ id: `${c.name}: near shoulder (arm to body)`, unit: 'px', max: 1, why: 'sleeve pivot overlaps the body', measure: () => vis(P) ? GH.nearGapPx(pr.armNear, pr.body, pr.armNear.getWorldPosition(V())) : null });
