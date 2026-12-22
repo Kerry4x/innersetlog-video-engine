@@ -51,6 +51,7 @@ export class Actor {
     const fk = N ? sm((tf - (N.t - N.fmv)) / N.fmv) : 0; let f = N ? mixFace(B.face, N.face, clamp01(fk)) : { ...B.face, look: [...B.face.look] };
     this.dartNow = !!((N && fk > 0.5 ? N : B).dart); const rk = (N && k > 0.5 ? N : B), rb = B.rest || {}, rn = N ? N.rest || {} : rb; this.restNow = { L: !!(rb.L && rn.L), R: !!(rb.R && rn.R) };
     f.blink = this.blinkAt(tf); const tk = this.talkAt(tf); if (tk > f.open) f.open = tk; if (this.extraFace) this.extraFace(f, tf);
+    if (f.blink >= 0.9) { f.look = [0, 0]; this.dartNow = true; } /* closed eyes look straight ahead: a turned eyeball poked through the closed flat lid (G13) */
     ch.setFace(f); this.lastFace = f; return f; }
   fit() { if (this.fitFn) this.fitFn(this.ch); }
   blinkAt(tf) { const fr = Math.round(tf * 24); for (const at of this.blinks) { const d = fr - Math.round(at * 24); if (d === 0 || d === 5) return 0.5; if (d >= 1 && d <= 4) return 1; } return 0; }

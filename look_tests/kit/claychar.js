@@ -74,13 +74,13 @@ function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
   const fill = (g, edge, upper) => { const p = g.attributes.position.array, n = g.attributes.normal.array; let k = 0;
     for (let i = 0; i <= NA; i++) { const az = -AZ + 2 * AZ * i / NA, e0 = edge(az) * D, e1 = (upper ? 90 : -90) * D;
       for (let j = 0; j <= NT; j++) { const t = j / NT, el = e0 + (e1 - e0) * Math.pow(t, 0.9), c = Math.cos(el), x = c * Math.sin(az), y = Math.sin(el), z = c * Math.cos(az); p[k] = x * LR; p[k + 1] = y * LR; p[k + 2] = z * LR; n[k] = x; n[k + 1] = y; n[k + 2] = z; k += 3; } }
-    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); };
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); g.boundingBox = null; /* a box left over from an open-lid pose made rays (and the G13 check) skip the closed lid */ };
   const fillRim = (g, edge, rr) => { const p = g.attributes.position.array, n = g.attributes.normal.array, P = [], Nn = []; let k = 0;
     for (let i = 0; i <= NA; i++) { const az = -AZ + 2 * AZ * i / NA, el = edge(az) * D, c = Math.cos(el); P.push(new THREE.Vector3(c * Math.sin(az), Math.sin(el), c * Math.cos(az))); }
     for (let i = 0; i <= NA; i++) { const nm = P[i], t = P[Math.min(NA, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize(), b = nm.clone().cross(t).normalize();
       for (let j = 0; j < RS; j++) { const a = j / RS * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); const nx = nm.x * dx + b.x * dy, ny = nm.y * dx + b.y * dy, nz = nm.z * dx + b.z * dy;
         p[k] = nm.x * LR + nx * rr; p[k + 1] = nm.y * LR + ny * rr; p[k + 2] = nm.z * LR + nz * rr; n[k] = nx; n[k + 1] = ny; n[k + 2] = nz; k += 3; } }
-    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); };
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); g.boundingBox = null; /* a box left over from an open-lid pose made rays (and the G13 check) skip the closed lid */ };
   const sm01 = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const F = { meshes, lowered: 0, state: null, set({ close, blink, lid, squint, angry, sad, phi, look }) {
     const ph = phi / D; /* eye pitch, degrees, + = down */ let up = 40 - 62 * close, low = -38 + 20 * Math.min(1, squint);
