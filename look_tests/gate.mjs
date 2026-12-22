@@ -28,7 +28,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); let pageErrors = [];
 page.on('pageerror', e => { pageErrors.push(e.message); console.log('PAGE ERROR', e.message); });
 const t00 = Date.now(), log = (...a) => console.log(`[${((Date.now() - t00) / 1000).toFixed(0)}s]`, ...a);
-await page.goto(`http://127.0.0.1:${server.address().port}/${pageFile}?${q}`); await page.waitForFunction(() => window.READY, null, { timeout: 1800000 });
+await page.goto(`http://127.0.0.1:${server.address().port}/${pageFile}?${q}`, { timeout: 0, waitUntil: 'commit' }); await page.waitForFunction(() => window.READY, null, { timeout: 1800000 });
 if (!(await page.evaluate(() => !!window.GATE && !!window.SCENE && !!window.seek))) { console.error(`${pageFile} does not expose window.SCENE / window.seek / window.GATE (see library/PRODUCTION_LOOP.md "Scene API")`); process.exit(2); }
 const meta = await page.evaluate(() => window.GATE.meta()); log(`loaded ${meta.name} (${meta.kind}), ${meta.shots.length} shots, duration ${meta.duration}s`);
 

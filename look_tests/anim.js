@@ -9,7 +9,7 @@ const s = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?
   fs.mkdirSync(path.join(OUT, 'frames'), { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => console.log('PAGE ERROR', e.message));
-  await p.goto(`http://127.0.0.1:${s.address().port}/${PAGE}`); await p.waitForFunction(() => window.READY, null, { timeout: 300000 });
+  await p.goto(`http://127.0.0.1:${s.address().port}/${PAGE}`, { timeout: 0, waitUntil: "commit" }); await p.waitForFunction(() => window.READY, null, { timeout: 300000 });
   const DUR = await p.evaluate(() => window.DURATION), AUDIO = await p.evaluate(() => window.AUDIO || null), n = Math.round(DUR * FPS);
   const RANGES = await p.evaluate(() => window.RANGES || null), ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
   const want = i => { if (!RANGES) return true; const t = i / FPS; return RANGES.some(([a, b], k) => (!ONLY || ONLY.includes(k)) && t >= a && t < b); }; /* only the frames of the chosen shots */
