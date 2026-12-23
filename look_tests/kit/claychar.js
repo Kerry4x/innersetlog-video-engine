@@ -224,7 +224,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   if (beard) {
     const t = 0.03, pts = []; for (let y = 0.0; y <= 0.04; y += 0.01) pts.push([hr(y) + t, y]); pts.unshift([hr(0) * 0.6 + t, -0.02]);
     /* one sculpted piece: the jaw band and the mass under the chin are merged, then ONE strand pattern is cut into both */
-    const bandG = lathe(pts, 144, Math.PI * 0.5 - beardArc / 2, beardArc); bandG.applyMatrix4(new THREE.Matrix4().compose(V(0, -0.2, 0), new THREE.Quaternion(), V(1, 1, SZ * 1.04)));
+    const bandG = lathe(pts, 144, -beardArc / 2, beardArc); /* L64: centred on the chin (it was centred on the left ear, so its end stuck out behind the neck) */ bandG.applyMatrix4(new THREE.Matrix4().compose(V(0, -0.2, 0), new THREE.Quaternion(), V(1, 1, SZ * 1.04)));
     const massG = new THREE.SphereGeometry(0.15, 96, 64); massG.applyMatrix4(new THREE.Matrix4().compose(V(0, 0.03 - beardLen * 0.9 - 0.2, surf(0, 0.05) - 0.08), new THREE.Quaternion(), V(1.25, 0.8 + beardLen * 5, beardDepth))); /* beardDepth: front-to-back volume (seen in profile) */
     const bg = mergeGeometries([bandG, massG]); bg.computeVertexNormals(); const nb = bg.attributes.normal.array.slice(); /* smooth, indexed */
     /* strands are stored separately from the shape, so draping can move the shape and the strands are cut back in afterwards */
@@ -295,14 +295,14 @@ function hairLocks(style, g, hm, T, R) {
   const mg = mergeGeometries(geos); if (style === 'wavy') sweepBack(mg);
   const lm = M(mg, hm, g); lm.userData.locks = true; lm.userData.hair = true; R.hairLocks = lm; }
 
-function buildHand(skin, s) {
+function buildHand(skin, s, fine = false) { const Q1 = fine ? 14 : 8, Q2 = fine ? 32 : 12; /* fine: round fingertips in close-ups */
   const g = new THREE.Group(), sk = clay(skin), H = { g, fingers: [] };
   const palm = M(new THREE.SphereGeometry(0.052, 28, 20), sk, g); palm.scale.set(0.6, 1, 0.95);
   [0.03, 0.01, -0.01, -0.03].forEach((z, i) => { const f = new THREE.Group(); f.position.set(0, -0.04, z); g.add(f);
-    const a = M(new THREE.CapsuleGeometry(0.0145, 0.024, 8, 12), sk, f); a.position.y = -0.018;
-    const k = new THREE.Group(); k.position.y = -0.036; f.add(k); const b = M(new THREE.CapsuleGeometry(0.0138, 0.02 - Math.abs(i - 1.2) * 0.004, 8, 12), sk, k); b.position.y = -0.014;
+    const a = M(new THREE.CapsuleGeometry(0.0145, 0.024, Q1, Q2), sk, f); a.position.y = -0.018;
+    const k = new THREE.Group(); k.position.y = -0.036; f.add(k); const b = M(new THREE.CapsuleGeometry(0.0138, 0.02 - Math.abs(i - 1.2) * 0.004, Q1, Q2), sk, k); b.position.y = -0.014;
     H.fingers.push({ f, k }); });
-  H.thumb = new THREE.Group(); H.thumb.position.set(-0.015 * s, -0.005, 0.042); g.add(H.thumb); M(new THREE.CapsuleGeometry(0.016, 0.035, 8, 12), sk, H.thumb).position.y = -0.025;
+  H.thumb = new THREE.Group(); H.thumb.position.set(-0.015 * s, -0.005, 0.042); g.add(H.thumb); M(new THREE.CapsuleGeometry(0.016, 0.035, Q1, Q2), sk, H.thumb).position.y = -0.025;
   H.set = (curl = 0.35, point = false) => { H.fingers.forEach(({ f, k }, i) => { const c = point && i === 0 ? 0.05 : (point ? 1 : curl); f.rotation.z = -s * c * 1.2; k.rotation.z = -s * c * 1.3; });
     const tc = point ? 0.9 : curl; H.thumb.rotation.set(0.5 + 0.5 * tc, 0, -s * (0.5 + 0.6 * tc)); };
   H.set(); return H;
@@ -347,16 +347,18 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   if (!modern) { const belt = M(new THREE.TorusGeometry(0.232, 0.028, 14, 56), clay(sash), R.body); belt.rotation.x = Math.PI / 2; belt.position.y = 0.72;
   const knot = M(new THREE.SphereGeometry(0.038, 16, 12), clay(sash), R.body); knot.position.set(0.07, 0.71, 0.222);
   for (const s of [-1, 1]) { const tail = M(new THREE.CapsuleGeometry(0.02, 0.17, 8, 12), clay(sash), R.body); tail.position.set(0.08 + s * 0.016, 0.59, 0.228); tail.rotation.z = 0.08 * s; } }
-  if (mantle) { const mp = seated ? [[0.3, 0.58], [0.275, 0.7], [0.265, 0.95], [0.255, 1.14], [0.225, 1.24], [0.15, 1.298], [0.122, 1.296], [0.1, 1.27]] : [[0.31, 0.35], [0.28, 0.65], [0.265, 0.95], [0.255, 1.14], [0.225, 1.24], [0.15, 1.298], [0.122, 1.296], [0.1, 1.27]]; /* seated: the cloak ends on the seat, not through it */ /* L57: the neck edge tucks in under the collar (it stopped short and left a dark gap behind the neck) */
+  if (mantle) { const mp = seated ? [[0.3, 0.58], [0.275, 0.7], [0.246, 0.95], [0.232, 1.06], [0.229, 1.14], [0.211, 1.236], [0.165, 1.271], [0.128, 1.294], [0.108, 1.29], [0.1, 1.27]] : [[0.31, 0.35], [0.28, 0.65], [0.246, 0.95], [0.232, 1.06], [0.229, 1.14], [0.211, 1.236], [0.165, 1.271], [0.128, 1.294], [0.108, 1.29], [0.1, 1.27]]; /* seated: the cloak ends on the seat, not through it */ /* L57: the neck edge tucks in under the collar (it stopped short and left a dark gap behind the neck) */
     const m = M(folds(lathe(mp, 64, Math.PI * 0.6, Math.PI * 0.8), 0.01, 7, 0.35, 1.0), clay(mantle, { side: THREE.DoubleSide }), R.body); m.scale.set(1.08, 1, 1.1); } // a cloak hanging behind the arms
   R.arms = [-1, 1].map(s => {
     const sh = new THREE.Group(); sh.position.set(0.3 * s, 1.17, 0); R.body.add(sh); /* shoulder at the edge of the chest: arms hang against the body */
-    M(new THREE.SphereGeometry(0.08, 24, 18), tm, sh); sausage(V(0, 0, 0), V(0, -0.24, 0.0), 0.07, tm, sh);
+    if (modern) { M(new THREE.SphereGeometry(0.08, 24, 18), tm, sh); sausage(V(0, 0, 0), V(0, -0.24, 0.0), 0.07, tm, sh); }
+    else { /* L64: the robe sleeve is one turned shape per half, points bottom-up so normals face out; both halves end in the same 7 cm ball at the elbow, so it bends without a step */
+      M(new THREE.SphereGeometry(0.06, 16, 12), tm, sh); M(lathe([[0, -0.31], [0.0268, -0.3047], [0.0495, -0.2895], [0.0647, -0.2668], [0.07, -0.24], [0.0705, -0.17], [0.073, -0.1], [0.0775, -0.04], [0.08, 0], [0.0739, 0.0306], [0.0566, 0.0566], [0.0306, 0.0739], [0, 0.08]], 56), tm, sh); }
     const el = new THREE.Group(); el.position.y = -0.24; sh.add(el);
-    M(lathe([[0.055, 0.0], [0.072, -0.1], [0.08, -0.185], [0.077, -0.205], [0.064, -0.214], [0.049, -0.212], [0.047, -0.19]], 40), clay(tunic, { side: THREE.DoubleSide }), el); /* closed rolled cuff hugging the wrist: no open hole */
+    M(lathe([[0.047, -0.17], [0.048, -0.2], [0.053, -0.212], [0.064, -0.217], [0.075, -0.211], [0.0805, -0.196], [0.0795, -0.175], [0.0755, -0.1], [0.0725, -0.04], [0.0708, 0], [0.0654, 0.0271], [0.05, 0.05], [0.0271, 0.0654], [0, 0.0708]], 56), /* it was drawn top-down: inside-out, so half of every forearm sat in its own shadow, and its open top let the upper arm poke through */ clay(tunic, { side: THREE.DoubleSide }), el); /* closed rolled cuff hugging the wrist: no open hole */
     sausage(V(0, 0, 0), V(0, -0.22, 0), 0.046, clay(skin), el);
     const wr = new THREE.Group(); wr.position.y = -0.27; el.add(wr);
-    const hand = buildHand(skin, s); hand.g.scale.setScalar(1.35); wr.add(hand.g);
+    const hand = buildHand(skin, s, !modern); hand.g.scale.setScalar(1.35); wr.add(hand.g);
     return { sh, el, wr, hand, s };
   });
   if (!modern) for (const s of [-1, 1]) { const cap = M(new THREE.SphereGeometry(0.095, 40, 28), tm, R.body); cap.scale.set(1.12, 0.92, 0.98); cap.position.set(0.268 * s, 1.2, 0); } /* shoulder cap: robe cloth bridging the sloping torso to the top of each arm, so the arm flows out of the robe instead of a tube butting onto it (body-attached: arm pivots and hand poses untouched) */
