@@ -293,7 +293,7 @@ const slTorso = K.card([-0.2, 0.22, 0.09, 0.45], [-0.05, 0.24], g => { fill(g, '
 const slHead = K.card([-0.27, 0.32, 0.03, 0.62], SN, g => { g.translate(...SN); g.scale(0.145, 0.145); g.rotate(0.12); K.drawHead(g, { ...POOR_O }, 'tender+smile'); }, { rim: 0.0035 }); slHead.position.z = 0.0065; slBody.add(slHead);
 const slBlanket = K.card([0.0, 0.21, 0.27, 0.39], [0.12, 0.22], g => { /* over his drawn-up knees and his feet */
   fill(g, '#4f6a7a', [[0.012, 0.228], [0.006, 0.305, 0.05, 0.322, 0.08, 0.318], [0.115, 0.372, 0.15, 0.376, 0.172, 0.322], [0.188, 0.29, 0.2, 0.28, 0.216, 0.284], [0.242, 0.292, 0.252, 0.262, 0.242, 0.228]]);
-  line(g, '#e9c27a', 0.009, [[0.016, 0.296], [0.045, 0.312, 0.082, 0.305], [0.117, 0.362, 0.15, 0.364, 0.168, 0.316], [0.19, 0.276, 0.216, 0.272], [0.236, 0.274]]); for (const [a, b] of [[0.075, 0.06], [0.175, 0.19]]) line(g, '#3e5664', 0.008, [[a, 0.29], [b, 0.234]]); }, { rim: 0.004 }); slBlanket.position.z = 0.0125; SL.add(slBlanket);
+  for (const [a, b] of [[0.075, 0.06], [0.175, 0.19]]) line(g, '#3e5664', 0.008, [[a, 0.29], [b, 0.234]]); }, { rim: 0.004 }); slBlanket.position.z = 0.0125; SL.add(slBlanket);
 /* a water jar and his plate on the floor beside the mat */
 const slJar = K.card([-0.27, 0.07, -0.13, 0.205], [-0.2, 0.08], g => { ell(g, '#b5713e', -0.2, 0.122, 0.044, 0.044); fill(g, '#9a5a2e', [[-0.219, 0.158], [-0.181, 0.158], [-0.186, 0.18], [-0.214, 0.18]]); fill(g, '#c98a50', [[-0.224, 0.178], [-0.176, 0.178], [-0.176, 0.188], [-0.224, 0.188]]); line(g, '#e9c27a', 0.007, [[-0.238, 0.13], [-0.2, 0.117, -0.162, 0.13]]); }, { rim: 0.004 }); slJar.position.z = 0.03; SL.add(slJar);
 const slPlate = K.card([0.06, 0.12, 0.21, 0.175], [0.135, 0.125], g => { ell(g, '#d8a860', 0.118, 0.152, 0.024, 0.013); fill(g, '#a8603a', [[0.072, 0.15], [0.198, 0.15], [0.186, 0.126, 0.166, 0.126], [0.104, 0.126], [0.084, 0.126, 0.072, 0.15]]); line(g, '#d8a070', 0.005, [[0.078, 0.147], [0.192, 0.147]]); }, { rim: 0.004 }); slPlate.position.z = 0.031; SL.add(slPlate);
@@ -301,11 +301,17 @@ const slDrape = K.card([-0.34, 0.2, 0.0, 0.62], SN, g => { g.translate(...SN); g
 const slLamb = lambSet(SL, ['curled'], { flip: true }); slLamb.position.set(0.068, 0.306, 0.016);
 /* his near arm: down from the shoulder to an elbow at his side, the forearm across the lamb, the hand resting on its back */
 const SS0 = [-0.092, 0.388];
-const slArm = K.card([-0.2, 0.22, 0.17, 0.46], SS0, g => { /* upper arm down his side, a clear elbow, the forearm along under the lamb's chin, the hand on its back */
-  const EL = [-0.082, 0.282], WR = [0.062, 0.3], seg2 = (a, b, r0, r1, col = '#7b5535') => { for (let i = 0; i <= 70; i++) { const u = i / 70; ell(g, col, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, r0 + (r1 - r0) * u, r0 + (r1 - r0) * u); } };
-  seg2(SS0, EL, 0.0255, 0.0225, '#5c3e26'); seg2(EL, WR, 0.0225, 0.0175, '#5c3e26'); seg2(SS0, EL, 0.023, 0.02); seg2(EL, WR, 0.02, 0.015); /* a darker fold, not a cream line, where the arm lies on his own body */ const an = Math.atan2(WR[1] - EL[1], WR[0] - EL[0]);
-  g.save(); g.translate(...WR); g.rotate(an); fill(g, '#5c3e26', [[-0.02, 0.019], [0.002, 0.022], [0.006, 0.0, 0.002, -0.022], [-0.02, -0.019]]); g.restore();
-  g.save(); g.translate(...WR); g.rotate(0.62); g.scale(0.145, 0.145); K.drawHand(g, POOR_O.skin || '#c98a5c', 'wrap', false); g.restore(); }, { rim: 0.0035, noRim: [[SS0[0], SS0[1], 0.036]], rimCut: g => { K.fill(g, '#000', SL_TORSO); K.fill(g, '#000', SL_BOLSTER); } }); slArm.position.z = 0.028; slBody.add(slArm);
+/* one soft sleeve: it grows out of the torso in the torso's own colour, bends in a round elbow and tapers to the wrist. No edge of its own where it lies on his body;
+   a cut rim only where it lies against the lamb and the blanket. */
+const SL_SLEEVE = (() => { const WR = [0.062, 0.3], seg = [[SS0, [-0.089, 0.355], [-0.086, 0.318]], [[-0.086, 0.318], [-0.081, 0.268], [-0.034, 0.279]], [[-0.034, 0.279], [0.014, 0.29], WR]], pts = [];
+  for (const [a, c, b] of seg) for (let i = 0; i <= 60; i++) { const u = i / 60, v = 1 - u; pts.push([v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1]]); }
+  let len = 0; const at = pts.map((p, i) => (i ? (len += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])) : 0)); return pts.map((p, i) => [p[0], p[1], at[i] / len]); })();
+const slSleeve = (g, col) => { for (const [x, y, u] of SL_SLEEVE) { const r = 0.023 - 0.009 * u ** 1.3; ell(g, col(u), x, y, r, r); } };
+const slHand = g => { g.save(); g.translate(0.062, 0.3); g.rotate(0.62); g.scale(0.145, 0.145); K.drawHand(g, POOR_O.skin || '#c98a5c', 'wrap', false); g.restore(); };
+const slArm = K.card([-0.2, 0.22, 0.17, 0.46], SS0, g => { slSleeve(g, u => K.mix('#8a6240', -0.11 * Math.min(1, Math.max(0, (u - 0.2) / 0.4))));
+  g.save(); g.translate(0.062, 0.3); g.rotate(0.12); fill(g, '#5c3e26', [[-0.018, 0.0155], [0.001, 0.0175], [0.007, 0.0, 0.001, -0.0175], [-0.018, -0.0155]]); g.restore(); slHand(g);
+}, { rim: 0.0035, rimCut: g => { g.fillRect(-1, -1, 2, 2); }, rimKeep: g => { g.save(); g.beginPath(); g.rect(0.008, 0.2, 0.2, 0.3); g.clip(); slSleeve(g, () => '#000'); g.restore(); slHand(g); } });
+slArm.position.z = 0.028; slArm.userData.mesh.castShadow = false; /* its shadow on the torso would draw the outline again */ slBody.add(slArm);
 
 /* a low table (plate shot): a wooden top on two legs, a woven cloth */
 const TABLE_Y = 0.27;

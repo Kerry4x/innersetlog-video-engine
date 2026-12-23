@@ -210,6 +210,8 @@ export function paperKit(THREE, { fibre, bump }) {
     belt: { e: [-0.46, -0.52], w: [0.2, -0.82], hand: 'fist', ha: -0.15 },
     plate: { e: [0.18, -0.74], w: [0.72, -1.0], hand: 'flat', ha: 0.05 },
   };
+  /* the skirt's top corners are tucked in, inside the torso: square ones poked out at the waist when he bent (a cream notch beside the arm) */
+  const skirtShape = (wd, hw, hem) => [[-0.32 * wd, 1.88], [0.3 * wd, 1.88], [0.43 * wd, 1.78, 0.43 * wd, 1.56], [0.45 * wd, 1.15, hw, hem], [0.0, hem - 0.09, -hw - 0.04, hem + 0.02], [-0.47 * wd, 1.15, -0.445 * wd, 1.56], [-0.445 * wd, 1.78, -0.32 * wd, 1.88]];
   function person(o) {
     const { H, dir = 1, z = 0 } = o, s = H / 4, P = new THREE.Group(), mir = g => { g.scale(dir * s, s); };
     const X = x => x * dir * s, Y = y => y * s;
@@ -222,7 +224,7 @@ export function paperKit(THREE, { fibre, bump }) {
         if (o.tunic) for (const y of [0.3, 0.45]) line(g, '#5a3a20', 0.04, [[x - 0.1, y + 0.03], [x + 0.1, y]]); };
       foot(-0.26, mix(o.skin || '#c98a5c', -0.18)); foot(0.12, o.skin || '#c98a5c');
       const hem = o.tunic ? 1.02 : 0.2, hw = o.tunic ? 0.5 : (o.wide || 1) * 0.58;
-      fill(g, o.robe, [[-0.44 * (o.wide || 1), 1.88], [0.42 * (o.wide || 1), 1.88], [0.44, 1.2, hw, hem], [0.0, hem - 0.09, -hw - 0.04, hem + 0.02], [-0.46, 1.2, -0.44 * (o.wide || 1), 1.88]]);
+      fill(g, o.robe, skirtShape(o.wide || 1, hw, hem));
       atop(g, () => {
         if (o.trim) line(g, o.trim, 0.13, [[-hw - 0.1, hem + 0.09], [0.0, hem - 0.02, hw + 0.1, hem + 0.07]]);
         if (o.patch) { fill(g, mix(o.robe, 0.18), [[-0.3, 1.0], [0.02, 0.98], [0.04, 0.66], [-0.28, 0.68]]); for (const y of [0.72, 0.84, 0.95]) line(g, mix(o.robe, -0.3), 0.03, [[-0.33, y], [-0.24, y]]); } });
@@ -231,7 +233,7 @@ export function paperKit(THREE, { fibre, bump }) {
     const upper = new THREE.Group(); upper.position.set(0, Y(WAIST), 0); P.add(upper);
     const inU = c => { c.position.y -= Y(WAIST); upper.add(c); return c; }; /* returns the card */
     const wd = o.wide || 1;
-    const torsoPath = [[-0.22, N + 0.06], [-0.48, N - 0.02, -0.56 * wd, N - 0.34, -0.5 * wd, N - 0.66], [-0.42 * wd, 2.0, -0.45 * wd, 1.6], [0.43 * wd, 1.6], [0.42 * wd, 2.0, 0.47 * wd, N - 0.44], [0.46, N - 0.06, 0.18, N + 0.02], [0.0, N - 0.1, -0.22, N + 0.06]];
+    const torsoPath = [[-0.22, N + 0.06], [-0.48, N - 0.02, -0.56 * wd, N - 0.34, -0.5 * wd, N - 0.66], [-0.43 * wd, 2.0, -0.44 * wd, 1.74], [-0.44 * wd, 1.61, -0.33 * wd, 1.6], [0.31 * wd, 1.6], [0.42 * wd, 1.61, 0.42 * wd, 1.74], [0.42 * wd, 2.0, 0.47 * wd, N - 0.44] /* rounded bottom corners: square ones stuck out past the skirt when he bent */, [0.46, N - 0.06, 0.18, N + 0.02], [0.0, N - 0.1, -0.22, N + 0.06]];
     if (o.cloak) inU(cardU([-1.3, 0.8, 0.3, 3.0], [0, WAIST], g => { fill(g, o.cloak, [[0.0, N], [-0.5, N + 0.05, -0.7, N - 0.3], [-0.9, 1.9, -1.15, 1.05], [-0.8, 1.16, -0.55, 0.95], [-0.3, 1.1], [-0.1, 2.0]]); atop(g, () => line(g, 'rgba(0,0,0,0.18)', 0.07, [[-0.5, 2.5], [-0.66, 1.8, -0.78, 1.2]])); }, { rim, z: z - 0.003 }));
     inU(cardU([-0.8, 1.55, 0.8, 3.0], [0, WAIST], g => {
       fill(g, o.robe, torsoPath);
@@ -239,23 +241,25 @@ export function paperKit(THREE, { fibre, bump }) {
         if (o.armor) { for (const y of [2.1, 2.3, 2.5]) line(g, 'rgba(0,0,0,0.22)', 0.05, [[-0.6, y + 0.04], [0.0, y - 0.04, 0.6, y + 0.04]]); }
         fill(g, o.belt || mix(o.robe, -0.3), [[-0.6, 1.95], [0.0, 1.87, 0.6, 1.93], [0.6, 1.74], [0.0, 1.68, -0.6, 1.76]]);
         if (o.belt) ell(g, mix(o.belt, -0.2), 0.3, 1.82, 0.1, 0.1); });
-    }, { rim, z: z + 0.0012, noRim: [[-0.2, 1.6, 0.34], [0.15, 1.6, 0.34], [0.4, 1.6, 0.14], [-0.4, 1.6, 0.14]] })).userData.mesh.castShadow = false;
+    }, { rim, z: z + 0.0012, noRim: [[-0.2, 1.6, 0.34], [0.15, 1.6, 0.34], [0.34 * wd, 1.6, 0.11], [-0.35 * wd, 1.6, 0.11]] })).userData.mesh.castShadow = false;
     /* head (+ neck) variants, hinged at the base of the neck */
     const head = new THREE.Group(); head.position.set(0, Y(N) - Y(WAIST), 0); upper.add(head);
     const heads = [], hmap = {};
-    for (const ex of o.eyes) { const c = cardU([-1.05, N - 0.75, 1.05, N + 2.3], [0, N], g => { g.translate(0, N); drawHead(g, o, ex); }, { rim, z: z + 0.004 }); c.position.set(0, 0, 0); c.visible = !heads.length; head.add(c); heads.push(c); hmap[ex] = c; }
+    for (const ex of o.eyes) { const c = cardU([-1.05, N - 0.75, 1.05, N + 2.3], [0, N], g => { g.translate(0, N); drawHead(g, o, ex); }, { rim, z: z + 0.004, rimCut: frontBeard(o) === 'point' ? g => { mir(g); g.translate(0, N); const { h, w } = headFrame(g, o); /* no cut edge under the beard where it lies on the chest: it showed as a cream tick at the tip */
+      fill(g, '#000', [[w * 0.2, h * 0.99], [w * 0.34, h * 1.075], [w * 0.52, h * 1.06], [w * 0.61, h * 1.1], [w * 0.69, h * 1.165], [w * 0.715, h * 1.135], [w * 0.84, h * 1.125], [w * 0.84, h * 1.7], [w * 0.0, h * 1.7]]); } : null }); c.position.set(0, 0, 0); c.visible = !heads.length; head.add(c); heads.push(c); hmap[ex] = c; }
     const headExtra = (draw, dz, opt = {}) => { const c = cardU([-1.3, N - 1.1, 1.2, N + 2.3], [0, N], g => { g.translate(0, N); draw(g, o); }, { rim, z: z + dz, ...opt }); c.position.set(0, 0, 0); head.add(c); return c; };
     if (hasBack(o)) headExtra(drawHeadBack, -0.0028);
     if (frontBeard(o)) headExtra(drawBeardFront, 0.0085, { rim: 0 });
     /* collar / mantle in FRONT of the neck base. Its outer edge IS the torso's own outline (the same curves, split), so no sliver of cut edge or speck can show between them */
     const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    const bq = [[-0.22, N + 0.06], [-0.48, N - 0.02], [-0.56 * wd, N - 0.34], [-0.5 * wd, N - 0.66]], a1 = mid(bq[0], bq[1], 0.42), a2 = mid(bq[1], bq[2], 0.42), a3 = mid(bq[2], bq[3], 0.42), b1 = mid(a1, a2, 0.42), b2 = mid(a2, a3, 0.42), back = mid(b1, b2, 0.42);
-    const fq = [[0.47 * wd, N - 0.44], [0.46, N - 0.06], [0.18, N + 0.02]], f1 = mid(fq[0], fq[1], 0.5), f2 = mid(fq[1], fq[2], 0.5), front = mid(f1, f2, 0.5);
+    const bq = [[-0.22, N + 0.06], [-0.48, N - 0.02], [-0.56 * wd, N - 0.34], [-0.5 * wd, N - 0.66]], BK = 0.26, a1 = mid(bq[0], bq[1], BK), a2 = mid(bq[1], bq[2], BK), a3 = mid(bq[2], bq[3], BK), b1 = mid(a1, a2, BK), b2 = mid(a2, a3, BK), back = mid(b1, b2, BK); /* the collar reaches only just past the neck: out on the shoulder the torso keeps its own edge (a longer collar doubled it: a nick) */
+    const fq = [[0.47 * wd, N - 0.44], [0.46, N - 0.06], [0.18, N + 0.02]], f1 = mid(fq[0], fq[1], 0.7), f2 = mid(fq[1], fq[2], 0.7), front = mid(f1, f2, 0.7);
     inU(cardU([-0.8, N - 0.55, 0.8, N + 0.2], [0, WAIST], g => {
-      fill(g, o.robe, [back, [b1[0], b1[1], a1[0], a1[1], bq[0][0], bq[0][1]], [0.0, N - 0.1, 0.18, N + 0.02], [f2[0], f2[1], front[0], front[1]], [0.06, N - 0.4, back[0], back[1]]]);
+      const tuck = (p, k) => [p[0] - Math.sign(p[0]) * k, p[1] - k], B = tuck(back, 0.03), B1 = tuck(b1, 0.022), F = tuck(front, 0.03), F2 = tuck(f2, 0.015); /* its ends sit just inside the torso's outline, so from no camera does it cover the torso's cut edge (a step in the rim on the shoulder) */
+      fill(g, o.robe, [B, [B1[0], B1[1], a1[0], a1[1], bq[0][0], bq[0][1]], [0.0, N - 0.1, 0.18, N + 0.02], [F2[0], F2[1], F[0], F[1]], [0.06, N - 0.56, B[0], B[1]]]);
       line(g, o.collar || o.trim || mix(o.robe, -0.3), 0.075, [[-0.21, N + 0.02], [0.0, N - 0.13, 0.17, N - 0.015]]);
-    }, { rim, z: z + 0.0065, noRim: [0.04, 0.16, 0.28, 0.4, 0.5, 0.6, 0.72, 0.84, 0.96].map(t => { const u = 1 - t; return [u * u * front[0] + 2 * u * t * 0.06 + t * t * back[0], u * u * front[1] + 2 * u * t * (N - 0.4) + t * t * back[1], 0.075]; }) })).userData.mesh.castShadow = false;
-    const skHem = o.tunic ? 1.02 : 0.2, skW = o.tunic ? 0.5 : (o.wide || 1) * 0.58, skirtPath = [[-0.44 * wd, 1.88], [0.42 * wd, 1.88], [0.44, 1.2, skW, skHem], [0.0, skHem - 0.09, -skW - 0.04, skHem + 0.02], [-0.46, 1.2, -0.44 * wd, 1.88]];
+    }, { rim, z: z + 0.0046, noRim: [0, 0.04, 0.16, 0.28, 0.4, 0.5, 0.6, 0.72, 0.84, 0.96, 1].map(t => { const u = 1 - t; return [u * u * front[0] + 2 * u * t * 0.06 + t * t * back[0], u * u * front[1] + 2 * u * t * (N - 0.56) + t * t * back[1], t === 0 || t === 1 ? 0.14 : 0.075]; }) })).userData.mesh.castShadow = false;
+    const skHem = o.tunic ? 1.02 : 0.2, skW = o.tunic ? 0.5 : (o.wide || 1) * 0.58, skirtPath = skirtShape(wd, skW, skHem);
     const arm = new THREE.Group(), far = new THREE.Group();
     const ap = [SH[0], SH[1]]; arm.position.set(X(ap[0]), Y(ap[1] - WAIST), 0); far.position.set(X(ap[0] + 0.12), Y(ap[1] - WAIST + 0.03), 0); upper.add(far, arm);
     const cache = { near: {}, far: {} };
