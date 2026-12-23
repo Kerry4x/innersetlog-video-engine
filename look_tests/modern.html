@@ -63,10 +63,10 @@ const green = clay('#4f7a4a', { roughness: 0.6 }), greenD = clay('#3d6340', { ro
 const emissive = (c, i = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i) });
 /* ---------- small props ---------- */
 function cup(col = '#efe6d4', coffee = true, saucer = true, sau = 1) { const g = new THREE.Group(), cm = ceramic(col);
-  M(lathe([[0, 0], [0.04, 0], [0.056, 0.012], [0.066, 0.06], [0.073, 0.108], [0.076, 0.112], [0.073, 0.114], [0.067, 0.108], [0.06, 0.07], [0.05, 0.03], [0, 0.026]], 40), cm, g).position.y = saucer ? 0.022 : 0;
-  if (coffee) { const c = M(new THREE.CircleGeometry(0.066, 32), clay('#3a2012', { roughness: 0.15, bumpScale: 0, clearcoat: 1 }), g); c.rotation.x = -Math.PI / 2; c.position.y = (saucer ? 0.022 : 0) + 0.092; }
-  const hd = M(new THREE.TorusGeometry(0.034, 0.0095, 12, 28), cm, g); hd.scale.y = 1.25; hd.position.set(0.09, (saucer ? 0.022 : 0) + 0.066, 0);
-  if (saucer) { const sc = M(lathe([[0, 0], [0.07, 0], [0.12, 0.014], [0.135, 0.03], [0.131, 0.032], [0.12, 0.024], [0.06, 0.016], [0, 0.016]], 48), cm, g); sc.scale.set(sau, 1, sau); }
+  M(lathe([[0, 0], [0.04, 0], [0.056, 0.012], [0.066, 0.06], [0.073, 0.108], [0.076, 0.112], [0.073, 0.114], [0.067, 0.108], [0.06, 0.07], [0.05, 0.03], [0, 0.026]], 96), cm, g).position.y = saucer ? 0.022 : 0;
+  if (coffee) { const c = M(new THREE.CircleGeometry(0.0655, 96), clay('#3a2012', { roughness: 0.15, bumpScale: 0, clearcoat: 1 }), g); c.rotation.x = -Math.PI / 2; c.position.y = (saucer ? 0.022 : 0) + 0.092; }
+  { const h0 = saucer ? 0.022 : 0, hd = new THREE.CatmullRomCurve3([[0.0672, 0.089], [0.086, 0.097], [0.109, 0.088], [0.119, 0.066], [0.11, 0.043], [0.086, 0.031], [0.0588, 0.037]].map(([x, y]) => V(x, y + h0, 0))); M(new THREE.TubeGeometry(hd, 48, 0.0088, 16), cm, g); } /* L52: the handle ENDS in the cup wall (a full ring went through it into the coffee) */
+  if (saucer) { const sc = M(lathe([[0, 0], [0.07, 0], [0.12, 0.014], [0.135, 0.03], [0.131, 0.032], [0.12, 0.024], [0.06, 0.016], [0, 0.016]], 96), cm, g); sc.scale.set(sau, 1, sau); }
   return g; }
 function pot(col, r = 0.1, h = 0.13) { return M(lathe([[0, 0], [r * 0.75, 0], [r, h], [r * 1.05, h], [r * 1.03, h * 1.04], [r * 0.9, h * 1.02], [0, h * 0.86]], 32), ceramic(col)); }
 function plant(sc = 1, potCol = '#b0643c', leaves = 16) { const g = new THREE.Group(); const p = pot(potCol, 0.1 * sc, 0.13 * sc); g.add(p);
@@ -396,6 +396,7 @@ function buildCafe() {
     }
     /* ---------------- 38: INS, her hands twist a napkin ---------------- */
     if (K === 38) {
+      fr.head.traverse(o => { o.castShadow = false; }); /* L53: her head is off screen; its moving shadow made the light on her sweater pulse */
       camOf('cafe_ins_cups', { push: 0.015 }); F.talks = [[59.3, 60.4]]; F.blinks = [59.6]; Y.blinks = [60.0];
       nap.visible = false; const NC = ground(fr, 0.36, 0.05, TT), NX = NC.x, NZ = NC.z, YAW = Math.atan2(0.45, 0.89), HY = TT + 0.105, HL = 0.17;
       /* cups drawn in close for the insert, so they read in frame with her hands */
