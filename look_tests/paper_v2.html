@@ -1,0 +1,459 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Paper theatre v2: David short</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+// Nathan's parable as a paper theatre inside the clay world (2 Sam 12:1-4): layered paper scenery, hinged paper puppets in profile,
+// real lights and shadows. Same renderer and quality settings as the throne room (2x supersampling, MSAA, soft shadows).
+//   ?anim=lamb   voiceover 27.4-32.4 s: "Instead of taking one of his own animals, he took his poor neighbor's only lamb,"
+//   ?ss=1 for fast previews
+// v2: all people, lambs and soldiers come from kit/paper_puppet.js (one anatomy for everyone); same shot list, timings, stages and APIs as paper.html.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { installGate, H as GH } from './kit/gate.js';
+import { DAVID_LINES } from './kit/david_story.js';
+import { paperKit } from './kit/paper_puppet.js';
+
+const Q = new URLSearchParams(location.search), W = 1080, H = 1920, SS = +(Q.get('ss') || 2), RW = W * SS, RH = H * SS;
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#1c130d');
+const PPM = 2000; /* texture pixels per metre of paper */
+
+// ---------- paper: fibre texture, cut-edge rim, alpha-tested planes that cast real shadows ----------
+const fibre = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const v = 110 + rand() * 40 | 0; g.strokeStyle = `rgba(${v},${v},${v},0.35)`; g.lineWidth = 0.6 + rand(); const x = rand() * 512, y = rand() * 512, a = rand() * 6.3, l = 3 + rand() * 12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  for (let i = 0; i < 2500; i++) { const v = 90 + rand() * 80 | 0; g.fillStyle = `rgba(${v},${v},${v},0.25)`; g.fillRect(rand() * 512, rand() * 512, 1.5, 1.5); } return c; })();
+const bump = new THREE.CanvasTexture(fibre); bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+
+/* piece(wM, hM, [pivotX, pivotY] as 0..1 from top-left, draw(ctx, w, h), { rim }) -> Group at the pivot.
+   The cut edge: the drawn shape is dilated and filled with pale paper underneath, like card cut with scissors. */
+function piece(wM, hM, pivot, draw, { rim = 9, rimColor = '#efe3c9', z = 0 } = {}) {
+  const ppm = wM * hM > 0.6 ? 700 : PPM; /* big backdrops are soft anyway: a third of the resolution keeps load time and memory sane */
+  const sc = ppm / PPM, w = Math.round(wM * ppm), h = Math.round(hM * ppm), pad = rim + 4; const draw0 = draw; draw = (g, ww, hh) => { draw0(g, ww, hh); };
+  const art = document.createElement('canvas'); art.width = w + pad * 2; art.height = h + pad * 2; const a = art.getContext('2d'); a.translate(pad, pad); draw(a, w, h);
+  const c = document.createElement('canvas'); c.width = art.width; c.height = art.height; const g = c.getContext('2d');
+  if (rim) { const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const mg = m.getContext('2d');
+    for (let k = 0; k < 24; k++) { const an = k / 24 * 6.283; mg.drawImage(art, Math.cos(an) * rim, Math.sin(an) * rim); }
+    mg.globalCompositeOperation = 'source-in'; mg.fillStyle = rimColor; mg.fillRect(0, 0, m.width, m.height); g.drawImage(m, 0, 0); m.width = m.height = 0; }
+  g.drawImage(art, 0, 0);
+  g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.18; g.globalCompositeOperation = 'multiply'; for (let y = 0; y < c.height; y += 512) for (let x = 0; x < c.width; x += 512) g.drawImage(fibre, x, y);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(art, 0, 0); if (rim) { for (let k = 0; k < 24; k++) { const an = k / 24 * 6.283; g.drawImage(art, Math.cos(an) * rim, Math.sin(an) * rim); } }
+  g.globalCompositeOperation = 'source-over';
+  if (rim) { /* re-lay the rim under the art (destination-in above only restored the alpha) */ const fin = document.createElement('canvas'); fin.width = c.width; fin.height = c.height; const f = fin.getContext('2d');
+    const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const mg = m.getContext('2d'); for (let k = 0; k < 24; k++) { const an = k / 24 * 6.283; mg.drawImage(art, Math.cos(an) * rim, Math.sin(an) * rim); }
+    mg.globalCompositeOperation = 'source-in'; mg.fillStyle = rimColor; mg.fillRect(0, 0, m.width, m.height); f.drawImage(m, 0, 0);
+    f.drawImage(art, 0, 0); f.globalCompositeOperation = 'source-atop'; f.globalAlpha = 0.16; f.globalCompositeOperation = 'multiply'; for (let y = 0; y < fin.height; y += 512) for (let x = 0; x < fin.width; x += 512) f.drawImage(fibre, x, y);
+    f.globalAlpha = 1; f.globalCompositeOperation = 'destination-in'; f.drawImage(m, 0, 0); art.width = art.height = 0; c.width = c.height = 0; m.width = m.height = 0; return mk(fin, wM, hM, pad, pivot, z, ppm); } /* release the scratch canvases: under memory pressure Chrome handed back stale canvas contents */
+  art.width = art.height = 0; return mk(c, wM, hM, pad, pivot, z, ppm);
+}
+function mk(canvas, wM, hM, pad, pivot, z, ppm = PPM) {
+  const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const fw = canvas.width / ppm, fh = canvas.height / ppm, padM = pad / ppm;
+  const mat = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.92, bumpMap: bump, bumpScale: 0.6 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), mat); mesh.castShadow = mesh.receiveShadow = true;
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+  /* place so that the pivot (fraction of the drawn area) is at the group origin */
+  mesh.position.set(fw / 2 - padM - pivot[0] * wM, -(fh / 2 - padM - pivot[1] * hM), z);
+  const grp = new THREE.Group(); grp.add(mesh); grp.userData.mesh = mesh; return grp;
+}
+
+// ---------- drawing helpers (pixel space of each piece) ----------
+const path = (g, pts, close = true) => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 6) g.bezierCurveTo(...p); else if (p.length === 4) g.quadraticCurveTo(...p); else g.lineTo(...p); } if (close) g.closePath(); };
+const fill = (g, c, pts) => { path(g, pts); g.fillStyle = c; g.fill(); };
+const ell = (g, c, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 6.283); g.fillStyle = c; g.fill(); };
+const shade = (g, c, x, y, rx, ry, rot = 0) => { g.save(); g.globalCompositeOperation = 'source-atop'; ell(g, c, x, y, rx, ry, rot); g.restore(); }; /* paper layered on top, clipped to what is already cut */
+
+// ---------- scenery layers (z from back to front) ----------
+const K = paperKit(THREE, { fibre, bump });
+const { line, puff, atop, mix } = K;
+const stage = new THREE.Group(); scene.add(stage);
+const STAGES = { village: stage };
+const mkStage = (name, x) => { const g = new THREE.Group(); g.position.x = x; scene.add(g); STAGES[name] = g; return g; };
+const softDraw = (draw, blur) => (g, w, h) => { draw(g, w, h); const cv = g.canvas, k = Math.max(2, blur * 1.6), sw = Math.max(8, Math.round(cv.width / k)), sh = Math.max(8, Math.round(cv.height / k)); const sm = document.createElement('canvas'); sm.width = sw; sm.height = sh; const sg = sm.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(cv, 0, 0, sw, sh); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(sm, 0, 0, cv.width, cv.height); g.restore(); sm.width = sm.height = 0; };
+const lay = (st, wM, hM, x, y, z, draw, rim = 0, blur = 0) => { const p = piece(wM, hM, [0.5, 1], blur ? softDraw(draw, blur) : draw, { rim }); p.position.set(x, y, z); st.add(p); return p; };
+const gradient = (stops) => (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); for (const [k, c] of stops) gr.addColorStop(k, c); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
+const disc = (g, x, y, r, a, b) => { ell(g, a, x, y, r, r); ell(g, b, x, y, r * 0.78, r * 0.78); };
+const cloudAt = (g, x, y, s) => { g.fillStyle = '#fbefd9'; g.beginPath(); for (const [dx, dy, r] of [[0, 0, 60], [55, -18, 48], [105, 2, 52], [50, 18, 50]]) { g.moveTo(x + dx * s + r * s, y + dy * s); g.arc(x + dx * s, y + dy * s, r * s, 0, 6.283); } g.fill(); };
+/* the ground the figures stand on: a gently waved paper strip BEHIND them, its top edge at y. No grass spikes (they read as dashes). */
+const ground = (st, y, color, z = 0.02) => { const p = lay(st, 1.9, 0.8, 0, y + 0.012, z, (g, w, h) => { fill(g, color, [[0, h], [0, h * 0.016], [w * 0.2, 0, w * 0.4, h * 0.012], [w * 0.62, h * 0.024, w * 0.8, h * 0.01], [w, h * 0.014], [w, h]]);
+    atop(g, () => { ell(g, 'rgba(60,40,15,0.16)', w * 0.5, h * 0.75, w * 0.6, h * 0.35); ell(g, 'rgba(255,235,190,0.14)', w * 0.45, h * 0.1, w * 0.4, h * 0.06); }); }, 9);
+  p.userData.mesh.position.y -= 0.8; p.userData.topY = y; return p; };
+let tuftN = 0; const tuft = (st, x, y, z, s, color) => { z += (tuftN++ % 4) * 0.0012; const c = K.card([x - 0.04 * s, y - 0.004, x + 0.04 * s, y + 0.045 * s], [x, y], g => { for (const [dx, hh, b] of [[-0.022, 0.026, -0.012], [-0.006, 0.042, -0.004], [0.012, 0.034, 0.01], [0.024, 0.022, 0.014]]) fill(g, color, [[x + (dx - 0.009) * s, y], [x + (dx + b) * s, y + hh * s], [x + (dx + 0.009) * s, y]]); fill(g, color, [[x - 0.032 * s, y], [x + 0.034 * s, y], [x + 0.03 * s, y + 0.008 * s], [x - 0.028 * s, y + 0.008 * s]]); }, { rim: 0 }); c.userData.mesh.castShadow = false; c.userData.mesh.receiveShadow = false; c.position.z = z; st.add(c); return c; };
+
+/* ======================= village ======================= */
+const GY = 0.40; /* where the feet stand */
+const sky = lay(stage, 1.9, 2.7, 0, -0.2, -0.16, (g, w, h) => { gradient([[0, '#f2c58a'], [0.55, '#f7dcae'], [1, '#f3e2c0']])(g, w, h); disc(g, w * 0.66, h * 0.33, 140, '#f9e9c8', '#fbf0d8');
+  cloudAt(g, w * 0.25, h * 0.22, 1); cloudAt(g, w * 0.5, h * 0.3, 0.7); cloudAt(g, w * 0.8, h * 0.18, 0.8); });
+lay(stage, 1.9, 1.0, 0, 0.4, -0.11, (g, w, h) => { fill(g, '#d0b983', [[0, h], [0, h * 0.42], [w * 0.15, h * 0.2, w * 0.3, h * 0.34], [w * 0.45, h * 0.1, w * 0.62, h * 0.28], [w * 0.8, h * 0.08, w, h * 0.24], [w, h]]); }, 8, 4);
+const richHill = lay(stage, 1.6, 0.95, 0.25, 0.3, -0.075, (g, w, h) => { fill(g, '#a3ac66', [[0, h], [0, h * 0.6], [w * 0.22, h * 0.34, w * 0.52, h * 0.27], [w * 0.8, h * 0.22, w, h * 0.3], [w, h]]);
+  atop(g, () => { ell(g, 'rgba(60,70,20,0.18)', w * 0.2, h * 0.95, w * 0.5, h * 0.3); ell(g, 'rgba(255,250,210,0.22)', w * 0.66, h * 0.33, w * 0.3, h * 0.07); }); }, 8, 2);
+/* the rich man's house: two storeys, doors and windows all to one scale (door 9 x 5 cm at this distance) */
+const house = piece(0.3, 0.25, [0.5, 1], (g, w, h) => { const R = (c, a, b, d, e) => fill(g, c, [[w * a, h * b], [w * d, h * b], [w * d, h * e], [w * a, h * e]]);
+  R('#efe2c4', 0.03, 0.34, 0.56, 1); R('#f4e9cf', 0.54, 0.1, 0.97, 1); R('#b9925a', 0.01, 0.3, 0.58, 0.36); R('#b9925a', 0.52, 0.06, 0.99, 0.12);
+  const arch = (x, y, ww, hh) => fill(g, '#6a4630', [[w * x, h * (y + hh)], [w * x, h * (y + 0.04)], [w * x, h * y - 6, w * (x + ww), h * y - 6, w * (x + ww), h * (y + 0.04)], [w * (x + ww), h * (y + hh)]]);
+  for (const x of [0.1, 0.25, 0.42]) arch(x, 0.45, 0.07, 0.14); for (const x of [0.61, 0.74, 0.87]) { arch(x, 0.21, 0.065, 0.14); arch(x, 0.5, 0.065, 0.14); }
+  arch(0.22, 0.68, 0.14, 0.32); }, { rim: 7 });
+house.position.set(0.47, 1.19, -0.066); stage.add(house);
+const palm = piece(0.2, 0.36, [0.5, 1], (g, w, h) => { fill(g, '#8a6438', [[w * 0.46, h], [w * 0.43, h * 0.55, w * 0.5, h * 0.26], [w * 0.6, h * 0.27], [w * 0.55, h * 0.55, w * 0.57, h]]);
+  for (let k = 0; k < 7; k++) { const a = -3.05 + k * 0.49; g.save(); g.translate(w * 0.55, h * 0.26); g.rotate(a); fill(g, k % 2 ? '#74903c' : '#627f32', [[0, 0], [w * 0.15, -w * 0.13, w * 0.32, -w * 0.08, w * 0.44, w * 0.06], [w * 0.3, -w * 0.01, w * 0.15, w * 0.05, 0, 0]]); g.restore(); }
+  ell(g, '#8a5a2a', w * 0.55, h * 0.27, w * 0.05, w * 0.05); }, { rim: 6 });
+palm.position.set(0.235, 1.15, -0.064); stage.add(palm);
+/* the huge flock: separate little sheep (body, head, four short legs), in rows up the slope, never merged into clumps */
+const farSheep = (S, flip) => K.card([-0.62 * S, -0.06 * S, 0.66 * S, 0.9 * S], [0, 0], g => { g.scale(flip ? -S : S, S);
+  const fl = (x, y1, y0, c) => { fill(g, c, [[x - 0.062, y1], [x + 0.062, y1], [x + 0.036, y0 + 0.08], [x - 0.036, y0 + 0.08]]); fill(g, '#6a4a32', [[x - 0.042, y0 + 0.1], [x + 0.042, y0 + 0.1], [x + 0.052, y0], [x - 0.052, y0]]); };
+  fl(-0.19, 0.45, 0.04, '#8a684c'); fl(0.14, 0.45, 0.04, '#8a684c'); /* far pair */
+  puff(g, '#fbf6ea', -0.06, 0.47, 0.3, 0.16, 11, 0.1); fl(-0.28, 0.44, 0.0, '#b08a68'); fl(0.05, 0.44, 0.0, '#b08a68'); puff(g, '#fbf6ea', -0.27, 0.37, 0.09, 0.05, 7, 0.045); puff(g, '#fbf6ea', 0.04, 0.37, 0.09, 0.05, 7, 0.045); /* wool over the tops of the near legs */
+  ell(g, '#b98e6c', 0.34, 0.58, 0.16, 0.14, -0.3); ell(g, '#fbf6ea', 0.21, 0.56, 0.08, 0.11); ell(g, '#fbf6ea', 0.3, 0.7, 0.1, 0.07); ell(g, '#2a1a10', 0.38, 0.6, 0.028, 0.032); /* ruff over the back of the head */
+}, { rim: 0.0022, ppm: 3200 });
+const flock = [];
+[[0.02, 0.975], [0.09, 0.99], [0.162, 1.002], [0.05, 1.05], [0.125, 1.062], [0.31, 1.03], [0.385, 1.04], [0.46, 1.035], [0.535, 1.045], [0.61, 1.04], [0.685, 1.048], [0.345, 1.09], [0.66, 1.1], [0.76, 1.085]].forEach(([x, y], i) => {
+  const s = farSheep(0.046 - (y - 0.97) * 0.07, (i * 7) % 3 === 0); s.position.set(x, y, -0.06 + (1.12 - y) * 0.03); stage.add(s); flock.push(s); });
+/* the poor man's side: a lower, drier hill and one small hut */
+lay(stage, 1.0, 0.7, -0.44, 0.22, -0.05, (g, w, h) => { fill(g, '#cda46c', [[0, h], [0, h * 0.32], [w * 0.3, h * 0.14, w * 0.6, h * 0.24], [w * 0.8, h * 0.31, w * 0.94, h * 0.7, w * 0.99, h]]); atop(g, () => ell(g, 'rgba(90,60,30,0.18)', w * 0.3, h * 0.9, w * 0.4, h * 0.3)); }, 8);
+const hut = piece(0.2, 0.19, [0.5, 1], (g, w, h) => { fill(g, '#bd8654', [[w * 0.08, h], [w * 0.08, h * 0.4], [w * 0.92, h * 0.4], [w * 0.92, h]]);
+  fill(g, '#8a5a34', [[w * 0.01, h * 0.43], [w * 0.5, h * 0.04], [w * 0.99, h * 0.43]]); fill(g, '#4a3020', [[w * 0.38, h], [w * 0.38, h * 0.62], [w * 0.38, h * 0.52, w * 0.62, h * 0.52, w * 0.62, h * 0.62], [w * 0.62, h]]); fill(g, '#5a3a24', [[w * 0.72, h * 0.54], [w * 0.84, h * 0.54], [w * 0.84, h * 0.68], [w * 0.72, h * 0.68]]); }, { rim: 6 });
+hut.position.set(-0.36, 0.99, -0.044); stage.add(hut);
+const vGround = ground(stage, 0.425, '#b08a48');
+for (const [x, s] of [[-0.4, 1], [-0.33, 0.7], [0.14, 0.8], [0.66, 1.1], [0.75, 0.8]]) tuft(stage, x, 0.375, 0.03, s, '#8f7630');
+
+/* ======================= the people ======================= */
+const RICH_O = { robe: '#8e2a32', sleeve: '#7a222a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', wide: 1.2, ring: true, beard: { style: 'point', c: '#5c3a24' }, wear: 'turban', wearC: '#f1e6cc' };
+const POOR_O = { robe: '#8a6240', sleeve: '#7b5535', belt: '#c9a45a', patch: true, beard: { c: '#6e4a30' }, wear: 'wrap', wearC: '#dcc79c' };
+const DAVID_O = { robe: '#5b3591', sleeve: '#4c2b7a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', ring: true, beard: { c: '#3a2416' }, hair: '#3a2416', wear: 'crown' };
+const POOR_EYES = ['calm', 'calm+smile', 'shock', 'grief', 'grief+open', 'tender', 'tender+smile', 'closed'];
+const who = (parent, o, x, y, z) => { const P = K.person(o); P.position.set(x, y, z); parent.add(P); return P; };
+const POOR_X = -0.205, RICH_X = 0.25, LAMB_X = 0.0, L = 0.2; /* L: the lamb's height, one size in every shot (0.34 of an adult) */
+const poor = who(stage, { ...POOR_O, H: 0.58, dir: 1, eyes: POOR_EYES, near: ['touch', 'plea', 'rest'], far: ['rest', 'pleaLow'] }, POOR_X, GY, 0.045);
+const rich = who(stage, { ...RICH_O, H: 0.6, dir: -1, eyes: ['back', 'sly', 'sly+smile', 'sly+open', 'closed'], near: ['rest', 'reach', 'carry', 'greet'], far: ['rest', 'carry'] }, RICH_X, GY, 0.06);
+const guest = who(stage, { H: 0.57, dir: -1, robe: '#6f8588', sleeve: '#62787c', belt: '#8a6a48', beard: { c: '#57483a' }, wear: 'wrap', wearC: '#c9b48a', eyes: ['calm', 'calm+smile', 'closed'], near: ['staff'], far: ['rest'],
+  poses: { staff: { e: [0.16, -0.66], w: [0.64, -0.52], hand: 'fist', ha: 0.05, rimAll: false, behind: g => { line(g, '#6a4a2a', 0.1, [[0.86, -2.46], [0.86, 0.02]]); ell(g, '#8a6a42', 0.86, 0.04, 0.09, 0.09); } } } }, 0.9, GY, 0.047);
+guest.visible = false;
+/* lamb variants in one holder each */
+const lambSet = (parent, kinds, opt = {}) => { const G = new THREE.Group(); parent.add(G); const v = {}; for (const k of kinds) { v[k] = K.lamb(L, k, opt); v[k].visible = false; G.add(v[k]); } G.userData.show = k => { for (const n in v) v[n].visible = n === k; return v[k]; }; G.userData.v = v; G.userData.show(kinds[0]); return G; };
+const lamb = lambSet(stage, ['stand', 'shock', 'held', 'heldShock'], { flip: true });
+
+/* ======================= Jerusalem (2 Sam 11:2) ======================= */
+const J = mkStage('jerusalem', 10);
+const jSky = lay(J, 1.9, 2.7, 0, -0.2, -0.16, (g, w, h) => { gradient([[0, '#5a4a7a'], [0.45, '#c06a5a'], [0.7, '#f0a86a'], [1, '#f6cf94']])(g, w, h); disc(g, w * 0.37, h * 0.47, 105, '#ffd99a', '#ffe7b8'); });
+const jDay = lay(J, 1.9, 2.7, 0, -0.2, -0.156, gradient([[0, '#9cc2d8'], [0.6, '#e8e2c8'], [1, '#f3e6c4']])); jDay.visible = false;
+const jSun = piece(0.15, 0.15, [0.5, 0.5], (g, w, h) => { disc(g, w / 2, h / 2, w * 0.48, '#fff1c2', '#ffe49a'); }, { rim: 0 }); jSun.position.set(-0.7, 1.3, -0.148); J.add(jSun); jSun.visible = false;
+lay(J, 1.9, 1.0, 0, 0.4, -0.12, (g, w, h) => fill(g, '#74506c', [[0, h], [0, h * 0.42], [w * 0.2, h * 0.24, w * 0.4, h * 0.34], [w * 0.6, h * 0.14, w * 0.8, h * 0.28], [w, h * 0.24], [w, h]]), 0, 4);
+const archWin = (g, c, x, y, ww, hh) => fill(g, c, [[x, y + hh], [x, y + ww * 0.5], [x, y - ww * 0.2, x + ww, y - ww * 0.2, x + ww, y + ww * 0.5], [x + ww, y + hh]]);
+const houses = (base, lit, seedOff, hw) => (g, w, h) => { let x = 0; seed = 50 + seedOff; while (x < w) { const bw = 130 + rand() * 130, bh = h * (hw + rand() * 0.3); fill(g, base, [[x, h], [x, h - bh], [x + bw, h - bh], [x + bw, h]]); fill(g, '#00000018', [[x + bw * 0.8, h], [x + bw * 0.8, h - bh], [x + bw, h - bh], [x + bw, h]]);
+    fill(g, '#00000022', [[x, h - bh], [x + bw, h - bh], [x + bw, h - bh + 14], [x, h - bh + 14]]);
+    for (let k = 0; k < 2; k++) archWin(g, k % 2 ? lit : '#4a3040', x + 24 + k * (bw - 80), h - bh + 44, 30, 52); x += bw + 6; } };
+lay(J, 1.9, 0.5, 0, 0.42, -0.085, houses('#8f6c7a', '#ffcf7a', 2, 0.45), 6);
+lay(J, 1.9, 0.32, 0, 0.3, -0.045, houses('#a07a5c', '#ffd88a', 3, 0.45), 7);
+/* across the way: a roof terrace, a lattice screen on it, and only her veiled head and shoulders behind the lattice, far off */
+const NX = -0.052, NY = 0.772;
+lay(J, 0.3, 0.42, NX - 0.02, NY - 0.42, -0.04, (g, w, h) => { fill(g, '#b98f6c', [[0, h], [0, h * 0.03], [w, h * 0.03], [w, h]]); fill(g, '#8a6248', [[0, 0], [w, 0], [w, h * 0.07], [0, h * 0.07]]); for (const x of [0.2, 0.6]) archWin(g, '#5a3a2a', w * x, h * 0.22, w * 0.14, h * 0.16); }, 6);
+/* a lit doorway behind her, so the far-off veiled shape reads; then the screen in front */
+const doorLit = K.card([NX - 0.07, NY, NX + 0.07, NY + 0.16], [NX, NY], g => K.fill(g, '#ffd58e', [[NX - 0.062, NY], [NX - 0.062, NY + 0.1], [NX - 0.062, NY + 0.175, NX + 0.062, NY + 0.175, NX + 0.062, NY + 0.1], [NX + 0.062, NY]]), { rim: 0.003 }); doorLit.position.z = -0.034; J.add(doorLit);
+const jBath = K.card([NX - 0.06, NY, NX + 0.06, NY + 0.14], [NX, NY], g => { K.fill(g, '#3a2440', [[NX - 0.05, NY], [NX - 0.046, NY + 0.04, NX - 0.026, NY + 0.052], [NX - 0.036, NY + 0.085, NX - 0.03, NY + 0.128, NX - 0.002, NY + 0.128], [NX + 0.02, NY + 0.128, NX + 0.026, NY + 0.108], [NX + 0.026, NY + 0.096], [NX + 0.034, NY + 0.088], [NX + 0.024, NY + 0.08], [NX + 0.022, NY + 0.066, NX + 0.01, NY + 0.064], [NX + 0.014, NY + 0.052], [NX + 0.04, NY + 0.042, NX + 0.044, NY]]); }, { rim: 0 }); jBath.position.z = -0.03; J.add(jBath);
+const lattice = K.card([NX - 0.085, NY, NX + 0.085, NY + 0.15], [NX, NY], g => { for (let k = 0; k <= 5; k++) line(g, '#8a5c38', 0.0032, [[NX - 0.08 + k * 0.032, NY + 0.004], [NX - 0.08 + k * 0.032, NY + 0.142]]); for (let k = 0; k <= 4; k++) line(g, '#8a5c38', 0.0032, [[NX - 0.08, NY + 0.006 + k * 0.034], [NX + 0.08, NY + 0.006 + k * 0.034]]); }, { rim: 0 }); lattice.position.z = -0.022; lattice.userData.mesh.castShadow = false; J.add(lattice);
+/* the palace: cornice, two storeys of arched windows 8 cm tall (David is 27 cm), a parapet at waist height */
+const PAR = 1.035;
+lay(J, 1.0, 0.82, 0.56, 0.2, 0.02, (g, w, h) => { const px = v => v / 1.0 * w, py = v => v / 0.82 * h;
+  fill(g, '#e6cda0', [[0, h], [0, 0], [w, 0], [w, h]]); fill(g, '#c9a878', [[0, py(0.035)], [w, py(0.035)], [w, py(0.07)], [0, py(0.07)]]); fill(g, '#c9a878', [[0, py(0.27)], [w, py(0.27)], [w, py(0.29)], [0, py(0.29)]]);
+  for (let k = 0; k < 7; k++) { const x = px(0.045 + k * 0.13); for (const y of [0.11, 0.33]) { archWin(g, '#b8956a', x - px(0.008), py(y) - py(0.012), px(0.061), py(0.13)); archWin(g, k % 3 === 1 ? '#ffcf7a' : '#8a5f48', x, py(y), px(0.045), py(0.11)); }
+    fill(g, '#c9a878', [[x + px(0.082), py(0.07)], [x + px(0.1), py(0.07)], [x + px(0.1), h], [x + px(0.082), h]]); }
+  atop(g, () => ell(g, 'rgba(120,60,40,0.18)', w * 0.85, h * 0.6, w * 0.3, h * 0.6)); }, 8);
+const jParapet = lay(J, 1.0, 0.06, 0.56, PAR - 0.06, 0.03, (g, w, h) => { fill(g, '#dcc08c', [[0, h], [0, h * 0.3], [w, h * 0.3], [w, h]]); for (let x = 0; x < w; x += 84) fill(g, '#dcc08c', [[x, h * 0.32], [x, 0], [x + 50, 0], [x + 50, h * 0.32]]); }, 6);
+const davidP = who(J, { ...DAVID_O, H: 0.27, dir: -1, eyes: ['calm', 'sly', 'grief', 'grief+open', 'closed'], near: ['ledge'], far: [] }, 0.17, PAR - 0.135, 0.012);
+davidP.userData.arm.position.z = 0.024; /* his arm rests ON the parapet, in front of it */
+
+/* ======================= the message (11:5) and the sealed letter (11:14), staged in the palace with people ======================= */
+const T = mkStage('table', 20);
+const tMsg = new THREE.Group(), tLet = new THREE.Group(); T.add(tMsg, tLet);
+const column = (g, x, h) => { fill(g, '#e3c493', [[x - 34, 0], [x + 34, 0], [x + 34, h], [x - 34, h]]); fill(g, '#c9a36c', [[x + 10, 0], [x + 34, 0], [x + 34, h], [x + 10, h]]); fill(g, '#d6a640', [[x - 48, h * 0.2], [x + 48, h * 0.2], [x + 40, h * 0.235], [x - 40, h * 0.235]]); };
+/* 11:5, by day: a bright arched window behind the two of them */
+const backMsg = (g, w, h) => { gradient([[0, '#b9805a'], [1, '#d9a870']])(g, w, h); archWin(g, '#8a5a3a', w * 0.5 - 150, h * 0.34, 300, h * 0.3); archWin(g, '#bfe0e4', w * 0.5 - 122, h * 0.357, 244, h * 0.283); column(g, w * 0.34, h); column(g, w * 0.66, h); };
+/* 11:14, by night: a doorway onto a blue evening behind Uriah, a purple hanging behind the king */
+const backLet = (g, w, h) => { gradient([[0, '#4e3048'], [1, '#8a5648']])(g, w, h); archWin(g, '#3a2430', w * 0.41 - 120, h * 0.36, 240, h * 0.34); archWin(g, '#2c3660', w * 0.41 - 96, h * 0.375, 192, h * 0.325);
+  fill(g, '#5b2f78', [[w * 0.54, h * 0.3], [w * 0.7, h * 0.3], [w * 0.69, h * 0.45, w * 0.72, h * 0.6, w * 0.7, h * 0.72], [w * 0.55, h * 0.72], [w * 0.57, h * 0.55, w * 0.52, h * 0.42, w * 0.54, h * 0.3]]); for (const x of [0.585, 0.64]) fill(g, '#4a2466', [[w * x, h * 0.31], [w * (x + 0.02), h * 0.31], [w * (x + 0.012), h * 0.72], [w * x, h * 0.72]]); fill(g, '#d6a640', [[w * 0.53, h * 0.292], [w * 0.71, h * 0.292], [w * 0.71, h * 0.306], [w * 0.53, h * 0.306]]); };
+lay(tMsg, 1.9, 2.7, 0, -0.9, -0.16, backMsg); lay(tLet, 1.9, 2.7, 0, -0.9, -0.156, backLet);
+ground(tMsg, 0.02, '#a86a44'); ground(tLet, 0.02, '#7a4634', 0.021);
+/* the red wax seal is the bright point of both shots */
+const seal = (g, x, y, r) => { puff(g, '#d61f2b', x, y, r * 0.72, r * 0.72, 9, r * 0.34); ell(g, '#a80f1c', x, y, r * 0.62, r * 0.62); ell(g, '#f04a3e', x - r * 0.06, y + r * 0.06, r * 0.44, r * 0.44); ell(g, '#c81a26', x, y, r * 0.2, r * 0.2); };
+const note = K.card([-0.055, -0.045, 0.055, 0.045], [0, 0], g => { fill(g, '#fbeec4', [[-0.05, -0.036], [0.05, -0.036], [0.05, 0.036], [-0.05, 0.036]]); fill(g, '#e9d49c', [[-0.05, 0.036], [0, -0.004], [0.05, 0.036]]); seal(g, 0, -0.002, 0.021); }, { rim: 0.0035 }); tMsg.add(note);
+const letter = K.card([-0.085, -0.05, 0.085, 0.04], [0, 0], g => { fill(g, '#fbeec4', [[-0.066, -0.027], [0.066, -0.027], [0.066, 0.027], [-0.066, 0.027]]); for (const x of [-0.068, 0.068]) { ell(g, '#e3c88c', x, 0, 0.014, 0.033); ell(g, '#b89a62', x, 0, 0.006, 0.015); } fill(g, '#b0141f', [[-0.006, -0.028], [0.006, -0.028], [0.006, 0.028], [-0.006, 0.028]]); seal(g, 0, -0.008, 0.026); }, { rim: 0.0035 }); tLet.add(letter);
+const T_POSES = { offer: { e: [0.42, -0.5], w: [0.95, -0.12], hand: 'flat', ha: 0.0 }, take: { e: [0.24, -0.68], w: [0.86, -0.52], hand: 'flat', ha: 0.1 }, read: { e: [0.3, -0.66], w: [0.8, -0.24], hand: 'flat', ha: 0.45 },
+  give: { e: [0.26, -0.68], w: [0.9, -0.55], hand: 'flat', ha: 0.05 }, receive: { e: [0.34, -0.66], w: [0.98, -0.6], hand: 'flat', ha: 0.05 } };
+const msgr = who(tMsg, { H: 0.56, dir: 1, robe: '#5f7048', sleeve: '#536240', belt: '#b9925a', cuff: '#b9925a', trim: '#b9925a', wear: 'wrap', wearC: '#b8c09a', beard: { c: '#2e1e12' }, eyes: ['calm', 'closed'], near: ['offer', 'rest'], far: ['rest'], poses: T_POSES }, -0.185, 0, 0.05);
+const davidM = who(tMsg, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'shock', 'grief', 'grief+open', 'closed'], near: ['take', 'read', 'rest'], far: ['rest'], poses: T_POSES }, 0.165, 0, 0.052);
+const davidL = who(tLet, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'grief', 'closed'], near: ['give', 'rest'], far: ['rest'], poses: T_POSES }, 0.145, 0, 0.052);
+/* Uriah, the same man as in the battle: red cloak, the same tunic and beard, the same helmet and plume, here tucked under his arm */
+const URIAH_O = { robe: '#8a5a40', sleeve: '#96684c', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#3e2a1a' }, cloak: '#b02c30' };
+const helmetPose = { e: [-0.14, -0.7], w: [0.4, -0.78], hand: 'wrap', ha: 0.25, behind: g => { fill(g, '#c0303a', [[-0.06, -0.3], [-0.34, 0.02, 0.14, 0.3, 0.62, 0.06], [0.44, 0.04, 0.46, -0.14, 0.5, -0.28]]);
+    fill(g, '#a98a46', [[-0.26, -0.64], [-0.26, -0.26, 0.02, -0.06, 0.26, -0.06], [0.56, -0.06, 0.76, -0.26, 0.76, -0.52], [0.26, -0.42, -0.26, -0.64]]); fill(g, '#7a5c2a', [[-0.3, -0.68], [0.26, -0.42, 0.79, -0.52], [0.8, -0.42], [0.26, -0.3, -0.3, -0.55]]); } };
+const uriahL = who(tLet, { ...URIAH_O, H: 0.57, dir: 1, hair: '#3e2a1a', eyes: ['calm', 'calm+smile', 'closed', 'tender+smile'], near: ['helmet'], far: ['receive', 'rest'], poses: { ...T_POSES, helmet: helmetPose } }, -0.19, 0, 0.05);
+
+/* ======================= the battle at the wall of Rabbah (11:15-17) ======================= */
+const B = mkStage('battle', 30);
+lay(B, 1.9, 2.7, 0, -0.2, -0.16, gradient([[0, '#c9a27a'], [1, '#ead2a8']]));
+lay(B, 1.9, 1.04, 0, 0.28, -0.1, (g, w, h) => { const top = h * 0.2; fill(g, '#a07e56', [[0, h], [0, top], [w, top], [w, h]]); for (let x = 0; x < w; x += 90) fill(g, '#a07e56', [[x, top], [x, top - 46], [x + 50, top - 46], [x + 50, top]]);
+  for (let r = 0; r < 12; r++) for (let c = -1; c < 16; c++) { g.strokeStyle = 'rgba(70,46,24,0.2)'; g.lineWidth = 3; g.strokeRect(c * 110 + (r % 2) * 55, top + 30 + r * 62, 110, 62); }
+  for (const tx of [0.3, 0.7]) { const x = w * tx; fill(g, '#8c6a46', [[x - 75, h], [x - 75, top - 100], [x + 75, top - 100], [x + 75, h]]); for (let d = -75; d < 75; d += 56) fill(g, '#8c6a46', [[x + d, top - 100], [x + d, top - 138], [x + d + 36, top - 138], [x + d + 36, top - 100]]); archWin(g, '#4a3424', x - 16, top - 50, 32, 70); }
+  archWin(g, '#4a3424', w * 0.5 - 92, h - 430, 184, 430); for (const d of [-46, 0, 46]) fill(g, '#5e4430', [[w * 0.5 + d - 4, h], [w * 0.5 + d - 4, h - 390], [w * 0.5 + d + 4, h - 390], [w * 0.5 + d + 4, h]]); }, 8, 1.4);
+const bGround = ground(B, 0.425, '#a8865a');
+const spearPose = { e: [0.5, -0.56], w: [1.06, -0.4], hand: 'fist', ha: 0, behind: g => { line(g, '#6a4a2c', 0.09, [[1.3, -2.46], [1.3, 1.6]]); K.fill(g, '#8d8a86', [[1.2, 1.56], [1.26, 1.86, 1.3, 2.05], [1.36, 1.86, 1.4, 1.56], [1.3, 1.66]]); } };
+const shieldPose = (c) => ({ e: [0.06, -0.72], w: [0.5, -0.86], hand: 'fist', ha: 0, over: g => { ell(g, mix(c, -0.3), 0.7, -0.86, 0.45, 0.62); ell(g, c, 0.7, -0.86, 0.38, 0.55); ell(g, mix(c, 0.2), 0.7, -0.86, 0.24, 0.36); ell(g, mix(c, -0.3), 0.7, -0.86, 0.09, 0.13); } });
+const soldier = (robe, sh, plume, dir, o = {}) => who(B, { H: 0.45, dir, robe, sleeve: mix(robe, 0.1), tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#3e2a1a' }, wear: 'helmet', plume, eyes: ['calm', 'shock', 'grief', 'closed'], near: ['shield'], far: ['spear'], poses: { spear: spearPose, shield: shieldPose(sh) }, ...o }, 0, GY, 0.05);
+const RANKS = [[-0.255, 0.067, '#6a5a4a'], [-0.17, 0.049, '#7a6248'], [-0.095, 0.031, '#5e5244'], [0.1, 0.0415, '#66584a'], [0.175, 0.0578, '#7a6248'], [0.26, 0.0758, '#5e5244']];
+const ranks = RANKS.map(([x, z, c], i) => { const s = soldier(c, '#8d7446', '#7a5a38', 1); s.position.set(x, GY + (i === 2 || i === 3 ? 0.012 : 0), z); return s; });
+const uriah = soldier('#8a5a40', '#b89048', '#c0303a', 1, { cloak: '#b02c30', H: 0.48, far: ['grip', 'drop'], near: ['shield', 'slack'], poses: { shield: shieldPose('#b89048'), grip: { e: spearPose.e, w: spearPose.w, hand: 'fist', ha: 0 }, slack: { e: [0.06, -0.74], w: [0.42, -1.0], hand: 'fist', ha: -0.4, over: shieldPose('#b89048').over }, drop: { e: [0.3, -0.66], w: [0.74, -1.0], hand: 'open', ha: -0.7 } } }); uriah.position.set(-0.03, GY, 0.09);
+/* archers on top of the wall, bows drawn down toward him (2 Sam 11:24) */
+const archer = (x, y) => { const c = K.card([x - 0.075, y - 0.005, x + 0.075, y + 0.15], [x, y], g => { fill(g, '#6e4a3c', [[x - 0.028, y], [x + 0.04, y], [x + 0.036, y + 0.07], [x - 0.02, y + 0.072]]); ell(g, '#c08a60', x - 0.002, y + 0.092, 0.024, 0.027); fill(g, '#3a2416', [[x - 0.022, y + 0.09], [x + 0.02, y + 0.075], [x + 0.008, y + 0.058], [x - 0.018, y + 0.066]]);
+    fill(g, '#8a7040', [[x - 0.032, y + 0.098], [x - 0.03, y + 0.138, x + 0.026, y + 0.138, x + 0.028, y + 0.098]]); ell(g, '#1c100a', x - 0.014, y + 0.092, 0.0045, 0.005);
+    line(g, '#4a2c18', 0.008, [[x - 0.066, y + 0.096], [x - 0.064, y + 0.012, x + 0.012, y + 0.008]]); line(g, '#e8dcc0', 0.0025, [[x - 0.066, y + 0.096], [x + 0.022, y + 0.07], [x + 0.012, y + 0.008]]); line(g, '#c08a60', 0.016, [[x + 0.0, y + 0.056], [x - 0.052, y + 0.04]]); }, { rim: 0.003 }); c.position.z = -0.085 - 0.001 * B.children.length % 0.004; B.add(c); return c; };
+const ARCHERS = [[0.06, 1.085], [0.17, 1.085], [0.275, 1.085]]; for (const [x, y] of ARCHERS) archer(x, y);
+/* whole arrows. Pivot at the tip; in flight the head shows, once it has struck the head is inside what it hit */
+const AL = 0.17;
+const arrowArt = (stuck) => g => { fill(g, '#4e321c', [[-AL, -0.0042], [stuck ? 0.001 : -0.022, -0.0042], [stuck ? 0.001 : -0.022, 0.0042], [-AL, 0.0042]]); if (!stuck) fill(g, '#5a5450', [[-0.03, -0.015], [0.004, 0], [-0.03, 0.015]]); else { ell(g, '#3a2414', 0, 0, 0.0065, 0.0115); ell(g, '#4e321c', -0.003, 0, 0.0045, 0.0055); } /* the slit it went in by: the head is inside */ for (const s of [1, -1]) fill(g, '#f0e2c0', [[-AL - 0.006, 0.015 * s], [-AL + 0.03, 0.014 * s], [-AL + 0.048, 0], [-AL + 0.01, 0]]); };
+const arrow = () => { const G = new THREE.Group(); const c = o => K.card([-AL - 0.02, -0.024, 0.012, 0.024], [0, 0], arrowArt(o), { rim: 0.002 }); const fly = c(false), stuck = c(true); G.add(fly, stuck); G.userData = { fly, stuck }; G.visible = false; return G; };
+/* Uriah's spear is its own card so it can slip from his hand */
+const uSpear = K.card([-0.03, -0.31, 0.03, 0.27], [0, 0], g => { line(g, '#6a4a2c', 0.0108, [[0, -0.296], [0, 0.196]]); fill(g, '#8d8a86', [[-0.012, 0.19], [-0.008, 0.228, 0, 0.252], [0.008, 0.228, 0.012, 0.19], [0, 0.202]]); }, { rim: 0.003 }); B.add(uSpear);
+/* kneeling legs, swapped in when his knee gives way: back knee on the ground, front foot planted */
+const US = 0.48 / 4;
+const uKneel = (() => { const c = K.card([-1.3 * US, -0.08 * US, 1.0 * US, 1.5 * US], [0, 0], g => { g.scale(US, US); const sk = '#c98a5c', skd = mix(sk, -0.18);
+    line(g, skd, 0.2, [[-0.12, 0.9], [-0.2, 0.14], [-0.88, 0.12]]); fill(g, '#5a3a20', [[-0.98, 0.02], [-0.8, 0.02], [-0.78, 0.3], [-0.92, 0.32]]);
+    line(g, sk, 0.22, [[0.05, 0.9], [0.56, 0.74], [0.56, 0.1]]); fill(g, sk, [[0.46, 0.2], [0.7, 0.18, 0.92, 0.1], [0.92, 0.05], [0.44, 0.04]]); fill(g, '#5a3a20', [[0.43, 0.07], [0.94, 0.07], [0.93, 0.0], [0.43, 0.0]]);
+    for (const y of [0.26, 0.42]) line(g, '#5a3a20', 0.04, [[0.45, y + 0.03], [0.67, y]]);
+    fill(g, '#8a5a40', [[-0.44, 1.35], [0.42, 1.35], [0.62, 1.05, 0.66, 0.76], [0.2, 0.68, -0.02, 0.62], [-0.3, 0.52, -0.5, 0.56], [-0.54, 1.0, -0.44, 1.35]]); }, { rim: 0.021 * US }); c.visible = false; uriah.add(c); return c; })();
+/* the four arrows: two stop in his shield, two strike him; each is a child of what it sticks in, so it stays there as he moves */
+const SHOTS_AT = [ /* parent, x, y (head units from that parent's origin), from archer, leaves, strikes */
+  ['arm', 0.86, -0.64, -1.9, 15.98, 16.22], ['arm', 0.68, -1.1, -2.3, 16.14, 16.38], ['upper', 0.08, 0.66, -3.08, 16.38, 16.6], ['upper', -0.2, -0.06, -2.65, 16.56, 16.8]];
+const arrows = SHOTS_AT.map(([par, x, y], i) => { const A = arrow(); uriah.userData[par].add(A); A.position.set(x * US, y * US, 0.02 + i * 0.001); A.userData.home = A.position.clone(); return A; });
+
+/* ======================= the wedding (11:27) ======================= */
+const Wd = mkStage('wedding', 40);
+lay(Wd, 1.9, 2.7, 0, -0.2, -0.16, (g, w, h) => { gradient([[0, '#5e3448'], [0.55, '#a8604e'], [1, '#d99a60']])(g, w, h); });
+const flower = (g, x, y, r, c, core = '#f3d27a') => { for (let k = 0; k < 5; k++) ell(g, c, x + Math.cos(k * 1.257 - 1.57) * r * 0.62, y + Math.sin(k * 1.257 - 1.57) * r * 0.62, r * 0.55, r * 0.55); ell(g, core, x, y, r * 0.38, r * 0.38); };
+/* canopy: two poles, a cream cloth with a clean scalloped edge and tassels, a garland of big flowers */
+for (const s of [-1, 1]) { const x = s * 0.268; const p = K.card([x - 0.02, 0.38, x + 0.02, 1.23], [x, 0.38], g => { fill(g, '#6a3a22', [[x - 0.009, 0.38], [x + 0.009, 0.38], [x + 0.009, 1.19], [x - 0.009, 1.19]]); ell(g, '#d6a640', x, 1.205, 0.018, 0.018); }, { rim: 0.003 }); p.position.z = -0.02; Wd.add(p); }
+const canopy = K.card([-0.33, 1.02, 0.33, 1.26], [0, 1.1], g => { fill(g, '#efdcb4', [[-0.31, 1.19], [0, 1.25, 0.31, 1.19], [0.3, 1.11], [-0.3, 1.11]]);
+  for (let k = 0; k < 6; k++) { const a = -0.3 + k * 0.1; fill(g, k % 2 ? '#efdcb4' : '#b0344a', [[a, 1.135], [a + 0.1, 1.135], [a + 0.1, 1.11], [a + 0.1, 1.06, a, 1.06, a, 1.11]]); ell(g, '#d6a640', a + 0.05, 1.064, 0.012, 0.016); }
+  line(g, '#d6a640', 0.012, [[-0.3, 1.14], [0, 1.146, 0.3, 1.14]]); }, { rim: 0.004 }); canopy.position.z = -0.012; Wd.add(canopy);
+const garland = K.card([-0.3, 0.98, 0.3, 1.2], [0, 1.1], g => { for (const s of [-1, 1]) { line(g, '#6a7a36', 0.014, [[s * 0.268, 1.14], [s * 0.135, 1.0, 0, 1.13]]);
+    for (let k = 1; k < 6; k++) { const u = k / 6, x = s * 0.268 * (1 - u) * (1 - u) + s * 0.135 * 2 * u * (1 - u), y = 1.14 * (1 - u) * (1 - u) + 1.0 * 2 * u * (1 - u) + 1.13 * u * u; ell(g, '#7d9040', x - s * 0.02, y - 0.016, 0.022, 0.011, s * 0.6); flower(g, x, y, 0.026, k % 2 ? '#d24a5e' : '#f6e8d0'); } }
+  for (const x of [-0.268, 0, 0.268]) flower(g, x, 1.133, 0.038, '#c73c52'); }, { rim: 0.0032 }); garland.position.z = 0.0; Wd.add(garland);
+for (const s of [-1, 1]) { const x = s * 0.255; const v = K.card([x - 0.07, 0.38, x + 0.07, 0.62], [x, 0.39], g => { fill(g, '#b5713e', [[x - 0.03, 0.39], [x - 0.055, 0.44, x - 0.035, 0.49], [x + 0.035, 0.49], [x + 0.055, 0.44, x + 0.03, 0.39]]); fill(g, '#8a5228', [[x - 0.042, 0.485], [x + 0.042, 0.485], [x + 0.042, 0.5], [x - 0.042, 0.5]]);
+    for (const [dx, dy, c] of [[-0.03, 0.53, '#f6e8d0'], [0.03, 0.535, '#f6e8d0'], [0, 0.565, '#d24a5e']]) { line(g, '#6a7a36', 0.007, [[x, 0.49], [x + dx, dy]]); flower(g, x + dx, dy, 0.027, c); } }, { rim: 0.003 }); v.position.z = 0.075; Wd.add(v); }
+const wGround = ground(Wd, 0.425, '#8a5a3a');
+lay(Wd, 0.56, 0.04, 0, 0.372, 0.03, (g, w, h) => { fill(g, '#9a2c3c', [[0, 0], [w, 0], [w, h], [0, h]]); fill(g, '#d6a640', [[0, h * 0.25], [w, h * 0.25], [w, h * 0.42], [0, h * 0.42]]); }, 5);
+const davidW = who(Wd, { ...DAVID_O, H: 0.58, dir: 1, eyes: ['calm', 'calm+smile', 'sly', 'closed'], near: ['join'], far: ['rest'] }, -0.14, GY, 0.05);
+const bathsheba = who(Wd, { H: 0.54, dir: -1, female: true, skin: '#cc9268', robe: '#a83c62', sleeve: '#933256', trim: '#e9c27a', belt: '#e9c27a', cuff: '#e9c27a', wear: 'veil', wearC: '#f5ead2', eyes: ['calm', 'grief', 'closed'], near: ['join'], far: ['rest'],
+  poses: { join: { e: [0.3, -0.64], w: [0.93, -0.66], hand: 'flat', ha: -0.05 } } }, 0.14, GY, 0.046);
+
+/* ======================= the poor man's memories (12:3): one man, one lamb, the same sizes as in the village ======================= */
+const Mm = mkStage('memory', 50);
+lay(Mm, 1.9, 2.7, 0, -0.8, -0.16, (g, w, h) => { const gr = g.createRadialGradient(w * 0.52, h * 0.55, 60, w * 0.52, h * 0.55, w * 0.9); gr.addColorStop(0, '#e2b374'); gr.addColorStop(1, '#6a4428'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+/* inside his hut: an evening window and a shelf with two jars, all soft */
+const mDayWin = lay(Mm, 0.2, 0.24, -0.14, 0.53, -0.11, (g, w, h) => { archWin(g, '#8a5a34', 0, h * 0.14, w, h * 0.86); archWin(g, '#f2b878', w * 0.12, h * 0.22, w * 0.76, h * 0.68); fill(g, '#8a5a34', [[w * 0.47, h * 0.1], [w * 0.53, h * 0.1], [w * 0.53, h], [w * 0.47, h]]); }, 0, 4);
+const mShelf = lay(Mm, 0.2, 0.1, 0.13, 0.57, -0.11, (g, w, h) => { fill(g, '#7a4a2a', [[0, h * 0.82], [w, h * 0.82], [w, h], [0, h]]); for (const [x, s] of [[0.24, 1], [0.64, 0.78]]) { ell(g, '#a8643a', w * x, h * (0.82 - 0.28 * s), w * 0.15 * s, h * 0.28 * s); fill(g, '#8a4a2a', [[w * (x - 0.07 * s), h * (0.82 - 0.66 * s)], [w * (x + 0.07 * s), h * (0.82 - 0.66 * s)], [w * (x + 0.05 * s), h * (0.82 - 0.5 * s)], [w * (x - 0.05 * s), h * (0.82 - 0.5 * s)]]); } }, 0, 4);
+const M_POSES = { hugLamb: { e: [0.08, -0.84], w: [0.84, -0.66], hand: 'wrap', ha: 0.55, rimAll: false }, hugFar: { e: [0.36, -0.64], w: [1.1, -0.58], hand: 'wrap', ha: -0.2 },
+  cradle: { e: [-0.02, -0.84], w: [0.78, -0.72], hand: 'wrap', ha: 0.3 }, cradleFar: { e: [0.35, -0.7], w: [1.12, -0.76], hand: 'wrap', ha: -0.1 }, plate: { e: [0.12, -0.72], w: [0.7, -0.8], hand: 'flat', ha: -0.05 }, lap: { e: [0.1, -0.7], w: [0.55, -0.95], hand: 'rest', ha: -0.4 } };
+const mem = who(Mm, { ...POOR_O, H: 0.58, dir: 1, eyes: POOR_EYES, near: ['hugLamb', 'cradle', 'plate'], far: ['hugFar', 'cradleFar', 'lap'], poses: M_POSES }, -0.09, 0, 0);
+const mLamb = lambSet(Mm, ['eat', 'eat2', 'sleep', 'heldSleepy', 'held'], { flip: true });
+/* night window for the sleeping shot */
+const mNight = lay(Mm, 0.22, 0.26, 0.14, 0.62, -0.108, (g, w, h) => { archWin(g, '#8a5a34', 0, h * 0.14, w, h * 0.86); archWin(g, '#33406a', w * 0.11, h * 0.215, w * 0.78, h * 0.7); ell(g, '#fbeec0', w * 0.6, h * 0.42, w * 0.13, w * 0.13); ell(g, '#33406a', w * 0.67, h * 0.38, w * 0.12, w * 0.12); }, 0, 2);
+/* asleep on a mat: propped on a bolster, his whole body under a blanket, the lamb curled against his chest under his arm (2 Sam 12:3, it lay in his bosom) */
+const SL = new THREE.Group(); Mm.add(SL);
+ground(SL, 0.232, '#8a5a36', -0.02);
+const slMat = K.card([-0.33, 0.19, 0.34, 0.25], [0, 0.22], g => { fill(g, '#c9a05a', [[-0.31, 0.205], [0.32, 0.205], [0.32, 0.238], [-0.31, 0.238]]); for (let x = -0.28; x < 0.3; x += 0.07) fill(g, '#a87e42', [[x, 0.206], [x + 0.022, 0.206], [x + 0.022, 0.237], [x, 0.237]]); }, { rim: 0.004 }); SL.add(slMat);
+const slBolster = K.card([-0.34, 0.22, -0.08, 0.38], [-0.2, 0.24], g => { fill(g, '#a8423c', [[-0.3, 0.236], [-0.33, 0.29, -0.29, 0.352, -0.23, 0.35], [-0.16, 0.346, -0.1, 0.29, -0.12, 0.236]]); line(g, '#e9c27a', 0.008, [[-0.29, 0.26], [-0.22, 0.3, -0.13, 0.258]]); }, { rim: 0.004 }); slBolster.position.z = 0.002; SL.add(slBolster);
+const SN = [-0.163, 0.352]; /* base of his neck */
+const slBody = new THREE.Group(); SL.add(slBody);
+const slTorso = K.card([-0.24, 0.22, 0.08, 0.42], [-0.1, 0.24], g => { fill(g, '#8a6240', [[-0.196, 0.35], [-0.176, 0.39, -0.12, 0.394, -0.08, 0.37], [-0.04, 0.345, 0.0, 0.318, 0.05, 0.305], [0.05, 0.236], [-0.14, 0.236], [-0.19, 0.27, -0.212, 0.312, -0.196, 0.35]]); line(g, '#c9a45a', 0.018, [[-0.02, 0.316], [-0.006, 0.238]]); }, { rim: 0.0035 }); slTorso.position.z = 0.009; slBody.add(slTorso);
+const slHead = K.card([-0.34, 0.27, -0.03, 0.57], SN, g => { g.translate(...SN); g.scale(0.145, 0.145); g.rotate(0.42); K.drawHead(g, { ...POOR_O }, 'tender+smile'); }, { rim: 0.0035 }); slHead.position.z = 0.0065; slBody.add(slHead);
+const slBlanket = K.card([-0.04, 0.21, 0.35, 0.36], [0.1, 0.22], g => {
+  ell(g, '#c98a5c', 0.295, 0.262, 0.018, 0.034, -0.25); ell(g, '#b97a4e', 0.314, 0.256, 0.016, 0.028, -0.4); /* his feet, out at the end */
+  fill(g, '#4f6a7a', [[-0.02, 0.228], [-0.03, 0.3, 0.02, 0.322, 0.075, 0.306], [0.11, 0.296, 0.13, 0.33, 0.17, 0.324], [0.205, 0.316, 0.215, 0.28, 0.25, 0.284], [0.285, 0.296, 0.296, 0.262, 0.282, 0.228]]);
+  line(g, '#e9c27a', 0.009, [[-0.012, 0.296], [0.02, 0.316, 0.075, 0.299], [0.12, 0.29, 0.14, 0.318, 0.172, 0.314]]); for (const x of [0.05, 0.16]) line(g, '#3e5664', 0.008, [[x, 0.29], [x + 0.02, 0.232]]); }, { rim: 0.004 }); slBlanket.position.z = 0.0125; SL.add(slBlanket);
+/* a water jar and his plate on the floor beside the mat */
+const slJar = K.card([-0.3, 0.04, -0.14, 0.2], [-0.22, 0.05], g => { ell(g, '#b5713e', -0.22, 0.1, 0.055, 0.055); fill(g, '#9a5a2e', [[-0.244, 0.146], [-0.196, 0.146], [-0.203, 0.172], [-0.237, 0.172]]); fill(g, '#c98a50', [[-0.25, 0.17], [-0.19, 0.17], [-0.19, 0.182], [-0.25, 0.182]]); line(g, '#e9c27a', 0.008, [[-0.268, 0.11], [-0.22, 0.095, -0.172, 0.11]]); }, { rim: 0.004 }); slJar.position.z = 0.03; SL.add(slJar);
+const slPlate = K.card([0.08, 0.09, 0.24, 0.15], [0.16, 0.1], g => { ell(g, '#d8a860', 0.14, 0.13, 0.028, 0.015); fill(g, '#a8603a', [[0.09, 0.128], [0.232, 0.128], [0.218, 0.1, 0.196, 0.1], [0.126, 0.1], [0.104, 0.1, 0.09, 0.128]]); line(g, '#d8a070', 0.006, [[0.097, 0.125], [0.225, 0.125]]); }, { rim: 0.004 }); slPlate.position.z = 0.031; SL.add(slPlate);
+const slLamb = lambSet(SL, ['sleep'], { flip: true }); slLamb.position.set(0.034, 0.292, 0.016);
+const SS0 = [-0.128, 0.352]; /* his shoulder: the arm lies over the lamb */
+const slArm = K.card([-0.2, 0.22, 0.12, 0.45], SS0, g => { g.translate(...SS0); g.scale(0.145, 0.145); K.drawArm(g, { ...POOR_O, sleeve: '#7b5535', shoulderC: POOR_O.robe }, { e: [0.72, -0.55], w: [1.38, -0.12], hand: 'wrap', ha: 0.55 }); }, { rim: 0.0035, noRim: [[SS0[0], SS0[1], 0.056]] }); slArm.position.z = 0.028; slBody.add(slArm);
+
+/* a low table (plate shot): a wooden top on two legs, a woven cloth */
+const TABLE_Y = 0.27;
+const mTable = K.card([-0.3, -0.02, 0.3, TABLE_Y + 0.01], [0, TABLE_Y], g => { for (const x of [-0.19, 0.19]) fill(g, '#6a4024', [[x - 0.02, -0.02], [x + 0.02, -0.02], [x + 0.02, TABLE_Y - 0.02], [x - 0.02, TABLE_Y - 0.02]]); fill(g, '#8a5a32', [[-0.27, TABLE_Y - 0.035], [0.27, TABLE_Y - 0.035], [0.27, TABLE_Y], [-0.27, TABLE_Y]]); fill(g, '#b04a3a', [[-0.11, TABLE_Y], [0.16, TABLE_Y], [0.15, TABLE_Y - 0.1], [-0.1, TABLE_Y - 0.1]]); line(g, '#e9c27a', 0.008, [[-0.1, TABLE_Y - 0.08], [0.15, TABLE_Y - 0.08]]); }, { rim: 0.0035 }); mTable.position.z = 0.0075; Mm.add(mTable);
+const mPlate = K.card([-0.08, TABLE_Y - 0.006, 0.08, TABLE_Y + 0.055], [0, TABLE_Y], g => { ell(g, '#c98a5a', 0, TABLE_Y + 0.032, 0.03, 0.017); ell(g, '#d8a860', -0.022, TABLE_Y + 0.028, 0.024, 0.015); fill(g, '#a8603a', [[-0.072, TABLE_Y + 0.028], [0.072, TABLE_Y + 0.028], [0.06, TABLE_Y + 0.0, 0.035, TABLE_Y], [-0.035, TABLE_Y], [-0.06, TABLE_Y + 0.0, -0.072, TABLE_Y + 0.028]]); line(g, '#d8a070', 0.006, [[-0.066, TABLE_Y + 0.025], [0.066, TABLE_Y + 0.025]]); }, { rim: 0.0035 }); mPlate.position.set(0.052, TABLE_Y, 0.0105); Mm.add(mPlate);
+
+/* ======================= the lamb alone (teaser and callback) ======================= */
+const Ls = mkStage('lambsolo', 60);
+lay(Ls, 1.9, 2.7, 0, -0.2, -0.16, (g, w, h) => { gradient([[0, '#f2c58a'], [1, '#f7e2b8']])(g, w, h); disc(g, w * 0.6, h * 0.36, 90, '#f9e9c8', '#fbf0d8'); });
+lay(Ls, 1.9, 0.9, 0, 0.36, -0.09, (g, w, h) => fill(g, '#c3c079', [[0, h], [0, h * 0.34], [w * 0.3, h * 0.2, w * 0.52, h * 0.3], [w * 0.72, h * 0.22, w, h * 0.3], [w, h]]), 8, 5);
+lay(Ls, 1.9, 0.9, 0, 0.22, -0.04, (g, w, h) => fill(g, '#a2ab5e', [[0, h], [0, h * 0.24], [w * 0.3, h * 0.3, w * 0.55, h * 0.2], [w * 0.8, h * 0.14, w, h * 0.24], [w, h]]), 9, 2);
+const lsFront = ground(Ls, 0.945, '#7f8c3c', 0.02);
+for (const [x, s] of [[-0.145, 1.5], [0.14, 1.2], [0.1, 0.8]]) tuft(Ls, x, 0.905, 0.1, s, '#66742c');
+const lambS = lambSet(Ls, ['stand', 'held'], {}); lambS.position.set(0.006, 0.915, 0.06); lambS.scale.x = -1; /* faces left, as in the village */
+
+// ---------- light rig: follows the active stage. Soft, short shadows: the layers read as card a couple of centimetres apart ----------
+const rig = new THREE.Group(); scene.add(rig);
+const hemi = new THREE.HemisphereLight('#ffe7c8', '#6a4a2a', 1.1); rig.add(hemi);
+const key = new THREE.SpotLight('#fff0d8', 24, 10, Math.PI / 6, 0.9, 1.2); key.position.set(-0.55, 2.0, 3.7); key.target.position.set(0.03, 0.8, -0.05); key.castShadow = true; rig.add(key, key.target);
+const fill2 = new THREE.SpotLight('#ffd9b0', 8, 8, Math.PI / 5, 1, 1.5); fill2.position.set(2.2, 1.4, 2.8); fill2.target.position.set(0, 0.8, 0); rig.add(fill2, fill2.target);
+
+// ---------- camera and renderer ----------
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 30); camera.position.set(0.02, 1.16, 3.35); camera.lookAt(0.02, 1.16, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(RW, RH, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.002; key.shadow.radius = 9; key.shadow.intensity = 0.55;
+sky.userData.mesh.receiveShadow = false; for (const st of Object.values(STAGES)) st.children[0]?.userData.mesh && (st.children[0].userData.mesh.receiveShadow = false); /* painted backdrops take no shadows */
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new OutputPass());
+const out = document.getElementById('out'); out.width = RW; out.height = RH; const o = out.getContext('2d');
+
+// ---------- the paper shots of the David short (absolute voiceover time, production/david/shotlist_v2.json) ----------
+const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) => sm((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+/* [t0, t1, stage, camera centre x, centre y, distance, push (+ in, - out), mood]: same times and order as paper.html; framing tightened to the new figure sizes */
+window.SHOTS = [
+  [5.32, 7.06, 'lambsolo', 0.0, 1.02, 1.16, 0, 'day'], [9.48, 10.60, 'jerusalem', 0.02, 1.12, 3.0, 0, 'eve'], [10.60, 12.54, 'jerusalem', 0.064, 0.98, 1.2, 0, 'eve'],
+  [12.54, 13.84, 'table', 0.003, 0.41, 1.82, 0.02, 'lamp'], [13.84, 15.32, 'table', 0.002, 0.41, 1.96, 0.02, 'lamp'], [15.32, 17.22, 'battle', 0.0, 0.72, 1.9, 0, 'day'],
+  [17.22, 18.56, 'wedding', 0.0, 0.79, 1.82, 0, 'warm'], [18.56, 19.98, 'jerusalem', 0.02, 1.12, 3.0, 0, 'day'],
+  [24.46, 25.74, 'village', 0.27, 0.86, 1.95, -0.16, 'day'], [25.74, 27.44, 'village', 0.375, 0.84, 1.99, 0, 'day'],
+  [27.44, 29.96, 'village', 0.035, 0.89, 2.45, 0, 'day'], [29.96, 31.72, 'village', 0.01, 0.8, 2.27, 0, 'day'],
+  [31.72, 33.10, 'village', -0.155, 0.79, 1.08, 0, 'day'], [33.10, 34.58, 'memory', -0.022, 0.43, 1.32, 0, 'warm'], [34.58, 35.90, 'memory', -0.008, 0.45, 1.3, 0, 'warm'],
+  [35.90, 37.48, 'memory', 0.006, 0.34, 1.98, 0.02, 'night'], [79.58, 80.48, 'lambsolo', 0.0, 1.02, 1.08, 0, 'day']];
+window.RANGES = window.SHOTS.map(s => [s[0], s[1]]); window.DURATION = 102.2; window.AUDIO = [0, 102.2];
+const MOODS = { day: ['#ffe7c8', 1.1, '#fff0d8', 23], eve: ['#eeb8a8', 0.85, '#ffb878', 26], lamp: ['#ffd8a8', 0.8, '#ffd090', 26], warm: ['#ffe0b8', 0.95, '#ffe0b0', 23], night: ['#d8c4d8', 0.7, '#ffcf98', 19] };
+const BOB = [0, 1, 0, -1];
+/* paper acting: face swaps on the beat, a blink every ~2.4 s, a stepped head tilt. base: positive = chin down */
+function act(P, t, label, base = 0, ph = 0) { const u = P.userData, blink = ((t + ph * 2.1) % 2.4) < 0.17 && !/^(closed|tender)/.test(label);
+  K.setHead(P, blink && u.hmap.closed ? 'closed' : label); u.tilt(base + 0.022 * BOB[Math.floor(t / 0.5 + ph) & 3]); }
+const still = P => { P.userData.lean(0); P.userData.tilt(0); P.scale.x = 1; };
+/* the grab, t relative to 27.4 s: the poor man's hand on the lamb; the rich man stoops, takes hold, lifts it into his arms and backs away with it */
+function lambAnim(t, te = t) { const goL = seg(t, 1.84, 2.5), stoop = seg(t, 2.3, 2.85), up = seg(t, 2.9, 3.0), back = seg(t, 3.2, 3.95); /* he only backs off a little: he stays in frame with it */
+  const x = RICH_X - 0.075 * goL + 0.06 * back, hop = (goL > 0 && goL < 1) || (back > 0 && back < 1) ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.01 : 0;
+  still(rich); still(poor); rich.position.set(x, GY + hop, 0.06); const taken = t >= 2.95;
+  rich.userData.lean(0.38 * stoop * (1 - up)); rich.userData.pose(taken ? 'carry' : t >= 2.4 ? 'reach' : 'rest', taken ? 'carry' : 'rest');
+  const after = seg(t, 3.0, 3.4); poor.position.set(POOR_X - 0.015 * after, GY, 0.045); poor.userData.pose(taken ? 'plea' : 'touch', taken ? 'pleaLow' : 'rest');
+  poor.userData.lean(taken ? 0.14 * after : 0);
+  if (!taken) { lamb.userData.show('stand'); lamb.position.set(LAMB_X, GY, 0.052); lamb.rotation.z = 0; }
+  else { lamb.userData.show(t < 3.9 ? 'heldShock' : 'held'); rich.updateMatrixWorld(true); const h = rich.userData.handWorld('carry'); h.x -= stage.position.x; const to = new THREE.Vector3(h.x - 0.012, h.y - 0.3 * L, 0.069); lamb.position.set(lerp(x - 0.165, to.x, up), lerp(GY + 0.02, to.y, up), 0.069); lamb.rotation.z = 0; }
+  const tq = Math.floor(te * 12) / 12;
+  act(rich, tq, te < 1.6 ? 'back' : te < 3.0 ? 'sly' : te < 4.4 ? 'sly+smile' : 'sly+open', te < 1.6 ? -0.08 : te < 3 ? 0.08 : -0.04, 0.3);
+  act(poor, tq, te < 1.9 ? 'calm+smile' : te < 3.9 ? 'shock' : te < 4.7 ? 'grief' : te < 5.3 ? 'grief+open' : 'grief', te < 1.9 ? 0.14 : te < 3 ? -0.05 : te < 4.2 ? 0 : 0.1, 0.6); }
+window.POSE = (t0) => { const t = Math.floor(t0 * 12) / 12, S = window.SHOTS.find(s => t0 >= s[0] && t0 < s[1]) || window.SHOTS[0], [s0, s1, st, cx, cy, dist, push, mood] = S;
+  for (const [k, g] of Object.entries(STAGES)) g.visible = k === st; const X = STAGES[st].position.x;
+  rig.position.set(X, st === 'memory' || st === 'table' ? -0.45 : 0, 0); const m = MOODS[mood]; hemi.color.set(m[0]); hemi.intensity = m[1]; key.color.set(m[2]); key.intensity = m[3];
+  const u = Math.min(1, (t0 - s0) / ((s1 - s0) * 0.65)), k = push * (1 - (1 - u) * (1 - u)); const d = dist * (1 - k);
+  camera.position.set(X + cx, cy, d); camera.lookAt(X + cx, cy, 0); camera.updateMatrixWorld();
+  if (st === 'village') { guest.visible = false; lamb.visible = poor.visible = true;
+    if (t0 < 27.44) { still(poor); still(rich); poor.visible = lamb.visible = false; poor.position.set(POOR_X, GY, 0.045); poor.userData.pose('touch', 'rest'); lamb.userData.show('stand'); lamb.position.set(LAMB_X, GY, 0.052); lamb.rotation.z = 0; rich.position.set(RICH_X, GY, 0.06);
+      rich.userData.pose('rest', 'rest'); act(rich, t, t0 < 25.1 ? 'back' : t0 < 25.74 ? 'sly+smile' : t0 < 26.6 ? 'sly+smile' : 'back', -0.03, 0.3); act(poor, t, 'calm+smile', 0.14, 0.6);
+      if (t0 >= 25.74) { rich.scale.x = -1; rich.position.x = 0.23; rich.userData.pose(t0 < 26.1 ? 'rest' : 'greet', 'rest'); guest.visible = true; still(guest); act(guest, t, t0 < 26.6 ? 'calm' : 'calm+smile', 0, 0.9); const arr = seg(t, 25.8, 26.6); guest.position.set(lerp(0.87, 0.505, arr), GY + (arr > 0 && arr < 1 ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.01 : 0), 0.047); } }
+    else if (t0 < 31.72) lambAnim(t0 - 27.4);
+    else { lambAnim(4.4, t0 - 27.4); lamb.visible = false; rich.position.x = 0.8; /* his face alone: the lamb is gone, carried off right */ poor.userData.lean(0.06); } }
+  if (st === 'jerusalem') { const day = mood === 'day'; jDay.visible = day; jSun.visible = day; if (day) { const a = seg(t, 18.56, 19.98); jSun.position.set(lerp(-0.5, 0.5, a), 1.45 + Math.sin(a * Math.PI) * 0.3, -0.148); }
+    act(davidP, t, t0 < 10.1 ? 'calm' : t0 < 10.6 ? 'grief' : t0 < 11.4 ? 'sly' : t0 < 18.56 ? 'grief' : t0 < 19.2 ? 'calm' : 'grief+open', t0 > 11.6 && t0 < 18.56 ? 0.1 : 0.02, 0.2); }
+  if (st === 'table') { const msg = t0 < 13.84; tMsg.visible = msg; tLet.visible = !msg; davidL.userData.head.scale.x = 1;
+    if (msg) { const has = t >= 13.16, rd = t >= 13.45; still(msgr); still(davidM);
+      msgr.userData.lean(0.16 + 0.28 * seg(t, 12.54, 13.0) - 0.06 * seg(t, 13.4, 13.8)); msgr.userData.pose(t < 13.3 ? 'offer' : 'rest', 'rest'); davidM.userData.pose(rd ? 'read' : 'take', 'rest');
+      msgr.updateMatrixWorld(true); davidM.updateMatrixWorld(true); const h = has ? davidM.userData.handWorld(rd ? 'read' : 'take') : msgr.userData.handWorld('offer'); note.position.set(h.x - T.position.x + (has ? -0.012 : 0.008), h.y + 0.043, 0.059); note.rotation.z = rd ? -0.12 : 0;
+      act(msgr, t, 'calm', 0.12, 0.3); act(davidM, t, t < 13.16 ? 'calm' : t < 13.5 ? 'shock' : 'grief', t < 13.16 ? 0.06 : rd ? 0.14 : 0.1, 0.9); }
+    else { const got = t >= 14.6; still(davidL); still(uriahL); davidL.userData.pose(t >= 14.85 ? 'rest' : 'give', 'rest'); uriahL.userData.pose('helmet', 'receive'); uriahL.userData.lean(0.2 * seg(t, 14.6, 15.0));
+      davidL.updateMatrixWorld(true); uriahL.updateMatrixWorld(true); const hd = davidL.userData.handWorld('give'), hu = uriahL.userData.handWorld('receive', 'far'); hd.x -= T.position.x; hu.x -= T.position.x;
+      if (!got) letter.position.set(hd.x - 0.05, hd.y + 0.03, 0.0443); else letter.position.set(hu.x + 0.045, hu.y + 0.03, 0.0443);
+      act(davidL, t, t < 14.2 ? 'calm' : 'grief', t < 14.2 ? 0.06 : 0.14, 0.9); davidL.userData.head.scale.x = t >= 14.2 ? -1 : 1; if (t >= 14.2) davidL.userData.tilt(-0.14); /* he will not meet the man's eyes */ act(uriahL, t, t < 14.6 ? 'calm+smile' : 'tender+smile', 0.02 + 0.1 * seg(t, 14.6, 15.0), 0.3); } }
+  if (st === 'battle') { const back = seg(t, 15.42, 16.0), going = back > 0 && back < 1;
+    ranks.forEach((r, i) => { const s = i < 3 ? -1 : 1; r.scale.x = back > 0.02 && s < 0 ? -1 : 1; r.position.x = RANKS[i][0] + s * 0.66 * back; r.position.y = GY + (i === 2 || i === 3 ? 0.012 : 0) + (going ? Math.abs(Math.sin(t * Math.PI * 3 + i)) * 0.01 : 0); K.setHead(r, 'calm'); });
+    /* alone: he looks round, the arrows come, his knee gives way and the spear slips from his hand */
+    const U = uriah.userData, hit1 = t >= 16.6, hit2 = t >= 16.8, kneel = t >= 16.9, sink = seg(t, 16.86, 17.05), slip = seg(t, 16.8, 17.15);
+    still(uriah); U.pose(kneel ? 'slack' : 'shield', t >= 16.8 ? 'drop' : 'grip'); U.lower.visible = !kneel; uKneel.visible = kneel;
+    U.upper.position.y = 1.75 * US - (kneel ? (0.5 + 0.14 * sink) * US : 0); U.lean((hit1 ? -0.08 : 0) + (hit2 ? 0.14 : 0) + 0.22 * sink); uriah.position.x = -0.03 - (hit1 ? 0.012 : 0) - (hit2 ? 0.01 : 0);
+    act(uriah, t, t < 15.95 ? 'calm' : t < 16.6 ? 'shock' : t < 16.8 ? 'grief' : t < 16.95 ? 'grief+open' : 'closed', hit2 ? 0.1 + 0.18 * sink : 0, 0.5);
+    U.head.scale.x = t >= 15.95 && t < 16.16 ? -1 : 1; /* he looks round */
+    uriah.updateMatrixWorld(true); const gripW = U.far.localToWorld(new THREE.Vector3((spearPose.w[0] + 0.2) * US, spearPose.w[1] * US, 0));
+    if (t < 16.8) { uSpear.position.set(gripW.x - B.position.x, gripW.y, 0.084); uSpear.rotation.z = 0; }
+    else uSpear.position.set(0.155 + 0.05 * slip, lerp(GY + 0.31, GY + 0.035, slip * slip), 0.084), uSpear.rotation.z = -1.5 * slip;
+    arrows.forEach((A, i) => { const [, , , ang, ta, tb] = SHOTS_AT[i], k = (t0 - ta) / (tb - ta); A.visible = k >= 0; if (!A.visible) return; const par = A.parent; par.updateWorldMatrix(true, false);
+      const to = par.localToWorld(A.userData.home.clone()), src = new THREE.Vector3(to.x - Math.cos(ang) * 0.62, to.y - Math.sin(ang) * 0.62, to.z); const rz = new THREE.Euler().setFromQuaternion(par.getWorldQuaternion(new THREE.Quaternion())).z;
+      A.userData.fly.visible = k < 1; A.userData.stuck.visible = k >= 1; if (k < 1) { A.position.copy(par.worldToLocal(src.clone().lerp(to, 0.25 + 0.75 * k))); A.rotation.z = ang - rz; } else { A.position.copy(A.userData.home); A.rotation.z = ang; } }); }
+  if (st === 'wedding') { act(davidW, t, t0 < 17.9 ? 'calm+smile' : 'sly', 0.03, 0.4); act(bathsheba, t, t0 < 17.9 ? 'calm' : 'grief', t0 < 17.9 ? 0.03 : 0.16, 0.8); }
+  if (st === 'memory') { const plate = t0 < 34.58, sleep = t0 >= 34.58 && t0 < 35.9, hold = t0 >= 35.9; still(mem); mTable.visible = mPlate.visible = plate;
+    SL.visible = mNight.visible = hold; mDayWin.visible = mShelf.visible = !hold; mem.visible = mLamb.visible = !hold;
+    if (plate) { const nib = Math.floor(t * 4) % 2; mem.position.x = -0.105; mem.userData.pose('plate', 'lap'); mLamb.userData.show(nib ? 'eat2' : 'eat'); mLamb.position.set(0.092, TABLE_Y - 0.004, 0.009); mLamb.rotation.z = 0; act(mem, t, t0 < 33.9 ? 'calm+smile' : 'tender+smile', 0.14, 0.6); }
+    if (sleep) { const br = 1 + 0.015 * Math.sin(t * 3); mem.position.x = -0.09; mem.userData.pose('cradle', 'cradleFar'); mem.userData.lean(-0.04); mLamb.userData.show('sleep'); mLamb.position.set(0.062, 0.262, 0.008); mLamb.scale.set(1, br, 1); mLamb.rotation.z = 0.04; act(mem, t, t0 < 35.3 ? 'tender+smile' : 'tender', 0.28, 0.6); }
+    else mLamb.scale.set(1, 1, 1);
+    if (hold) { const br = Math.sin(t * 2.6); slBody.position.y = 0.0022 * br; slBlanket.scale.y = 1 + 0.012 * br; slLamb.scale.set(1, 1 + 0.03 * Math.sin(t * 2.6 + 0.7), 1); slLamb.position.y = 0.292 + 0.0022 * br; } }
+  if (st === 'lambsolo') { lambS.userData.show('stand'); lambS.rotation.z = (Math.floor(t * 2) % 2) * 0.015; }
+  return JSON.stringify([t, st, +camera.position.z.toFixed(5)]);
+};
+/* paper check for the visible stage: two overlapping cards on the same plane (z-fighting) */
+window.QC = () => { const st = Object.values(STAGES).find(g => g.visible); st.updateMatrixWorld(true); const issues = [], pieces = []; const shown = m => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; }; st.traverse(m => { if (m.isMesh && shown(m)) pieces.push(m); });
+  const bx = pieces.map(m => new THREE.Box3().setFromObject(m)), z = pieces.map(m => m.getWorldPosition(new THREE.Vector3()).z);
+  for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) { const a = bx[i], b = bx[j]; if (a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y) continue; if (Math.abs(z[i] - z[j]) < 0.0004) issues.push({ kind: 'z-fight', part: `piece@${a.min.x.toFixed(2)},${a.min.y.toFixed(2)}`, into: `piece@${b.min.x.toFixed(2)},${b.min.y.toFixed(2)} z${z[j].toFixed(4)} ${(a.max.x-a.min.x).toFixed(2)}x${(a.max.y-a.min.y).toFixed(2)} ${(b.max.x-b.min.x).toFixed(2)}x${(b.max.y-b.min.y).toFixed(2)}`, depth: 0.01, dz: +(z[i] - z[j]).toFixed(4) }); }
+  return { hits: { issues, allowed: [] } }; };
+window.PREP = (t) => window.POSE(t);
+window.drawFrame = (t = 0) => { window.POSE(t); composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH);
+  const g = o.createRadialGradient(RW / 2, RH / 2, RH * 0.3, RW / 2, RH / 2, RH * 0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.34)'); o.fillStyle = g; o.fillRect(0, 0, RW, RH);
+  return out.toDataURL('image/png'); };
+window.GAZE = () => [];
+window.STAGES = STAGES;
+window.KIT = K;
+/* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE ---------- */
+window.seek = (t) => { window.POSE(t); };
+{
+  const V = () => new THREE.Vector3(), vis = (o) => !!o && GH.shown(o), headOf = P => P.userData.heads.find(h => GH.shown(h));
+  const torso = P => P.userData.upper.children.find(c => c !== P.userData.head && c !== P.userData.arm && c !== P.userData.far && c.userData.mesh && c.userData.mesh.position.z > P.position.z * 0 - 1 && Math.abs(c.userData.mesh.position.z - P.userData.o.z || 0) < 1e-6);
+  const pup = (name, P) => { const u = P.userData; const body = () => u.upper.children.filter(c => c.userData.mesh)[u.o.cloak ? 1 : 0];
+    const full = () => GH.unionBox([GH.pieceBox(u.lower), GH.pieceBox(body()), GH.pieceBox(headOf(P)), u.nearPiece() && GH.pieceBox(u.nearPiece()), u.farPiece() && GH.pieceBox(u.farPiece())]);
+    return { name, root: P, visible: () => vis(P), P, body, boxes: { full, head: () => GH.pieceBox(headOf(P)) }, faceCentres: () => { const b = GH.pieceBox(headOf(P)); return b ? [b.getCenter(V())] : []; },
+      face: () => [u.heads.findIndex(h => h.visible) * 10, u.head.rotation.z * 8, u.upper.rotation.z * 6, P.position.x * 6, P.position.y * 20] }; };
+  const C = { poor: pup('Poor man', poor), rich: pup('Rich man', rich), guest: pup('Guest', guest), david: pup('David (roof)', davidP), davidW: pup('David (wedding)', davidW), bath: pup('Bathsheba', bathsheba), uriah: pup('Uriah', uriah), mem: pup('Poor man (memory)', mem), msgr: pup('Messenger', msgr), davidM: pup('David (message)', davidM), davidL: pup('David (letter)', davidL), uriahL: pup('Uriah (letter)', uriahL), ...Object.fromEntries(ranks.map((r, i) => ['rank' + i, pup('Soldier ' + (i + 1), r)])) };
+  const chars = Object.values(C);
+  const FR = { 12.54: [['David (message)', 'head'], ['Messenger', 'head']], 13.84: [['David (letter)', 'head'], ['Uriah (letter)', 'head']], 9.48: [['David (roof)', 'head']], 10.60: [['David (roof)', 'head']], 15.32: [['Uriah', 'head']], 17.22: [['David (wedding)', 'full'], ['Bathsheba', 'full']], 18.56: [['David (roof)', 'head']],
+    25.74: [['Rich man', 'head']], 27.44: [['Poor man', 'full'], ['Rich man', 'full']], 29.96: [['Poor man', 'head'], ['Rich man', 'head']], 31.72: [['Poor man', 'head']], 33.10: [['Poor man (memory)', 'head']], 34.58: [['Poor man (memory)', 'head']] };
+  const NAMES = ['lamb teaser', 'Jerusalem EST', 'David on the roof', 'message insert', 'letter insert', 'battle WS', 'wedding MS', 'palace EST', 'village EST', 'traveller arrives', 'rich man decides', 'rich man grabs the lamb', 'poor man CU', 'memory: plate', 'memory: asleep', 'memory: held', 'lamb callback'];
+  const shots = window.SHOTS.map((s, i) => ({ t0: s[0], t1: s[1], name: `${NAMES[i]} [${s[2]}]`, frame: (FR[s[0]] || []).map(([c, part]) => ({ c, part })) }));
+  const lines = DAVID_LINES.filter(l => shots.some(s => l[0] < s.t1 && l[1] > s.t0)).map(l => [l[0], l[1], l[2]]);
+  const hOf = b => b ? b.max.y - b.min.y : null, lambNow = () => { for (const G of [lamb, mLamb, lambS]) { const p = Object.values(G.userData.v).find(x => GH.shown(x)); if (p) return p; } return null; };
+  const scale = [{ id: 'lamb / adult height', a: () => { const p = [lamb.userData.v.stand].find(x => GH.shown(x)); return p ? hOf(GH.pieceBox(p)) : null; }, b: () => vis(poor) || vis(mem) ? 0.58 : null, ratio: [0.30, 0.45], why: 'a lamb is about knee-to-thigh height of an adult' }];
+  const joints = [], contacts = [];
+  for (const c of chars) { const P = c.P, u = P.userData;
+    joints.push({ id: `${c.name}: neck (head to torso)`, unit: 'px', max: 1, why: 'continuous paper from the head into the collar', measure: () => vis(P) ? GH.neckGapPx(headOf(P), c.body(), u.head.getWorldPosition(V())) : null });
+    joints.push({ id: `${c.name}: near shoulder (arm to torso)`, unit: 'px', max: 1, why: 'the arm grows out of the shoulder', measure: () => vis(P) && u.nearPiece() ? GH.nearGapPx(u.nearPiece(), c.body(), u.arm.getWorldPosition(V())) : null }); }
+  /* feet: the soles (bottom of the lower card) sit on the drawn ground, at or just below its top edge, never above it */
+  for (const [c, g] of [[C.poor, vGround], [C.rich, vGround], [C.guest, vGround], [C.davidW, wGround], [C.bath, wGround], [C.uriah, bGround]]) contacts.push({ id: `${c.name}: feet on the ground`, max: 0.012, why: 'standing figures stand on the ground', measure: () => { if (!vis(c.P)) return null; const b = GH.pieceBox(c.P.userData.lower); return b ? Math.max(0, b.min.y - g.userData.topY) : null; } });
+  contacts.push({ id: 'lamb: feet on the ground', max: 0.012, why: 'a lamb that is not held stands on the ground', measure: () => { const p = lamb.userData.v.stand; return GH.shown(p) ? Math.max(0, GH.pieceBox(p).min.y - vGround.userData.topY) : null; } });
+  contacts.push({ id: 'lamb (alone): feet on the ground', max: 0.012, why: 'same', measure: () => { const p = lambS.userData.v.stand; return GH.shown(p) ? Math.max(0, GH.pieceBox(p).min.y - lsFront.userData.topY) : null; } });
+  contacts.push({ id: 'lamb (memory plate): feet on the table', max: 0.012, why: 'the lamb eats standing on the table', measure: () => { const p = [mLamb.userData.v.eat, mLamb.userData.v.eat2].find(x => GH.shown(x)); return p ? Math.max(0, GH.pieceBox(p).min.y - TABLE_Y) : null; } });
+  const holding = [[C.poor, 'touch', () => vis(poor) && GH.shown(lamb.userData.v.stand)], [C.rich, 'carry', () => vis(rich) && lamb.visible && (GH.shown(lamb.userData.v.held) || GH.shown(lamb.userData.v.heldShock))], [C.mem, 'cradle', () => vis(mem) && GH.shown(mLamb.userData.v.sleep)]];
+  for (const [c, pose, on] of holding) contacts.push({ id: `${c.name}: ${pose} hand touches the lamb`, max: 0.002, why: 'whatever is held is visibly held', measure: () => { if (!on()) return null; const p = c.P.userData.nearPiece(), l = lambNow(); const g = GH.nearGapPx(p, l, c.P.userData.handWorld(pose)); return g === null ? null : g.value / 1000; } });
+  /* JOINTS (2D): every lamb leg must come out of the body: at least a third of it hidden under the wool drawn over it. Value = shortfall. */
+  for (const kind of ['stand', 'shock', 'eat', 'eat2', 'held', 'heldShock', 'heldSleepy', 'sleep']) for (const j of K.lambJoints(kind)) contacts.push({ id: j.id, max: 0, why: 'a leg that is not overlapped by the body reads as pasted on', measure: () => Math.max(0, j.min - j.hidden) });
+  /* JOINTS (2D): the root of a child part must lie INSIDE its parent's cut shape with room to spare (a disc of radius r), so the upper layer always overlaps the joint. */
+  const cache = new WeakMap(), alphaAt = (piece, P) => { const m = piece.userData.mesh; let d = cache.get(m); if (!d) { const im = m.material.map.image; d = { w: im.width, h: im.height, a: im.getContext('2d').getImageData(0, 0, im.width, im.height).data }; cache.set(m, d); }
+    const q = m.worldToLocal(new THREE.Vector3(P.x, P.y, m.getWorldPosition(new THREE.Vector3()).z)), g = m.geometry.parameters, x = Math.round((q.x / g.width + 0.5) * d.w), y = Math.round((0.5 - q.y / g.height) * d.h); return x >= 0 && y >= 0 && x < d.w && y < d.h && d.a[(y * d.w + x) * 4 + 3] > 128; };
+  /* fraction of the disc round P that is NOT covered by any of the pieces */
+  const bare = (pieces, P, r) => { let n = 0, miss = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { if (i * i + j * j > 9) continue; n++; const Q2 = new THREE.Vector3(P.x + i / 3 * r, P.y + j / 3 * r, P.z); if (!pieces.some(p => p && GH.shown(p) && alphaAt(p, Q2))) miss++; } return miss / n; };
+  const joint = (id, on, parts, at, r) => contacts.push({ id, max: 0.02, why: 'the child root lies inside its parent', measure: () => { if (!on()) return null; const list = parts(); list.forEach(p => p && p.updateWorldMatrix(true, true)); return bare(list, at(), r); } });
+  const cards = u => u.upper.children.filter(c => c.userData.mesh);
+  for (const c of chars) { const P = c.P, u = P.userData, s2 = u.s, on = () => vis(P), N = () => u.head.getWorldPosition(V());
+    joint(`${c.name}: neck base inside the collar/torso`, on, () => cards(u), () => u.head.localToWorld(new THREE.Vector3(-0.02 * u.dir * s2, -0.13 * s2, 0)), 0.09 * s2);
+    joint(`${c.name}: neck base inside the head`, on, () => [headOf(P)], () => u.head.localToWorld(new THREE.Vector3(-0.02 * u.dir * s2, -0.04 * s2, 0)), 0.09 * s2);
+    joint(`${c.name}: shoulder inside the torso`, on, () => cards(u), () => u.arm.getWorldPosition(V()), 0.13 * s2);
+    joint(`${c.name}: arm root on the shoulder`, () => vis(P) && !!u.nearPiece(), () => [u.nearPiece()], () => u.arm.getWorldPosition(V()), 0.11 * s2);
+    joint(`${c.name}: waist, skirt under torso`, () => vis(P) && u.lower.visible, () => [u.lower], () => u.upper.getWorldPosition(V()), 0.12 * s2); }
+  arrows.forEach((A, i) => { const par = () => i < 2 ? [uriah.userData.nearPiece()] : [uriah.userData.nearPiece(), uriah.userData.lower.visible ? uriah.userData.lower : uKneel, ...cards(uriah.userData)];
+    joint(`arrow ${i + 1}: tip ends on ${i < 2 ? 'the shield' : 'him'}`, () => vis(uriah) && A.visible && A.userData.stuck.visible, par, () => A.getWorldPosition(V()), 0.004); });
+  joint('sleeping man: neck base under the head', () => SL.visible && vis(SL), () => [slHead], () => slHead.getWorldPosition(V()), 0.012);
+  joint('sleeping man: neck base inside the body', () => SL.visible && vis(SL), () => [slTorso], () => new THREE.Vector3(SN[0] + 0.004 + Mm.position.x, SN[1] - 0.006, 0), 0.008);
+  joint('sleeping man: shoulder inside the body', () => SL.visible && vis(SL), () => [slTorso], () => new THREE.Vector3(SS0[0] + Mm.position.x, SS0[1], 0), 0.012);
+  window.SCENE = () => ({ name: 'paper theatre v2 (David short)', kind: '2d', W, H, duration: window.DURATION, camera, shots, lines, characters: chars, scale, joints, contacts,
+    limits: { G6: [0.25, 0.92] }, allowances: [{ check: 'G6', id: 'high-key paper', why: 'lit paper faces read brighter than clay' }],
+    g1: { custom: () => window.QC().hits.issues.map(h => ({ part: h.part, into: h.into, depth: h.depth, note: `dz ${h.dz}` })) } });
+}
+installGate();
+window.READY = true;
+</script>
+</body></html>
