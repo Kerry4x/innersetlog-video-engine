@@ -145,9 +145,12 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
       { const n = bgm.attributes.normal, p = bgm.attributes.position, m = Math.floor(seg / 2) * (rad + 1); cv2.getPointAt(0.5, Pp); if ((p.getX(m) - Pp.x) * n.getX(m) + (p.getY(m) - Pp.y) * n.getY(m) + (p.getZ(m) - Pp.z) * n.getZ(m) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } bgm.setIndex(idx); bgm.computeVertexNormals(); } }
       smoothSeams(bgm); M(bgm, clay(browC, { roughness: 0.7, bumpScale: 0.3 }), bg).userData.brow = true;
     } else {
-    { /* L66: the brow is a ridge lying on the forehead (it was a bent tube, half sunk, with a notch at the far end) */
-      const pts = [], a0 = Math.PI * 0.19 + (s > 0 ? -0.08 : 0.08), bp = bg.position, sf = onHeight(surf), Q = new THREE.Vector3(); for (let k = 0; k <= 12; k++) { const a = a0 + Math.PI * browArc * k / 12; pts.push(V(0.06 * Math.cos(a), 0.068 * Math.sin(a) - 0.0125, 0)); }
-      M(ridge(pts, { on: (P, N) => { Q.copy(P).add(bp); sf(Q, N); P.copy(Q).sub(bp); }, r: 0.0172 * browW, sink: 0.25, flat: 1.25, taper: s > 0 ? [0.05, 0.6] : [0.6, 0.05], S: 24 }), clay(browC), bg); } }
+    { /* L66: the brow is a ridge lying on the forehead (it was a bent tube, half sunk, with a notch at the far end). L67: it is laid on the forehead again for EVERY expression: the group bg only carries the
+         height and the tilt; sliding a finished brow over a curved forehead lifted one end off the skin and ran the other into the wrinkle */
+      const a0 = Math.PI * 0.19 + (s > 0 ? -0.08 : 0.08), arc = []; for (let k = 0; k <= 12; k++) { const a = a0 + Math.PI * browArc * k / 12; arc.push([0.06 * Math.cos(a), 0.068 * Math.sin(a) - 0.0125]); }
+      const m = M(new THREE.BufferGeometry(), clay(browC), g), r = 0.0172 * browW; m.userData.brow = true; let last = '';
+      bg.userData.lay = () => { const c = Math.cos(bg.rotation.z), sn = Math.sin(bg.rotation.z), key = bg.position.y.toFixed(4) + bg.rotation.z.toFixed(4); if (key !== last) { last = key; const pts = arc.map(([x, y]) => V(bg.position.x + x * c - y * sn, bg.position.y + x * sn + y * c, 0)); if (crown) { const over = Math.max(...pts.map(q => q.y)) + r - 0.456; if (over > 0) for (const q of pts) q.y -= over; } /* never up under the crown */
+        m.geometry.dispose(); m.geometry = ridge(pts, { on: onHeight(surf), r, sink: 0.3, flat: 1.25, taper: s > 0 ? [0.05, 0.6] : [0.6, 0.05], S: 24 }); m.geometry.computeBoundingSphere(); bg.userData.top = Math.max(...pts.map(q => q.y)) + r; } return bg.userData.top; }; bg.userData.lay(); } }
     R.brows.push({ g: bg, s, y0: bg.position.y });
     const ear = new THREE.Group(); ear.position.set(hr(0.25) * 0.97 * s, 0.25 - (earScale - 1) * 0.03, -0.01 + earZ); ear.scale.setScalar(earScale); ear.rotation.y = 0.25 * s; g.add(ear);
     const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
@@ -177,9 +180,19 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   sausage(n0, n1, 0.05 * nose, sk, g);
   const tip = M(new THREE.SphereGeometry(0.07 * nose, 32, 24), sk, g); tip.position.copy(n1); tip.scale.set(1, 0.92, 1);
   for (const s of [-1, 1]) { const w = M(new THREE.SphereGeometry(0.03 * nose, 16, 12), sk, g); w.position.set(0.04 * nose * s, n1.y - 0.015 * nose, n1.z - 0.035 * nose); }
+  { /* L67: the nose grows out of the face. Behind the tube and the ball a solid runs back INTO the head at every height, a little narrower than what stands in front of it: nothing changes from the front,
+       and from the side there is no gap between the ball and the face (it hung out there on its tube). */
+    const yT = n0.y - 0.004, yB = n1.y - 0.064 * nose, rows = 48, cols = 72, pos = [], idx = [], cz = y => y >= n1.y ? n0.z + (n1.z - n0.z) * (n0.y - y) / (n0.y - n1.y) : n1.z;
+    for (let r = 0; r <= rows; r++) { const y = yT + (yB - yT) * r / rows, d = (y - n1.y) / (0.07 * nose), ball = Math.abs(d) < 1 ? 0.07 * nose * Math.sqrt(1 - d * d) : 0, tube = y >= n1.y ? 0.05 * nose : 0, W = Math.max(0.0005, Math.min(0.027 * nose, 0.55 * Math.max(ball, tube)) * (r === 0 ? 0.6 : 1)) /* slim enough to stay behind the nostrils */, front = cz(y), back = surf(0, y) - 0.035, zc = (front + back) / 2, D = Math.max(0.001, (front - back) / 2);
+      for (let c = 0; c < cols; c++) { const a = c / cols * Math.PI * 2, q = v => Math.sign(v) * Math.abs(v) ** 0.55; const z = zc + D * q(Math.cos(a)), t = Math.min(1, Math.max(0, (z - back - 0.033) / 0.022)); pos.push((W + Math.min(0.016 * nose, W) * (1 - t) ** 2.4) * q(Math.sin(a)), y, z); /* a small soft foot where it meets the face */ } }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = r * cols + c, b = a + cols, a1 = r * cols + (c + 1) % cols, b1 = a1 + cols; idx.push(a, b, a1, b, b1, a1); }
+    for (const [r0, up] of [[0, true], [rows, false]]) { const m = pos.length / 3; let sz = 0; for (let c = 0; c < cols; c++) sz += pos[(r0 * cols + c) * 3 + 2]; pos.push(0, pos[r0 * cols * 3 + 1], sz / cols); for (let c = 0; c < cols; c++) { const a = r0 * cols + c, b = r0 * cols + (c + 1) % cols; if (up) idx.push(m, a, b); else idx.push(m, b, a); } }
+    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ng.setIndex(idx); ng.computeVertexNormals(); M(ng, sk, g).userData.noseRoot = true; }
   }
   if (lashes) for (const e of R.eyes) for (let k = 0; k < 3; k++) { const ls = M(new THREE.CapsuleGeometry(0.006, 0.03, 4, 8), clay('#1a120c', { bumpScale: 0 }), e.top); const a = (0.35 + k * 0.13) * e.s; ls.position.set(Math.sin(a) * 0.08, 0.035, 0.055); ls.rotation.set(-0.6, 0, -a * 1.3); } /* lashes ride on the top lid */
-  if (lidTop > 0.33) for (const y of [0.47, 0.505]) { const half = hr(y) * 0.48, pts = []; for (let k = -4; k <= 4; k++) pts.push(V(k / 4 * half, y + 0.004 * Math.cos(k / 4 * 1.5), 0)); M(ridge(pts, { on: onHeight(surf), r: 0.0068, sink: 0.45, taper: 0.55 }), sk, g); } /* L66 wrinkles: on the skin, thinning out to nothing */
+  if (lidTop > 0.33) { /* L66 wrinkles: on the skin, thinning out to nothing. L67: they keep 9 mm clear of the brows: when the brows go up, the wrinkles are pushed up and closer together, as skin does */
+    const ws = [0.47, 0.505].map(() => M(new THREE.BufferGeometry(), sk, g)); let last = ''; R.wrinkles = (top) => { const y0 = Math.max(0.47, top + 0.0155), y1 = Math.max(0.505, y0 + 0.024), key = y0.toFixed(4); if (key === last) return; last = key;
+      [y0, y1].forEach((y, i) => { const half = hr(y) * 0.48, pts = []; for (let k = -4; k <= 4; k++) pts.push(V(k / 4 * half, y + 0.004 * Math.cos(k / 4 * 1.5), 0)); ws[i].geometry.dispose(); ws[i].geometry = ridge(pts, { on: onHeight(surf), r: 0.0068, sink: 0.45, taper: 0.55 }); }); }; R.wrinkles(0); }
   // mouth: a dark opening behind the lips; the jaw (with the beard) swings down to show it
   const mY = mouthY; R.mY = mY;
   R.mouth = M(new THREE.SphereGeometry(0.05, 24, 16), clay('#2a0d08', { bumpScale: 0 }), g); R.mouth.scale.set(1, 0.15, 0.5); R.mouth.position.set(0, mY, surf(0, mY) - 0.02);
@@ -353,7 +366,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   const knot = M(new THREE.SphereGeometry(0.038, 16, 12), clay(sash), R.body); knot.position.set(0.07, 0.71, 0.222);
   for (const s of [-1, 1]) { const tail = M(new THREE.CapsuleGeometry(0.02, 0.17, 8, 12), clay(sash), R.body); tail.position.set(0.08 + s * 0.016, 0.59, 0.228); tail.rotation.z = 0.08 * s; } }
   if (mantle) { const mp = seated ? [[0.3, 0.58], [0.275, 0.7], [0.246, 0.95], [0.232, 1.06], [0.229, 1.14], [0.211, 1.236], [0.165, 1.271], [0.128, 1.294], [0.108, 1.29], [0.1, 1.27]] : [[0.31, 0.35], [0.28, 0.65], [0.246, 0.95], [0.232, 1.06], [0.229, 1.14], [0.211, 1.236], [0.165, 1.271], [0.128, 1.294], [0.108, 1.29], [0.1, 1.27]]; /* seated: the cloak ends on the seat, not through it */ /* L57: the neck edge tucks in under the collar (it stopped short and left a dark gap behind the neck) */
-    const m = M(folds(lathe(mp, 64, Math.PI * 0.6, Math.PI * 0.8), 0.01, 7, 0.35, 1.0), clay(mantle, { side: THREE.DoubleSide }), R.body); m.scale.set(1.08, 1, 1.1); } // a cloak hanging behind the arms
+    const m = M(folds(lathe(smoothProfile(mp), 64, Math.PI * 0.6, Math.PI * 0.8), 0.01, 7, 0.35, 1.0), clay(mantle, { side: THREE.DoubleSide }), R.body); m.scale.set(1.08, 1, 1.1); } // a cloak hanging behind the arms
   R.arms = [-1, 1].map(s => {
     const sh = new THREE.Group(); sh.position.set(0.3 * s, 1.17, 0); R.body.add(sh); /* shoulder at the edge of the chest: arms hang against the body */
     if (modern) { M(new THREE.SphereGeometry(0.08, 24, 18), tm, sh); sausage(V(0, 0, 0), V(0, -0.24, 0.0), 0.07, tm, sh); }
@@ -401,6 +414,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
       if (wrap) wrap.set({ topX: 0.1 + tilt + Math.min(close, 0.3) + angry * 0.1 + sad * 0.12, topZ: top.rotation.z, lowX: bot.rotation.x, lowZ: bot.rotation.z, drop: Math.max(0, close - 0.3), shut, thin: Math.min(1, Math.max(0, (close - 0.3) / 0.4)) });
     });
     R.brows.forEach(({ g, s, y0 }, i) => { const extra = i === 0 ? browL : 0; g.position.y = y0 + 0.03 * (raise + extra) - 0.018 * angry + 0.008 * sad; g.rotation.z = R.flatFace ? s * (0.35 * angry - 0.38 * sad - 0.1 * soft) : s * (-0.35 * angry + 0.35 * sad + 0.3 * soft); }); /* soft: relaxed brows (the resting brow reads stern) */
+    if (R.brows[0].g.userData.lay) { const top = Math.max(...R.brows.map(({ g }) => g.userData.lay())); if (R.wrinkles) R.wrinkles(top); }
     R.jaw.rotation.x = 0.16 * open; if (R.setMouth) { R.setMouth(open, smile); return; }
     R.mouth.scale.set(1, 0.15 + 0.85 * open, 0.5); R.lip.position.y = (R.mY ?? 0.062) - 0.03 - 0.03 * open; R.lip.rotation.z = smile > 0 ? Math.PI * 1.19 : Math.PI * 0.19; R.lip.position.y += smile > 0 ? 0.06 : 0; R.mouth.visible = R.flatFace ? open >= 0.05 : !(smile > 0 && open < 0.05);
     if (R.lipBase) { /* the flat lip tube is bent onto the curve of the face (a planar arc floated 1 cm off the cheek in 3/4 view as a hook beyond the silhouette) */ const th = R.lip.rotation.z, c = Math.cos(th), sn = Math.sin(th), P = R.lip.geometry.attributes.position, B = R.lipBase; for (let i = 0; i < P.count; i++) { const x = B[i * 3], y = B[i * 3 + 1], xf = x * c - y * sn; P.setXYZ(i, x * 0.72, y, B[i * 3 + 2] - 12 * xf * xf); } P.needsUpdate = true; R.lip.geometry.computeBoundingSphere(); } /* smile: the curve IS the closed mouth (ends at the slit's corners), not a second line under it */

@@ -13,6 +13,7 @@ Faceless YouTube shorts: a KJV Bible story, then the same human nature today. Cl
 ## Before showing or rendering anything
 1. `node look_tests/gate.mjs "<page>?<query>"` must pass for every shot. Read its flags in `look_tests/tools/gate_all.sh`.
 2. `node look_tests/tools/wardrobe_test.mjs` after any clothing or body change.
+   New or changed character: render `turnaround.html?who=<name>` (all expressions, front / 3/4 / side / back) and look at every part from the side first.
    `node look_tests/tools/set_audit.mjs "<page>?<query>" [t]` after any prop or set change: nothing may pass through anything else or hang in the air. `node look_tests/tools/open_ends.mjs "<page>?<query>" [t]`: no visible cut-off ends. Raised lines (wrinkles, brows, lids, seams) are only made with `kit/ridge.js`. Every object gets a role (stands on, attached to, hangs from, leans on, held by) and is placed from it.
 3. Look at the frames yourself, zoomed in: every face, mouth, hand, joint, hem, shoe and edge, and seated bodies from the side. Passing the checks is not enough: most problems so far were ones the checks could not see.
 
