@@ -95,7 +95,7 @@ function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
   return F; }
 
 const shutCoverK = 0.7;
-function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, noseFade = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
+function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, beardSoft = false, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, noseFade = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
   HP = headShape === 'egg' ? HP_EGG : HP_BASE; /* every feature is placed on hr(): they all follow the shape */
   const g = new THREE.Group(), sk = lidStyle === 'flat' ? clay(skin, { bumpScale: 0.3 }) /* fingerprints this strong read as ripples beside the mouth in close-ups */ : clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
   const skullG = lathe(HP, headShape === 'egg' ? 128 : 72); /* the throne cast keeps its original mesh */
@@ -225,13 +225,13 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     const t = 0.03, pts = []; for (let y = 0.0; y <= 0.04; y += 0.01) pts.push([hr(y) + t, y]); pts.unshift([hr(0) * 0.6 + t, -0.02]);
     /* one sculpted piece: the jaw band and the mass under the chin are merged, then ONE strand pattern is cut into both */
     const bandG = lathe(pts, 144, -beardArc / 2, beardArc); /* L64: centred on the chin (it was centred on the left ear, so its end stuck out behind the neck) */ bandG.applyMatrix4(new THREE.Matrix4().compose(V(0, -0.2, 0), new THREE.Quaternion(), V(1, 1, SZ * 1.04)));
-    const massG = new THREE.SphereGeometry(0.15, 96, 64); massG.applyMatrix4(new THREE.Matrix4().compose(V(0, 0.03 - beardLen * 0.9 - 0.2, surf(0, 0.05) - 0.08), new THREE.Quaternion(), V(1.25, 0.8 + beardLen * 5, beardDepth))); /* beardDepth: front-to-back volume (seen in profile) */
+    const massG = new THREE.SphereGeometry(0.15, 96, 64); massG.applyMatrix4(new THREE.Matrix4().compose(V(0, 0.03 - beardLen * 0.9 - 0.2 + (beardSoft ? 0.014 : 0), surf(0, 0.05) - (beardSoft ? 0.09 : 0.08)), new THREE.Quaternion(), V(beardSoft ? 1.4 : 1.25, 0.8 + beardLen * 5, beardDepth + (beardSoft ? 0.12 : 0)))); /* beardDepth: front-to-back volume (seen in profile) */
     const bg = mergeGeometries([bandG, massG]); bg.computeVertexNormals(); const nb = bg.attributes.normal.array.slice(); /* smooth, indexed */
     /* strands are stored separately from the shape, so draping can move the shape and the strands are cut back in afterwards */
     const base = bg.attributes.position.array.slice(), n = base.length / 3, gx = new Float32Array(n), gz = new Float32Array(n);
     for (let i = 0; i < n; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], r = Math.hypot(x, z); if (r < 1e-4) continue;
       const fade = Math.max(0, Math.min(1, (-0.165 - y) / 0.025)), a = Math.atan2(x, z); const k = fade * (0.006 * Math.sin(a * 26 + y * 9 + Math.sin(y * 23) * 0.8) + beardLocks * 0.022 * Math.pow(0.5 + 0.5 * Math.sin(a * 8 + 1.3 + y * 4), 2) * Math.min(1, (-0.18 - y) / 0.08)); /* + chunky locks: depth in profile, not even grooves */ gx[i] = x / r * k; gz[i] = z / r * k; } /* strands fade out at the top edge: a clean line under the mustache */
-    const beardM = M(bg, clay(beard, { side: THREE.DoubleSide, bumpScale: 0.08 }), R.jaw); R.beardMeshes = [beardM]; R.beardStrands = { base, gx, gz, nb };
+    const beardM = M(bg, clay(beard, { side: THREE.DoubleSide, bumpScale: 0.08 }), R.jaw); R.beardMeshes = [beardM]; R.beardStrands = { base, gx, gz, nb }; R.beardSoft = beardSoft;
     { const p = bg.attributes.position; for (let i = 0; i < n; i++) p.setXYZ(i, base[i * 3] + gx[i], base[i * 3 + 1], base[i * 3 + 2] + gz[i]); bg.computeVertexNormals(); smoothSeams(bg); }
     for (const s of [-1, 1]) { if (sideburnZ < 0) { const pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, y = 0.36 - 0.32 * t, th = s * (1.32 - 0.3 * t), r = hr(y) + 0.012; pts.push(V(r * Math.sin(th), y, r * Math.cos(th) * SZ)); }
         M(lockGeo(pts, 0.034, 0.45, false, 1), clay(beard), g); } /* a flat sideburn laid on the cheek, in front of the ear, down into the beard */
@@ -442,11 +442,15 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
       const pos = m.geometry.attributes.position, { base, gx, gz, nb } = R.beardStrands, Nn = new THREE.Vector3();
       const toBody = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld), back = new THREE.Matrix4().copy(toBody).invert();
       for (let i = 0; i < pos.count; i++) {
-        P.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]);
-        if (on) { P.applyMatrix4(toBody);
+        P.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]); let ks = 1;
+        if (on && R.beardSoft) { /* L64: soft drape. The push starts gently (a hard start left a crease across the beard) and the back sheet stays 3 cm behind the front one, without strands (they nicked through the grooves) */
+          P.applyMatrix4(toBody); Nn.set(nb[i * 3], nb[i * 3 + 1], nb[i * 3 + 2]).transformDirection(toBody); const f0 = Math.max(0, Math.min(1, (Nn.z + 0.35) / 0.6)), fr = f0 * f0 * (3 - 2 * f0);
+          if (P.y < 1.4 && P.z > -0.08) { const Rb = surfaceR(P.x, Math.min(P.y, 1.36), P.z) + 0.012; if (Math.abs(P.x) < Rb) { const zs = Math.sqrt(Rb * Rb - P.x * P.x) - 0.018 + 0.032 * fr, d = zs - P.z, K = 0.04; if (d > K) P.z += d; else if (d > -K) P.z += (d + K) ** 2 / (4 * K); if (d > -K) ks = fr; } }
+          P.applyMatrix4(back); }
+        else if (on) { P.applyMatrix4(toBody);
           if (P.y < 1.36 && P.z > -0.08) { const Rb = surfaceR(P.x, P.y, P.z) + 0.012; if (Math.abs(P.x) < Rb) { const zs = Math.sqrt(Rb * Rb - P.x * P.x); if (P.z < zs) { Nn.set(nb[i * 3], nb[i * 3 + 1], nb[i * 3 + 2]).transformDirection(toBody); P.z = zs + (Nn.z > 0 ? 0.012 : 0); } } } /* front surface stays ahead of the back surface: no flicker */
           P.applyMatrix4(back); }
-        pos.setXYZ(i, P.x + gx[i], P.y, P.z + gz[i]);
+        pos.setXYZ(i, P.x + gx[i] * ks, P.y, P.z + gz[i] * ks);
       }
       pos.needsUpdate = true; m.geometry.computeVertexNormals(); smoothSeams(m.geometry);
     });
