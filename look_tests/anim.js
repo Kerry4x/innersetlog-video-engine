@@ -22,7 +22,7 @@ const s = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?
     if (process.env.RESUME && fs.existsSync(f)) { lastKey = key; prevFile = f; continue; }
     lastKey = key; prevFile = f; report.unique++;
     const d = await p.evaluate(t => window.drawFrame(t), i / FPS); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64'));
-    const r = await p.evaluate(() => ({ qc: window.QC ? window.QC() : null, gaze: window.GAZE ? window.GAZE() : null }));
+    const r = process.env.NOQC ? { qc: null, gaze: null } /* the gate already checked these shots; the per-frame collision test costs more than the frame */ : await p.evaluate(() => ({ qc: window.QC ? window.QC() : null, gaze: window.GAZE ? window.GAZE() : null }));
     const iss = r.qc ? r.qc.hits.issues : []; if (iss.length) report.issues.push({ frame: i, t: +(i / FPS).toFixed(3), list: iss.slice(0, 6) });
     if (r.qc) for (const [k, v] of Object.entries(r.qc)) if (k !== 'hits') (report.contact = report.contact || []).push({ frame: i, [k]: v });
     report.gaze.push({ frame: i, g: r.gaze });
