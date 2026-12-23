@@ -10,6 +10,9 @@ Faceless YouTube shorts: a KJV Bible story, then the same human nature today. Cl
    - `look_tests/kit/dof.js`: background blur that does not smear foreground objects
    - `look_tests/kit/modern_anim.js`: acting, talking, blinks. `look_tests/modern.html` holds the current modern cast, sets, posing and gaze code
 
+## After a video is approved
+Write its posting pack from `library/POSTING_PLAYBOOK.md` (text per platform, cover, `post/srt.py` subtitles). Captions, sound and effects: `post/`, recipe in `library/styles/SOUND_SPEC.md`.
+
 ## Before showing or rendering anything
 1. `node look_tests/gate.mjs "<page>?<query>"` must pass for every shot. Read its flags in `look_tests/tools/gate_all.sh`.
 2. `node look_tests/tools/wardrobe_test.mjs` after any clothing or body change.
