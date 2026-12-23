@@ -159,17 +159,17 @@ terr.B.position.z = ZF - 0.7; terr.A.position.z = ZF - 0.98; terr.A.scale.z = 1.
   const yw = M(new THREE.PlaneGeometry(4, 4), plasterM('#ead9b8')); yw.visible = false;
   /* a pale plastered garden wall closing the courtyard on the left, with a stone cap (the sunlit wall of the throne room's view) */
   /* palm: ringed trunk and a crown of drooping fronds (throne.html: base (-2.2, -4.7); here taller to match the 2-storey palace) */
-  const palm = new THREE.Group(); palm.name = 'palm'; yardG.add(palm); palm.position.set(-5.7, 0, -4.5);
+  const palm = new THREE.Group(); palm.name = 'palm'; yardG.add(palm); palm.position.set(-5.9, 0, -5.6); /* fronds clear of the facade */
   const trunkH = 3.6; for (let k = 0; k < 16; k++) { const y0 = k * trunkH / 16, r0 = lerp(0.12, 0.085, k / 16); const seg = M(new THREE.CylinderGeometry(r0 * 0.93, r0 * 1.05, trunkH / 16 * 1.08, 14), clay(k % 2 ? '#8a6a44' : '#7e5f3c'), palm); seg.position.set(Math.sin(k / 16 * 1.4) * 0.06, y0 + trunkH / 32, 0); }
   const crown = new THREE.Group(); crown.position.set(Math.sin(1.4) * 0.06, trunkH, 0); palm.add(crown); window.PALM = palm;
   for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283 + 0.2, fr = new THREE.Group(); fr.rotation.y = a; crown.add(fr); let x = 0, y = 0, ang = 0.6 + 0.15 * (k % 3), len = 0.62 + 0.1 * (k % 2);
     for (let i = 0; i < 6; i++) { const L = len / (1 + i * 0.12), seg = M(new THREE.SphereGeometry(0.5, 12, 8).scale(L, 0.05, 0.2 * (1 - i * 0.1)), clay(k % 2 ? '#6f8a3a' : '#5e7a30'), fr); ang -= 0.17 + i * 0.045; seg.position.set(x + Math.cos(ang) * L * 0.5, y + Math.sin(ang) * L * 0.5, 0); seg.rotation.z = ang; x += Math.cos(ang) * L; y += Math.sin(ang) * L; } }
   const dates = M(new THREE.SphereGeometry(0.1, 12, 10), clay('#9a5a2a'), crown); dates.position.set(0.05, -0.08, 0.08);
-  const palm2 = palm.clone(true); palm2.name = 'palm2'; palm2.position.set(2.8, 0, -4.3); palm2.rotation.y = 2.0; yardG.add(palm2); window.PALM2 = palm2;
+  const palm2 = palm.clone(true); palm2.name = 'palm2'; palm2.position.set(3.0, 0, -5.5); palm2.rotation.y = 2.0; yardG.add(palm2); window.PALM2 = palm2;
   /* the big jar (lathe from throne.html, enlarged to read at this distance), with two smaller ones and a basket */
   const jarProf = [[0, 0], [0.18, 0], [0.28, 0.25], [0.26, 0.5], [0.14, 0.66], [0.15, 0.72], [0, 0.72]];
   const bigJar = M(lathe(jarProf, 36), terra, yardG); bigJar.scale.setScalar(1.4); bigJar.position.set(-0.45, 0, -5.4); bigJar.name = 'big jar'; window.JAR = bigJar;
-  const j2 = M(lathe(jarProf, 28), terraD, yardG); j2.scale.setScalar(0.85); j2.position.set(-3.1, 0, -4.2); j2.name = 'jar 2'; const j3 = M(lathe(jarProf, 28), terra, yardG); j3.scale.setScalar(0.65); j3.position.set(-3.45, 0, -4.9); j3.name = 'jar 3'; window.JARS = [bigJar, j2, j3];
+  const j2 = M(lathe(jarProf, 28), terraD, yardG); j2.scale.setScalar(0.85); j2.position.set(-3.1, 0, -4.75); j2.name = 'jar 2'; const j3 = M(lathe(jarProf, 28), terra, yardG); j3.scale.setScalar(0.65); j3.position.set(-3.6, 0, -5.2); j3.name = 'jar 3'; window.JARS = [bigJar, j2, j3];
   const fj = M(lathe(jarProf, 36), terraD, yardG); fj.scale.setScalar(1.7); fj.position.set(2.1, 0, -12.6); fj.name = 'fore jar'; window.FJAR = fj; fj.visible = false; /* director: the dark blurred jar at the frame edge read as a blob (RENDER_QC: a blob at the edge is worse than nothing) */
   const basket2 = M(new THREE.CylinderGeometry(0.24, 0.17, 0.3, 20), clay('#b9944c'), yardG); basket2.position.set(-3.6, 0.15, -8.4); basket2.name = 'basket2'; window.BASKET2 = basket2;
   const sack = M(new THREE.SphereGeometry(0.2, 18, 12).scale(1, 0.75, 0.9), clay('#c8b690'), yardG); sack.position.set(-4.4, 0.15, -9.0); sack.name = 'sack'; window.SACK = sack;
@@ -238,7 +238,7 @@ guards.forEach((g, i) => { scene.add(g.root); g.root.name = i ? 'Guard R' : 'Gua
   M(new THREE.CylinderGeometry(0.022, 0.026, 2.95, 12), clay('#6a4426'), sp).position.y = 1.475; const tip = M(new THREE.ConeGeometry(0.05, 0.26, 14), bronze, sp); tip.position.y = 3.08; const bd = M(new THREE.SphereGeometry(0.04, 12, 8), bronze, sp); bd.position.y = 2.95; const bt = M(new THREE.SphereGeometry(0.03, 10, 8), bronze, sp); bt.position.y = 0.02; bt.scale.y = 0.6; });
 const NP = { z0: -8.3, z1: -7.1, x0: -1.62, x1: -1.5 }, WALKRATE = 0.72;
 const walkPose = (t) => { const u = sm01(0, 1, t / 2) * 0.35 + (t / 2) * 0.65, z = lerp(NP.z0, NP.z1, u), x = lerp(NP.x0, NP.x1, u) + Math.sin(t * 2.2) * 0.02; nathan.root.position.set(x, 0, z); nathan.root.rotation.y = 0.04 * Math.cos(t * 2.2);
-  const g = nathan.walk(t * WALKRATE, 1 - sm01(1.6, 2.0, t) * 0.35); nathan.setBody({ sway: g.sway * 0.6, bob: g.bob * 0.4, twist: 0 }); nathan.setArm('R', { fwd: 0.12 + g.swing * 0.5, out: 0.32, bend: 0.4, curl: 0.5 }); nathan.setArm('L', { fwd: 0.12 - g.swing * 0.5, out: 0.34, bend: 0.4, curl: 0.5 }); nathan.setHead({ nod: 0.03 + g.bob * 0.4, turn: 0.04 * Math.sin(t * 1.6) }); };
+  const g = nathan.stride(Math.hypot(z - NP.z0, x - NP.x0), 1, 0.6); /* L59: feet planted, driven by the distance walked */ nathan.setBody({ sway: g.sway, bob: g.bob, twist: g.twist }); nathan.setArm('R', { fwd: 0.12 + g.swing * 0.5, out: 0.32, bend: 0.4, curl: 0.5 }); nathan.setArm('L', { fwd: 0.12 - g.swing * 0.5, out: 0.34, bend: 0.4, curl: 0.5 }); nathan.setHead({ nod: 0.03 + g.bob * 0.4, turn: 0.04 * Math.sin(t * 1.6) }); };
 const guardPose = (t) => guards.forEach((g, i) => { const f = Math.round(t * 24), blink = (f % 90 === (i ? 41 : 18)) ? 1 : (f % 90 === (i ? 42 : 19)) ? 0.5 : 0; g.setFace({ lid: 0, raise: 0.4, blink, look: [i ? -0.2 : 0.2, 0] }); g.setBody({ breathe: Math.sin(t * 2.4 + i) }); });
 
 // ---------- light: low warm morning sun from the camera's right, soft long shadows, a lit threshold, lamp glow ----------
@@ -302,5 +302,5 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
     allowances: [{ check: 'G1', id: 'each guard\'s spear and hand (own parts)', why: 'the spear is built into the guard (a child of his root) and gripped by his fist; the gate checks characters against props and each other, not a character against its own prop' }] });
 }
 installGate();
-window.READY = true;
+window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => [nathan.root, ...guards.map(g => g.root)]; /* set_audit.mjs */ window.READY = true;
 </script></body></html>

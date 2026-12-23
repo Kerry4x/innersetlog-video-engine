@@ -1,0 +1,23 @@
+[
+["modern", "Sphere#(4f7a4a|3d6340)", "Sphere#(4f7a4a|3d6340)", "leaves of one plant share a stem"],
+["modern", "Sphere#(4f7a4a|3d6340)", "Lathe#", "stems grow out of the pot"],
+["modern", "Circle#", "Lathe#|Sphere", "soil in its pot"],
+["modern", "Box#(ffffff|5e3b20)@(-3.65|3.05|-3.95|2.85|-0.60,(3.23|1.05)|-1.10,(2.80|1.00)|0.00,0.45)", "Box#(5e3b20|a9763f|d9d4c8|e6e1d4)", "trim, sills and shelves are fixed into the wall"],
+["modern", "Box#a9763f@1.45", "Box#5e3b20", "shelf on its brackets"],
+["modern", "Box#b8bcc2", "Cylinder#6a6e74", "brew heads are part of the machine"],
+["modern", "Box#4a5a78", "Box#(4a5a78|56688a)", "couch frame and seat cushions, one upholstered piece"],
+["modern", "Box#4a5a78|Box#56688a", "Cylinder#5e3b20", "couch feet"],
+["modern", "Lathe#2a2420", "Cylinder#2a2420", "lamp pole in its base"],
+["modern", "Lathe#e8c890", "Cylinder#2a2420", "shade on its bar"],
+["modern", "#c9553b", "Tube#c9553b", "mug handle"],
+["modern", "Cylinder#6b4f45", "Cylinder#5e3b20", "table legs press into the rug"],
+["throne", "Box#4a2e1c@-3.44", "Box#7a3f24@-3.42", "door posts under the lintel"],
+["throne", "#b0643c@(-2.5|2.35)", "Sphere#b0643c", "lamp spout"],
+["throne", "Cylinder#2a1a10", "#(b0643c|ffd27a)", "wick in the spout, flame on the wick"],
+["throne", "#6a4426@(1.86|1.69|2.03)", "#6a4426@(1.86|1.69|2.03)", "the lyre is one glued frame"],
+["throne", "Plane#ffffff@1.00,2.56", "Capsule#4a2e1c", "weight bar sewn in the hem"],
+["throne", "Box#6a4426@-2.55", "Cylinder#6a4426", "table legs"],
+["throne", "Lathe#c9a45a", "Sphere#5a2f4a", "fig resting in the basket"],
+["modern", "Cylinder#2a2420@1.55,0.72", "#(ffffda|2a2420)", "bulb and shade bar on the pole"],
+["modern", "Cylinder#201812@1.10", "AIR", "pendant cord: its top passes the ceiling plane"]
+]

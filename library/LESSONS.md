@@ -69,3 +69,12 @@ Necks as a post behind a hanging jaw, plank arms, lamb legs stuck on the wool, f
 
 ### L56 — Redrawn paper heads lost the character: everyone looked alike in an obvious way (2026-12-23)
 Kerry preferred the first paper theatre's heads (they match the clay cast). Rule: the heads in `kit/paper_puppet.js` `drawHead` are the original `profileHead` shapes in its own pixel space; fix faults (neck, jaw, headwear, expressions), never restyle. People differ by head height and width, nose length and droop, lid, jaw, beard and age lines (`WHO` table). Check: `look_tests/paper_heads.html` (old beside new, solid-black row) before any head change.
+
+### L57 — Props went through each other or hung in the air (Kerry, 2026-12-23)
+Wall hanging ran down behind the panelling and poked out through the board; harp sunk in the wall; window frames and curtain ran through their sills; pillow inside couch, armrest and seat; a shelf cut a picture; the lamp flame hung beside the bowl with a hard disc for a glow; crown points half off the band. The audit also found floating lion heads, a couch with no feet, a loose lamp shade, a hovering cake. Cause: positions typed by hand, and the gate only compared characters with the set, never set with set. Fix: each part rests on, grows out of, hangs from (with a stop) or leans on a named thing. Check for EVERY set before any render: `node look_tests/tools/set_audit.mjs "<page>?<query>" [t] [--all]` (crossings and floating parts; `--near=14` for exteriors, `--char=N` for loose parts on a character). Real joints go in `set_audit_allow.json` with a reason. Use `--all` for upholstered or multi-part props: a pillow inside its own couch is hidden without it. No halo meshes or sprites in pages with the AO pass (it draws them as a disc with an edge or a black square): use the light itself.
+
+### L58 — A nose that starts on the forehead (Kerry, 2026-12-23)
+The wedge nose began between the brows with a knob. `noseRoot` lowers the start to between the eyes, `noseFade` lets the bridge rise out of the face.
+
+### L59 — Nathan's walk stuttered and his toes cut through the hem (Kerry, 2026-12-23)
+The body moved on 2s (12 poses/s) while the camera panned at 24, his path had sharp corners, and the feet followed a timer, not the ground. Fix: `R.stride(distance)` in `kit/claychar.js` (planted feet, driven by metres walked, robe front gives where a toe steps out, hem 9 cm up), a curved path with an ease-out, and every frame posed. Rule: anything that travels while the camera moves is posed on every frame.

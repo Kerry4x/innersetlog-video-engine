@@ -120,9 +120,10 @@ const setNew = new THREE.Group(); scene.add(setNew); setNew.name = 'set';
   for (let y = 0; y < 512; y += 64) { g.fillStyle = '#c99a3a'; g.fillRect(0, y + 26, 256, 10); g.fillStyle = '#2d4a6a'; for (let x = 16; x < 256; x += 48) { g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 16, y + 22); g.lineTo(x, y + 36); g.lineTo(x - 16, y + 22); g.fill(); } }
   for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(0,0,0,${rand() * .12})`; g.fillRect(rand() * 256, rand() * 512, 2, 1); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const geo = new THREE.PlaneGeometry(1.3, 2.4, 50, 50), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.03 * Math.sin(x * 16) * (0.5 + 0.5 * (1 - (y + 1.2) / 2.4))); } geo.computeVertexNormals();
-  const hang = M(geo, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.95, sheen: 0.5, sheenColor: new THREE.Color('#ffccaa'), bumpMap: lumpBump, bumpScale: 1, side: THREE.DoubleSide })); hang.position.set(1.0, 2.3, -2.36); scene.add(hang);
-  const rod = M(new THREE.CylinderGeometry(0.03, 0.03, 1.55, 12), darkWood); rod.rotation.z = Math.PI / 2; rod.position.set(1.0, 3.53, -2.33); scene.add(rod); }
+  t.wrapT = THREE.RepeatWrapping; const HH = 1.88; t.repeat.set(1, HH / 2.4); t.offset.set(0, 1 - HH / 2.4); /* L57: the cloth ends above the panelling rail (it ran down behind it and its bottom poked out through the board); same weave, cut shorter */ const geo = new THREE.PlaneGeometry(1.3, HH, 50, 50), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.03 * Math.sin(x * 16) * (0.5 + 0.5 * (1 - (y + HH / 2) / HH))); } geo.computeVertexNormals();
+  const hang = M(geo, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.95, sheen: 0.5, sheenColor: new THREE.Color('#ffccaa'), bumpMap: lumpBump, bumpScale: 1, side: THREE.DoubleSide })); hang.position.set(1.0, 3.5 - HH / 2, -2.36); scene.add(hang);
+  const rod = M(new THREE.CylinderGeometry(0.03, 0.03, 1.55, 12), darkWood); rod.rotation.z = Math.PI / 2; rod.position.set(1.0, 3.53, -2.33); scene.add(rod);
+  const hemRod = M(new THREE.CapsuleGeometry(0.02, 1.3, 6, 14), darkWood); hemRod.rotation.z = Math.PI / 2; hemRod.position.set(1.0, 3.5 - HH, -2.35); scene.add(hemRod); /* a weight bar closes the bottom edge, 8 cm clear of the rail */ }
 // dais: one step (0.1 x character height) under the throne
 const dais = box(2.4, 0.2, 1.7, clay('#bfa27c'), 0.04); dais.position.set(1.0, 0.1, -1.35); scene.add(dais);
 // rug from the dais toward the room
@@ -130,7 +131,7 @@ const dais = box(2.4, 0.2, 1.7, clay('#bfa27c'), 0.04); dais.position.set(1.0, 0
   r.fillStyle = '#2f4f6f'; for (let y = 70; y < 460; y += 70) { r.beginPath(); r.moveTo(128, y - 26); r.lineTo(160, y); r.lineTo(128, y + 26); r.lineTo(96, y); r.fill(); }
   for (let i = 0; i < 7000; i++) { r.fillStyle = `rgba(0,0,0,${rand() * .1})`; r.fillRect(rand() * 256, rand() * 512, 2, 1); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const rug = box(1.5, 0.025, 2.6, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color('#ffd0a0'), bumpMap: lumpBump, bumpScale: 1.2 }), 0.01); rug.position.set(0.7, 0.013, 0.65); rug.rotation.y = -0.12; scene.add(rug); }
+  const rug = box(1.5, 0.025, 2.6, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color('#ffd0a0'), bumpMap: lumpBump, bumpScale: 1.2 }), 0.01); rug.position.set(0.7, 0.013, 0.8); rug.rotation.y = -0.12; scene.add(rug); }
 
 // ---------- the throne: wood, lion armrests, cushions, footstool (seat top at 0.5 above the dais) ----------
 const lions = [], rests = []; const throne = new THREE.Group(); throne.position.set(1.0, 0.2, -1.4); throne.rotation.y = 0; /* square to the room like the dais and rug; David turns his head toward Nathan instead */ scene.add(throne);
@@ -141,7 +142,7 @@ const lions = [], rests = []; const throne = new THREE.Group(); throne.position.
   const backP = M(new THREE.SphereGeometry(0.42, 32, 20).scale(0.85, 1.55, 0.15), cushionR); backP.position.set(0, seatTop + 0.62, -0.28); throne.add(backP);
   for (const k of [-1, 1]) { const fin = M(new THREE.SphereGeometry(0.075, 20, 16), gold); fin.position.set(0.44 * k, seatTop + 1.66, -0.38); throne.add(fin); }
   for (const s of [-1, 1]) {
-    const arm = box(0.12, 0.1, 0.72, wood, 0.04); arm.position.set(0.41 * s, seatTop + 0.3, -0.02); throne.add(arm); rests.push(arm);
+    const arm = box(0.12, 0.1, 0.755, wood, 0.04); arm.position.set(0.41 * s, seatTop + 0.3, -0.0025); /* L57: reaches the lion (it floated a finger in front of the wood) */ throne.add(arm); rests.push(arm);
     const post = box(0.1, seatTop + 0.3, 0.1, wood, 0.03); post.position.set(0.41 * s, (seatTop + 0.3) / 2, 0.28); /* front legs reach the floor: nothing hangs in the air past the shallower base */ throne.add(post);
     // lion head on the end of each armrest
     const lion = new THREE.Group(); lion.position.set(0.41 * s, seatTop + 0.29, 0.385); lion.scale.setScalar(0.75); throne.add(lion); lions.push(lion); /* carved on the front of the armrest end: the hand rests on the wood and curls over the lion's head */
@@ -163,25 +164,28 @@ const lamps = [];
 for (const [x, z] of [[-2.5, -1.9], [2.35, -1.6]]) {
   const stand = M(lathe([[0, 0], [0.17, 0], [0.12, 0.06], [0.04, 0.12], [0.035, 1.12], [0.13, 1.18], [0.13, 1.22], [0, 1.22]], 28), wood); stand.position.set(x, 0, z); scene.add(stand);
   const lamp = M(lathe([[0, 0], [0.06, 0], [0.09, 0.03], [0.07, 0.045], [0, 0.04]], 24), terra); lamp.position.set(x, 1.22, z); scene.add(lamp);
-  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); flame.scale.set(0.8, 1.9, 0.8); flame.position.set(x + 0.07, 1.31, z); scene.add(flame);
-  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffb050', transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })); glow.position.copy(flame.position); scene.add(glow);
+  /* L57: the lamp has a spout with a wick, and the flame sits on the wick (it hung in the air beside the bowl, with a hard-edged disc for a glow that read as a mark on the wall) */
+  const spout = M(new THREE.SphereGeometry(0.03, 20, 14).scale(1.35, 0.6, 0.85), terra); spout.position.set(x + 0.085, 1.25, z); scene.add(spout);
+  const wick = M(new THREE.CylinderGeometry(0.005, 0.006, 0.03, 8), clay('#2a1a10')); wick.position.set(x + 0.1, 1.274, z); scene.add(wick);
+  const flame = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.011, 0.008], [0.017, 0.022], [0.015, 0.04], [0.008, 0.062], [0, 0.082]].map(([a, b]) => new THREE.Vector2(a, b)), 16), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); flame.position.set(x + 0.1, 1.28, z); scene.add(flame);
+  /* no halo mesh: the AO pass gives any glow shape an edge; the point light warms the wall by itself */
   const pl = new THREE.PointLight('#ffb35c', 2.6, 5, 1.6); pl.position.set(x + 0.07, 1.4, z + 0.05); pl.castShadow = true; pl.shadow.mapSize.set(512, 512); scene.add(pl); lamps.push(pl);
 }
 const jar = (h, m) => M(lathe([[0, 0], [h * 0.14, 0], [h * 0.29, h * 0.25], [h * 0.3, h * 0.5], [h * 0.21, h * 0.78], [h * 0.11, h * 0.88], [h * 0.14, h], [h * 0.1, h], [0, h * 0.86]], 36), m);
-for (const [x, z, h, m] of [[2.75, -1.95, 0.85, terra], [3.05, -1.6, 0.7, terraD], [2.55, -2.1, 0.6, terraD], [-3.0, -1.9, 0.75, terra]]) { const j = jar(h, m); j.position.set(x, 0, z); j.rotation.y = rand() * 6; scene.add(j); }
+for (const [x, z, h, m] of [[2.88, -1.93, 0.85, terra], [3.2, -1.48, 0.7, terraD], [2.42, -2.1, 0.6, terraD], [-3.0, -1.9, 0.75, terra]]) { const j = jar(h, m); j.position.set(x, 0, z); j.rotation.y = rand() * 6; scene.add(j); }
 { const tb = box(0.9, 0.07, 0.5, wood, 0.02); tb.position.set(-2.55, 0.42, -1.15); scene.add(tb);
   for (const [dx, dz] of [[-0.38, -0.18], [0.38, -0.18], [-0.38, 0.18], [0.38, 0.18]]) { const l = M(new THREE.CylinderGeometry(0.03, 0.035, 0.4, 10), wood); l.position.set(-2.55 + dx, 0.2, -1.15 + dz); scene.add(l); }
   const basket = M(lathe([[0, 0], [0.16, 0], [0.2, 0.13], [0.19, 0.14], [0, 0.03]], 40), straw); basket.material = clay('#c9a45a', { side: THREE.DoubleSide }); basket.position.set(-2.72, 0.455, -1.18); scene.add(basket);
-  for (let i = 0; i < 8; i++) { const f = M(new THREE.SphereGeometry(0.04, 14, 12), fig); const a = rand() * 6.3, r = rand() * 0.1; f.position.set(-2.72 + Math.cos(a) * r, 0.58 + rand() * 0.03, -1.18 + Math.sin(a) * r); scene.add(f); }
-  for (const [dx, dz] of [[0.12, -0.05], [0.25, 0.08]]) { const b = M(new THREE.SphereGeometry(0.08, 20, 14).scale(1.2, 0.45, 1), bread); b.position.set(-2.55 + dx, 0.49, -1.15 + dz); scene.add(b); }
+  for (let i = 0; i < 8; i++) { const f = M(new THREE.SphereGeometry(0.04, 14, 12), fig); rand(); rand(); rand(); const [a, r, y] = i < 5 ? [i * 1.2566, 0.086, 0.588] : i < 7 ? [[0.6283, 3.1416][i - 5], 0.046, 0.65] : [0, 0, 0.536]; /* a stacked pile: figs touch, never merge */ f.position.set(-2.72 + Math.cos(a) * r, y, -1.18 + Math.sin(a) * r); scene.add(f); }
+  for (const [dx, dz] of [[0.12, -0.05], [0.25, 0.08]]) { const b = M(new THREE.SphereGeometry(0.08, 20, 14).scale(1.2, 0.45, 1), bread); b.position.set(-2.55 + dx, 0.4925, -1.15 + dz); scene.add(b); }
   const cup = M(lathe([[0, 0], [0.04, 0], [0.05, 0.08], [0.045, 0.085], [0.035, 0.012], [0, 0.012]], 24), terra); cup.material = clay('#b0643c', { side: THREE.DoubleSide }); cup.position.set(-2.32, 0.455, -1.28); scene.add(cup); }
-{ const lyre = new THREE.Group(); lyre.position.set(2.15, 0.2, -2.15); lyre.rotation.set(-0.2, -0.5, 0.06); scene.add(lyre);
+{ const lyre = new THREE.Group(); lyre.position.set(1.86, 0.212, -2.115); lyre.rotation.set(-0.2, 0, 0); /* L57: stands wholly on the dais and leans its yoke on the panelling (it was sunk 4 cm into the board) */ scene.add(lyre);
   const sb = box(0.46, 0.24, 0.12, wood, 0.05); sb.position.y = 0.12; lyre.add(sb);
   for (const s of [-1, 1]) { const arm = M(new THREE.CapsuleGeometry(0.028, 0.62, 6, 12), wood); arm.position.set(0.17 * s, 0.55, 0); arm.rotation.z = -0.15 * s; lyre.add(arm); }
   const yoke = M(new THREE.CapsuleGeometry(0.028, 0.5, 6, 12), wood); yoke.rotation.z = Math.PI / 2; yoke.position.y = 0.9; lyre.add(yoke);
   for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.66, 4), new THREE.MeshStandardMaterial({ color: '#e8dcc0' })); st.position.set(-0.11 + i * 0.044, 0.56, 0.04); lyre.add(st); } }
-for (const [x, y] of [[-2.95, 1.55]]) { /* niche kept clear of Nathan's head in the wide shot */ const n = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.55, 0.05), new THREE.MeshStandardMaterial({ color: '#2a1d15', roughness: 1 })); n.position.set(x, y, -2.38); scene.add(n);
-  const j = jar(0.32, rand() < 0.5 ? terra : terraD); j.position.set(x, y - 0.27, -2.32); scene.add(j); }
+{ const sh = box(0.42, 0.04, 0.22, darkWood, 0.012); sh.position.set(-3.24, 1.6, -2.285); scene.add(sh); /* a jar on a small shelf, clear of the pilaster and the rail (the old niche was cut in half by both) */
+  const j = jar(0.32, rand() < 0.5 ? terra : terraD); j.position.set(-3.24, 1.62, -2.28); scene.add(j); }
 for (const [x, z, m] of [[-3.0, 0.2, cushionR], [-2.9, -0.45, clay('#2d4a6a')]]) { const c = M(new THREE.SphereGeometry(0.32, 28, 18).scale(1, 0.35, 0.85), m); c.position.set(x, 0.11, z); c.rotation.y = rand(); scene.add(c); }
 
 // ---------- the characters ----------
@@ -260,7 +264,10 @@ if (ANIM === 'full') {
   const NT = { R: { fwd: 0.8, out: 0.3, bend: 1.0, curl: 0.1, twist: -0.4 }, L: { fwd: 0.45, out: 0.14, bend: 1.15, curl: 0.5 } }, NC = { R: { fwd: 0.35, out: 0.12, bend: 1.3, curl: 0.6 }, L: { fwd: 0.35, out: 0.12, bend: 1.3, curl: 0.6 } }; /* telling / hands clasped */
   const NREST = { R: { fwd: 0.12, out: 0.12, bend: 0.4, curl: 0.5 }, L: { fwd: 0.12, out: 0.14, bend: 0.4, curl: 0.5 } };
   /* Nathan's walk in from the courtyard: through the doorway to his place beside the dais */
-  const PATH = [[-1.45, -3.4], [-1.4, -2.2], [-1.0, -1.3], [-0.55, -0.8]], W0 = 0.3, W1 = 4.7;
+  const PATH = [[-1.45, -3.4], [-1.4, -2.2], [-1.0, -1.3], [-0.55, -0.8]], W0 = 0.3, W1 = 5.0;
+  /* L59: a smooth curve through the path points (arc-length table), steady pace that eases out over the last 0.9 s; it was straight legs with a sharp turn at each corner */
+  const CURVE = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'); CURVE.arcLengthDivisions = 600; const WLEN = CURVE.getLength(), WV = WLEN / (W1 - W0 - 0.45);
+  const walked = (t) => { const s = Math.max(0, Math.min(W1 - W0, t - W0)), c = W1 - W0 - 0.9; return s < c ? WV * s : WV * (c + (s - c) - (s - c) ** 2 / 1.8); };
   const along = (u) => { const L = []; let tot = 0; for (let i = 1; i < PATH.length; i++) { const d = Math.hypot(PATH[i][0] - PATH[i - 1][0], PATH[i][1] - PATH[i - 1][1]); L.push(d); tot += d; }
     let r = u * tot; for (let i = 1; i < PATH.length; i++) { if (r <= L[i - 1] || i === PATH.length - 1) { const k = Math.min(1, r / L[i - 1]); return { x: lerp(PATH[i - 1][0], PATH[i][0], k), z: lerp(PATH[i - 1][1], PATH[i][1], k), h: Math.atan2(PATH[i][0] - PATH[i - 1][0], PATH[i][1] - PATH[i - 1][1]), len: tot }; } r -= L[i - 1]; } };
   window.EDIT = [
@@ -433,15 +440,15 @@ if (ANIM === 'full') {
   window.POSE = (t0) => {
     const f = Math.round(t0 * 24), t = Math.floor(t0 * 12) / 12;
     /* the five tested verdict shots: arms and body unchanged, faces and heads from the acting tracks */
-    if (t0 >= 46.48 && t0 < 52.44) { nathan.root.position.set(-0.55, 0, -0.8); nathan.root.rotation.y = 1.45; nathan.feet.forEach((ft, i) => { ft.position.z = 0.22; ft.position.y = 0.035; }); nathan.robe.rotation.set(0, 0, 0);
+    if (t0 >= 46.48 && t0 < 52.44) { nathan.root.position.set(-0.55, 0, -0.8); nathan.root.rotation.y = 1.45; nathan.feet.forEach((ft, i) => { ft.position.z = 0.2; ft.position.y = 0.035; }); nathan.stride(0, 0);
       const k = window.VERDICT(t0 - 47.4); applyActing(t0, t); const cam = camAt(t0); return k + JSON.stringify(ACT) + JSON.stringify(cam ? [cam.name, cam.t0, +cam.k.toFixed(5)] : 0); }
     /* ----- Nathan ----- */
-    const wu = seg(t, W0, W1) /* eased over the whole walk */, walking = t > W0 && t < W1;
-    const P = along(Math.min(1, Math.max(0, (t - W0) / (W1 - W0)))), turnIn = seg(t, W1 - 0.7, W1 + 0.3);
+    const walking = t0 > W0 && t0 < W1 + 0.2, tw = f / 24; /* he walks on every frame: the camera pans on every frame, so a body on 2s shuddered against it */
+    const dist = walked(tw), pu = Math.min(1, dist / WLEN), Pp = CURVE.getPointAt(pu), tn = CURVE.getTangentAt(Math.min(0.999, pu)), P = { x: Pp.x, z: Pp.z, h: Math.atan2(tn.x, tn.z) }, turnIn = seg(tw, W1 - 1.0, W1 + 0.2);
     nathan.root.position.set(P.x, 0, P.z); nathan.root.rotation.y = lerp(P.h, 1.45, turnIn);
-    const g = walking ? nathan.walk((t - W0) * 0.9, 1 - seg(t, W1 - 1.0, W1)) : (nathan.walk(0, 0), { bob: 0, sway: 0, swing: 0 }); /* strides shorten as he arrives: no toe into the dais */
+    const g = nathan.stride(dist, walking ? 1 - seg(tw, W1 - 0.75, W1 + 0.1) : 0); /* strides shorten as he arrives: no toe into the dais */
     let nR, nL;
-    if (t < 20) { const wo = walking ? 0.17 : 0; nR = { ...NREST.R, fwd: NREST.R.fwd + g.swing * 0.5, out: NREST.R.out + wo }; nL = { ...NREST.L, fwd: NREST.L.fwd - g.swing * 0.5, out: NREST.L.out + wo }; /* arms clear the robe while swinging (G1 self) */ }      /* walks in, arms swinging */
+    if (t < 20) { const wo = 0.17 * (1 - seg(tw, W1 - 0.6, W1 + 0.2)); nR = { ...NREST.R, fwd: NREST.R.fwd + g.swing * 0.5, out: NREST.R.out + wo }; nL = { ...NREST.L, fwd: NREST.L.fwd - g.swing * 0.5, out: NREST.L.out + wo }; /* arms clear the robe while swinging (G1 self) */ }      /* walks in, arms swinging */
     else if (t < 23.1) { nR = NREST.R; nL = NREST.L; }                                                                                   /* stands, hands at his sides, says nothing of it */
     else if (t < 37.5) { const o = seg(t, 23.1, 23.6); nR = mix(NREST.R, NT.R, o); nL = mix(NREST.L, NT.L, o); }                        /* his hands come up and open: he tells the story */
     else if (t < 52.44) { nR = NT.R; nL = NT.L; }
@@ -449,7 +456,7 @@ if (ANIM === 'full') {
     else if (t < 79.6) { nR = NT.R; nL = NT.L; }                                                                                          /* "that's why Nathan told a story": the telling, recalled */
     else { const d = seg(t, 98.7, 99.4); nR = mix({ fwd: 1.75, out: 0.35, twist: -0.4, bend: 0.05, point: true }, NREST.R, t < 98.7 ? 0 : d); nL = NREST.L; if (d > 0.5) nR.point = false; } /* lowers his hand */
     nathan.setArm('R', nR); nathan.setArm('L', nL);
-    nathan.setBody({ bob: g.bob, sway: g.sway, breathe: Math.sin(t * 1.5 + 1) });
+    nathan.setBody({ bob: g.bob, sway: g.sway, twist: g.twist, breathe: Math.sin(t * 1.5 + 1) });
     /* ----- David ----- */
     let body = { twist: -0.15, breathe: Math.sin(t * 1.8) }, aL = { ...DR.L }, aR = { ...DR.R }, fw = 0;
     if (t >= 38.16 && t < 46.48) {
@@ -464,10 +471,10 @@ if (ANIM === 'full') {
     if (window.__ARMOV) aL = { ...aL, ...window.__ARMOV }; /* tooling: the arm search overrides the left arm */
     david.setBody(body); david.setArm('L', aL); david.setArm('R', aR);
     applyActing(t0, t);
-    const cam = camAt(t0); return JSON.stringify([t, ACT, cam ? [cam.name, cam.t0, +cam.k.toFixed(5)] : 0]);
+    const cam = camAt(t0); return JSON.stringify([walking ? t0 : t, ACT, cam ? [cam.name, cam.t0, +cam.k.toFixed(5)] : 0]);
   };
 }
-const staff = M(lathe([[0, 0], [0.032, 0], [0.034, 1.0], [0.03, 1.95], [0.045, 2.0], [0, 2.04]], 14), wood); staff.position.set(-2.35, 0, -2.15); staff.rotation.x = -0.1; /* away from Nathan: it crossed his pointing arm in the medium shot */ /* leans on the back wall: top touches the plaster, nothing balancing on its own */ scene.add(staff);
+const staff = M(lathe([[0, 0], [0.032, 0], [0.034, 1.0], [0.03, 1.95], [0.045, 2.0], [0, 2.04]], 14), wood); staff.position.set(-2.35, 0, -2.12); staff.rotation.x = -0.105; /* rests on the panelling rail */ /* away from Nathan: it crossed his pointing arm in the medium shot */ /* leans on the back wall: top touches the plaster, nothing balancing on its own */ scene.add(staff);
 
 const fgLamp = new THREE.Group(); scene.add(fgLamp); fgLamp.visible = false; /* tried as a soft foreground in the wide: read as an unexplained blob at the edge, so it stays off */
 { const x = 0.74, z = 4.3; /* foreground lamp stand at the right edge of the wide shot: soft, warm, gives depth */
@@ -648,7 +655,7 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
     allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }],
     own: [david, nathan].flatMap((C, i) => C.arms.map((a, k) => ({ chars: [a.hand.g], world: [C.robe], tol: 0.008, label: `${i ? 'Nathan' : 'David'} hand ${k ? 'R' : 'L'} vs own robe` }))) };
   const resting = (i) => { const t = T(); if (!E) return true; return i === 0 ? (t < 45.4 || t >= 52.44) : (t < 46.48 || t >= 52.44); };
-  const walking = () => E && T() > 0.3 && T() < 4.7;
+  const walking = () => E && T() > 0.3 && T() < 5.2;
   const contacts = [
     ...[0, 1].map(i => ({ id: `David hand ${i ? 'R' : 'L'} on armrest/lion`, max: 0.01, why: 'fist rests on the carved armrest (HANDSEARCH gap 1-2 mm)', measure: () => resting(i) ? Math.min(GH.gapObj(david.arms[i].hand.g, rests[i]), GH.gapObj(david.arms[i].hand.g, lions[i])) : null })),
     { id: 'David pelvis on the seat cushion', max: 0.01, why: 'lowest point of the seated body is not above the cushion top (it may sink: G1 allowance 6 cm)', measure: () => { const top = GH.pointsBox(cush, 300); return top ? GH.gapY(david.robe, top.max.y) : null; } },
@@ -669,5 +676,5 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
     allowances: sceneOpts.allow.map(a => ({ check: 'G1', id: `${a.part} -> ${a.into}`, why: a.why })) });
 }
 installGate();
-window.READY = true;
+window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => [david.root, nathan.root]; /* set_audit.mjs */ window.READY = true;
 </script></body></html>

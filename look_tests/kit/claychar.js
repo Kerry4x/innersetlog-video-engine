@@ -95,7 +95,7 @@ function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
   return F; }
 
 const shutCoverK = 0.7;
-function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
+function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, noseFade = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
   HP = headShape === 'egg' ? HP_EGG : HP_BASE; /* every feature is placed on hr(): they all follow the shape */
   const g = new THREE.Group(), sk = lidStyle === 'flat' ? clay(skin, { bumpScale: 0.3 }) /* fingerprints this strong read as ripples beside the mouth in close-ups */ : clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
   const skullG = lathe(HP, headShape === 'egg' ? 128 : 72); /* the throne cast keeps its original mesh */
@@ -159,6 +159,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     for (let r = 0; r <= rows; r++) { const u = r / rows; let y, P, Wd;
       if (u < 0.12) { const k = sm(u / 0.12); y = yR + 0.03 * (1 - k); P = pr(yR) * k - 0.012 * (1 - k); Wd = wd(yR) * Math.sqrt(k); } /* the root: tucks in under the brow */
       else { y = yR - (yR - yB) * (u - 0.12) / 0.88; P = pr(y); Wd = wd(y); }
+      if (noseFade) P = -0.014 + (P + 0.014) * sm(Math.max(0, Math.min(1, (yR + 0.03 - y) / noseFade))); /* L58: the bridge rises out of the face instead of starting as a knob */
       const back = surf(0, y) - 0.03, front = surf(0, y) + Math.max(P, -0.01), zc = (back + front) / 2, D = Math.max(0.0005, (front - back) / 2);
       for (let c = 0; c <= cols; c++) { const a = c / cols * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); const x = Wd * sa * (1 - 0.3 * Math.max(0, ca) ** 2); /* rounded-triangle section: narrower at the bridge */ pos.push(x, y, zc + D * ca); } }
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = r * (cols + 1) + c, b = a + cols + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -243,8 +244,8 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   if (crown) { /* the band sits ON the hair: tapered to the skull at y 0.46-0.54, squashed front-to-back like the head (no floating gap) */
     const cg = new THREE.Group(); cg.position.y = 0.515; cg.scale.z = SZ * 1.03; g.add(cg); const gold = clay('#d6a640', { roughness: 0.38, side: THREE.DoubleSide });
     M(new THREE.CylinderGeometry(0.222, 0.245, 0.085, 64, 1, true), gold, cg);
-    for (const [y, r] of [[0.0425, 0.222], [-0.0425, 0.245]]) { const rim = M(new THREE.TorusGeometry(r, 0.006, 8, 64), gold, cg); rim.rotation.x = Math.PI / 2; rim.position.y = y; }
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const k = M(new THREE.ConeGeometry(0.026, 0.09, 16), clay('#d6a640', { roughness: 0.38 }), cg); k.position.set(Math.cos(a) * 0.217, 0.087, Math.sin(a) * 0.217);
+    for (const [y, r] of [[0.0425, 0.222], [-0.0425, 0.245]]) { const rim = M(new THREE.TorusGeometry(r, 0.0095, 12, 72), gold, cg); rim.rotation.x = Math.PI / 2; rim.position.y = y; }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const k = M(new THREE.ConeGeometry(0.026, 0.09, 16), clay('#d6a640', { roughness: 0.38 }), cg); k.scale.x = 0.36; k.rotation.y = -a; k.position.set(Math.cos(a) * 0.222, 0.08, Math.sin(a) * 0.222); /* L57: a flat point growing out of the rim, base sunk 7 mm (the round cones stood half beside the band) */
       const gem = M(new THREE.SphereGeometry(0.014, 12, 10), clay('#8a1c2a', { roughness: 0.25, bumpScale: 0 }), cg); gem.position.set(Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24); } }
   HP = HP_BASE; FACE = { muzzle: 0, chin: 0, s: null }; return g;
 }
@@ -313,7 +314,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   const modern = outfit === 'modern';
   const tm = modern ? knit(tunic, [1, 1.3]) : clay(tunic);
   const T = modern ? [[0, 0.6], [0.2, 0.6], [0.212, 0.63]].concat(smoothProfile([[0.214, 0.66], [0.208 + hips, 0.7], [0.2 + chest * 0.3 + hips * 0.2 + waist, 0.84], [0.214 + chest * 0.6 + bust, 0.98], [0.222 + chest + bust * 0.8, 1.08], [0.208 + chest * 0.8 - shoulderIn, 1.17], [0.16 - shoulderIn * 0.6, 1.245], [0.1 - shoulderIn * 0.3, 1.295]]), [[0.08, 1.31], [0, 1.31]]) /* modern: a soft waist and sloping shoulders (no box) */ /* shirt/sweater over the hips */
-                   : [[0, 0.04], [0.3, 0.04], [0.31, 0.1], [0.28, 0.35], [0.235, 0.6], [0.222, 0.72], [0.232, 0.86], [0.238, 1.02], [0.238, 1.14], [0.22, 1.23], [0.13, 1.29], [0.08, 1.31], [0, 1.31]]; /* cinched at the belt so arms can hang */
+                   : [[0, 0.098], [0.27, 0.096], [0.292, 0.092], [0.302, 0.094], [0.306, 0.102], [0.306, 0.114], [0.303, 0.15], [0.28, 0.35], [0.235, 0.6], [0.222, 0.72], [0.232, 0.86], [0.238, 1.02], [0.238, 1.14], [0.22, 1.23], [0.13, 1.29], [0.08, 1.31], [0, 1.31]]; /* cinched at the belt so arms can hang */
   if (modern && skirt) { /* a knit A-line skirt over the top of the legs, hem at mid-shin; the legs stay inside its radius */
     const sk = M(lathe([[0, 0.24], [0.3, 0.24], [0.29, 0.26], [0.258, 0.37], [0.222, 0.5], [0.206, 0.62], [0.2, 0.66], [0, 0.66]], 72) /* points bottom-up: normals face out */, knit(skirt.color || '#6a4a5a', [2.4, 1.4]), R.body); sk.scale.z = 0.86; R.skirt = sk; sk.userData.part = 'skirt'; }
   if (modern) { /* modern clothes: sweater or shirt, jeans as two legs that swing from the hip, shoes */
@@ -326,7 +327,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     R.feet = R.legs.map(L => L.children[1]);
   } else if (!seated) {
     R.robe = M(folds(lathe(T, 72), 0.012, 9, 0.05, 0.7), tm, R.body); R.robe.userData.part = 'upper';
-    R.feet = [-1, 1].map(s => { const ft = M(new THREE.SphereGeometry(0.075, 24, 16), clay('#6a4426'), root); ft.scale.set(0.85, 0.5, 1.5); ft.position.set(0.1 * s, 0.035, 0.22); return ft; });
+    R.feet = [-1, 1].map(s => { const ft = M(new THREE.SphereGeometry(0.075, 24, 16), clay('#6a4426'), root); ft.scale.set(0.85, 0.5, 1.5); ft.position.set(0.1 * s, 0.035, 0.2); return ft; });
   } else {
     /* seated: the robe's upper body sits on the seat at y = 0.55; the skirt drapes over the thighs and down the shins.
        Place the root so y = 0.55 is the seat top; the feet land 0.5 below it. */
@@ -396,6 +397,18 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   // arm: fwd raises forward, out raises sideways, twist rolls, bend folds the elbow; curl 0 open → 1 fist; point
   R.setArm = (side, { fwd = 0.1, out = 0.13, twist = 0, bend = 0.35, wrist = 0, curl = 0.35, point = false } = {}) => {
     const a = R.arms[side === 'L' ? 0 : 1]; a.sh.rotation.set(-fwd, twist * a.s, out * a.s); a.el.rotation.set(-bend, 0, 0); a.wr.rotation.set(-wrist, 0, 0); a.hand.set(curl, point);
+  };
+  /* L59: a robed walk driven by the DISTANCE covered, so a planted foot stays where it is while the body passes over it (no sliding). Half the cycle a foot is down and moves back at body speed,
+     the other half it lifts under the robe and swings forward, and is flat again before it comes out past the hem (toes never cross the cloth). The front of the robe gives where a toe steps out.
+     dist = metres walked, amt 0..1 fades the stride at the end; S = metres per step pair. Returns the body motion for setBody / setArm. */
+  R.stride = (dist, amt = 1, S = 0.62) => {
+    const ph = dist / S, A0 = S / 4, sm = t => t * t * (3 - 2 * t), cl = t => Math.max(0, Math.min(1, t));
+    R.feet.forEach((f, i) => { const u = (((ph + i / 2) % 1) + 1) % 1; let z, y; if (u < 0.5) { z = A0 * (1 - 4 * u); y = 0; } else { const k = (u - 0.5) * 2; z = -A0 + 2 * A0 * sm(k); y = 0.034 * Math.sin(Math.PI * k) * (1 - sm(cl((k - 0.35) / 0.4))); }
+      f.position.z = 0.2 - 0.05 * amt + z * amt; f.position.y = 0.035 + y * amt; });
+    const g = R.robe.geometry, P = g.attributes.position; if (!R.robe.userData.base) R.robe.userData.base = P.array.slice(); const B = R.robe.userData.base;
+    for (let i = 0; i < P.count; i++) { const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2]; let dz = 0; if (y < 0.55 && z > 0) { const t = (0.55 - y) / 0.45, fr = cl(z / 0.2); for (const f of R.feet) { const e = Math.max(0, f.position.z + 0.112 - 0.3); dz = Math.max(dz, e * 0.6 * t * t * fr * Math.exp(-(((x - f.position.x) / 0.13) ** 2))); } } P.setXYZ(i, x, y, z + dz); }
+    P.needsUpdate = true; g.computeVertexNormals(); smoothSeams(g); R.robe.rotation.set(0, 0, 0);
+    const w = ph * Math.PI * 2; return { bob: 0.007 * (1 - Math.cos(2 * w)) * amt, sway: Math.sin(w) * 0.02 * amt, swing: Math.cos(w) * 0.4 * amt, twist: -Math.cos(w) * 0.05 * amt };
   };
   // walk cycle: phase 0..1 per step pair; feet slide forward/back under the robe, robe swings
   R.walk = (phase, amt = 1) => {
