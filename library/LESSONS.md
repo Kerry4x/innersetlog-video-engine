@@ -78,3 +78,12 @@ The wedge nose began between the brows with a knob. `noseRoot` lowers the start 
 
 ### L59 — Nathan's walk stuttered and his toes cut through the hem (Kerry, 2026-12-23)
 The body moved on 2s (12 poses/s) while the camera panned at 24, his path had sharp corners, and the feet followed a timer, not the ground. Fix: `R.stride(distance)` in `kit/claychar.js` (planted feet, driven by metres walked, robe front gives where a toe steps out, hem 9 cm up), a curved path with an ease-out, and every frame posed. Rule: anything that travels while the camera moves is posed on every frame.
+
+### L60 — A hand cut off in a straight line: the card was smaller than the art (Kerry, 2026-12-23)
+The sleeping man's hand ran past the edge of its texture canvas, and so did one wedding garland. Fix: give every card box padding; `card()` records any piece with opaque pixels on its canvas border in `window.CLIPPED`. Check: `node look_tests/tools/paper_clipped.mjs <page>` (it failed on both before the fix).
+
+### L61 — Chin and skull showing around a beard (Kerry, 2026-12-23)
+A beard drawn as its own shape never matches the face outline under it. Fix: below the cheek line, fill the face's own skin shapes in the beard colour (`jawBeard` in `kit/paper_puppet.js`), then add the beard shape; run the hair down to meet it behind the ear.
+
+### L62 — Cream slits inside a figure beside an arm (paper theatre, 2026-12-23)
+A second copy of the arm behind the torso, and a full cream rim on the arm in front of it, read as cuts in the body. Fix: one arm piece; remove its rim where it lies over the torso or skirt (`rimCut`), keep it round the hand (`rimKeep`).

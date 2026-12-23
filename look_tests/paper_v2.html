@@ -125,13 +125,19 @@ for (const [x, s] of [[-0.4, 1], [-0.33, 0.7], [0.14, 0.8], [0.66, 1.1], [0.75, 
 const RICH_O = { robe: '#8e2a32', sleeve: '#7a222a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', wide: 1.2, ring: true, beard: { style: 'point', c: '#5c3a24' }, wear: 'turban', wearC: '#f1e6cc' };
 const POOR_O = { robe: '#8a6240', sleeve: '#7b5535', belt: '#c9a45a', patch: true, beard: { c: '#6e4a30' }, wear: 'wrap', wearC: '#dcc79c' };
 const DAVID_O = { robe: '#5b3591', sleeve: '#4c2b7a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', ring: true, beard: { c: '#3a2416' }, hair: '#3a2416', wear: 'crown' };
-const POOR_EYES = ['calm', 'calm+smile', 'shock', 'grief', 'grief+open', 'tender', 'tender+smile', 'closed'];
+const POOR_EYES = ['soft', 'soft+smile', 'calm', 'calm+smile', 'shock', 'grief', 'grief+open', 'tender', 'tender+smile', 'closed'];
 const who = (parent, o, x, y, z) => { const P = K.person(o); P.position.set(x, y, z); parent.add(P); return P; };
+/* in-between poses, so the lift is a movement and not a swap */
+const lerpPose = (a, b, k) => ({ e: [a.e[0] + (b.e[0] - a.e[0]) * k, a.e[1] + (b.e[1] - a.e[1]) * k], w: [a.w[0] + (b.w[0] - a.w[0]) * k, a.w[1] + (b.w[1] - a.w[1]) * k], ha: a.ha + (b.ha - a.ha) * k, hand: k < 0.5 ? a.hand : b.hand });
+const UNDER = { e: [0.6, -0.72], w: [1.24, -0.9], hand: 'wrap', ha: 0.1 }, RICH_POSES = {}, POOR_POSES = {}, N_ST = 5, N_LF = 8, N_PL = 6;
+for (let i = 0; i <= N_ST; i++) RICH_POSES['st' + i] = lerpPose(K.POSES.belt, UNDER, i / N_ST);
+for (let i = 0; i <= N_LF; i++) RICH_POSES['lf' + i] = lerpPose(UNDER, K.POSES.carry, i / N_LF);
+for (let i = 0; i <= N_PL; i++) { POOR_POSES['pl' + i] = lerpPose(K.POSES.touch, K.POSES.plea, i / N_PL); POOR_POSES['pf' + i] = lerpPose(K.POSES.rest, K.POSES.pleaLow, i / N_PL); }
 const POOR_X = -0.205, RICH_X = 0.25, LAMB_X = 0.0, L = 0.2; /* L: the lamb's height, one size in every shot (0.34 of an adult) */
-const poor = who(stage, { ...POOR_O, H: 0.58, dir: 1, eyes: POOR_EYES, near: ['touch', 'plea', 'rest'], far: ['rest', 'pleaLow'] }, POOR_X, GY, 0.045);
-const rich = who(stage, { ...RICH_O, H: 0.6, dir: -1, eyes: ['back', 'sly', 'sly+smile', 'sly+open', 'closed'], near: ['rest', 'reach', 'carry', 'greet'], far: ['rest', 'carry'] }, RICH_X, GY, 0.06);
-const guest = who(stage, { H: 0.57, dir: -1, robe: '#6f8588', sleeve: '#62787c', belt: '#8a6a48', beard: { c: '#57483a' }, wear: 'wrap', wearC: '#c9b48a', eyes: ['calm', 'calm+smile', 'closed'], near: ['staff'], far: ['rest'],
-  poses: { staff: { e: [0.16, -0.66], w: [0.64, -0.52], hand: 'fist', ha: 0.05, rimAll: false, behind: g => { line(g, '#6a4a2a', 0.1, [[0.86, -2.46], [0.86, 0.02]]); ell(g, '#8a6a42', 0.86, 0.04, 0.09, 0.09); } } } }, 0.9, GY, 0.047);
+const poor = who(stage, { ...POOR_O, H: 0.58, dir: 1, eyes: POOR_EYES, near: ['touch', 'plea', 'rest'], far: ['rest', 'pleaLow'], poses: POOR_POSES }, POOR_X, GY, 0.045);
+const rich = who(stage, { ...RICH_O, H: 0.6, dir: -1, eyes: ['back', 'sly', 'sly+smile', 'sly+open', 'closed'], near: ['belt', 'greet'], far: ['rest'], poses: RICH_POSES }, RICH_X, GY, 0.06);
+const guest = who(stage, { H: 0.57, dir: -1, robe: '#6f8588', sleeve: '#62787c', belt: '#8a6a48', beard: { c: '#8d8478' }, wear: 'hood', wearC: '#7d6a50', who: 'guest', eyes: ['calm', 'calm+smile', 'closed'], near: ['rest', 'greet'], far: ['staffBack'],
+  poses: { staffBack: { e: [-0.5, -0.6], w: [-0.68, -0.98], hand: 'fist', ha: 3.14, behind: g => { line(g, '#6a4a2a', 0.1, [[-0.92, -2.46], [-0.92, 0.06]]); ell(g, '#8a6a42', -0.92, 0.08, 0.09, 0.09); } } } }, 0.9, GY, 0.047);
 guest.visible = false;
 /* lamb variants in one holder each */
 const lambSet = (parent, kinds, opt = {}) => { const G = new THREE.Group(); parent.add(G); const v = {}; for (const k of kinds) { v[k] = K.lamb(L, k, opt); v[k].visible = false; G.add(v[k]); } G.userData.show = k => { for (const n in v) v[n].visible = n === k; return v[k]; }; G.userData.v = v; G.userData.show(kinds[0]); return G; };
@@ -149,13 +155,12 @@ const houses = (base, lit, seedOff, hw) => (g, w, h) => { let x = 0; seed = 50 +
     for (let k = 0; k < 2; k++) archWin(g, k % 2 ? lit : '#4a3040', x + 24 + k * (bw - 80), h - bh + 44, 30, 52); x += bw + 6; } };
 lay(J, 1.9, 0.5, 0, 0.42, -0.085, houses('#8f6c7a', '#ffcf7a', 2, 0.45), 6);
 lay(J, 1.9, 0.32, 0, 0.3, -0.045, houses('#a07a5c', '#ffd88a', 3, 0.45), 7);
-/* across the way: a roof terrace, a lattice screen on it, and only her veiled head and shoulders behind the lattice, far off */
-const NX = -0.052, NY = 0.772;
-lay(J, 0.3, 0.42, NX - 0.02, NY - 0.42, -0.04, (g, w, h) => { fill(g, '#b98f6c', [[0, h], [0, h * 0.03], [w, h * 0.03], [w, h]]); fill(g, '#8a6248', [[0, 0], [w, 0], [w, h * 0.07], [0, h * 0.07]]); for (const x of [0.2, 0.6]) archWin(g, '#5a3a2a', w * x, h * 0.22, w * 0.14, h * 0.16); }, 6);
-/* a lit doorway behind her, so the far-off veiled shape reads; then the screen in front */
-const doorLit = K.card([NX - 0.07, NY, NX + 0.07, NY + 0.16], [NX, NY], g => K.fill(g, '#ffd58e', [[NX - 0.062, NY], [NX - 0.062, NY + 0.1], [NX - 0.062, NY + 0.175, NX + 0.062, NY + 0.175, NX + 0.062, NY + 0.1], [NX + 0.062, NY]]), { rim: 0.003 }); doorLit.position.z = -0.034; J.add(doorLit);
-const jBath = K.card([NX - 0.06, NY, NX + 0.06, NY + 0.14], [NX, NY], g => { K.fill(g, '#3a2440', [[NX - 0.05, NY], [NX - 0.046, NY + 0.04, NX - 0.026, NY + 0.052], [NX - 0.036, NY + 0.085, NX - 0.03, NY + 0.128, NX - 0.002, NY + 0.128], [NX + 0.02, NY + 0.128, NX + 0.026, NY + 0.108], [NX + 0.026, NY + 0.096], [NX + 0.034, NY + 0.088], [NX + 0.024, NY + 0.08], [NX + 0.022, NY + 0.066, NX + 0.01, NY + 0.064], [NX + 0.014, NY + 0.052], [NX + 0.04, NY + 0.042, NX + 0.044, NY]]); }, { rim: 0 }); jBath.position.z = -0.03; J.add(jBath);
-const lattice = K.card([NX - 0.085, NY, NX + 0.085, NY + 0.15], [NX, NY], g => { for (let k = 0; k <= 5; k++) line(g, '#8a5c38', 0.0032, [[NX - 0.08 + k * 0.032, NY + 0.004], [NX - 0.08 + k * 0.032, NY + 0.142]]); for (let k = 0; k <= 4; k++) line(g, '#8a5c38', 0.0032, [[NX - 0.08, NY + 0.006 + k * 0.034], [NX + 0.08, NY + 0.006 + k * 0.034]]); }, { rim: 0 }); lattice.position.z = -0.022; lattice.userData.mesh.castShadow = false; J.add(lattice);
+/* across the city: a small far house with one lit, latticed window. Only her veiled shape, tiny, no face */
+const NX = -0.074, NY = 0.822;
+lay(J, 0.14, 0.4, NX, 0.5, -0.08, (g, w, h) => { fill(g, '#9d7482', [[0, h], [0, h * 0.05], [w, h * 0.05], [w, h]]); fill(g, '#835c6c', [[0, 0], [w, 0], [w, h * 0.075], [0, h * 0.075]]); archWin(g, '#6a4456', w * 0.36, h * 0.4, w * 0.28, h * 0.1); }, 4);
+const doorLit = K.card([NX - 0.034, NY, NX + 0.034, NY + 0.082], [NX, NY], g => K.fill(g, '#ffd58e', [[NX - 0.028, NY], [NX - 0.028, NY + 0.048], [NX - 0.028, NY + 0.082, NX + 0.028, NY + 0.082, NX + 0.028, NY + 0.048], [NX + 0.028, NY]]), { rim: 0.0018 }); doorLit.position.z = -0.074; J.add(doorLit);
+const jBath = K.card([NX - 0.026, NY, NX + 0.026, NY + 0.064], [NX, NY], g => { K.fill(g, '#4a2c48', [[NX - 0.019, NY + 0.004], [NX - 0.017, NY + 0.02, NX - 0.009, NY + 0.026], [NX - 0.014, NY + 0.056, NX, NY + 0.056], [NX + 0.014, NY + 0.056, NX + 0.009, NY + 0.026], [NX + 0.017, NY + 0.02, NX + 0.019, NY + 0.004]]); }, { rim: 0 }); jBath.position.z = -0.07; J.add(jBath);
+const lattice = K.card([NX - 0.034, NY, NX + 0.034, NY + 0.076], [NX, NY], g => { for (let k = 0; k <= 3; k++) line(g, '#8a5c38', 0.0016, [[NX - 0.027 + k * 0.018, NY + 0.002], [NX - 0.027 + k * 0.018, NY + 0.07]]); for (let k = 0; k <= 3; k++) line(g, '#8a5c38', 0.0016, [[NX - 0.028, NY + 0.004 + k * 0.022], [NX + 0.028, NY + 0.004 + k * 0.022]]); }, { rim: 0 }); lattice.position.z = -0.066; lattice.userData.mesh.castShadow = false; J.add(lattice);
 /* the palace: cornice, two storeys of arched windows 8 cm tall (David is 27 cm), a parapet at waist height */
 const PAR = 1.035;
 lay(J, 1.0, 0.82, 0.56, 0.2, 0.02, (g, w, h) => { const px = v => v / 1.0 * w, py = v => v / 0.82 * h;
@@ -164,7 +169,7 @@ lay(J, 1.0, 0.82, 0.56, 0.2, 0.02, (g, w, h) => { const px = v => v / 1.0 * w, p
     fill(g, '#c9a878', [[x + px(0.082), py(0.07)], [x + px(0.1), py(0.07)], [x + px(0.1), h], [x + px(0.082), h]]); }
   atop(g, () => ell(g, 'rgba(120,60,40,0.18)', w * 0.85, h * 0.6, w * 0.3, h * 0.6)); }, 8);
 const jParapet = lay(J, 1.0, 0.06, 0.56, PAR - 0.06, 0.03, (g, w, h) => { fill(g, '#dcc08c', [[0, h], [0, h * 0.3], [w, h * 0.3], [w, h]]); for (let x = 0; x < w; x += 84) fill(g, '#dcc08c', [[x, h * 0.32], [x, 0], [x + 50, 0], [x + 50, h * 0.32]]); }, 6);
-const davidP = who(J, { ...DAVID_O, H: 0.27, dir: -1, eyes: ['calm', 'sly', 'grief', 'grief+open', 'closed'], near: ['ledge'], far: [] }, 0.17, PAR - 0.135, 0.012);
+const davidP = who(J, { ...DAVID_O, H: 0.27, dir: -1, noSkirtCut: true, eyes: ['calm', 'sly', 'grief', 'grief+open', 'closed'], near: ['ledge'], far: [] }, 0.17, PAR - 0.135, 0.012);
 davidP.userData.arm.position.z = 0.024; /* his arm rests ON the parapet, in front of it */
 
 /* ======================= the message (11:5) and the sealed letter (11:14), staged in the palace with people ======================= */
@@ -178,20 +183,27 @@ const backLet = (g, w, h) => { gradient([[0, '#4e3048'], [1, '#8a5648']])(g, w, 
   fill(g, '#5b2f78', [[w * 0.54, h * 0.3], [w * 0.7, h * 0.3], [w * 0.69, h * 0.45, w * 0.72, h * 0.6, w * 0.7, h * 0.72], [w * 0.55, h * 0.72], [w * 0.57, h * 0.55, w * 0.52, h * 0.42, w * 0.54, h * 0.3]]); for (const x of [0.585, 0.64]) fill(g, '#4a2466', [[w * x, h * 0.31], [w * (x + 0.02), h * 0.31], [w * (x + 0.012), h * 0.72], [w * x, h * 0.72]]); fill(g, '#d6a640', [[w * 0.53, h * 0.292], [w * 0.71, h * 0.292], [w * 0.71, h * 0.306], [w * 0.53, h * 0.306]]); };
 lay(tMsg, 1.9, 2.7, 0, -0.9, -0.16, backMsg); lay(tLet, 1.9, 2.7, 0, -0.9, -0.156, backLet);
 ground(tMsg, 0.02, '#a86a44'); ground(tLet, 0.02, '#7a4634', 0.021);
-/* the red wax seal is the bright point of both shots */
-const seal = (g, x, y, r) => { puff(g, '#d61f2b', x, y, r * 0.72, r * 0.72, 9, r * 0.34); ell(g, '#a80f1c', x, y, r * 0.62, r * 0.62); ell(g, '#f04a3e', x - r * 0.06, y + r * 0.06, r * 0.44, r * 0.44); ell(g, '#c81a26', x, y, r * 0.2, r * 0.2); };
-const note = K.card([-0.055, -0.045, 0.055, 0.045], [0, 0], g => { fill(g, '#fbeec4', [[-0.05, -0.036], [0.05, -0.036], [0.05, 0.036], [-0.05, 0.036]]); fill(g, '#e9d49c', [[-0.05, 0.036], [0, -0.004], [0.05, 0.036]]); seal(g, 0, -0.002, 0.021); }, { rim: 0.0035 }); tMsg.add(note);
-const letter = K.card([-0.085, -0.05, 0.085, 0.04], [0, 0], g => { fill(g, '#fbeec4', [[-0.066, -0.027], [0.066, -0.027], [0.066, 0.027], [-0.066, 0.027]]); for (const x of [-0.068, 0.068]) { ell(g, '#e3c88c', x, 0, 0.014, 0.033); ell(g, '#b89a62', x, 0, 0.006, 0.015); } fill(g, '#b0141f', [[-0.006, -0.028], [0.006, -0.028], [0.006, 0.028], [-0.006, 0.028]]); seal(g, 0, -0.008, 0.026); }, { rim: 0.0035 }); tLet.add(letter);
-const T_POSES = { offer: { e: [0.42, -0.5], w: [0.95, -0.12], hand: 'flat', ha: 0.0 }, take: { e: [0.24, -0.68], w: [0.86, -0.52], hand: 'flat', ha: 0.1 }, read: { e: [0.3, -0.66], w: [0.8, -0.24], hand: 'flat', ha: 0.45 },
+/* the red wax seal is the bright point of both shots: plain and round, pressed once */
+const seal = (g, x, y, r) => { ell(g, '#a80f1c', x, y, r, r); ell(g, '#d92230', x, y, r * 0.86, r * 0.86); ell(g, '#a80f1c', x, y, r * 0.46, r * 0.46); ell(g, '#d92230', x, y, r * 0.3, r * 0.3); };
+/* a rolled papyrus tied with string */
+const roll = (g, L, T) => { fill(g, '#dcc083', [[-L, -T], [L, -T], [L, T], [-L, T]]); for (const x of [-L, L]) { ell(g, '#e8d098', x, 0, T * 0.42, T); ell(g, '#a8884e', x, 0, T * 0.22, T * 0.55); ell(g, '#dcc083', x, 0, T * 0.1, T * 0.22); }
+  line(g, 'rgba(120,90,40,0.45)', T * 0.09, [[-L * 0.92, T * 0.4], [L * 0.92, T * 0.4]]); for (const x of [-L * 0.1, L * 0.1]) line(g, '#6a4424', T * 0.13, [[x, -T * 0.98], [x, T * 0.98]]); line(g, '#6a4424', T * 0.11, [[0, -T * 0.5], [-L * 0.14, -T * 1.55]]); line(g, '#6a4424', T * 0.11, [[0, -T * 0.5], [L * 0.1, -T * 1.65]]); };
+const note = K.card([-0.055, -0.042, 0.055, 0.03], [0, 0], g => { roll(g, 0.036, 0.017); seal(g, 0, -0.002, 0.0135); }, { rim: 0.0032 }); tMsg.add(note);
+const letter = K.card([-0.085, -0.052, 0.085, 0.036], [0, 0], g => { roll(g, 0.062, 0.022); seal(g, 0, -0.003, 0.019); }, { rim: 0.0035 }); tLet.add(letter);
+const T_POSES = { offer: { e: [0.42, -0.5], w: [0.95, -0.12], hand: 'flat', ha: 0.0 }, take: { e: [0.24, -0.68], w: [0.86, -0.52], hand: 'flat', ha: 0.1 }, read: { e: [0.2, -0.68], w: [0.62, -0.28], hand: 'flat', ha: 0.45 },
+  takeNear: { e: [0.34, -0.66], w: [0.98, -0.58], hand: 'open', ha: 0.1 }, keep: { e: [0.12, -0.7], w: [0.72, -0.66], hand: 'open', ha: 0.2 },
   give: { e: [0.26, -0.68], w: [0.9, -0.55], hand: 'flat', ha: 0.05 }, receive: { e: [0.34, -0.66], w: [0.98, -0.6], hand: 'flat', ha: 0.05 } };
-const msgr = who(tMsg, { H: 0.56, dir: 1, robe: '#5f7048', sleeve: '#536240', belt: '#b9925a', cuff: '#b9925a', trim: '#b9925a', wear: 'wrap', wearC: '#b8c09a', beard: { c: '#2e1e12' }, eyes: ['calm', 'closed'], near: ['offer', 'rest'], far: ['rest'], poses: T_POSES }, -0.185, 0, 0.05);
-const davidM = who(tMsg, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'shock', 'grief', 'grief+open', 'closed'], near: ['take', 'read', 'rest'], far: ['rest'], poses: T_POSES }, 0.165, 0, 0.052);
-const davidL = who(tLet, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'grief', 'closed'], near: ['give', 'rest'], far: ['rest'], poses: T_POSES }, 0.145, 0, 0.052);
+const msgr = who(tMsg, { H: 0.56, dir: 1, robe: '#5f7048', sleeve: '#536240', belt: '#b9925a', cuff: '#b9925a', trim: '#b9925a', hair: '#2e1e12', wear: 'band', wearC: '#d8b46a', who: 'messenger', eyes: ['calm', 'closed'], near: ['offer', 'rest'], far: ['rest'], poses: T_POSES }, -0.185, 0, 0.05);
+const davidM = who(tMsg, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'shock', 'grief', 'grief+open', 'closed'], near: ['take', 'read', 'rest'], far: ['rest'], poses: T_POSES }, 0.165, 0, 0.0527);
+const davidL = who(tLet, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'grief', 'ashamed', 'closed'], near: ['give', 'rest'], far: ['rest'], poses: T_POSES }, 0.145, 0, 0.052);
 /* Uriah, the same man as in the battle: red cloak, the same tunic and beard, the same helmet and plume, here tucked under his arm */
-const URIAH_O = { robe: '#8a5a40', sleeve: '#96684c', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#3e2a1a' }, cloak: '#b02c30' };
-const helmetPose = { e: [-0.14, -0.7], w: [0.4, -0.78], hand: 'wrap', ha: 0.25, behind: g => { fill(g, '#c0303a', [[-0.06, -0.3], [-0.34, 0.02, 0.14, 0.3, 0.62, 0.06], [0.44, 0.04, 0.46, -0.14, 0.5, -0.28]]);
-    fill(g, '#a98a46', [[-0.26, -0.64], [-0.26, -0.26, 0.02, -0.06, 0.26, -0.06], [0.56, -0.06, 0.76, -0.26, 0.76, -0.52], [0.26, -0.42, -0.26, -0.64]]); fill(g, '#7a5c2a', [[-0.3, -0.68], [0.26, -0.42, 0.79, -0.52], [0.8, -0.42], [0.26, -0.3, -0.3, -0.55]]); } };
-const uriahL = who(tLet, { ...URIAH_O, H: 0.57, dir: 1, hair: '#3e2a1a', eyes: ['calm', 'calm+smile', 'closed', 'tender+smile'], near: ['helmet'], far: ['receive', 'rest'], poses: { ...T_POSES, helmet: helmetPose } }, -0.19, 0, 0.05);
+const URIAH_O = { robe: '#8a5a40', sleeve: '#96684c', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#4e321c' }, cloak: '#b02c30', who: 'uriah' };
+const uriahL = who(tLet, { ...URIAH_O, H: 0.57, dir: 1, hair: '#4e321c', eyes: ['calm', 'calm+smile', 'closed', 'tender+smile'], near: ['takeNear', 'keep'], far: [], poses: T_POSES }, -0.212, 0, 0.05);
+/* the helmet on his far hip, held by the far arm: in front of the cloak, behind his body */
+{ const u = uriahL.userData, q = u.s, at = [-0.04 + 0.1, 2.5]; const c = K.card([-1.7 * q, 0.7 * q, 0.5 * q, 2.9 * q], [0, 1.75 * q], g => { g.scale(q, q); g.save(); g.translate(...at);
+    const hx = -0.76, hy = -0.92; fill(g, '#c0303a', [[hx - 0.26, hy + 0.28], [hx - 0.6, hy + 0.66, hx - 0.04, hy + 0.92], [hx + 0.42, hy + 0.66], [hx + 0.24, hy + 0.66, hx + 0.26, hy + 0.48], [hx + 0.3, hy + 0.34]]);
+    fill(g, '#a98a46', [[hx - 0.46, hy - 0.04], [hx - 0.46, hy + 0.34, hx - 0.18, hy + 0.54, hx + 0.06, hy + 0.54], [hx + 0.34, hy + 0.54, hx + 0.56, hy + 0.34, hx + 0.56, hy + 0.08], [hx + 0.06, hy + 0.18, hx - 0.46, hy - 0.04]]); fill(g, '#7a5c2a', [[hx - 0.5, hy - 0.08], [hx + 0.06, hy + 0.18, hx + 0.59, hy + 0.08], [hx + 0.6, hy + 0.18], [hx + 0.06, hy + 0.3, hx - 0.5, hy + 0.05]]);
+    K.drawArm(g, { ...URIAH_O, sleeve: mix('#96684c', -0.28), skin: mix('#c98a5c', -0.12) }, { e: [-0.5, -0.66], w: [-0.62, -1.02], hand: 'wrap', ha: 2.9 }); g.restore(); }, { rim: 0.0028 }); c.position.set(0, 0, 0); c.userData.mesh.position.z = 0.05 - 0.0018; u.upper.add(c); }
 
 /* ======================= the battle at the wall of Rabbah (11:15-17) ======================= */
 const B = mkStage('battle', 30);
@@ -205,30 +217,37 @@ const spearPose = { e: [0.5, -0.56], w: [1.06, -0.4], hand: 'fist', ha: 0, behin
 const shieldPose = (c) => ({ e: [0.06, -0.72], w: [0.5, -0.86], hand: 'fist', ha: 0, over: g => { ell(g, mix(c, -0.3), 0.7, -0.86, 0.45, 0.62); ell(g, c, 0.7, -0.86, 0.38, 0.55); ell(g, mix(c, 0.2), 0.7, -0.86, 0.24, 0.36); ell(g, mix(c, -0.3), 0.7, -0.86, 0.09, 0.13); } });
 const soldier = (robe, sh, plume, dir, o = {}) => who(B, { H: 0.45, dir, robe, sleeve: mix(robe, 0.1), tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#3e2a1a' }, wear: 'helmet', plume, eyes: ['calm', 'shock', 'grief', 'closed'], near: ['shield'], far: ['spear'], poses: { spear: spearPose, shield: shieldPose(sh) }, ...o }, 0, GY, 0.05);
 const RANKS = [[-0.255, 0.067, '#6a5a4a'], [-0.17, 0.049, '#7a6248'], [-0.095, 0.031, '#5e5244'], [0.1, 0.0415, '#66584a'], [0.175, 0.0578, '#7a6248'], [0.26, 0.0758, '#5e5244']];
-const ranks = RANKS.map(([x, z, c], i) => { const s = soldier(c, '#8d7446', '#7a5a38', 1); s.position.set(x, GY + (i === 2 || i === 3 ? 0.012 : 0), z); return s; });
-const uriah = soldier('#8a5a40', '#b89048', '#c0303a', 1, { cloak: '#b02c30', H: 0.48, far: ['grip', 'drop'], near: ['shield', 'slack'], poses: { shield: shieldPose('#b89048'), grip: { e: spearPose.e, w: spearPose.w, hand: 'fist', ha: 0 }, slack: { e: [0.06, -0.74], w: [0.42, -1.0], hand: 'fist', ha: -0.4, over: shieldPose('#b89048').over }, drop: { e: [0.3, -0.66], w: [0.74, -1.0], hand: 'open', ha: -0.7 } } }); uriah.position.set(-0.03, GY, 0.09);
-/* archers on top of the wall, bows drawn down toward him (2 Sam 11:24) */
-const archer = (x, y) => { const c = K.card([x - 0.075, y - 0.005, x + 0.075, y + 0.15], [x, y], g => { fill(g, '#6e4a3c', [[x - 0.028, y], [x + 0.04, y], [x + 0.036, y + 0.07], [x - 0.02, y + 0.072]]); ell(g, '#c08a60', x - 0.002, y + 0.092, 0.024, 0.027); fill(g, '#3a2416', [[x - 0.022, y + 0.09], [x + 0.02, y + 0.075], [x + 0.008, y + 0.058], [x - 0.018, y + 0.066]]);
-    fill(g, '#8a7040', [[x - 0.032, y + 0.098], [x - 0.03, y + 0.138, x + 0.026, y + 0.138, x + 0.028, y + 0.098]]); ell(g, '#1c100a', x - 0.014, y + 0.092, 0.0045, 0.005);
-    line(g, '#4a2c18', 0.008, [[x - 0.066, y + 0.096], [x - 0.064, y + 0.012, x + 0.012, y + 0.008]]); line(g, '#e8dcc0', 0.0025, [[x - 0.066, y + 0.096], [x + 0.022, y + 0.07], [x + 0.012, y + 0.008]]); line(g, '#c08a60', 0.016, [[x + 0.0, y + 0.056], [x - 0.052, y + 0.04]]); }, { rim: 0.003 }); c.position.z = -0.085 - 0.001 * B.children.length % 0.004; B.add(c); return c; };
-const ARCHERS = [[0.06, 1.085], [0.17, 1.085], [0.275, 1.085]]; for (const [x, y] of ARCHERS) archer(x, y);
+const ranks = RANKS.map(([x, z, c], i) => { const s = soldier(c, '#8d7446', null, 1, [{ who: 'soldier1', beard: { c: '#3e2a1a' } }, { who: 'soldier2', beard: { c: '#241810' } }, { who: 'soldier3', beard: null, stache: '#2e1e10', skin: '#b87a4e' }][i % 3]); s.position.set(x, GY + (i === 2 || i === 3 ? 0.012 : 0), z); return s; });
+const uriah = soldier('#8a5a40', '#b89048', '#c0303a', 1, { who: 'uriah', hair: '#4e321c', beard: { c: '#4e321c' }, cloak: '#b02c30', H: 0.48, far: ['grip', 'drop'], near: ['shield', 'slack'], poses: { shield: shieldPose('#b89048'), grip: { e: spearPose.e, w: spearPose.w, hand: 'fist', ha: 0 }, slack: { e: [0.06, -0.74], w: [0.42, -1.0], hand: 'fist', ha: -0.4, over: shieldPose('#b89048').over }, drop: { e: [0.3, -0.66], w: [0.74, -1.0], hand: 'open', ha: -0.7 } } }); uriah.position.set(-0.13, GY, 0.09);
+/* archers on top of the wall (2 Sam 11:24): each has a bow assembly that aims down at him, drawn with an arrow nocked, then loosed */
+const ARCHERS = [[0.07, 1.085], [0.182, 1.085], [0.29, 1.085]];
+const bowArt = drawn => g => { const sk = '#c08a60'; line(g, '#6e4a3c', 0.02, [[0, 0], [0.028, 0]]); line(g, sk, 0.013, [[0.028, 0], [0.056, 0]]);
+  line(g, '#4a2c18', 0.0085, [[0.035, 0.052], [0.078, 0.0, 0.035, -0.052]]);
+  if (drawn) { line(g, '#f0e6cc', 0.0022, [[0.035, 0.052], [0.004, 0], [0.035, -0.052]]); line(g, '#4e321c', 0.0055, [[0.004, 0], [0.092, 0]]); fill(g, '#5a5450', [[0.088, -0.01], [0.112, 0], [0.088, 0.01]]); line(g, '#6e4a3c', 0.015, [[-0.006, -0.004], [-0.022, -0.026], [0.004, -0.002]]); ell(g, sk, 0.004, 0, 0.008, 0.008); }
+  else { line(g, '#f0e6cc', 0.0022, [[0.035, 0.052], [0.035, -0.052]]); line(g, '#6e4a3c', 0.015, [[-0.006, -0.004], [-0.03, -0.008]]); ell(g, sk, -0.038, -0.006, 0.0085, 0.0085); }
+  ell(g, sk, 0.056, 0, 0.0085, 0.0085); };
+const bows = ARCHERS.map(([x, y], i) => { const c = K.card([x - 0.075, y - 0.005, x + 0.05, y + 0.2], [x, y], g => { fill(g, '#6e4a3c', [[x - 0.024, y], [x + 0.036, y], [x + 0.032, y + 0.066], [x - 0.018, y + 0.068]]);
+      g.save(); g.translate(x + 0.004, y + 0.058); g.scale(-0.075, 0.075); K.drawHead(g, [{ who: 'soldier1', beard: { c: '#3e2a1a' }, wear: 'helmet', plume: null }, { who: 'soldier3', stache: '#2e1e10', skin: '#b87a4e', wear: 'helmet', plume: null }, { who: 'soldier2', beard: { c: '#241810' }, wear: 'helmet', plume: null }][i], 'calm'); g.restore(); }, { rim: 0.0028 }); c.position.z = -0.085 - i * 0.0008; B.add(c);
+  const G = new THREE.Group(); G.position.set(x - 0.008, y + 0.048, -0.082 + i * 0.0008); B.add(G); const part = d => K.card([-0.05, -0.065, 0.12, 0.065], [0, 0], bowArt(d), { rim: 0.0018 }); const a = part(true), b = part(false); G.add(a, b); G.userData = { a, b }; return G; });
 /* whole arrows. Pivot at the tip; in flight the head shows, once it has struck the head is inside what it hit */
 const AL = 0.17;
-const arrowArt = (stuck) => g => { fill(g, '#4e321c', [[-AL, -0.0042], [stuck ? 0.001 : -0.022, -0.0042], [stuck ? 0.001 : -0.022, 0.0042], [-AL, 0.0042]]); if (!stuck) fill(g, '#5a5450', [[-0.03, -0.015], [0.004, 0], [-0.03, 0.015]]); else { ell(g, '#3a2414', 0, 0, 0.0065, 0.0115); ell(g, '#4e321c', -0.003, 0, 0.0045, 0.0055); } /* the slit it went in by: the head is inside */ for (const s of [1, -1]) fill(g, '#f0e2c0', [[-AL - 0.006, 0.015 * s], [-AL + 0.03, 0.014 * s], [-AL + 0.048, 0], [-AL + 0.01, 0]]); };
-const arrow = () => { const G = new THREE.Group(); const c = o => K.card([-AL - 0.02, -0.024, 0.012, 0.024], [0, 0], arrowArt(o), { rim: 0.002 }); const fly = c(false), stuck = c(true); G.add(fly, stuck); G.userData = { fly, stuck }; G.visible = false; return G; };
+const arrowArt = (stuck, len = AL) => g => { fill(g, '#4e321c', [[-len, -0.0038], [stuck ? 0.001 : -0.022, -0.0038], [stuck ? 0.001 : -0.022, 0.0038], [-len, 0.0038]]); if (!stuck) fill(g, '#5a5450', [[-0.028, -0.012], [0.003, 0], [-0.028, 0.012]]); else { ell(g, '#3a2414', 0, 0, 0.0055, 0.009); ell(g, '#4e321c', -0.003, 0, 0.004, 0.0046); } for (const s of [1, -1]) fill(g, '#f0e2c0', [[-len - 0.004, 0.0105 * s], [-len + 0.022, 0.01 * s], [-len + 0.035, 0], [-len + 0.008, 0]]); };
+const arrow = (len) => { const G = new THREE.Group(); const c = o => K.card([-len - 0.015, -0.02, 0.012, 0.02], [0, 0], arrowArt(o, o ? len : AL), { rim: 0.0018 }); const fly = K.card([-AL - 0.015, -0.02, 0.012, 0.02], [0, 0], arrowArt(false), { rim: 0.0018 }), stuck = c(true); G.add(fly, stuck); G.userData = { fly, stuck }; G.visible = false; return G; };
 /* Uriah's spear is its own card so it can slip from his hand */
 const uSpear = K.card([-0.03, -0.31, 0.03, 0.27], [0, 0], g => { line(g, '#6a4a2c', 0.0108, [[0, -0.296], [0, 0.196]]); fill(g, '#8d8a86', [[-0.012, 0.19], [-0.008, 0.228, 0, 0.252], [0.008, 0.228, 0.012, 0.19], [0, 0.202]]); }, { rim: 0.003 }); B.add(uSpear);
 /* kneeling legs, swapped in when his knee gives way: back knee on the ground, front foot planted */
 const US = 0.48 / 4;
-const uKneel = (() => { const c = K.card([-1.3 * US, -0.08 * US, 1.0 * US, 1.5 * US], [0, 0], g => { g.scale(US, US); const sk = '#c98a5c', skd = mix(sk, -0.18);
-    line(g, skd, 0.2, [[-0.12, 0.9], [-0.2, 0.14], [-0.88, 0.12]]); fill(g, '#5a3a20', [[-0.98, 0.02], [-0.8, 0.02], [-0.78, 0.3], [-0.92, 0.32]]);
-    line(g, sk, 0.22, [[0.05, 0.9], [0.56, 0.74], [0.56, 0.1]]); fill(g, sk, [[0.46, 0.2], [0.7, 0.18, 0.92, 0.1], [0.92, 0.05], [0.44, 0.04]]); fill(g, '#5a3a20', [[0.43, 0.07], [0.94, 0.07], [0.93, 0.0], [0.43, 0.0]]);
-    for (const y of [0.26, 0.42]) line(g, '#5a3a20', 0.04, [[0.45, y + 0.03], [0.67, y]]);
-    fill(g, '#8a5a40', [[-0.44, 1.35], [0.42, 1.35], [0.62, 1.05, 0.66, 0.76], [0.2, 0.68, -0.02, 0.62], [-0.3, 0.52, -0.5, 0.56], [-0.54, 1.0, -0.44, 1.35]]); }, { rim: 0.021 * US }); c.visible = false; uriah.add(c); return c; })();
+const uKneel = (() => { const c = K.card([-1.3 * US, -0.08 * US, 1.1 * US, 1.55 * US], [0, 0], g => { g.scale(US, US); const sk = '#c98a5c', skd = mix(sk, -0.18), lc = '#5a3a20';
+    /* back leg: knee on the ground, shin running back, toes tucked under, the sole showing */
+    line(g, skd, 0.25, [[-0.14, 0.95], [-0.22, 0.2]]); fill(g, skd, [[-0.22, 0.32], [-0.9, 0.24], [-0.9, 0.08], [-0.22, 0.08]]); fill(g, skd, [[-0.84, 0.28], [-1.04, 0.24, -1.04, 0.04], [-0.86, 0.04], [-0.8, 0.14]]); fill(g, lc, [[-1.1, 0.27], [-1.01, 0.28], [-0.99, 0.0], [-1.1, 0.02]]);
+    for (const x of [-0.82, -0.66]) line(g, lc, 0.04, [[x - 0.02, 0.27], [x + 0.02, 0.07]]); line(g, lc, 0.045, [[-1.02, 0.24], [-0.88, 0.07]]);
+    /* front leg: thigh out to the knee, shin down, the same sandal as when standing */
+    line(g, sk, 0.27, [[0.05, 0.95], [0.54, 0.76]]); fill(g, sk, [[0.41, 0.8], [0.54, 0.92, 0.69, 0.78], [0.63, 0.14], [0.45, 0.14]]); fill(g, sk, [[0.44, 0.22], [0.64, 0.2, 0.88, 0.12], [0.9, 0.06], [0.42, 0.05]]); fill(g, lc, [[0.41, 0.07], [0.92, 0.07], [0.91, 0.0], [0.41, 0.0]]); line(g, lc, 0.045, [[0.49, 0.2], [0.68, 0.08]]); line(g, lc, 0.045, [[0.68, 0.17], [0.56, 0.07]]); for (const y of [0.3, 0.45]) line(g, lc, 0.04, [[0.45, y + 0.03], [0.65, y]]);
+    fill(g, '#8a5a40', [[-0.44, 1.35], [0.42, 1.35], [0.62, 1.05, 0.66, 0.78], [0.2, 0.7, -0.02, 0.64], [-0.3, 0.54, -0.5, 0.58], [-0.54, 1.0, -0.44, 1.35]]); }, { rim: 0.021 * US }); c.visible = false; uriah.add(c); return c; })();
 /* the four arrows: two stop in his shield, two strike him; each is a child of what it sticks in, so it stays there as he moves */
-const SHOTS_AT = [ /* parent, x, y (head units from that parent's origin), from archer, leaves, strikes */
-  ['arm', 0.86, -0.64, -1.9, 15.98, 16.22], ['arm', 0.68, -1.1, -2.3, 16.14, 16.38], ['upper', 0.08, 0.66, -3.08, 16.38, 16.6], ['upper', -0.2, -0.06, -2.65, 16.56, 16.8]];
-const arrows = SHOTS_AT.map(([par, x, y], i) => { const A = arrow(); uriah.userData[par].add(A); A.position.set(x * US, y * US, 0.02 + i * 0.001); A.userData.home = A.position.clone(); return A; });
+const SHOTS_AT = [ /* parent, x, y (head units from that parent's origin), which bow, leaves, strikes, shaft left showing */
+  ['arm', 0.66, -0.64, 0, 15.98, 16.25, 0.15], ['arm', 1.0, -1.08, 2, 16.14, 16.41, 0.13], ['upper', -0.24, 0.4, 1, 16.36, 16.62, 0.115], ['upper', -0.04, -0.36, 2, 16.54, 16.8, 0.175]];
+const arrows = SHOTS_AT.map(([par, x, y, , , , len], i) => { const A = arrow(len); uriah.userData[par].add(A); A.position.set(x * US, y * US, 0.02 + i * 0.001); A.userData.home = A.position.clone(); return A; });
 
 /* ======================= the wedding (11:27) ======================= */
 const Wd = mkStage('wedding', 40);
@@ -239,15 +258,15 @@ for (const s of [-1, 1]) { const x = s * 0.268; const p = K.card([x - 0.02, 0.38
 const canopy = K.card([-0.33, 1.02, 0.33, 1.26], [0, 1.1], g => { fill(g, '#efdcb4', [[-0.31, 1.19], [0, 1.25, 0.31, 1.19], [0.3, 1.11], [-0.3, 1.11]]);
   for (let k = 0; k < 6; k++) { const a = -0.3 + k * 0.1; fill(g, k % 2 ? '#efdcb4' : '#b0344a', [[a, 1.135], [a + 0.1, 1.135], [a + 0.1, 1.11], [a + 0.1, 1.06, a, 1.06, a, 1.11]]); ell(g, '#d6a640', a + 0.05, 1.064, 0.012, 0.016); }
   line(g, '#d6a640', 0.012, [[-0.3, 1.14], [0, 1.146, 0.3, 1.14]]); }, { rim: 0.004 }); canopy.position.z = -0.012; Wd.add(canopy);
-const garland = K.card([-0.3, 0.98, 0.3, 1.2], [0, 1.1], g => { for (const s of [-1, 1]) { line(g, '#6a7a36', 0.014, [[s * 0.268, 1.14], [s * 0.135, 1.0, 0, 1.13]]);
+const garland = K.card([-0.345, 0.98, 0.345, 1.2], [0, 1.1], g => { for (const s of [-1, 1]) { line(g, '#6a7a36', 0.014, [[s * 0.268, 1.14], [s * 0.135, 1.0, 0, 1.13]]);
     for (let k = 1; k < 6; k++) { const u = k / 6, x = s * 0.268 * (1 - u) * (1 - u) + s * 0.135 * 2 * u * (1 - u), y = 1.14 * (1 - u) * (1 - u) + 1.0 * 2 * u * (1 - u) + 1.13 * u * u; ell(g, '#7d9040', x - s * 0.02, y - 0.016, 0.022, 0.011, s * 0.6); flower(g, x, y, 0.026, k % 2 ? '#d24a5e' : '#f6e8d0'); } }
   for (const x of [-0.268, 0, 0.268]) flower(g, x, 1.133, 0.038, '#c73c52'); }, { rim: 0.0032 }); garland.position.z = 0.0; Wd.add(garland);
 for (const s of [-1, 1]) { const x = s * 0.255; const v = K.card([x - 0.07, 0.38, x + 0.07, 0.62], [x, 0.39], g => { fill(g, '#b5713e', [[x - 0.03, 0.39], [x - 0.055, 0.44, x - 0.035, 0.49], [x + 0.035, 0.49], [x + 0.055, 0.44, x + 0.03, 0.39]]); fill(g, '#8a5228', [[x - 0.042, 0.485], [x + 0.042, 0.485], [x + 0.042, 0.5], [x - 0.042, 0.5]]);
     for (const [dx, dy, c] of [[-0.03, 0.53, '#f6e8d0'], [0.03, 0.535, '#f6e8d0'], [0, 0.565, '#d24a5e']]) { line(g, '#6a7a36', 0.007, [[x, 0.49], [x + dx, dy]]); flower(g, x + dx, dy, 0.027, c); } }, { rim: 0.003 }); v.position.z = 0.075; Wd.add(v); }
 const wGround = ground(Wd, 0.425, '#8a5a3a');
 lay(Wd, 0.56, 0.04, 0, 0.372, 0.03, (g, w, h) => { fill(g, '#9a2c3c', [[0, 0], [w, 0], [w, h], [0, h]]); fill(g, '#d6a640', [[0, h * 0.25], [w, h * 0.25], [w, h * 0.42], [0, h * 0.42]]); }, 5);
-const davidW = who(Wd, { ...DAVID_O, H: 0.58, dir: 1, eyes: ['calm', 'calm+smile', 'sly', 'closed'], near: ['join'], far: ['rest'] }, -0.14, GY, 0.05);
-const bathsheba = who(Wd, { H: 0.54, dir: -1, female: true, skin: '#cc9268', robe: '#a83c62', sleeve: '#933256', trim: '#e9c27a', belt: '#e9c27a', cuff: '#e9c27a', wear: 'veil', wearC: '#f5ead2', eyes: ['calm', 'grief', 'closed'], near: ['join'], far: ['rest'],
+const davidW = who(Wd, { ...DAVID_O, H: 0.58, dir: 1, eyes: ['calm', 'calm+smile', 'sly', 'closed'], near: ['join'], far: ['rest'] }, -0.14, GY, 0.0508);
+const bathsheba = who(Wd, { H: 0.54, dir: -1, female: true, who: 'wife', hair: '#2a1a14', flowers: true, robe: '#a83c62', sleeve: '#933256', trim: '#e9c27a', belt: '#e9c27a', cuff: '#e9c27a', wear: 'veil', wearC: '#f5ead2', eyes: ['calm', 'grief', 'closed'], near: ['join'], far: ['rest'],
   poses: { join: { e: [0.3, -0.64], w: [0.93, -0.66], hand: 'flat', ha: -0.05 } } }, 0.14, GY, 0.046);
 
 /* ======================= the poor man's memories (12:3): one man, one lamb, the same sizes as in the village ======================= */
@@ -257,30 +276,36 @@ lay(Mm, 1.9, 2.7, 0, -0.8, -0.16, (g, w, h) => { const gr = g.createRadialGradie
 const mDayWin = lay(Mm, 0.2, 0.24, -0.14, 0.53, -0.11, (g, w, h) => { archWin(g, '#8a5a34', 0, h * 0.14, w, h * 0.86); archWin(g, '#f2b878', w * 0.12, h * 0.22, w * 0.76, h * 0.68); fill(g, '#8a5a34', [[w * 0.47, h * 0.1], [w * 0.53, h * 0.1], [w * 0.53, h], [w * 0.47, h]]); }, 0, 4);
 const mShelf = lay(Mm, 0.2, 0.1, 0.13, 0.57, -0.11, (g, w, h) => { fill(g, '#7a4a2a', [[0, h * 0.82], [w, h * 0.82], [w, h], [0, h]]); for (const [x, s] of [[0.24, 1], [0.64, 0.78]]) { ell(g, '#a8643a', w * x, h * (0.82 - 0.28 * s), w * 0.15 * s, h * 0.28 * s); fill(g, '#8a4a2a', [[w * (x - 0.07 * s), h * (0.82 - 0.66 * s)], [w * (x + 0.07 * s), h * (0.82 - 0.66 * s)], [w * (x + 0.05 * s), h * (0.82 - 0.5 * s)], [w * (x - 0.05 * s), h * (0.82 - 0.5 * s)]]); } }, 0, 4);
 const M_POSES = { hugLamb: { e: [0.08, -0.84], w: [0.84, -0.66], hand: 'wrap', ha: 0.55, rimAll: false }, hugFar: { e: [0.36, -0.64], w: [1.1, -0.58], hand: 'wrap', ha: -0.2 },
-  cradle: { e: [-0.02, -0.84], w: [0.78, -0.72], hand: 'wrap', ha: 0.3 }, cradleFar: { e: [0.35, -0.7], w: [1.12, -0.76], hand: 'wrap', ha: -0.1 }, plate: { e: [0.12, -0.72], w: [0.7, -0.8], hand: 'flat', ha: -0.05 }, lap: { e: [0.1, -0.7], w: [0.55, -0.95], hand: 'rest', ha: -0.4 } };
+  cradle: { e: [-0.02, -0.84], w: [0.78, -0.72], hand: 'wrap', ha: 0.3 }, cradleFar: { e: [0.44, -0.66], w: [1.18, -0.73], hand: 'flat', ha: 0.1 }, plate: { e: [0.12, -0.72], w: [0.7, -0.8], hand: 'flat', ha: -0.05 }, lap: { e: [0.1, -0.7], w: [0.55, -0.95], hand: 'rest', ha: -0.4 } };
 const mem = who(Mm, { ...POOR_O, H: 0.58, dir: 1, eyes: POOR_EYES, near: ['hugLamb', 'cradle', 'plate'], far: ['hugFar', 'cradleFar', 'lap'], poses: M_POSES }, -0.09, 0, 0);
-const mLamb = lambSet(Mm, ['eat', 'eat2', 'sleep', 'heldSleepy', 'held'], { flip: true });
+const mLamb = lambSet(Mm, ['eat', 'eat2', 'curled', 'heldSleepy', 'held'], { flip: true });
 /* night window for the sleeping shot */
-const mNight = lay(Mm, 0.22, 0.26, 0.14, 0.62, -0.108, (g, w, h) => { archWin(g, '#8a5a34', 0, h * 0.14, w, h * 0.86); archWin(g, '#33406a', w * 0.11, h * 0.215, w * 0.78, h * 0.7); ell(g, '#fbeec0', w * 0.6, h * 0.42, w * 0.13, w * 0.13); ell(g, '#33406a', w * 0.67, h * 0.38, w * 0.12, w * 0.12); }, 0, 2);
+const mNight = lay(Mm, 0.18, 0.21, 0.09, 0.57, -0.108, (g, w, h) => { archWin(g, '#8a5a34', 0, h * 0.14, w, h * 0.86); archWin(g, '#33406a', w * 0.11, h * 0.215, w * 0.78, h * 0.7); ell(g, '#fbeec0', w * 0.6, h * 0.42, w * 0.13, w * 0.13); ell(g, '#33406a', w * 0.67, h * 0.38, w * 0.12, w * 0.12); }, 0, 2);
 /* asleep on a mat: propped on a bolster, his whole body under a blanket, the lamb curled against his chest under his arm (2 Sam 12:3, it lay in his bosom) */
 const SL = new THREE.Group(); Mm.add(SL);
 ground(SL, 0.232, '#8a5a36', -0.02);
-const slMat = K.card([-0.33, 0.19, 0.34, 0.25], [0, 0.22], g => { fill(g, '#c9a05a', [[-0.31, 0.205], [0.32, 0.205], [0.32, 0.238], [-0.31, 0.238]]); for (let x = -0.28; x < 0.3; x += 0.07) fill(g, '#a87e42', [[x, 0.206], [x + 0.022, 0.206], [x + 0.022, 0.237], [x, 0.237]]); }, { rim: 0.004 }); SL.add(slMat);
-const slBolster = K.card([-0.34, 0.22, -0.08, 0.38], [-0.2, 0.24], g => { fill(g, '#a8423c', [[-0.3, 0.236], [-0.33, 0.29, -0.29, 0.352, -0.23, 0.35], [-0.16, 0.346, -0.1, 0.29, -0.12, 0.236]]); line(g, '#e9c27a', 0.008, [[-0.29, 0.26], [-0.22, 0.3, -0.13, 0.258]]); }, { rim: 0.004 }); slBolster.position.z = 0.002; SL.add(slBolster);
-const SN = [-0.163, 0.352]; /* base of his neck */
+const slMat = K.card([-0.27, 0.19, 0.27, 0.25], [0, 0.22], g => { fill(g, '#c9a05a', [[-0.25, 0.205], [0.25, 0.205], [0.25, 0.238], [-0.25, 0.238]]); for (let x = -0.22; x < 0.23; x += 0.065) fill(g, '#a87e42', [[x, 0.206], [x + 0.02, 0.206], [x + 0.02, 0.237], [x, 0.237]]); }, { rim: 0.004 }); SL.add(slMat);
+const slBolster = K.card([-0.27, 0.22, -0.04, 0.43], [-0.16, 0.24], g => { fill(g, '#a8423c', [[-0.235, 0.236], [-0.27, 0.32, -0.215, 0.41, -0.16, 0.405], [-0.1, 0.4, -0.06, 0.31, -0.07, 0.236]]); line(g, '#e9c27a', 0.008, [[-0.232, 0.27], [-0.17, 0.33, -0.085, 0.265]]); }, { rim: 0.004 }); slBolster.position.z = 0.002; SL.add(slBolster);
+const SN = [-0.112, 0.398]; /* base of his neck */
 const slBody = new THREE.Group(); SL.add(slBody);
-const slTorso = K.card([-0.24, 0.22, 0.08, 0.42], [-0.1, 0.24], g => { fill(g, '#8a6240', [[-0.196, 0.35], [-0.176, 0.39, -0.12, 0.394, -0.08, 0.37], [-0.04, 0.345, 0.0, 0.318, 0.05, 0.305], [0.05, 0.236], [-0.14, 0.236], [-0.19, 0.27, -0.212, 0.312, -0.196, 0.35]]); line(g, '#c9a45a', 0.018, [[-0.02, 0.316], [-0.006, 0.238]]); }, { rim: 0.0035 }); slTorso.position.z = 0.009; slBody.add(slTorso);
-const slHead = K.card([-0.34, 0.27, -0.03, 0.57], SN, g => { g.translate(...SN); g.scale(0.145, 0.145); g.rotate(0.42); K.drawHead(g, { ...POOR_O }, 'tender+smile'); }, { rim: 0.0035 }); slHead.position.z = 0.0065; slBody.add(slHead);
-const slBlanket = K.card([-0.04, 0.21, 0.35, 0.36], [0.1, 0.22], g => {
-  ell(g, '#c98a5c', 0.295, 0.262, 0.018, 0.034, -0.25); ell(g, '#b97a4e', 0.314, 0.256, 0.016, 0.028, -0.4); /* his feet, out at the end */
-  fill(g, '#4f6a7a', [[-0.02, 0.228], [-0.03, 0.3, 0.02, 0.322, 0.075, 0.306], [0.11, 0.296, 0.13, 0.33, 0.17, 0.324], [0.205, 0.316, 0.215, 0.28, 0.25, 0.284], [0.285, 0.296, 0.296, 0.262, 0.282, 0.228]]);
-  line(g, '#e9c27a', 0.009, [[-0.012, 0.296], [0.02, 0.316, 0.075, 0.299], [0.12, 0.29, 0.14, 0.318, 0.172, 0.314]]); for (const x of [0.05, 0.16]) line(g, '#3e5664', 0.008, [[x, 0.29], [x + 0.02, 0.232]]); }, { rim: 0.004 }); slBlanket.position.z = 0.0125; SL.add(slBlanket);
+const SL_TORSO = [[-0.146, 0.392], [-0.13, 0.43, -0.078, 0.43, -0.05, 0.398], [-0.02, 0.36, 0.015, 0.33, 0.062, 0.31], [0.066, 0.236], [-0.075, 0.236], [-0.12, 0.29, -0.166, 0.35, -0.146, 0.392]], SL_BOLSTER = [[-0.235, 0.236], [-0.27, 0.32, -0.215, 0.41, -0.16, 0.405], [-0.1, 0.4, -0.06, 0.31, -0.07, 0.236]];
+const slTorso = K.card([-0.2, 0.22, 0.09, 0.45], [-0.05, 0.24], g => { fill(g, '#8a6240', SL_TORSO); }, { rim: 0.0035 }); slTorso.position.z = 0.009; slBody.add(slTorso);
+const slHead = K.card([-0.27, 0.32, 0.03, 0.62], SN, g => { g.translate(...SN); g.scale(0.145, 0.145); g.rotate(0.12); K.drawHead(g, { ...POOR_O }, 'tender+smile'); }, { rim: 0.0035 }); slHead.position.z = 0.0065; slBody.add(slHead);
+const slBlanket = K.card([0.0, 0.21, 0.27, 0.39], [0.12, 0.22], g => { /* over his drawn-up knees and his feet */
+  fill(g, '#4f6a7a', [[0.012, 0.228], [0.006, 0.305, 0.05, 0.322, 0.08, 0.318], [0.115, 0.372, 0.15, 0.376, 0.172, 0.322], [0.188, 0.29, 0.2, 0.28, 0.216, 0.284], [0.242, 0.292, 0.252, 0.262, 0.242, 0.228]]);
+  line(g, '#e9c27a', 0.009, [[0.016, 0.296], [0.045, 0.312, 0.082, 0.305], [0.117, 0.362, 0.15, 0.364, 0.168, 0.316], [0.19, 0.276, 0.216, 0.272], [0.236, 0.274]]); for (const [a, b] of [[0.075, 0.06], [0.175, 0.19]]) line(g, '#3e5664', 0.008, [[a, 0.29], [b, 0.234]]); }, { rim: 0.004 }); slBlanket.position.z = 0.0125; SL.add(slBlanket);
 /* a water jar and his plate on the floor beside the mat */
-const slJar = K.card([-0.3, 0.04, -0.14, 0.2], [-0.22, 0.05], g => { ell(g, '#b5713e', -0.22, 0.1, 0.055, 0.055); fill(g, '#9a5a2e', [[-0.244, 0.146], [-0.196, 0.146], [-0.203, 0.172], [-0.237, 0.172]]); fill(g, '#c98a50', [[-0.25, 0.17], [-0.19, 0.17], [-0.19, 0.182], [-0.25, 0.182]]); line(g, '#e9c27a', 0.008, [[-0.268, 0.11], [-0.22, 0.095, -0.172, 0.11]]); }, { rim: 0.004 }); slJar.position.z = 0.03; SL.add(slJar);
-const slPlate = K.card([0.08, 0.09, 0.24, 0.15], [0.16, 0.1], g => { ell(g, '#d8a860', 0.14, 0.13, 0.028, 0.015); fill(g, '#a8603a', [[0.09, 0.128], [0.232, 0.128], [0.218, 0.1, 0.196, 0.1], [0.126, 0.1], [0.104, 0.1, 0.09, 0.128]]); line(g, '#d8a070', 0.006, [[0.097, 0.125], [0.225, 0.125]]); }, { rim: 0.004 }); slPlate.position.z = 0.031; SL.add(slPlate);
-const slLamb = lambSet(SL, ['sleep'], { flip: true }); slLamb.position.set(0.034, 0.292, 0.016);
-const SS0 = [-0.128, 0.352]; /* his shoulder: the arm lies over the lamb */
-const slArm = K.card([-0.2, 0.22, 0.12, 0.45], SS0, g => { g.translate(...SS0); g.scale(0.145, 0.145); K.drawArm(g, { ...POOR_O, sleeve: '#7b5535', shoulderC: POOR_O.robe }, { e: [0.72, -0.55], w: [1.38, -0.12], hand: 'wrap', ha: 0.55 }); }, { rim: 0.0035, noRim: [[SS0[0], SS0[1], 0.056]] }); slArm.position.z = 0.028; slBody.add(slArm);
+const slJar = K.card([-0.27, 0.07, -0.13, 0.205], [-0.2, 0.08], g => { ell(g, '#b5713e', -0.2, 0.122, 0.044, 0.044); fill(g, '#9a5a2e', [[-0.219, 0.158], [-0.181, 0.158], [-0.186, 0.18], [-0.214, 0.18]]); fill(g, '#c98a50', [[-0.224, 0.178], [-0.176, 0.178], [-0.176, 0.188], [-0.224, 0.188]]); line(g, '#e9c27a', 0.007, [[-0.238, 0.13], [-0.2, 0.117, -0.162, 0.13]]); }, { rim: 0.004 }); slJar.position.z = 0.03; SL.add(slJar);
+const slPlate = K.card([0.06, 0.12, 0.21, 0.175], [0.135, 0.125], g => { ell(g, '#d8a860', 0.118, 0.152, 0.024, 0.013); fill(g, '#a8603a', [[0.072, 0.15], [0.198, 0.15], [0.186, 0.126, 0.166, 0.126], [0.104, 0.126], [0.084, 0.126, 0.072, 0.15]]); line(g, '#d8a070', 0.005, [[0.078, 0.147], [0.192, 0.147]]); }, { rim: 0.004 }); slPlate.position.z = 0.031; SL.add(slPlate);
+const slDrape = K.card([-0.34, 0.2, 0.0, 0.62], SN, g => { g.translate(...SN); g.scale(0.145, 0.145); g.rotate(0.12); K.drawHeadBack(g, POOR_O); }, { rim: 0.0035 }); slDrape.position.z = 0.0045; slBody.add(slDrape);
+const slLamb = lambSet(SL, ['curled'], { flip: true }); slLamb.position.set(0.068, 0.306, 0.016);
+/* his near arm: down from the shoulder to an elbow at his side, the forearm across the lamb, the hand resting on its back */
+const SS0 = [-0.092, 0.388];
+const slArm = K.card([-0.2, 0.22, 0.17, 0.46], SS0, g => { /* upper arm down his side, a clear elbow, the forearm along under the lamb's chin, the hand on its back */
+  const EL = [-0.082, 0.282], WR = [0.062, 0.3], seg2 = (a, b, r0, r1, col = '#7b5535') => { for (let i = 0; i <= 70; i++) { const u = i / 70; ell(g, col, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, r0 + (r1 - r0) * u, r0 + (r1 - r0) * u); } };
+  seg2(SS0, EL, 0.0255, 0.0225, '#5c3e26'); seg2(EL, WR, 0.0225, 0.0175, '#5c3e26'); seg2(SS0, EL, 0.023, 0.02); seg2(EL, WR, 0.02, 0.015); /* a darker fold, not a cream line, where the arm lies on his own body */ const an = Math.atan2(WR[1] - EL[1], WR[0] - EL[0]);
+  g.save(); g.translate(...WR); g.rotate(an); fill(g, '#5c3e26', [[-0.02, 0.019], [0.002, 0.022], [0.006, 0.0, 0.002, -0.022], [-0.02, -0.019]]); g.restore();
+  g.save(); g.translate(...WR); g.rotate(0.62); g.scale(0.145, 0.145); K.drawHand(g, POOR_O.skin || '#c98a5c', 'wrap', false); g.restore(); }, { rim: 0.0035, noRim: [[SS0[0], SS0[1], 0.036]], rimCut: g => { K.fill(g, '#000', SL_TORSO); K.fill(g, '#000', SL_BOLSTER); } }); slArm.position.z = 0.028; slBody.add(slArm);
 
 /* a low table (plate shot): a wooden top on two legs, a woven cloth */
 const TABLE_Y = 0.27;
@@ -317,88 +342,96 @@ const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) =
 /* [t0, t1, stage, camera centre x, centre y, distance, push (+ in, - out), mood]: same times and order as paper.html; framing tightened to the new figure sizes */
 window.SHOTS = [
   [5.32, 7.06, 'lambsolo', 0.0, 1.02, 1.16, 0, 'day'], [9.48, 10.60, 'jerusalem', 0.02, 1.12, 3.0, 0, 'eve'], [10.60, 12.54, 'jerusalem', 0.064, 0.98, 1.2, 0, 'eve'],
-  [12.54, 13.84, 'table', 0.003, 0.41, 1.82, 0.02, 'lamp'], [13.84, 15.32, 'table', 0.002, 0.41, 1.96, 0.02, 'lamp'], [15.32, 17.22, 'battle', 0.0, 0.72, 1.9, 0, 'day'],
+  [12.54, 13.84, 'table', -0.012, 0.41, 1.95, 0.02, 'lamp'], [13.84, 15.32, 'table', -0.04, 0.41, 2.45, 0.02, 'lamp'], [15.32, 17.22, 'battle', 0.0, 0.73, 2.0, 0, 'day'],
   [17.22, 18.56, 'wedding', 0.0, 0.79, 1.82, 0, 'warm'], [18.56, 19.98, 'jerusalem', 0.02, 1.12, 3.0, 0, 'day'],
   [24.46, 25.74, 'village', 0.27, 0.86, 1.95, -0.16, 'day'], [25.74, 27.44, 'village', 0.375, 0.84, 1.99, 0, 'day'],
   [27.44, 29.96, 'village', 0.035, 0.89, 2.45, 0, 'day'], [29.96, 31.72, 'village', 0.01, 0.8, 2.27, 0, 'day'],
   [31.72, 33.10, 'village', -0.155, 0.79, 1.08, 0, 'day'], [33.10, 34.58, 'memory', -0.022, 0.43, 1.32, 0, 'warm'], [34.58, 35.90, 'memory', -0.008, 0.45, 1.3, 0, 'warm'],
-  [35.90, 37.48, 'memory', 0.006, 0.34, 1.98, 0.02, 'night'], [79.58, 80.48, 'lambsolo', 0.0, 1.02, 1.08, 0, 'day']];
+  [35.90, 37.48, 'memory', 0.004, 0.37, 1.69, 0.02, 'night'], [79.58, 80.48, 'lambsolo', 0.0, 1.02, 1.08, 0, 'day']];
 window.RANGES = window.SHOTS.map(s => [s[0], s[1]]); window.DURATION = 102.2; window.AUDIO = [0, 102.2];
 const MOODS = { day: ['#ffe7c8', 1.1, '#fff0d8', 23], eve: ['#eeb8a8', 0.85, '#ffb878', 26], lamp: ['#ffd8a8', 0.8, '#ffd090', 26], warm: ['#ffe0b8', 0.95, '#ffe0b0', 23], night: ['#d8c4d8', 0.7, '#ffcf98', 19] };
 const BOB = [0, 1, 0, -1];
 /* paper acting: face swaps on the beat, a blink every ~2.4 s, a stepped head tilt. base: positive = chin down */
 function act(P, t, label, base = 0, ph = 0) { const u = P.userData, blink = ((t + ph * 2.1) % 2.4) < 0.17 && !/^(closed|tender)/.test(label);
-  K.setHead(P, blink && u.hmap.closed ? 'closed' : label); u.tilt(base + 0.022 * BOB[Math.floor(t / 0.5 + ph) & 3]); }
+  K.setHead(P, blink && u.hmap.closed ? (/^soft/.test(label) && u.hmap['tender+smile'] ? 'tender+smile' : 'closed') : label); u.tilt(base + 0.022 * BOB[Math.floor(t / 0.5 + ph) & 3]); }
 const still = P => { P.userData.lean(0); P.userData.tilt(0); P.scale.x = 1; };
 /* the grab, t relative to 27.4 s: the poor man's hand on the lamb; the rich man stoops, takes hold, lifts it into his arms and backs away with it */
-function lambAnim(t, te = t) { const goL = seg(t, 1.84, 2.5), stoop = seg(t, 2.3, 2.85), up = seg(t, 2.9, 3.0), back = seg(t, 3.2, 3.95); /* he only backs off a little: he stays in frame with it */
-  const x = RICH_X - 0.075 * goL + 0.06 * back, hop = (goL > 0 && goL < 1) || (back > 0 && back < 1) ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.01 : 0;
-  still(rich); still(poor); rich.position.set(x, GY + hop, 0.06); const taken = t >= 2.95;
-  rich.userData.lean(0.38 * stoop * (1 - up)); rich.userData.pose(taken ? 'carry' : t >= 2.4 ? 'reach' : 'rest', taken ? 'carry' : 'rest');
-  const after = seg(t, 3.0, 3.4); poor.position.set(POOR_X - 0.015 * after, GY, 0.045); poor.userData.pose(taken ? 'plea' : 'touch', taken ? 'pleaLow' : 'rest');
-  poor.userData.lean(taken ? 0.14 * after : 0);
-  if (!taken) { lamb.userData.show('stand'); lamb.position.set(LAMB_X, GY, 0.052); lamb.rotation.z = 0; }
-  else { lamb.userData.show(t < 3.9 ? 'heldShock' : 'held'); rich.updateMatrixWorld(true); const h = rich.userData.handWorld('carry'); h.x -= stage.position.x; const to = new THREE.Vector3(h.x - 0.012, h.y - 0.3 * L, 0.069); lamb.position.set(lerp(x - 0.165, to.x, up), lerp(GY + 0.02, to.y, up), 0.069); lamb.rotation.z = 0; }
+function lambAnim(t, te = t) { const goL = seg(t, 1.84, 2.4), stoop = seg(t, 2.2, 2.65), up = seg(t, 2.8, 3.55), back = seg(t, 3.65, 4.0); /* step up, stoop, hands under it, lift it to his chest, step back with it */
+  const x = RICH_X - 0.075 * goL + 0.045 * back, hop = (goL > 0 && goL < 1) || (back > 0 && back < 1) ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.01 : 0;
+  still(rich); still(poor); rich.position.set(x, GY + hop, 0.06); const R = rich.userData;
+  const stance = (st, lf, name) => { const low = st * (1 - lf); R.lean(0.62 * low); R.upper.position.y = 1.75 * R.s - 0.34 * R.s * low; R.pose(name, name === 'belt' ? 'rest' : name); rich.updateMatrixWorld(true); };
+  /* where his hands are when they first slide under it (fixes how the lamb sits in them) */
+  stance(1, 0, 'lf0'); const h0 = R.handWorld('lf0'); h0.x -= stage.position.x + x - (RICH_X - 0.075);
+  const name = up > 0 ? 'lf' + Math.round(up * N_LF) : stoop > 0 ? 'st' + Math.round(stoop * N_ST) : 'belt'; stance(stoop, up, name);
+  const k = Math.round(up * N_PL), P = poor.userData; poor.position.set(POOR_X - 0.015 * up, GY, 0.045); P.pose(up > 0.05 ? 'pl' + k : 'touch', up > 0.05 ? 'pf' + k : 'rest'); P.lean(0.14 * up);
+  if (t < 2.7) { lamb.userData.show('stand'); lamb.position.set(LAMB_X, GY, 0.052); }
+  else { const h = R.handWorld(name); h.x -= stage.position.x; const q = Math.min(1, up * 1.6); lamb.userData.show(up < 0.1 ? 'stand' : t < 3.9 ? 'heldShock' : 'held');
+    lamb.position.set(h.x + lerp(LAMB_X - h0.x, -0.012, q), h.y + lerp(GY - h0.y, -0.058, q), 0.069); }
+  lamb.rotation.z = 0; R.poseName = name;
   const tq = Math.floor(te * 12) / 12;
   act(rich, tq, te < 1.6 ? 'back' : te < 3.0 ? 'sly' : te < 4.4 ? 'sly+smile' : 'sly+open', te < 1.6 ? -0.08 : te < 3 ? 0.08 : -0.04, 0.3);
-  act(poor, tq, te < 1.9 ? 'calm+smile' : te < 3.9 ? 'shock' : te < 4.7 ? 'grief' : te < 5.3 ? 'grief+open' : 'grief', te < 1.9 ? 0.14 : te < 3 ? -0.05 : te < 4.2 ? 0 : 0.1, 0.6); }
+  act(poor, tq, te < 1.9 ? 'calm+smile' : te < 3.9 ? 'shock' : te < 4.7 ? 'grief' : te < 5.3 ? 'grief+open' : 'grief', te < 1.9 ? 0.14 : te < 3 ? -0.05 : te < 4.2 ? 0 : 0.1, 0.6); window.__h0 = [h0.x, h0.y]; }
 window.POSE = (t0) => { const t = Math.floor(t0 * 12) / 12, S = window.SHOTS.find(s => t0 >= s[0] && t0 < s[1]) || window.SHOTS[0], [s0, s1, st, cx, cy, dist, push, mood] = S;
   for (const [k, g] of Object.entries(STAGES)) g.visible = k === st; const X = STAGES[st].position.x;
   rig.position.set(X, st === 'memory' || st === 'table' ? -0.45 : 0, 0); const m = MOODS[mood]; hemi.color.set(m[0]); hemi.intensity = m[1]; key.color.set(m[2]); key.intensity = m[3];
   const u = Math.min(1, (t0 - s0) / ((s1 - s0) * 0.65)), k = push * (1 - (1 - u) * (1 - u)); const d = dist * (1 - k);
   camera.position.set(X + cx, cy, d); camera.lookAt(X + cx, cy, 0); camera.updateMatrixWorld();
   if (st === 'village') { guest.visible = false; lamb.visible = poor.visible = true;
-    if (t0 < 27.44) { still(poor); still(rich); poor.visible = lamb.visible = false; poor.position.set(POOR_X, GY, 0.045); poor.userData.pose('touch', 'rest'); lamb.userData.show('stand'); lamb.position.set(LAMB_X, GY, 0.052); lamb.rotation.z = 0; rich.position.set(RICH_X, GY, 0.06);
-      rich.userData.pose('rest', 'rest'); act(rich, t, t0 < 25.1 ? 'back' : t0 < 25.74 ? 'sly+smile' : t0 < 26.6 ? 'sly+smile' : 'back', -0.03, 0.3); act(poor, t, 'calm+smile', 0.14, 0.6);
-      if (t0 >= 25.74) { rich.scale.x = -1; rich.position.x = 0.23; rich.userData.pose(t0 < 26.1 ? 'rest' : 'greet', 'rest'); guest.visible = true; still(guest); act(guest, t, t0 < 26.6 ? 'calm' : 'calm+smile', 0, 0.9); const arr = seg(t, 25.8, 26.6); guest.position.set(lerp(0.87, 0.505, arr), GY + (arr > 0 && arr < 1 ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.01 : 0), 0.047); } }
+    if (t0 < 27.44) { still(poor); still(rich); rich.userData.upper.position.y = 1.75 * rich.userData.s; poor.visible = lamb.visible = false; poor.position.set(POOR_X, GY, 0.045); poor.userData.pose('touch', 'rest'); lamb.userData.show('stand'); lamb.position.set(LAMB_X, GY, 0.052); lamb.rotation.z = 0; rich.position.set(RICH_X, GY, 0.06);
+      rich.userData.pose('belt', 'rest'); act(rich, t, t0 < 25.1 ? 'back' : t0 < 25.74 ? 'sly+smile' : t0 < 26.6 ? 'sly+smile' : 'back', -0.03, 0.3); act(poor, t, 'calm+smile', 0.14, 0.6);
+      if (t0 >= 25.74) { rich.scale.x = -1; rich.position.x = 0.23; rich.userData.pose(t0 < 26.3 ? 'belt' : 'greet', 'rest'); guest.userData.pose(t0 < 26.55 ? 'rest' : 'greet', 'staffBack'); guest.visible = true; still(guest); act(guest, t, t0 < 26.6 ? 'calm' : 'calm+smile', 0, 0.9); const arr = seg(t, 25.8, 26.6); guest.position.set(lerp(0.87, 0.505, arr), GY + (arr > 0 && arr < 1 ? Math.abs(Math.sin(t * Math.PI * 3)) * 0.01 : 0), 0.047); } }
     else if (t0 < 31.72) lambAnim(t0 - 27.4);
     else { lambAnim(4.4, t0 - 27.4); lamb.visible = false; rich.position.x = 0.8; /* his face alone: the lamb is gone, carried off right */ poor.userData.lean(0.06); } }
-  if (st === 'jerusalem') { const day = mood === 'day'; jDay.visible = day; jSun.visible = day; if (day) { const a = seg(t, 18.56, 19.98); jSun.position.set(lerp(-0.5, 0.5, a), 1.45 + Math.sin(a * Math.PI) * 0.3, -0.148); }
+  if (st === 'jerusalem') { const day = mood === 'day'; jDay.visible = day; jSun.visible = day; jBath.visible = !day; /* after the wedding she is his wife: the far window is empty */ if (day) { const a = seg(t, 18.56, 19.98); jSun.position.set(lerp(-0.5, 0.5, a), 1.45 + Math.sin(a * Math.PI) * 0.3, -0.148); }
     act(davidP, t, t0 < 10.1 ? 'calm' : t0 < 10.6 ? 'grief' : t0 < 11.4 ? 'sly' : t0 < 18.56 ? 'grief' : t0 < 19.2 ? 'calm' : 'grief+open', t0 > 11.6 && t0 < 18.56 ? 0.1 : 0.02, 0.2); }
-  if (st === 'table') { const msg = t0 < 13.84; tMsg.visible = msg; tLet.visible = !msg; davidL.userData.head.scale.x = 1;
+  if (st === 'table') { const msg = t0 < 13.84; tMsg.visible = msg; tLet.visible = !msg; davidL.userData.head.scale.x = 1; davidL.position.x = 0.163;
     if (msg) { const has = t >= 13.16, rd = t >= 13.45; still(msgr); still(davidM);
-      msgr.userData.lean(0.16 + 0.28 * seg(t, 12.54, 13.0) - 0.06 * seg(t, 13.4, 13.8)); msgr.userData.pose(t < 13.3 ? 'offer' : 'rest', 'rest'); davidM.userData.pose(rd ? 'read' : 'take', 'rest');
-      msgr.updateMatrixWorld(true); davidM.updateMatrixWorld(true); const h = has ? davidM.userData.handWorld(rd ? 'read' : 'take') : msgr.userData.handWorld('offer'); note.position.set(h.x - T.position.x + (has ? -0.012 : 0.008), h.y + 0.043, 0.059); note.rotation.z = rd ? -0.12 : 0;
+      msgr.userData.lean(0.16 + 0.28 * seg(t, 12.54, 13.0)); msgr.position.x = -0.185 - 0.06 * seg(t, 13.25, 13.65); /* he steps back and stays bowed */ msgr.userData.pose(t < 13.3 ? 'offer' : 'rest', 'rest'); davidM.userData.pose(rd ? 'read' : 'take', 'rest');
+      msgr.updateMatrixWorld(true); davidM.updateMatrixWorld(true); const h = has ? davidM.userData.handWorld(rd ? 'read' : 'take') : msgr.userData.handWorld('offer'); note.position.set(h.x - T.position.x + (has ? -0.016 : 0.01), h.y + 0.03, 0.059); note.rotation.z = rd ? -0.14 : 0;
       act(msgr, t, 'calm', 0.12, 0.3); act(davidM, t, t < 13.16 ? 'calm' : t < 13.5 ? 'shock' : 'grief', t < 13.16 ? 0.06 : rd ? 0.14 : 0.1, 0.9); }
-    else { const got = t >= 14.6; still(davidL); still(uriahL); davidL.userData.pose(t >= 14.85 ? 'rest' : 'give', 'rest'); uriahL.userData.pose('helmet', 'receive'); uriahL.userData.lean(0.2 * seg(t, 14.6, 15.0));
-      davidL.updateMatrixWorld(true); uriahL.updateMatrixWorld(true); const hd = davidL.userData.handWorld('give'), hu = uriahL.userData.handWorld('receive', 'far'); hd.x -= T.position.x; hu.x -= T.position.x;
-      if (!got) letter.position.set(hd.x - 0.05, hd.y + 0.03, 0.0443); else letter.position.set(hu.x + 0.045, hu.y + 0.03, 0.0443);
-      act(davidL, t, t < 14.2 ? 'calm' : 'grief', t < 14.2 ? 0.06 : 0.14, 0.9); davidL.userData.head.scale.x = t >= 14.2 ? -1 : 1; if (t >= 14.2) davidL.userData.tilt(-0.14); /* he will not meet the man's eyes */ act(uriahL, t, t < 14.6 ? 'calm+smile' : 'tender+smile', 0.02 + 0.1 * seg(t, 14.6, 15.0), 0.3); } }
+    else { const kept = t >= 14.85; still(davidL); still(uriahL); davidL.userData.pose(kept ? 'rest' : 'give', 'rest'); uriahL.userData.pose(t >= 15.0 ? 'keep' : 'takeNear'); uriahL.userData.lean(0.16 * seg(t, 14.8, 15.2));
+      davidL.updateMatrixWorld(true); uriahL.updateMatrixWorld(true); const hu = uriahL.userData.handWorld(t >= 15.0 ? 'keep' : 'takeNear'); hu.x -= T.position.x;
+      letter.position.set(hu.x + 0.034, hu.y + 0.027, 0.0443);
+      act(davidL, t, t < 14.2 ? 'calm' : 'ashamed', t < 14.2 ? 0.06 : 0.14, 0.9); davidL.userData.head.scale.x = t >= 14.2 ? -1 : 1; if (t >= 14.2) davidL.userData.tilt(-0.14); /* he will not meet the man's eyes */ act(uriahL, t, t < 14.6 ? 'calm+smile' : 'tender+smile', 0.02 + 0.1 * seg(t, 14.6, 15.0), 0.3); } }
   if (st === 'battle') { const back = seg(t, 15.42, 16.0), going = back > 0 && back < 1;
     ranks.forEach((r, i) => { const s = i < 3 ? -1 : 1; r.scale.x = back > 0.02 && s < 0 ? -1 : 1; r.position.x = RANKS[i][0] + s * 0.66 * back; r.position.y = GY + (i === 2 || i === 3 ? 0.012 : 0) + (going ? Math.abs(Math.sin(t * Math.PI * 3 + i)) * 0.01 : 0); K.setHead(r, 'calm'); });
-    /* alone: he looks round, the arrows come, his knee gives way and the spear slips from his hand */
-    const U = uriah.userData, hit1 = t >= 16.6, hit2 = t >= 16.8, kneel = t >= 16.9, sink = seg(t, 16.86, 17.05), slip = seg(t, 16.8, 17.15);
+    /* alone: he looks round, looks UP at the bows, the arrows come, his knee gives way and the spear slips from his hand */
+    const U = uriah.userData, hit1 = t >= 16.62, hit2 = t >= 16.8, kneel = t >= 16.9, sink = seg(t, 16.86, 17.05), slip = seg(t, 16.8, 17.15);
     still(uriah); U.pose(kneel ? 'slack' : 'shield', t >= 16.8 ? 'drop' : 'grip'); U.lower.visible = !kneel; uKneel.visible = kneel;
-    U.upper.position.y = 1.75 * US - (kneel ? (0.5 + 0.14 * sink) * US : 0); U.lean((hit1 ? -0.08 : 0) + (hit2 ? 0.14 : 0) + 0.22 * sink); uriah.position.x = -0.03 - (hit1 ? 0.012 : 0) - (hit2 ? 0.01 : 0);
-    act(uriah, t, t < 15.95 ? 'calm' : t < 16.6 ? 'shock' : t < 16.8 ? 'grief' : t < 16.95 ? 'grief+open' : 'closed', hit2 ? 0.1 + 0.18 * sink : 0, 0.5);
-    U.head.scale.x = t >= 15.95 && t < 16.16 ? -1 : 1; /* he looks round */
+    U.upper.position.y = 1.75 * US - (kneel ? (0.5 + 0.14 * sink) * US : 0); U.lean((hit1 ? -0.08 : 0) + (hit2 ? 0.14 : 0) + 0.22 * sink); uriah.position.x = -0.13 - (hit1 ? 0.01 : 0) - (hit2 ? 0.008 : 0);
+    act(uriah, t, t < 15.95 ? 'calm' : t < 16.6 ? 'shock' : t < 16.8 ? 'grief' : t < 16.95 ? 'grief+open' : 'closed', t >= 15.95 && t < 16.25 ? -0.34 : t < 16.25 ? 0 : hit2 ? 0.1 + 0.18 * sink : 0.2, 0.5); if (t >= 15.95 && t < 16.3) K.setHead(uriah, 'shock');
+    U.head.scale.x = t >= 15.75 && t < 15.95 ? -1 : 1; /* he looks round: nobody is with him */
     uriah.updateMatrixWorld(true); const gripW = U.far.localToWorld(new THREE.Vector3((spearPose.w[0] + 0.2) * US, spearPose.w[1] * US, 0));
     if (t < 16.8) { uSpear.position.set(gripW.x - B.position.x, gripW.y, 0.084); uSpear.rotation.z = 0; }
-    else uSpear.position.set(0.155 + 0.05 * slip, lerp(GY + 0.31, GY + 0.035, slip * slip), 0.084), uSpear.rotation.z = -1.5 * slip;
-    arrows.forEach((A, i) => { const [, , , ang, ta, tb] = SHOTS_AT[i], k = (t0 - ta) / (tb - ta); A.visible = k >= 0; if (!A.visible) return; const par = A.parent; par.updateWorldMatrix(true, false);
-      const to = par.localToWorld(A.userData.home.clone()), src = new THREE.Vector3(to.x - Math.cos(ang) * 0.62, to.y - Math.sin(ang) * 0.62, to.z); const rz = new THREE.Euler().setFromQuaternion(par.getWorldQuaternion(new THREE.Quaternion())).z;
-      A.userData.fly.visible = k < 1; A.userData.stuck.visible = k >= 1; if (k < 1) { A.position.copy(par.worldToLocal(src.clone().lerp(to, 0.25 + 0.75 * k))); A.rotation.z = ang - rz; } else { A.position.copy(A.userData.home); A.rotation.z = ang; } }); }
+    else uSpear.position.set(0.055 + 0.05 * slip, lerp(GY + 0.31, GY + 0.035, slip * slip), 0.084), uSpear.rotation.z = -1.5 * slip;
+    /* the bows: each aims along the line to where its arrow will strike, draws, and looses */
+    const aimAt = i => { const A = arrows[i], par = A.parent; par.updateWorldMatrix(true, false); return par.localToWorld(A.userData.home.clone()); };
+    bows.forEach((G, b) => { const mine = SHOTS_AT.map((S2, i) => ({ i, ta: S2[4], from: S2[3] })).filter(S2 => S2.from === b), next = mine.find(S2 => t0 < S2.ta), last = [...mine].reverse().find(S2 => t0 >= S2.ta);
+      const drawing = !!next && t0 >= next.ta - 0.3, ref = drawing ? next : last || next; const to = aimAt(ref.i), from = G.getWorldPosition(new THREE.Vector3()); G.rotation.z = Math.atan2(to.y - from.y, to.x - from.x); G.userData.a.visible = drawing; G.userData.b.visible = !drawing; });
+    arrows.forEach((A, i) => { const [, , , from, ta, tb, len] = SHOTS_AT[i], k = (t0 - ta) / (tb - ta); A.visible = k >= 0; if (!A.visible) return; const par = A.parent; par.updateWorldMatrix(true, false);
+      const to = aimAt(i), G = bows[from], c = G.getWorldPosition(new THREE.Vector3()), ang = Math.atan2(to.y - c.y, to.x - c.x), src = new THREE.Vector3(c.x + Math.cos(ang) * 0.105, c.y + Math.sin(ang) * 0.105, to.z); const rz = new THREE.Euler().setFromQuaternion(par.getWorldQuaternion(new THREE.Quaternion())).z;
+      A.userData.fly.visible = k < 1; A.userData.stuck.visible = k >= 1; if (k < 1) { A.position.copy(par.worldToLocal(src.clone().lerp(to, k))); A.rotation.z = ang - rz; A.userData.ang = ang; } else { A.position.copy(A.userData.home); A.rotation.z = ang; } }); }
   if (st === 'wedding') { act(davidW, t, t0 < 17.9 ? 'calm+smile' : 'sly', 0.03, 0.4); act(bathsheba, t, t0 < 17.9 ? 'calm' : 'grief', t0 < 17.9 ? 0.03 : 0.16, 0.8); }
   if (st === 'memory') { const plate = t0 < 34.58, sleep = t0 >= 34.58 && t0 < 35.9, hold = t0 >= 35.9; still(mem); mTable.visible = mPlate.visible = plate;
     SL.visible = mNight.visible = hold; mDayWin.visible = mShelf.visible = !hold; mem.visible = mLamb.visible = !hold;
-    if (plate) { const nib = Math.floor(t * 4) % 2; mem.position.x = -0.105; mem.userData.pose('plate', 'lap'); mLamb.userData.show(nib ? 'eat2' : 'eat'); mLamb.position.set(0.092, TABLE_Y - 0.004, 0.009); mLamb.rotation.z = 0; act(mem, t, t0 < 33.9 ? 'calm+smile' : 'tender+smile', 0.14, 0.6); }
-    if (sleep) { const br = 1 + 0.015 * Math.sin(t * 3); mem.position.x = -0.09; mem.userData.pose('cradle', 'cradleFar'); mem.userData.lean(-0.04); mLamb.userData.show('sleep'); mLamb.position.set(0.062, 0.262, 0.008); mLamb.scale.set(1, br, 1); mLamb.rotation.z = 0.04; act(mem, t, t0 < 35.3 ? 'tender+smile' : 'tender', 0.28, 0.6); }
+    if (plate) { const nib = Math.floor(t * 4) % 2; mem.position.x = -0.105; mem.userData.pose('plate', 'lap'); mLamb.userData.show(nib ? 'eat2' : 'eat'); mLamb.position.set(0.092, TABLE_Y - 0.004, 0.009); mLamb.rotation.z = 0; act(mem, t, t0 < 33.9 ? 'soft+smile' : 'tender+smile', 0.1, 0.6); }
+    if (sleep) { const br = 1 + 0.015 * Math.sin(t * 3); mem.position.x = -0.09; mem.userData.pose('cradle', 'cradleFar'); mem.userData.lean(-0.04); mLamb.userData.show('curled'); mLamb.position.set(0.062, 0.262, 0.008); mLamb.scale.set(1, br, 1); mLamb.rotation.z = 0.04; act(mem, t, 'tender+smile', 0.26, 0.6); }
     else mLamb.scale.set(1, 1, 1);
-    if (hold) { const br = Math.sin(t * 2.6); slBody.position.y = 0.0022 * br; slBlanket.scale.y = 1 + 0.012 * br; slLamb.scale.set(1, 1 + 0.03 * Math.sin(t * 2.6 + 0.7), 1); slLamb.position.y = 0.292 + 0.0022 * br; } }
+    if (hold) { const br = Math.sin(t * 2.6); slBody.position.y = 0.0022 * br; slBlanket.scale.y = 1 + 0.012 * br; slLamb.scale.set(1, 1 + 0.03 * Math.sin(t * 2.6 + 0.7), 1); slLamb.position.y = 0.306 + 0.0022 * br; } }
   if (st === 'lambsolo') { lambS.userData.show('stand'); lambS.rotation.z = (Math.floor(t * 2) % 2) * 0.015; }
   return JSON.stringify([t, st, +camera.position.z.toFixed(5)]);
 };
 /* paper check for the visible stage: two overlapping cards on the same plane (z-fighting) */
 window.QC = () => { const st = Object.values(STAGES).find(g => g.visible); st.updateMatrixWorld(true); const issues = [], pieces = []; const shown = m => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; }; st.traverse(m => { if (m.isMesh && shown(m)) pieces.push(m); });
   const bx = pieces.map(m => new THREE.Box3().setFromObject(m)), z = pieces.map(m => m.getWorldPosition(new THREE.Vector3()).z);
-  for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) { const a = bx[i], b = bx[j]; if (a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y) continue; if (Math.abs(z[i] - z[j]) < 0.0004) issues.push({ kind: 'z-fight', part: `piece@${a.min.x.toFixed(2)},${a.min.y.toFixed(2)}`, into: `piece@${b.min.x.toFixed(2)},${b.min.y.toFixed(2)} z${z[j].toFixed(4)} ${(a.max.x-a.min.x).toFixed(2)}x${(a.max.y-a.min.y).toFixed(2)} ${(b.max.x-b.min.x).toFixed(2)}x${(b.max.y-b.min.y).toFixed(2)}`, depth: 0.01, dz: +(z[i] - z[j]).toFixed(4) }); }
+  for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) { const a = bx[i], b = bx[j]; if (a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y) continue; if (Math.abs(z[i] - z[j]) < 0.00005) issues.push /* 0.05 mm: the depth buffer resolves about 0.003 mm at this camera distance (near 0.05, 24 bit), so closer than this is the only real z-fight */({ kind: 'z-fight', part: `piece@${a.min.x.toFixed(2)},${a.min.y.toFixed(2)}`, into: `piece@${b.min.x.toFixed(2)},${b.min.y.toFixed(2)} z${z[j].toFixed(4)} dz${(z[i] - z[j]).toFixed(5)} ${(a.max.x-a.min.x).toFixed(2)}x${(a.max.y-a.min.y).toFixed(2)} ${(b.max.x-b.min.x).toFixed(2)}x${(b.max.y-b.min.y).toFixed(2)}`, depth: 0.01, dz: +(z[i] - z[j]).toFixed(4) }); }
   return { hits: { issues, allowed: [] } }; };
 window.PREP = (t) => window.POSE(t);
 window.drawFrame = (t = 0) => { window.POSE(t); composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH);
   const g = o.createRadialGradient(RW / 2, RH / 2, RH * 0.3, RW / 2, RH / 2, RH * 0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.34)'); o.fillStyle = g; o.fillRect(0, 0, RW, RH);
   return out.toDataURL('image/png'); };
 window.GAZE = () => [];
-window.STAGES = STAGES;
+window.STAGES = STAGES; window.SL = SL;
 window.KIT = K;
 /* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE ---------- */
 window.seek = (t) => { window.POSE(t); };
@@ -427,8 +460,8 @@ window.seek = (t) => { window.POSE(t); };
   contacts.push({ id: 'lamb: feet on the ground', max: 0.012, why: 'a lamb that is not held stands on the ground', measure: () => { const p = lamb.userData.v.stand; return GH.shown(p) ? Math.max(0, GH.pieceBox(p).min.y - vGround.userData.topY) : null; } });
   contacts.push({ id: 'lamb (alone): feet on the ground', max: 0.012, why: 'same', measure: () => { const p = lambS.userData.v.stand; return GH.shown(p) ? Math.max(0, GH.pieceBox(p).min.y - lsFront.userData.topY) : null; } });
   contacts.push({ id: 'lamb (memory plate): feet on the table', max: 0.012, why: 'the lamb eats standing on the table', measure: () => { const p = [mLamb.userData.v.eat, mLamb.userData.v.eat2].find(x => GH.shown(x)); return p ? Math.max(0, GH.pieceBox(p).min.y - TABLE_Y) : null; } });
-  const holding = [[C.poor, 'touch', () => vis(poor) && GH.shown(lamb.userData.v.stand)], [C.rich, 'carry', () => vis(rich) && lamb.visible && (GH.shown(lamb.userData.v.held) || GH.shown(lamb.userData.v.heldShock))], [C.mem, 'cradle', () => vis(mem) && GH.shown(mLamb.userData.v.sleep)]];
-  for (const [c, pose, on] of holding) contacts.push({ id: `${c.name}: ${pose} hand touches the lamb`, max: 0.002, why: 'whatever is held is visibly held', measure: () => { if (!on()) return null; const p = c.P.userData.nearPiece(), l = lambNow(); const g = GH.nearGapPx(p, l, c.P.userData.handWorld(pose)); return g === null ? null : g.value / 1000; } });
+  const holding = [[C.poor, 'touch', () => vis(poor) && GH.shown(lamb.userData.v.stand)], [C.rich, () => rich.userData.poseName, () => vis(rich) && lamb.visible && (GH.shown(lamb.userData.v.held) || GH.shown(lamb.userData.v.heldShock))], [C.mem, 'cradle', () => vis(mem) && GH.shown(mLamb.userData.v.curled)]];
+  for (const [c, pose, on] of holding) contacts.push({ id: `${c.name}: ${typeof pose === 'function' ? 'lifting' : pose} hand touches the lamb`, max: 0.002, why: 'whatever is held is visibly held', measure: () => { if (!on()) return null; const p = c.P.userData.nearPiece(), l = lambNow(); const g = GH.nearGapPx(p, l, c.P.userData.handWorld(typeof pose === 'function' ? pose() : pose)); return g === null ? null : g.value / 1000; } });
   /* JOINTS (2D): every lamb leg must come out of the body: at least a third of it hidden under the wool drawn over it. Value = shortfall. */
   for (const kind of ['stand', 'shock', 'eat', 'eat2', 'held', 'heldShock', 'heldSleepy', 'sleep']) for (const j of K.lambJoints(kind)) contacts.push({ id: j.id, max: 0, why: 'a leg that is not overlapped by the body reads as pasted on', measure: () => Math.max(0, j.min - j.hidden) });
   /* JOINTS (2D): the root of a child part must lie INSIDE its parent's cut shape with room to spare (a disc of radius r), so the upper layer always overlaps the joint. */

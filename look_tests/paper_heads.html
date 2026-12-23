@@ -25,12 +25,12 @@ const BODY = {
   uriah: { robe: '#8a5a40', sleeve: '#96684c', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#4e321c' }, hair: '#4e321c', cloak: '#b02c30', wear: 'helmet', plume: '#c0303a', H: 0.57 },
   rich: { robe: '#8e2a32', sleeve: '#7a222a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', wide: 1.2, beard: { c: '#6e4c32' }, wear: 'turban', wearC: '#efe3c9', H: 0.6 },
   poor: { robe: '#8a6240', sleeve: '#7b5535', belt: '#c9a45a', patch: true, beard: { c: '#7a5a42' }, wear: 'wrap', wearC: '#d8c39a', H: 0.58 },
-  wife: { female: true, skin: '#c98a5c', robe: '#a83c62', sleeve: '#933256', trim: '#e9c27a', belt: '#e9c27a', cuff: '#e9c27a', hair: '#2a1a14', wear: 'veil', wearC: '#f0e2c8', H: 0.54 },
-  guest: { robe: '#6f8588', sleeve: '#62787c', belt: '#8a6a48', beard: { c: '#8d8478' }, wear: 'wrap', wearC: '#c9b48a', H: 0.57 },
+  wife: { female: true, skin: '#c98a5c', robe: '#a83c62', sleeve: '#933256', trim: '#e9c27a', belt: '#e9c27a', cuff: '#e9c27a', hair: '#2a1a14', wear: 'veil', wearC: '#f0e2c8', flowers: true, H: 0.54 },
+  guest: { robe: '#6f8588', sleeve: '#62787c', belt: '#8a6a48', beard: { c: '#8d8478' }, wear: 'hood', wearC: '#7d6a50', H: 0.57 },
   messenger: { robe: '#5f7048', sleeve: '#536240', belt: '#b9925a', cuff: '#b9925a', trim: '#b9925a', hair: '#2e1e12', wear: 'band', wearC: '#b9925a', H: 0.56 },
   soldier1: { robe: '#6a5a4a', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#3e2a1a' }, wear: 'helmet', plume: null, H: 0.56 },
   soldier2: { robe: '#7a6248', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#241810' }, wear: 'helmet', plume: null, H: 0.57 },
-  soldier3: { robe: '#5e5244', tunic: true, armor: true, belt: '#5a3a24', wear: 'helmet', plume: null, skin: '#b87a4e', H: 0.55 },
+  soldier3: { robe: '#5e5244', tunic: true, armor: true, belt: '#5a3a24', stache: '#2e1e10', wear: 'helmet', plume: null, skin: '#b87a4e', H: 0.55 },
 };
 const made = new Map();
 window.SHOT = (who, expr = 'calm', black = false, tilt = 0) => {
