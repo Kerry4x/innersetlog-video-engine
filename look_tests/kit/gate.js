@@ -106,7 +106,6 @@ function claycharSelf(ch, c = {}) {
   const upper = [], hem = [], torso = [], lower = [];
   for (const k of ch.body.children) { if (!k.isMesh || k === neck) continue; const t = tag(k); if (t === 'upper') upper.push(k); else if (t === 'hem') hem.push(k); else if (t === 'pelvis' || t === 'skirt') lower.push(k); else if (t === 'collar') continue; else torso.push(k); }
   for (const L of ch.legs || []) lower.push(L); if (ch.thighs) lower.push(ch.thighs); if (ch.feetG) lower.push(ch.feetG); if (ch.skirt2) lower.push(ch.skirt2);
-  groups.hips = ch.hips ? [ch.hips] : []; /* L44: seated hips run up inside the sweater by design, so they are checked against the arms, not against the sweater */
   const modern = upper.length > 0; groups.upper = upper.concat(hem); groups.torso = upper.concat(hem, torso); groups.lower = lower; groups.thighs = ch.thighs ? [ch.thighs] : []; groups.shins = ch.feetG ? [ch.feetG] : [];
   Object.assign(groups, c.selfGroups || {});
   const slim = ch.arms.some(a => a.el.children.some(k => k.userData && k.userData.elbow)); /* modern sleeves are slim (r 5.8 cm); the robe cast has a padded 7 cm sleeve and shoulder cap */
@@ -114,9 +113,9 @@ function claycharSelf(ch, c = {}) {
   const zz = ch.selfZones || [], pairs = [];
   ch.arms.forEach((a, i) => { const n = i ? 'armR' : 'armL', o = i ? 'armL' : 'armR';
     pairs.push({ a: n + '.upper', b: 'torso', zones: [shoulder(i), ...zz] }, { a: n + '.fore', b: 'torso', zones: zz }, { a: n + '.hand', b: 'torso', zones: zz });
-    for (const part of ['.upper', '.fore', '.hand']) pairs.push({ a: n + part, b: 'lower', zones: zz }); if (ch.hips) for (const part of ['.fore', '.hand']) pairs.push({ a: n + part, b: 'hips', zones: zz });
+    for (const part of ['.upper', '.fore', '.hand']) pairs.push({ a: n + part, b: 'lower', zones: zz });
     if (i === 0) { pairs.push({ a: 'armL.fore', b: 'armR.fore', zones: zz }, { a: 'armL.hand', b: 'armR.fore', zones: zz }, { a: 'armR.hand', b: 'armL.fore', zones: zz }, { a: 'armL.upper', b: 'armR.fore', zones: zz }, { a: 'armR.upper', b: 'armL.fore', zones: zz }); } });
-  if (modern) { pairs.push({ a: 'upper', b: 'lower', zones: zz, why: 'the sweater and its ribbed hem sit over the lower garment' }); if (ch.thighs && ch.feetG) pairs.push({ a: 'thighs', b: 'shins', zones: zz }); if (ch.skirt2 && ch.feetG) pairs.push({ a: [ch.skirt2], b: 'shins', zones: zz }); }
+  if (modern) { pairs.push({ a: 'upper', b: 'lower', zones: ch.waistZone ? [...zz, ch.waistZone] : zz, why: 'the sweater and its ribbed hem sit over the lower garment' }); if (ch.thighs && ch.feetG) pairs.push({ a: 'thighs', b: 'shins', zones: zz }); if (ch.skirt2 && ch.feetG) pairs.push({ a: [ch.skirt2], b: 'shins', zones: zz }); }
   { const hair = [], brows = []; ch.head.traverse(o => { if (o.isMesh && o.userData.hair) hair.push(o); if (o.isMesh && o.userData.brow) brows.push(o); }); if (hair.length && brows.length) { groups.hair = hair; groups.brows = brows; pairs.push({ a: 'brows', b: 'hair', tol: 0.001, why: 'L35: eyebrows sit on the skin and never intersect the hair' }); } }
   for (const p of c.selfPairs || []) pairs.push(p);
   return { groups, pairs, tol: c.selfTol }; }

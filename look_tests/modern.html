@@ -15,6 +15,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { depthAwareDof } from './kit/dof.js';
+import { seatedLegs } from './kit/sculpt.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 RectAreaLightUniformsLib.init();
@@ -146,26 +147,20 @@ function lapSkirt(ch, S, hipY, tl, col) { /* a lofted superellipse tube: z from 
   const top = (x, z) => { const zc = Math.max(z0 + E0, Math.min(z1 - E1, z)); if (z > z1 - E1) return [-Infinity, 0]; const w0 = W(zc), hh = HH(zc), u = Math.min(1, Math.abs(x) / (w0 + 0.05)); const wz = sm01((z + 0.12) / 0.12), wx = 1 - sm01((Math.abs(x) - w0) / 0.05);
     return [cy + hh * Math.pow(Math.max(0, 1 - Math.pow(u, NP)), 1 / NP), wz * wx]; };
   return { geo: g, top }; }
-/* L44: the seated hips. The thighs alone stopped at the hip joint, so from the side the sweater hovered over two tubes. One rounded seat, from the seat top up INSIDE the sweater, as deep as the torso. */
-function seatHips(ch, S, w, mat, uvk = 2.2) { const H = 0.26, NY = 30, K = 64, NP = 2.6, pos = [], uv = [], idx = [];
-  for (let i = 0; i <= NY; i++) { const t = i / NY, y = S + 0.002 + H * Math.pow(t, 1.35), h = y - S - 0.002, kb = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, 0.085 - h) / 0.085, 2))) * 0.42 + 0.58 * sm01(h / 0.05 + 0.25), up = sm01((h - 0.1) / 0.16), k = i === 0 ? 0.001 : kb;
-    const wx = (w - 0.028 * up) * k, zb = (0.162 - 0.03 * up) * k, zf = (0.12 + 0.0 * up) * k; for (let j = 0; j <= K; j++) { const a = j / K * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), z = (s > 0 ? zf : zb) * Math.sign(s) * Math.pow(Math.abs(s), 2 / NP); pos.push(wx * Math.sign(c) * Math.pow(Math.abs(c), 2 / NP), y, z); uv.push(j / K * 2.4, y * uvk); } }
-  for (let i = 0; i < NY; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); smoothSeams(g);
-  const m = M(g, mat, ch.root); m.userData.part = 'hips'; ch.hips = m; return m; }
 function sit(ch, { S = 0.30, tl = 0.30, skirtCol = null, shin = null, shoe = '#ece6da', pants = '#2f3a52' } = {}) {
   ch.sitInfo = { thighIsSkirt: !!skirtCol, shinColor: shin || pants, skirt: !!skirtCol }; /* read by the gate's garment declaration */
   ch.legs.forEach(L => L.traverse(o => { o.visible = false; })); if (ch.skirt) ch.skirt.visible = false; if (ch.pelvis) ch.pelvis.visible = false; /* standing legs, A-line skirt and the standing hip piece are replaced */
   const hj = ch.legs[0].position.y; /* standing hip joint height (0.56 + legLen) */
   const R = skirtCol ? 0.098 : 0.088, hipY = S + R + 0.002; ch.hj = hj; ch.hipY = hipY; ch.drop = hj - hipY; ch.body.position.y = -ch.drop; ch.seatY = S; ch.tl = tl;
   const pm = clay(pants, { roughness: 0.7 }), sm = shin ? clay(shin, { roughness: 0.62 }) : pm; ch.thighs = new THREE.Group(); ch.root.add(ch.thighs); ch.feetG = new THREE.Group(); ch.root.add(ch.feetG);
-  ch.selfZones = []; if (!skirtCol) seatHips(ch, S, 0.194, pm);
+  ch.selfZones = []; 
+  /* L46: hips, thighs, knees and calves are ONE sculpted clay surface (kit/sculpt.js), not tubes and balls pushed together */
+  { const B = seatedLegs({ S, hy: hipY, tl, skirt: !!skirtCol }); if (skirtCol) { const kn = knit(skirtCol, [1.6, 1.4]).clone(); kn.side = THREE.FrontSide; ch.skirt2 = M(B.skirt, kn, ch.thighs); M(B.legs, sm, ch.feetG); } else M(B.body, pm, ch.thighs);
+    const wz = V(0, S + 0.24, -0.045); ch.waistZone = { c: () => ch.root.localToWorld(wz.clone()), r: 0.205, why: 'the waist: trousers / skirt run up inside the sweater' }; }
   for (const s of [-1, 1]) { const knee = V(0.1 * s, hipY, tl), ank = V(0.1 * s, 0.1, tl);
-    if (!skirtCol) cap(V(0.095 * s, hipY, 0.0), knee, R, pm, ch.thighs);
-    cap(skirtCol ? V(0.1 * s, hipY - 0.05, tl) : knee, ank, 0.07, sm, ch.feetG);
     ch.selfZones.push({ c: () => ch.root.localToWorld(knee.clone()), r: skirtCol ? 0.17 : 0.11, why: skirtCol ? 'knee under the hem: the bare shin leaves through the open skirt hem' : 'knee hinge: the shin capsule starts inside the thigh capsule at the knee joint' });
     const ft = M(new THREE.SphereGeometry(0.075, 32, 20), clay(shoe, { roughness: 0.45 }), ch.feetG); ft.scale.set(1.0, 0.62, 1.75); ft.position.set(0.1 * s, 0.0465, tl + 0.06); }
-  if (skirtCol) { const L = lapSkirt(ch, S, hipY, tl, skirtCol); const m = M(L.geo, knit(skirtCol, [1.6, 1.4]), ch.thighs); m.material = m.material.clone(); m.material.side = THREE.FrontSide; ch.skirt2 = m; ch.lapTop = L.top; seatHips(ch, S, 0.198, m.material); }
+  if (skirtCol) { const L = lapSkirt(ch, S, hipY, tl, skirtCol); ch.lapTop = L.top; }
   else { const A = 0.095, ext = 0.025; ch.lapTop = (x, z) => { if (z > tl) return [-Infinity, 0]; const dz = Math.max(0, -z), dd = Math.max(0, Math.abs(x) - A), a = R + ext; const h = Math.sqrt(Math.max(0, 1 - (dd / a) ** 2 - (dz / (R + 0.01)) ** 2)); return [hipY + R * h, sm01((z + 0.12) / 0.12) * (1 - sm01((dd - R) / 0.05))]; }; }
   { /* the sweater's flat bottom is a fan of a few huge triangles: re-cut it as rings so the lifted hem can follow the lap (and the thigh's hip end never pokes up through the middle of the fan) */
     const g = ch.robe.geometry; let pts = g.parameters.points.map(v => [v.x, v.y]); const cut = HEMCUT, y0 = pts[0][1] + cut; ch.hemCut = cut; /* seated, the sweater is cut shorter at the hem (it rides up over the lap), so the front needs far less lifting and never bunches */
@@ -793,7 +788,7 @@ if (S.ev) renderer.toneMappingExposure = S.ev; camera.position.set(...S.pos); ca
 if (S.roll) camera.rotateZ(S.roll);
 if (SET === 'apartment' && window.__faceL) { const L = window.__faceL, ph = window.__ph; const p = wpos(ph); L.position.copy(p).addScaledVector(V(0, 0, 1).transformDirection(ph.matrixWorld), 0.03); L.target.position.copy(window.__hp); }
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
-const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.25, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 8 }); if (!Q.has('noao')) composer.addPass(ao);
+const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.25, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 14, lumaPhi: +(Q.get('lp') || 0.6), depthPhi: 2, normalPhi: 4 }) /* L47: the default luma stop kept the AO's own noise as grain at contacts */; if (!Q.has('noao')) composer.addPass(ao);
 const bokeh = new BokehPass(scene, camera, { focus: camera.position.distanceTo(V(...S.focus)), aperture: S.ap, maxblur: S.mb }); if (!Q.has('olddof')) depthAwareDof(bokeh, RW * 0.67, RH * 0.67); composer.addPass(bokeh); composer.addPass(new OutputPass());
 const out = document.getElementById('out'); out.width = RW; out.height = RH; const o = out.getContext('2d');
 /* L38: the AO and depth-of-field passes re-render the scene with an override material, so a transparent glow quad became an opaque rectangle in their depth: it blurred / darkened a hard-edged box of background. Objects flagged noDepth are hidden for those two passes only. */
