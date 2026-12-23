@@ -1,9 +1,9 @@
-"""post/captions.py: cut-paper captions (Kerry's choice, 2026-12-23: option 8, spoken word in orange and yellow, NO brown outline). White letters cut from paper, each a little crooked, with a soft neutral shadow.
+"""post/captions.py: cut-paper captions (Kerry's choice, 2026-12-23: option 8, spoken word in one solid warm amber, NO brown outline). White letters cut from paper, each a little crooked, with a soft neutral shadow.
 phrases(words) groups [start, end, text] into short lines; frame(t) returns (RGBA image, x, y) to lay over a 1080x1920 frame."""
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np, os, random
 FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts'); W, Y, MAXW, SIZE = 1080, 1452, 930, 122
-WHITE, TOP, BOT = (255, 253, 247), (255, 214, 64), (255, 128, 30)
+WHITE, SPOKEN = (255, 253, 247), (255, 175, 77)   # one solid colour, the exact middle of the yellow (255,200,92) and the orange (255,150,64) Kerry liked
 WEAK = set('a an the to of for his her our my your in with and but that he she we you i it was were had has have is are from by as at so be just would could should another huge single direct'.split())
 def phrases(words, hold=.35, keep=()):
     """Break the script into lines the way a person would: a line ends where the sentence breathes, never on a weak word (the, a, of, his), no lonely words. keep = start times of lines that must stay whole."""
@@ -30,12 +30,12 @@ class Captions:
         if (k, act) in s.cache: return s.cache[(k, act)]
         ws = [w[2] for w in s.P[k]['words']]; F = ImageFont.truetype(FD + '/LilitaOne.ttf', SIZE); gap = 32; tot = sum(F.getlength(w) for w in ws) + gap * (len(ws) - 1)
         if tot > MAXW + 30: F = ImageFont.truetype(FD + '/LilitaOne.ttf', int(SIZE * (MAXW + 30) / tot)); tot = sum(F.getlength(w) for w in ws) + gap * (len(ws) - 1)
-        H = 260; L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sh = Image.new('L', (W, H), 0); x = (W - tot) / 2; R = random.Random(k * 7 + 3); g = np.linspace(0, 1, H)[:, None]; g = np.clip((g - .33) / .36, 0, 1); grad = Image.fromarray(np.repeat((np.array(TOP) * (1 - g) + np.array(BOT) * g)[:, None, :], W, 1).astype(np.uint8), 'RGB')
+        H = 260; L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sh = Image.new('L', (W, H), 0); x = (W - tot) / 2; R = random.Random(k * 7 + 3); col = Image.new('RGB', (W, H), SPOKEN)
         for i, w in enumerate(ws):
             cx = x; big = 1.07 if i == act else 1
             for ch in w:
                 cw = F.getlength(ch); t = Image.new('L', (240, H), 0); ImageDraw.Draw(t).text((120, 168), ch, font=F if big == 1 else ImageFont.truetype(FD + '/LilitaOne.ttf', int(F.size * big)), fill=255, anchor='ms'); t = t.rotate(R.uniform(-4.5, 4.5), resample=Image.BICUBIC, center=(120, 128)); p = (int(cx + cw / 2 - 120), int(R.uniform(-4, 4)))
-                full = Image.new('L', (W, H), 0); full.paste(t, p); L.paste(grad if i == act else Image.new('RGB', (W, H), WHITE), (0, 0), full); L.putalpha(Image.fromarray(np.maximum(np.asarray(L.getchannel('A')), np.asarray(full)))); cx += cw
+                full = Image.new('L', (W, H), 0); full.paste(t, p); L.paste(col if i == act else Image.new('RGB', (W, H), WHITE), (0, 0), full); L.putalpha(Image.fromarray(np.maximum(np.asarray(L.getchannel('A')), np.asarray(full)))); cx += cw
             x += F.getlength(w) + gap
         a = L.getchannel('A'); near = a.filter(ImageFilter.GaussianBlur(4)).point(lambda v: min(255, int(v * .95))); far = a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, int(v * 1.05))); S = Image.new('L', (W, H), 0); S.paste(far, (0, 7)); S2 = Image.new('L', (W, H), 0); S2.paste(near, (3, 6)); m = np.maximum(np.asarray(S) * .72, np.asarray(S2) * .8).astype(np.uint8)
         o = Image.new('RGBA', (W, H), (12, 10, 14, 0)); o.putalpha(Image.fromarray(m)); o.alpha_composite(L); s.cache[(k, act)] = o

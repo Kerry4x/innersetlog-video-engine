@@ -110,5 +110,5 @@ Also: shadow scratches on round skin (nose) come from too small a normal bias; 0
 
 ### L68 — Music and effects made from a guess (Kerry, 2026-12-23)
 "Did you measure the music and sound effects from our reference videos? I feel like they need work." No: one loudness figure from the notes, the rest invented, all of it computer-made. **Sound follows the same rule as pictures: measure the references first, then make our own version of the principle.** Recipe and table: `library/styles/SOUND_SPEC.md`. Tools: `post/audio.py` (plays real CC0 recordings), `production/david/finish/sound.py` (score). Check file pitches by measuring: the string recordings are named one octave low.
-**Captions (Kerry's choice):** cut-paper letters, spoken word orange to yellow, no brown outline (`post/captions.py`). Lines break where a person would breathe, never on "the" or "of"; the key verse stays on one line.
+**Captions (Kerry's choice):** cut-paper letters, spoken word in one solid warm amber (255,175,77: the exact middle of the yellow and the orange Kerry liked), no brown outline (`post/captions.py`). Lines break where a person would breathe, never on "the" or "of"; the key verse stays on one line.
 **Visual effects** (`post/vfx.py`): a torn page turns when the story changes worlds, a shake on a blow, a push in from the 4K frame. Each has a reason; no loose particles.
