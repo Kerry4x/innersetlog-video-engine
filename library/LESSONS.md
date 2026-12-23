@@ -87,3 +87,6 @@ A beard drawn as its own shape never matches the face outline under it. Fix: bel
 
 ### L62 — Cream slits inside a figure beside an arm (paper theatre, 2026-12-23)
 A second copy of the arm behind the torso, and a full cream rim on the arm in front of it, read as cuts in the body. Fix: one arm piece; remove its rim where it lies over the torso or skirt (`rimCut`), keep it round the hand (`rimKeep`).
+
+### L63 — A whole section rendered black and was accepted (2026-12-23)
+Eight heavy browsers ran at once, memory ran out, the graphics process was killed, and `drawFrame` kept returning black without an error; the frame count was right, so the shots were saved. Fix: `anim.js` stops on a blank frame, `render_par.sh` waits for 5 GB free memory (about 3 GB per full-quality job), retries, and checks the brightness of every frame before a shot replaces the old one. Always look at a sheet of finished frames, never only at counts.

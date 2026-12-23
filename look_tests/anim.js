@@ -21,7 +21,11 @@ const s = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?
     if (key === lastKey && prevFile) { fs.copyFileSync(prevFile, f); prevFile = f; continue; }
     if (process.env.RESUME && fs.existsSync(f)) { lastKey = key; prevFile = f; continue; }
     lastKey = key; prevFile = f; report.unique++;
-    const d = await p.evaluate(t => window.drawFrame(t), i / FPS); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64'));
+    const d = await p.evaluate(t => window.drawFrame(t), i / FPS);
+    /* L63: when memory runs out the graphics process dies and every later frame comes back black without an error: never save a blank frame */
+    const mx = await p.evaluate(() => { const c = document.getElementById('out'); if (!c) return 999; const k = document.createElement('canvas'); k.width = 36; k.height = 64; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 36, 64); const x = g.getImageData(0, 0, 36, 64).data; let m = 0; for (let i = 0; i < x.length; i += 4) m = Math.max(m, x[i] + x[i + 1] + x[i + 2]); return m; });
+    if (mx < 30) { console.log(`BLANK frame ${i}: graphics context lost, stopping so the shot can be retried`); process.exit(3); }
+    fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64'));
     const r = process.env.NOQC ? { qc: null, gaze: null } /* the gate already checked these shots; the per-frame collision test costs more than the frame */ : await p.evaluate(() => ({ qc: window.QC ? window.QC() : null, gaze: window.GAZE ? window.GAZE() : null }));
     const iss = r.qc ? r.qc.hits.issues : []; if (iss.length) report.issues.push({ frame: i, t: +(i / FPS).toFixed(3), list: iss.slice(0, 6) });
     if (r.qc) for (const [k, v] of Object.entries(r.qc)) if (k !== 'hits') (report.contact = report.contact || []).push({ frame: i, [k]: v });
