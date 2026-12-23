@@ -511,7 +511,7 @@ function buildCafe() {
       { const sm = ph2.userData.screen.material; sm.color.set('#000000'); sm.clearcoat = 0; sm.specularIntensity = 0.15; sm.emissiveIntensity = 0.82; }
       const eyesH = wpos(you.head).add(V(0, 0.28, 0.02)), C = V(0.06, 1.04, 0.13), M2 = mountPhone(fr, 'L', ph2, C, eyesH, { skinHex: cast[1].skin, sleeveHex: cast[1].tunic, trimHex: cast[1].trim, seed: 9, yl: 1.0, lim: 1.7 }); window.__grip2 = M2;
       lean(you, 0.1, { sway: 0.03, twist: -0.04 }); gz(you, her(), FH.def);
-      { M2.grip.updateWorldMatrix(true, true); const c = wpos(ph2), n = V(0, 0, 1).transformDirection(ph2.matrixWorld), u = V(0, 1, 0).transformDirection(ph2.matrixWorld), pos = c.clone().addScaledVector(n, 0.66).addScaledVector(u, 0.02), lk = c.clone().addScaledVector(u, 0.012);
+      { M2.grip.updateWorldMatrix(true, true); const c = wpos(ph2), n = V(0, 0, 1).transformDirection(ph2.matrixWorld), u = V(0, 1, 0).transformDirection(ph2.matrixWorld), pos = c.clone().addScaledVector(n, 0.55).addScaledVector(u, -0.008), lk = c.clone().addScaledVector(u, -0.016); /* tighter and lower: her chin/mouth stays out of the top of frame (director review) */
         CAM.cafe_ins_proof = { ...cfg2(pos.toArray(), lk.toArray(), 33, c.toArray(), 0.012, 0.035, 0.76), up: u.toArray() }; }
       you.root.visible = false; A_.gazeOff = ['Him']; /* his point of view: he is the camera */
       camOf('cafe_ins_proof', { push: 0.02 }); KICK([0.2, 1.7, 1.1], 0.7, '#cfe0ff'); F.talks = [[86.9, 87.5]]; F.blinks = [87.2]; Y.blinks = [86.7];
