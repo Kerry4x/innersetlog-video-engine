@@ -156,7 +156,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
     const rim = M(arcTube(0.052, 0.017, 12, 32, Math.PI * earArc), sk, ear); rim.rotation.set(0, Math.PI / 2, Math.PI * 0.72); rim.position.x = 0.012 * s;
   }
-  const n0 = V(0, eY + 0.03, surf(0, eY + 0.03) - 0.015), n1 = V(0, 0.185 + 0.03 * (1 - nose), surf(0, 0.185) + 0.1 * nose); /* nose < 1: smaller, less protruding */
+  const n0 = V(0, eY + 0.03, surf(0, eY + 0.03) - 0.015), n1 = V(0, 0.185 + 0.03 * (1 - nose), surf(0, 0.185) + (noseStyle === 'wedge' ? 0.1 : 0.046) * nose); /* L67 (Kerry's fix): the round nose is pushed straight back until the ball sits IN the face: only its depth changed, so the front view is the same and there is no gap from the side */ /* nose < 1: smaller, less protruding */
   if (noseStyle === 'wedge') { /* the reference nose (every Clayrified profile): ONE solid wedge that grows out from between the eyes,
        continues the forehead line, widens to a rounded bulb with wings and slopes back under itself to the upper lip.
        Built from horizontal slices that each reach from inside the face out to the silhouette, so from the side there is never a gap. */
@@ -180,14 +180,6 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
   sausage(n0, n1, 0.05 * nose, sk, g);
   const tip = M(new THREE.SphereGeometry(0.07 * nose, 32, 24), sk, g); tip.position.copy(n1); tip.scale.set(1, 0.92, 1);
   for (const s of [-1, 1]) { const w = M(new THREE.SphereGeometry(0.03 * nose, 16, 12), sk, g); w.position.set(0.04 * nose * s, n1.y - 0.015 * nose, n1.z - 0.035 * nose); }
-  { /* L67: the nose grows out of the face. Behind the tube and the ball a solid runs back INTO the head at every height, a little narrower than what stands in front of it: nothing changes from the front,
-       and from the side there is no gap between the ball and the face (it hung out there on its tube). */
-    const yT = n0.y - 0.004, yB = n1.y - 0.064 * nose, rows = 48, cols = 72, pos = [], idx = [], cz = y => y >= n1.y ? n0.z + (n1.z - n0.z) * (n0.y - y) / (n0.y - n1.y) : n1.z;
-    for (let r = 0; r <= rows; r++) { const y = yT + (yB - yT) * r / rows, d = (y - n1.y) / (0.07 * nose), ball = Math.abs(d) < 1 ? 0.07 * nose * Math.sqrt(1 - d * d) : 0, tube = y >= n1.y ? 0.05 * nose : 0, W = Math.max(0.0005, Math.min(0.027 * nose, 0.55 * Math.max(ball, tube)) * (r === 0 ? 0.6 : 1)) /* slim enough to stay behind the nostrils */, front = cz(y), back = surf(0, y) - 0.035, zc = (front + back) / 2, D = Math.max(0.001, (front - back) / 2);
-      for (let c = 0; c < cols; c++) { const a = c / cols * Math.PI * 2, q = v => Math.sign(v) * Math.abs(v) ** 0.55; const z = zc + D * q(Math.cos(a)), t = Math.min(1, Math.max(0, (z - back - 0.033) / 0.022)); pos.push((W + Math.min(0.016 * nose, W) * (1 - t) ** 2.4) * q(Math.sin(a)), y, z); /* a small soft foot where it meets the face */ } }
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = r * cols + c, b = a + cols, a1 = r * cols + (c + 1) % cols, b1 = a1 + cols; idx.push(a, b, a1, b, b1, a1); }
-    for (const [r0, up] of [[0, true], [rows, false]]) { const m = pos.length / 3; let sz = 0; for (let c = 0; c < cols; c++) sz += pos[(r0 * cols + c) * 3 + 2]; pos.push(0, pos[r0 * cols * 3 + 1], sz / cols); for (let c = 0; c < cols; c++) { const a = r0 * cols + c, b = r0 * cols + (c + 1) % cols; if (up) idx.push(m, a, b); else idx.push(m, b, a); } }
-    const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ng.setIndex(idx); ng.computeVertexNormals(); M(ng, sk, g).userData.noseRoot = true; }
   }
   if (lashes) for (const e of R.eyes) for (let k = 0; k < 3; k++) { const ls = M(new THREE.CapsuleGeometry(0.006, 0.03, 4, 8), clay('#1a120c', { bumpScale: 0 }), e.top); const a = (0.35 + k * 0.13) * e.s; ls.position.set(Math.sin(a) * 0.08, 0.035, 0.055); ls.rotation.set(-0.6, 0, -a * 1.3); } /* lashes ride on the top lid */
   if (lidTop > 0.33) { /* L66 wrinkles: on the skin, thinning out to nothing. L67: they keep 9 mm clear of the brows: when the brows go up, the wrinkles are pushed up and closer together, as skin does */
@@ -254,7 +246,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     for (const s of [-1, 1]) { if (sideburnZ < 0) { const pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, y = 0.36 - 0.32 * t, th = s * (1.32 - 0.3 * t), r = hr(y) + 0.012; pts.push(V(r * Math.sin(th), y, r * Math.cos(th) * SZ)); }
         M(lockGeo(pts, 0.034, 0.45, false, 1), clay(beard), g); } /* a flat sideburn laid on the cheek, in front of the ear, down into the beard */
       else if (!sideburnZ) sausage(V(hr(0.3) * 0.95 * s, 0.29, 0.0), V(hr(0.07) * 0.98 * s, 0.05, 0.06), 0.032, clay(beard), g); /* sideburnZ > 0: none (a short beard on the jaw only) */
-      sausage(V(0.015 * s, n1.y - 0.07, n1.z - 0.06), V(0.1 * s, mY + 0.03, surf(0.1, mY + 0.03) + 0.004), 0.026, clay(beard), g); }
+      sausage(V(0.015 * s, n1.y - 0.07, surf(0.015, n1.y - 0.07) + 0.014), V(0.1 * s, mY + 0.03, surf(0.1, mY + 0.03) + 0.004), 0.026, clay(beard), g); /* the moustache lies on the lip along its whole length */ }
   }
   if (glasses) { const gm = clay(glasses, { roughness: 0.3, bumpScale: 0 }); for (const s of [-1, 1]) { const ring = M(new THREE.TorusGeometry(0.068, 0.009, 10, 32), gm, g); ring.position.set(0.09 * s, 0.33, surf(0.09, 0.33) + 0.045); }
     const br = M(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 8), gm, g); br.rotation.z = Math.PI / 2; br.position.set(0, 0.35, surf(0, 0.35) + 0.04);
