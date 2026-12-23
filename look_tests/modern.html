@@ -107,7 +107,7 @@ function drawUI(g, ui, scroll = 0, o = {}) { const w = PW, h = PH; g.fillStyle =
     g.fillStyle = '#9ca2b0'; g.beginPath(); g.roundRect(44, 1114, 70, 64, 9); g.fill(); g.beginPath(); g.roundRect(w - 114, 1114, 70, 64, 9); g.fill(); g.fillStyle = '#fff'; g.fillStyle = o.press === ' ' ? '#c4cad8' : '#fff'; g.beginPath(); g.roundRect(132, 1114, w - 264, 64, 9); g.fill(); return; }
   if (ui === 'proof') { g.fillStyle = '#f4f5f8'; g.fillRect(0, 0, w, h); status('#16181d'); g.fillStyle = '#fff'; g.fillRect(0, 76, w, 70); g.fillStyle = '#16181d'; g.font = 'bold 32px sans-serif'; g.fillText('Saved: the thread', 30, 124); g.fillStyle = '#d7dbe3'; g.fillRect(0, 146, w, 2);
     const row = (y, who, txt, hl) => { g.fillStyle = who ? '#e04e6a' : '#3d85c6'; g.beginPath(); g.arc(52, y + 36, 24, 0, 7); g.fill(); g.fillStyle = '#7b8392'; g.font = '22px sans-serif'; g.fillText(who ? 'you' : 'her', 92, y + 28); if (hl) { g.fillStyle = 'rgba(255,214,70,0.65)'; g.fillRect(86, y + 38, w - 130, 86); } g.fillStyle = '#16181d'; g.font = '28px sans-serif'; txt.forEach((ln, i) => g.fillText(ln, 96, y + 70 + i * 36)); };
-    row(170, 0, ['you promised you would call me', 'back on Tuesday.'], false); row(340, 1, ['i know. i know. it was a crazy week'], false); row(470, 1, ['i should have just told you the truth', 'about the money.'], true); row(660, 0, ['so you admit it?'], false); g.fillStyle = '#e04e6a'; g.beginPath(); g.arc(w - 70, 1010, 40, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.moveTo(w - 90, 1010); g.lineTo(w - 74, 1028); g.lineTo(w - 46, 990); g.stroke(); g.fillStyle = '#16181d'; g.font = 'bold 26px sans-serif'; g.fillText('Screenshot - Tuesday 9:12 pm', 30, 1000); bars(30, 1040, [420, 300], '#d6dae2', 12); g.fillStyle = '#fff'; g.fillRect(0, h - 100, w, 100); g.fillStyle = '#d7dbe3'; g.fillRect(0, h - 100, w, 2); return; }
+    row(170, 0, ['you promised you would call me', 'back on Tuesday.'], false); row(340, 1, ['i know. it was a busy week'], false); row(470, 1, ['i should have just told you', 'the truth about the money.'], true); row(660, 0, ['so you admit it?'], false); g.fillStyle = '#e04e6a'; g.beginPath(); g.arc(w - 70, 1010, 40, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.moveTo(w - 90, 1010); g.lineTo(w - 74, 1028); g.lineTo(w - 46, 990); g.stroke(); g.fillStyle = '#16181d'; g.font = 'bold 26px sans-serif'; g.fillText('Screenshot - Tuesday 9:12 pm', 30, 1000); bars(30, 1040, [420, 300], '#d6dae2', 12); g.fillStyle = '#fff'; g.fillRect(0, h - 100, w, 100); g.fillStyle = '#d7dbe3'; g.fillRect(0, h - 100, w, 2); return; }
   /* feed */ g.fillStyle = '#fafafa'; g.fillRect(0, 0, w, h); status('#16181d'); g.fillStyle = '#fff'; g.fillRect(0, 76, w, 70); g.fillStyle = '#16181d'; g.font = 'bold 36px sans-serif'; g.fillText('Moments', 30, 126); g.fillStyle = '#e04e6a'; g.beginPath(); g.arc(w - 48, 110, 12, 0, 7); g.fill(); g.fillStyle = '#d7dbe3'; g.fillRect(0, 146, w, 2);
   const posts = [['#e07a5f', 'maya.k', 'Best weekend ever!!', '#f4b97a', '#7ab0d8', 0], ['#3d85c6', 'jordan_p', 'cannot believe this is happening again', '#9ad0a0', '#e8d58a', 1], ['#9b59b6', 'sam.and.co', 'so done with all of it', '#d79ab5', '#8a9ad8', 2], ['#2a9d8f', 'lee_w', 'Thanks for nothing.', '#e6a15c', '#6aa7a0', 3]];
   g.save(); g.beginPath(); g.rect(0, 150, w, h - 150 - 100); g.clip(); posts.forEach((p, i) => { const y = 160 + i * 520 - scroll; g.fillStyle = p[0]; g.beginPath(); g.arc(56, y + 40, 28, 0, 7); g.fill(); g.fillStyle = '#16181d'; g.font = 'bold 26px sans-serif'; g.fillText(p[1], 100, y + 36); bars(100, y + 46, [90], '#c9ced6', 10);
@@ -355,10 +355,10 @@ function buildCafe() {
       cafe_ws: cfg2([0.2, 1.1, 5.3], [0.05, 0.95, 0], 36, [0, 1.0, 0], 0.0035, 0.03),
       cafe_ws2: cfg2([0.1, 1.05, 5.0], [0.0, 0.98, 0], 36, [0, 1.0, 0], 0.0035, 0.03),
       cafe_ms_him: cfg2([0.95, 1.45, 1.95], [-0.3, 1.12, 0.1], 44, [-0.62, 1.18, 0.08], 0.01, 0.04, 0.88),
-      cafe_ms_hands: cfg2([0.95, 1.4, 1.95], [-0.3, 1.1, 0.1], 46, [-0.55, 1.1, 0.1], 0.01, 0.04, 0.88),
+      cafe_ms_hands: cfg2([1.17, 1.5, 1.53], [-0.45, 1.1, 0.1], 42, [-0.45, 1.15, 0.1], 0.008, 0.03, 0.88),
       cafe_ms_shrug: cfg2([0.95, 1.4, 2.1], [-0.3, 1.08, 0.1], 46, [-0.55, 1.1, 0.1], 0.01, 0.04, 0.88),
       cafe_ins_cups: cfg2([-0.15, 1.1, 1.05], [0.2, 0.76, 0.1], 38, [0.27, 0.78, 0.1], 0.02, 0.05, 0.8),
-      cafe_ins_arms: cfg2([0.9, 1.22, 1.3], [-0.5, 0.98, 0.08], 38, [-0.55, 1.0, 0.1], 0.012, 0.04, 0.9),
+      cafe_ins_arms: cfg2([0.85, 1.52, 1.12], [-0.45, 0.99, 0.1], 44, [-0.3, 1.0, 0.15], 0.008, 0.03, 0.9),
       cafe_ins_point: cfg2([0.55, 1.12, 1.25], [-0.05, 0.95, 0.15], 40, [0.1, 0.93, 0.3], 0.012, 0.04, 0.9),
     };
     let pushAmt = 0.0; const camOf = (nm, o = {}) => { const c = CAM[nm]; A_.cam = camPath(T0, T1, c, o); };
@@ -369,22 +369,23 @@ function buildCafe() {
       F.talks = [[57.0, 59.1]]; F.blinks = [57.55, 58.6]; Y.blinks = [57.3, 58.8];
       const GF = { ...FH.sadT, open: 0 };
       Y.key({ t: T0, face: 'rig', rest: { L: true, R: true } }); F.key({ t: T0, face: 'rig', rest: { L: true, R: true } });
-      F.key({ t: 57.45, mv: 0.4, ease: 'back', rest: { L: true, R: false }, pose: (c) => { arm(c, 'R', V(0.17, 0.96, 0.30), { pn: V(0, 1, 0.1).normalize(), fd: V(-0.85, 0.3, 0.2).normalize(), curl: 0.12, seed: 4, rx: 'spread', wn: 8 }); c.setHead({ turn: 0.4, nod: 0.06, tilt: 0.12 }); gz(c, him(), FH.sadT); }, face: 'rig' });
+      const rest37 = F.capture(), up = (c, side, lat, fwd, y, seed) => arm(c, side, ground(c, fwd, lat, y), { pn: V(0, 1, 0.1).normalize(), fd: ground(c, 1, lat * 0.6, 0).sub(ground(c, 0, 0, 0)).normalize(), curl: 0.08, seed, rx: 'spread', wn: 5, iters: 3000, floor: TT });
+      F.key({ t: 57.38, mv: 0.34, ease: 'back', rest: { L: true, R: false }, pose: (c) => { up(c, 'R', 0.3, 0.3, 1.06, 4); gz(c, him(), FH.sadT); c.head.rotation.z = 0.17; }, face: 'rig' });
       Y.key({ t: 57.75, mv: 0.25, hmv: 0.22, pose: (c) => { gz(c, her(), FH.hmm); c.head.rotation.x += 0.1; }, head: null, face: 'rig' });
-      F.key({ t: 58.2, mv: 0.35, rest: { L: true, R: false }, pose: (c) => { c.head.rotation.z = 0.04; c.head.rotation.x = 0.0; gz(c, him(), FH.hope); }, face: 'rig' });
-      Y.key({ t: 58.2, mv: 0.3, pose: (c) => { gz(c, her(), FH.lis); c.head.rotation.x -= 0.0; }, face: 'rig' });
-      F.key({ t: 58.65, mv: 0.35, ease: 'back', rest: { L: true, R: true }, pose: (c) => { F.restore(baseSnap.F, armOf(c, 'R').sh); c.head.rotation.x = 0.07; gz(c, him(), { ...FH.sadT, lid: 0.12 }, { nodR: 0.03, nodMax: 0.08 }); }, face: 'rig', dart: false });
+      F.key({ t: 57.98, mv: 0.34, ease: 'back', rest: { L: false, R: false }, pose: (c) => { up(c, 'L', -0.3, 0.3, 1.08, 9); c.arms[0].sh.position.y += 0.02; c.arms[1].sh.position.y += 0.02; gz(c, him(), FH.hope); c.head.rotation.z = -0.15; c.head.rotation.x -= 0.06; }, face: 'rig', dart: true }); /* her eyes are already leaving him for the table */
+      Y.key({ t: 58.2, mv: 0.3, pose: (c) => { gz(c, her(), FH.lis); }, face: 'rig' });
+      F.key({ t: 58.55, mv: 0.34, rest: { L: true, R: false }, pose: (c) => { c.arms[0].sh.position.y -= 0.02; c.arms[1].sh.position.y -= 0.02; F.restore(rest37, armOf(c, 'L').sh); arm(c, 'R', ground(c, 0.27, 0.1, 1.0), { pn: ground(c, -1, 0, 0).sub(ground(c, 0, 0, 0)).normalize(), curl: 0.1, seed: 11, rx: 'spread', wn: 4, iters: 3000 }); c.head.rotation.x = 0.07; gz(c, V(0.05, 0.75, 0.2), { ...FH.sadT, lid: 0.25 }, { nodR: 0.03, nodMax: 0.08 }); c.head.rotation.z = 0.1; }, face: 'rig', dart: true });
       Y.key({ t: 58.75, mv: 0.3, pose: (c) => { gz(c, her(), FH.hmm); c.head.rotation.x += 0.09; }, face: 'rig' });
       Y.key({ t: 59.2, mv: 0.3, pose: (c) => { gz(c, her(), FH.lis); }, face: 'rig' });
-      F.key({ t: 59.2, mv: 0.4, pose: (c) => { gz(c, him(), FH.sadT); }, face: 'rig' });
+      F.key({ t: 59.12, mv: 0.36, rest: { L: true, R: true }, pose: (c) => { F.restore(rest37, armOf(c, 'R').sh); gz(c, him(), FH.sadT); c.head.rotation.z = 0.06; }, face: 'rig' });
     }
     /* ---------------- 34: CU, match cut on David's face (same size, same head angle): a modern man, stern, then rueful ---------------- */
     if (K === 34) {
       you.root.rotation.y = -0.45; chY.rotation.y = -0.45; you.root.updateMatrixWorld(true);
       const hc = wpos(you.head).add(V(0, 0.27, 0)), LT = hc.clone().add(V(-0.5, 0.0, 1.1)), camP = V(0, 0, 0);
       Y.talks = []; Y.blinks = [53.2];
-      Y.key({ t: T0, pose: (c) => { gz(c, LT, { lid: 0.2, angry: 0.32, squint: 0.15, soft: 0, raise: 0.0 }, { maxTurn: 0.9 }); }, face: 'rig' });
-      { const az = -0.45 - 0.04 + Y.keys[0].head.turn, ca = az + 0.5; camP.copy(hc).add(V(Math.sin(ca), 0.03, Math.cos(ca)).multiplyScalar(1.75)); const fc = hc.clone().addScaledVector(V(Math.sin(az), 0, Math.cos(az)), 0.06); CAM.cafe_cu = cfg2(camP.toArray(), fc.toArray(), 28, fc.toArray(), 0.004, 0.03, 0.95); camOf('cafe_cu', { push: 0.008 }); }
+      Y.key({ t: T0, pose: (c) => { gz(c, LT, { lid: 0.34, angry: 0.45, squint: 0.22, soft: 0, raise: 0.0 }, { maxTurn: 0.9 }); }, face: 'rig' });
+      { const az = -0.45 - 0.04 + Y.keys[0].head.turn, ca = az + 0.5; camP.copy(hc).add(V(Math.sin(ca), 0.03, Math.cos(ca)).multiplyScalar(1.75)); const fc = hc.clone().addScaledVector(V(Math.sin(az), 0, Math.cos(az)), 0.06); const lk = fc.clone().add(V(Math.cos(ca) * 0.028, -0.028, -Math.sin(ca) * 0.028)); CAM.cafe_cu = cfg2(camP.toArray(), lk.toArray(), 28, fc.toArray(), 0.004, 0.03, 0.95); camOf('cafe_cu', { push: 0.008 }); }
       Y.key({ t: 52.94, mv: 0.25, hmv: 0.3, pose: (c) => { gz(c, LT.clone().add(V(0, -0.5, 0.3)), { lid: 0.22, sad: 0.4, raise: 0.5, soft: 1, smile: 1 }, { maxTurn: 0.9 }); c.head.rotation.x += 0.07; c.head.rotation.z -= 0.06; }, face: 'rig', dart: true });
       Y.key({ t: 53.45, mv: 0.3, hmv: 0.35, pose: (c) => { gz(c, camP, { lid: 0.3, sad: 0.35, raise: 0.45, soft: 1, smile: 1 }, { maxTurn: 0.9 }); }, face: 'rig', dart: true });
       Y.key({ t: 53.8, mv: 0.2, pose: (c) => { gz(c, camP, { lid: 0.3, sad: 0.25, raise: 0.4, soft: 1, smile: 1 }, { maxTurn: 0.9 }); }, face: 'rig', dart: true });
@@ -392,20 +393,24 @@ function buildCafe() {
     /* ---------------- 38: INS, her hands twist a napkin ---------------- */
     if (K === 38) {
       camOf('cafe_ins_cups', { push: 0.015 }); F.talks = [[59.3, 60.4]]; F.blinks = [59.6]; Y.blinks = [60.0];
-      nap.visible = false; const NC = ground(fr, 0.36, 0.05, TT), NX = NC.x, NZ = NC.z, YAW = Math.atan2(0.45, 0.89), HY = TT + 0.10;
-      const stripG = new THREE.PlaneGeometry(0.26, 0.07, 44, 6), strip = M(stripG, clay('#f4efe4', { roughness: 0.9, bumpScale: 0.4, side: THREE.DoubleSide }), scene); strip.castShadow = false; strip.position.set(NX, 0, NZ); strip.rotation.y = YAW; const P0 = stripG.attributes.position.array.slice();
-      const twist = (tw) => { const p = stripG.attributes.position; for (let i = 0; i < p.count; i++) { const u = P0[i * 3] / 0.13, v = P0[i * 3 + 1] / 0.035, th = tw * u, al = u * 0.13 * (1 - 0.12 * Math.abs(Math.sin(tw))), w = 0.035 * (1 - 0.25 * Math.abs(Math.sin(tw)) * (1 - u * u));
-          p.setXYZ(i, v * w * Math.cos(th), TT + 0.004 + 0.035 * Math.abs(Math.sin(th)) * 0.9 + v * w * Math.sin(th) * 0.9, al); } p.needsUpdate = true; stripG.computeVertexNormals(); stripG.computeBoundingSphere(); }; twist(0);
+      nap.visible = false; const NC = ground(fr, 0.36, 0.05, TT), NX = NC.x, NZ = NC.z, YAW = Math.atan2(0.45, 0.89), HY = TT + 0.105, HL = 0.17;
+      /* cups drawn in close for the insert, so they read in frame with her hands */
+      { const a = ground(fr, 0.57, -0.1, TT), b = ground(fr, 0.57, 0.13, TT); cupF.position.set(a.x, TT, a.z); cupY.position.set(b.x, TT, b.z); }
+      const stripes = cv(256, 96, (g, w, h) => { g.fillStyle = '#f7f1e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#c4483a'; g.fillRect(0, 8, w, 16); g.fillRect(0, h - 24, w, 16); g.fillStyle = '#3f6a8a'; g.fillRect(0, h / 2 - 5, w, 10); });
+      const stripG = new THREE.PlaneGeometry(2 * HL, 0.1, 72, 8), strip = M(stripG, new THREE.MeshPhysicalMaterial({ map: stripes, roughness: 0.85, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: stripes, emissiveIntensity: 0.08 }), scene); strip.position.set(NX, 0, NZ); strip.rotation.y = YAW; const P0 = stripG.attributes.position.array.slice();
+      const twist = (tw) => { const p = stripG.attributes.position; for (let i = 0; i < p.count; i++) { const u = P0[i * 3] / HL, v = P0[i * 3 + 1] / 0.05, th = tw * u * 1.25, tight = Math.min(1, Math.abs(tw) / 2.6), al = u * HL, w = 0.05 * (1 - 0.45 * tight * (1 - u * u));
+          p.setXYZ(i, v * w * Math.cos(th), TT + 0.078 - 0.022 * (1 - u * u) + v * w * Math.sin(th), al); } p.needsUpdate = true; stripG.computeVertexNormals(); stripG.computeBoundingSphere(); stripG.boundingBox = null; }; twist(0);
       const ramp = (pts, t) => { for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], sm_((t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]))); return pts[pts.length - 1][1]; };
-      const TW = [[59.28, 0], [59.62, 1.7], [59.92, 0.6], [60.28, 2.3], [60.5, 1.9]], LAT = ground(fr, 0, 1, 0).sub(ground(fr, 0, 0, 0));
+      const TW = [[59.28, 0.15], [59.68, 2.5], [59.95, 0.8], [60.3, 3.1], [60.5, 2.8]], LAT = ground(fr, 0, 1, 0).sub(ground(fr, 0, 0, 0));
       const hov = (x) => ground(fr, 0.36, x, HY);
-      F.key({ t: T0, rest: { L: false, R: false }, pose: (c) => { arm(c, 'L', hov(-0.10), { pn: V(0, -1, 0), fd: LAT, curl: 0.45, seed: 6, wn: 6, wf: 2, rx: 'full' }); arm(c, 'R', hov(0.20), { pn: V(0, -1, 0), fd: LAT.clone().negate(), curl: 0.45, seed: 6, wn: 6, wf: 2, rx: 'full' }); gz(c, V(NX, TT + 0.08, NZ), FH.sadT); }, face: 'rig' });
+      /* lat -0.12 and +0.22: the napkin is stretched between them */
+      F.key({ t: T0, rest: { L: false, R: false }, pose: (c) => { arm(c, 'L', hov(-0.125), { pn: V(0, -1, 0), fd: LAT, curl: 0.45, seed: 6, wn: 6, wf: 2, rx: 'full' }); arm(c, 'R', hov(0.225), { pn: V(0, -1, 0), fd: LAT.clone().negate(), curl: 0.45, seed: 6, wn: 6, wf: 2, rx: 'full' }); gz(c, V(NX, TT + 0.08, NZ), FH.sadT); }, face: 'rig' });
       const rollL = armOf(fr, 'L').wr.rotation.y, rollR = armOf(fr, 'R').wr.rotation.y;
       F.key({ t: 59.9, mv: 0.3, pose: (c) => { gz(c, him(), { ...FH.sadT, raise: 0.4 }); }, face: 'rig' });
       F.key({ t: 60.45, mv: 0.35, pose: (c) => { gz(c, V(NX, TT + 0.08, NZ), { ...FH.sadT, lid: 0.15 }); }, face: 'rig' });
       Y.key({ t: T0, face: 'rig', rest: { L: true, R: true } }); Y.key({ t: 59.8, mv: 0.3, pose: (c) => { gz(c, her(), FH.hmm); c.head.rotation.x += 0.06; }, face: 'rig' }); Y.key({ t: 60.45, mv: 0.4, pose: (c) => { gz(c, her(), FH.lis); }, face: 'rig' });
-      A_.extra = (tq) => { const tw = ramp(TW, tq); twist(tw); const aL = armOf(fr, 'L'), aR = armOf(fr, 'R'); aL.wr.rotation.y = rollL + tw * 0.3; aR.wr.rotation.y = rollR - tw * 0.3; return 'tw' + tw.toFixed(3); };
-      { const f = FWD(fr); CAM.cafe_ins_cups = cfg2([NX + f.x * 0.7, 1.08, NZ + f.z * 0.7], [NX, 0.8, NZ], 30, [NX, 0.82, NZ], 0.02, 0.05, 0.85); } camOf('cafe_ins_cups', { push: 0.015 });
+      A_.extra = (tq) => { const tw = ramp(TW, tq); twist(tw); const aL = armOf(fr, 'L'), aR = armOf(fr, 'R'); aL.wr.rotation.y = rollL + Math.sin(tw * 1.6) * 0.45; aR.wr.rotation.y = rollR - Math.sin(tw * 1.6) * 0.45; return 'tw' + tw.toFixed(3); };
+      { const f = FWD(fr); CAM.cafe_ins_cups = cfg2([NX + f.x * 0.75, 1.62, NZ + f.z * 0.75], [NX + f.x * 0.085 - LAT.x * 0.045, 0.765, NZ + f.z * 0.085 - LAT.z * 0.045], 42, [NX, 0.82, NZ], 0.008, 0.02, 0.74); camOf('cafe_ins_cups', { push: 0.015 }); }
     }
     /* ---------------- 39: MS, he leans in, sure of himself, counting points on his fingers ---------------- */
     if (K === 39) {
@@ -431,7 +436,7 @@ function buildCafe() {
       const AR = armOf(c, 'R'), sh = wpos(AR.sh), el = wpos(AR.el), wr = wpos(AR.wr), tip = wpos(AR.hand.g).add(wpos(AR.hand.g).sub(wr).normalize().multiplyScalar(0.08));
       for (const k of [0.5, 0.75]) side2.push({ p: sh.clone().lerp(el, k), r: 0.062 }); for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) side2.push({ p: el.clone().lerp(wr, k), r: 0.062 }); for (const k of [0.35, 0.7, 1]) side2.push({ p: wr.clone().lerp(tip, k), r: 0.055 });
       arm(c, 'L', ground(c, A[3], A[4], A[5]), { curl: 0.45, seed: S0 + 1, wn: 0.3, wf: 0, wu: 0, wp: 2.5, rx: 'full', iters: 3500, avoid: side2 }); };
-    const handsUp = (c, S0 = 31) => { const f = FWD(c); arm(c, 'L', ground(c, 0.40, -0.25, 0.97), { pn: f, fd: V(0, 1, 0), curl: 0.05, seed: S0, wn: 7, wf: 3, rx: 'spread', iters: 3000, floor: TT }); arm(c, 'R', ground(c, 0.40, 0.25, 0.97), { pn: f, fd: V(0, 1, 0), curl: 0.05, seed: S0 + 1, wn: 7, wf: 3, rx: 'spread', iters: 3000, floor: TT }); };
+    const handsUp = (c, S0 = 31) => { const f = FWD(c); arm(c, 'L', ground(c, 0.39, -0.31, 1.03), { pn: f, fd: V(0, 1, 0), curl: 0.05, seed: S0, wn: 7, wf: 3, rx: 'spread', iters: 3000, floor: TT + 0.025 }); arm(c, 'R', ground(c, 0.39, 0.31, 1.03), { pn: f, fd: V(0, 1, 0), curl: 0.05, seed: S0 + 1, wn: 7, wf: 3, rx: 'spread', iters: 3000, floor: TT + 0.025 }); };
     /* ---------------- 43: MS over his shoulder: she says it to his face ---------------- */
     if (K === 43) {
       { const sw = M(new THREE.BoxGeometry(0.2, 3.7, 12), wm, scene); sw.position.set(3.0, 1.85, -1); const wt = M(new THREE.BoxGeometry(0.22, 1.0, 12), tm, scene); wt.position.set(2.99, 0.5, -1); const pic = rbox(0.06, 0.64, 0.5, woodL, 0.015); pic.position.set(2.86, 1.9, 0.9); const art2 = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.52), new THREE.MeshStandardMaterial({ map: cv(256, 320, (g, w, h) => { g.fillStyle = '#e8d6b0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9553b'; g.beginPath(); g.arc(128, 120, 54, 0, 7); g.fill(); g.fillStyle = '#4f8a72'; g.fillRect(0, 230, w, 90); }), roughness: 0.8 })); art2.position.set(2.826, 1.9, 0.9); art2.rotation.y = -Math.PI / 2; scene.add(art2); const wl = new THREE.PointLight('#ffb36b', 1.4, 3.5, 1.6); wl.position.set(2.2, 1.9, 0.4); scene.add(wl); }
@@ -448,7 +453,7 @@ function buildCafe() {
     /* ---------------- 44: CU his jaw sets: defensive ---------------- */
     if (K === 44) {
       const hc = wpos(you.head).add(V(0, 0.27, 0)).addScaledVector(FWD(you), 0.1);
-      Y.talks = []; Y.blinks = [71.45]; Y.key({ t: T0, pose: (c) => { gz(c, her(), FH.hurt); c.head.rotation.x -= 0.03; }, face: 'rig' });
+      Y.talks = []; Y.blinks = [71.0]; Y.key({ t: T0, pose: (c) => { gz(c, her(), FH.hurt); c.head.rotation.x -= 0.03; }, face: 'rig' });
       { const az = 1.1 - 0.04 + Y.keys[0].head.turn, ca = az - 0.62, cp = hc.clone().add(V(Math.sin(ca), 0.02, Math.cos(ca)).multiplyScalar(1.8)); CAM.cafe_cu_jaw = cfg2(cp.toArray(), hc.toArray(), 28, hc.toArray(), 0.004, 0.03, 0.95); camOf('cafe_cu_jaw', { push: 0.01 }); KICK([cp.x + 0.5, cp.y + 0.2, cp.z - 0.3], 1.5); }
       Y.key({ t: 70.8, mv: 0.12, pose: (c) => { gz(c, her(), { ...FH.def, lid: 0.14 }); c.head.rotation.x -= 0.07; c.head.rotation.z += 0.05; }, face: 'rig', fmv: 0.06 });
       Y.key({ t: 71.2, mv: 0.35, pose: (c) => { gz(c, her(), { ...FH.def, angry: 0.8, squint: 0.5 }); c.head.rotation.x -= 0.06; c.head.rotation.y += 0.1; c.head.rotation.z += 0.07; }, face: 'rig' });
@@ -471,8 +476,8 @@ function buildCafe() {
       lean(you, 0.12, { sway: 0.03, twist: -0.04 }); gz(you, her(), FH.plead); handsUp(you); const sh = [you.arms[0].sh.position.y, you.arms[1].sh.position.y];
       Y.key({ t: T0, face: 'rig', pose: () => { you.arms[0].sh.position.y = sh[0] + 0.014; you.arms[1].sh.position.y = sh[1] + 0.014; } });
       const upS = Y.capture(); crossPose(you); you.arms[0].sh.position.y = sh[0] + 0.02; you.arms[1].sh.position.y = sh[1] + 0.02; const crS = Y.capture(); Y.restore(upS, you.arms[0].sh);
-      Y.key({ t: 73.24, mv: 0.26, pose: () => {}, face: 'rig' }); /* one arm folds first, then the other comes over it (both at once passed the hands through each other) */
-      Y.key({ t: 73.54, mv: 0.3, pose: (c) => { Y.restore(crS, you.arms[0].sh); gz(c, her(), { ...FH.huff, raise: 0.1 }); c.head.rotation.x -= 0.05; }, face: 'rig' });
+      Y.key({ t: 73.42, mv: 0.38, pose: () => {}, face: 'rig' }); /* one arm folds first, then the other comes over it (both at once passed the hands through each other) */
+      Y.key({ t: 73.86, mv: 0.42, pose: (c) => { Y.restore(crS, you.arms[0].sh); gz(c, her(), { ...FH.huff, raise: 0.1 }); c.head.rotation.x -= 0.05; }, face: 'rig' });
       Y.key({ t: 74.05, mv: 0.3, pose: (c) => { gz(c, her(), { ...FH.def, lid: 0.18 }); c.head.rotation.z += 0.08; c.head.rotation.x -= 0.08; }, face: 'rig', dart: true });
       Y.key({ t: 74.7, mv: 0.35, pose: (c) => { gz(c, V(0.4, 1.35, 1.5), { ...FH.huff, lid: 0.3 }); c.head.rotation.y += 0.1; }, face: 'rig', dart: true });
       Y.key({ t: 75.05, mv: 0.2, pose: (c) => { c.head.rotation.x -= 0.0; }, face: 'rig', dart: true });
@@ -503,9 +508,13 @@ function buildCafe() {
     /* ---------------- 54: INS her hand holds up the phone, showing him the proof ---------------- */
     if (K === 54) {
       const ph2 = phoneObj('proof', 1.0, '#7d8696'); ph2.userData.redraw('proof', 0, {}); lean(fr, 0.1, { sway: -0.03, twist: 0.05 }); gz(fr, him(), FH.firm);
-      const eyesH = wpos(you.head).add(V(0, 0.28, 0.02)), C = V(0.06, 1.1, 0.13), M2 = mountPhone(fr, 'L', ph2, C, eyesH, { skinHex: cast[1].skin, sleeveHex: cast[1].tunic, trimHex: cast[1].trim, seed: 9, yl: 1.0, lim: 1.7 }); window.__grip2 = M2;
+      { const sm = ph2.userData.screen.material; sm.color.set('#000000'); sm.clearcoat = 0; sm.specularIntensity = 0.15; sm.emissiveIntensity = 0.82; }
+      const eyesH = wpos(you.head).add(V(0, 0.28, 0.02)), C = V(0.06, 1.04, 0.13), M2 = mountPhone(fr, 'L', ph2, C, eyesH, { skinHex: cast[1].skin, sleeveHex: cast[1].tunic, trimHex: cast[1].trim, seed: 9, yl: 1.0, lim: 1.7 }); window.__grip2 = M2;
       lean(you, 0.1, { sway: 0.03, twist: -0.04 }); gz(you, her(), FH.def);
-      CAM.cafe_ins_proof = cfg2([-0.44, 1.22, 0.68], [0.14, 1.16, 0.12], 34, C.toArray(), 0.012, 0.04, 0.95); camOf('cafe_ins_proof', { push: 0.012 }); KICK([0.2, 1.7, 1.1], 1.6, '#cfe0ff'); F.talks = [[86.9, 87.5]]; F.blinks = [87.2]; Y.blinks = [86.7];
+      { M2.grip.updateWorldMatrix(true, true); const c = wpos(ph2), n = V(0, 0, 1).transformDirection(ph2.matrixWorld), u = V(0, 1, 0).transformDirection(ph2.matrixWorld), pos = c.clone().addScaledVector(n, 0.66).addScaledVector(u, 0.02), lk = c.clone().addScaledVector(u, 0.012);
+        CAM.cafe_ins_proof = { ...cfg2(pos.toArray(), lk.toArray(), 33, c.toArray(), 0.012, 0.035, 0.76), up: u.toArray() }; }
+      you.root.visible = false; A_.gazeOff = ['Him']; /* his point of view: he is the camera */
+      camOf('cafe_ins_proof', { push: 0.02 }); KICK([0.2, 1.7, 1.1], 0.7, '#cfe0ff'); F.talks = [[86.9, 87.5]]; F.blinks = [87.2]; Y.blinks = [86.7];
       const AR = M2.A, s0 = AR.sh.rotation.x, e0 = AR.el.rotation.x;
       const fp = (d, e, face) => (c) => { AR.sh.rotation.x = s0 + d; AR.el.rotation.x = e0 + e; gz(c, him(), face); };
       F.key({ t: T0, face: 'rig', pose: fp(0.3, -0.25, FH.firm) }); F.key({ t: 86.62, mv: 0.38, ease: 'back', pose: fp(0, 0, FH.firm), face: 'rig' });
@@ -523,12 +532,11 @@ function buildCafe() {
       arm(you, 'R', ground(you, 0.3, 0.5, 0.95), { pn: V(0, -1, 0), fd: ground(you, 0.3, 0.9, 0.9).sub(ground(you, 0.3, 0.5, 0.95)).normalize(), curl: 0.15, seed: 43, wn: 4, wf: 1, rx: 'spread', iters: 3000, floor: TT });
       Y.key({ t: 88.35, mv: 0.28, pose: (c) => { gz(c, her(), { ...FH.shrug, lid: 0.28, angry: 0.15 }); c.head.rotation.z += 0.08; }, face: 'rig' });
       arm(you, 'R', ground(you, 0.32, 0.68, 1.0), { pn: V(0, -1, 0), fd: ground(you, 0.3, 1.1, 0.95).sub(ground(you, 0.32, 0.68, 1.0)).normalize(), curl: 0.2, seed: 44, wn: 4, wf: 1, rx: 'spread', iters: 3000, floor: TT });
-      Y.key({ t: 88.55, mv: 0.14, pose: (c) => { gz(c, her(), { ...FH.huff }); }, face: 'rig' });
+      Y.key({ t: 88.55, mv: 0.14, pose: (c) => { gz(c, her(), { ...FH.huff }); }, face: 'rig', dart: true }); /* from here he is deliberately looking away */
       arm(you, 'L', ground(you, 0.14, -0.3, 0.96), { pn: V(0, -1, 0), curl: 0.2, seed: 47, wn: 1, wf: 0, rx: 'full', iters: 3000, floor: TT }); arm(you, 'R', ground(you, 0.14, 0.32, 0.96), { pn: V(0, -1, 0), curl: 0.2, seed: 48, wn: 1, wf: 0, rx: 'full', iters: 3000, floor: TT });
-      Y.key({ t: 88.86, mv: 0.28, pose: (c) => { gz(c, V(-1.5, 1.35, 1.5), { lid: 0.25, angry: 0.25, soft: 0 }, { maxTurn: 0.9 }); }, face: 'rig', dart: true });
-      lean(you, 0.1, { sway: 0.03, twist: -0.5 }); const lt = you.lapTop(0.1, 0.2)[0];
-      arm(you, 'L', ground(you, 0.12, -0.28, lt + 0.09), { pn: V(0, -1, 0), curl: 0.3, seed: 45, wn: 4, wf: 1, rx: 'full', iters: 3000, floor: null }); arm(you, 'R', ground(you, 0.12, 0.28, lt + 0.09), { pn: V(0, -1, 0), curl: 0.3, seed: 46, wn: 4, wf: 1, rx: 'full', iters: 3000 });
-      Y.key({ t: 89.2, mv: 0.5, pose: (c) => { gz(c, V(-1.9, 1.35, 1.4), { lid: 0.25, angry: 0.3, squint: 0.2, soft: 0 }, { maxTurn: 0.9 }); }, face: 'rig', dart: true });
+      Y.key({ t: 88.86, mv: 0.28, pose: (c) => { gz(c, V(-0.6, 1.35, 1.8), { lid: 0.25, angry: 0.25, soft: 0 }, { maxTurn: 0.4 }); }, face: 'rig', dart: true });
+      lean(you, 0.1, { sway: 0.03, twist: -0.5 }); /* he turns his shoulders away; the hands stay drawn in above the table (dropping them to the lap swept them through the tabletop) */
+      Y.key({ t: 89.2, mv: 0.5, pose: (c) => { gz(c, V(-0.9, 1.3, 1.9), { lid: 0.25, angry: 0.3, squint: 0.2, soft: 0 }, { maxTurn: 0.3 }); }, face: 'rig', dart: true });
       Y.key({ t: 89.62, mv: 0.3, pose: (c) => { c.head.rotation.x += 0.03; }, face: 'rig', dart: true });
       F.key({ t: T0, face: 'rig', rest: { L: true, R: true } }); F.key({ t: 88.6, mv: 0.4, pose: (c) => { gz(c, him(), { ...FH.sadT, lid: 0.18 }); }, face: 'rig' });
     }
@@ -630,8 +638,8 @@ function buildApt() {
     const R0 = { lid: 0.35, raise: 0.4, sad: 0.6, soft: 1 };
     Y.key({ t: T0, face: 'rig' });
     if (K === 40) {
-      Y.key({ t: 63.0, mv: 0.4, pose: (c) => { gzp(c, { lid: 0.2, raise: 0.55, sad: 0.35, soft: 1 }, PH); c.head.rotation.x -= 0.05; lapFing(c, [0.0, 0.0, 0.0, 0.0]); }, face: 'rig' });
-      Y.key({ t: 63.55, mv: 0.55, pose: (c) => { gzp(c, { lid: 0.45, raise: 0.15, sad: 0.85, soft: 1 }, PH); c.head.rotation.x += 0.08; lapFing(c, [-0.08, -0.14, -0.06, -0.02]); }, face: 'rig' });
+      Y.key({ t: 63.0, mv: 0.4, pose: (c) => { gzp(c, { lid: 0.2, raise: 0.55, sad: 0.35, soft: 1 }, PH); c.head.rotation.x -= 0.025; lapFing(c, [0.0, 0.0, 0.0, 0.0]); }, face: 'rig' });
+      Y.key({ t: 63.55, mv: 0.55, pose: (c) => { gzp(c, { lid: 0.45, raise: 0.15, sad: 0.85, soft: 1 }, PH); c.head.rotation.x += 0.04; lapFing(c, [-0.08, -0.14, -0.06, -0.02]); }, face: 'rig' });
       Y.key({ t: 64.05, mv: 0.2, pose: (c) => { gzp(c, { lid: 0.2, raise: 0.3, sad: 0.5, soft: 1 }, V(1.4, 1.25, -0.6), { maxTurn: 0.7 }); }, face: 'rig', dart: true });
       Y.key({ t: 64.4, mv: 0.25, pose: (c) => { gzp(c, { lid: 0.32, sad: 0.7, soft: 1, raise: 0.3 }, PH); }, face: 'rig' });
       A_.extra = (tq, tf) => { const r = thumbFlicks(tf, [[63.15, 0.24], [63.85, 0.22]], 260); window.__grip.gripHand.userData.setThumb(r.tip, r.press); ph.userData.redraw('feed', 180 + r.scroll, {}); return 'th' + r.tip.y.toFixed(4) + r.scroll.toFixed(1); };
@@ -785,7 +793,7 @@ for (const pass of [bokeh, ao]) { const r0 = pass.render.bind(pass); pass.render
 const applyCam = (c) => { camera.position.set(...c.pos); camera.fov = c.fov; if (c.up) camera.up.set(...c.up); camera.lookAt(...c.look); camera.updateProjectionMatrix(); if (c.roll) camera.rotateZ(c.roll); bokeh.uniforms.focus.value = camera.position.distanceTo(V(...c.focus)); bokeh.uniforms.aperture.value = c.ap; bokeh.uniforms.maxblur.value = c.mb; if (c.ev) renderer.toneMappingExposure = c.ev; };
 /* ANIM: window.POSE(t) poses every actor at the voiceover time t (bodies on 2s = 12 fps, faces / blinks / camera every frame) and returns a key: identical key = identical image (anim.js copies the frame) */
 if (ANIM) {
-  window.DURATION = 89.68; window.AUDIO = [0, 102.2]; window.RANGES = []; for (let i = 0; i < 56; i++) window.RANGES.push(SHOTMAP[i] ? [SHOTMAP[i][2], SHOTMAP[i][3]] : [-1, -1]);
+  window.DURATION = 89.7; window.AUDIO = [0, 102.2]; window.RANGES = []; for (let i = 0; i < 56; i++) window.RANGES.push(SHOTMAP[i] ? [SHOTMAP[i][2], SHOTMAP[i][3]] : [-1, -1]);
   const hashPose = (A) => { let h = 17; for (const o of A.nodes) { const p = o.position, q = o.quaternion, s = o.scale; h = (h * 31 + Math.round(p.x * 1e4) + Math.round(p.y * 2e4) * 7 + Math.round(p.z * 3e4) * 13 + Math.round(q.x * 1e3) * 17 + Math.round(q.y * 1e3) * 19 + Math.round(q.z * 1e3) * 23 + Math.round(s.y * 1e3) * 29) | 0; } return h; };
   window.POSE = (t0) => { const A = window.__anim, f = Math.round(t0 * 24), tf = f / 24, tq = Math.floor(f / 2) / 12, sig = [];
     for (const a of A.actors) { const fc = a.apply(tq, tf); sig.push(a.name, hashPose(a), JSON.stringify(fc, (k, v) => typeof v === 'number' ? +v.toFixed(3) : v)); }
@@ -793,7 +801,7 @@ if (ANIM) {
   window.seek = (t = 0) => { window.POSE(t); };
 }
 window.drawFrame = (t) => { if (ANIM) window.POSE(t); else if (typeof t === 'number' && window.IDLE) window.IDLE(t); scene.updateMatrixWorld(true); composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH); return out.toDataURL('image/png'); };
-window.QC = () => qc({ chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006 });
+window.QC = () => { const r = qc({ chars: chars.map(c => c.root).filter(r => r.visible), world, floorY: 0, tol: 0.006 }); return ANIM ? { hits: r } : r; }; /* anim.js reads QC().hits.issues, as on the throne page */
 window.MEAS = () => { const o = {}; for (const [n, c] of Object.entries(window.__ref).filter(([k, v]) => v && v.arms)) { c.root.updateMatrixWorld(true); const el = c.arms[0].el; const w = new THREE.Vector3(); el.getWorldPosition(w); o[n + '_elbowY'] = +w.y.toFixed(3); const hb = []; let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; c.arms[0].hand.g.updateMatrixWorld(true); c.arms[0].hand.g.traverse(m => { if (m.isMesh) { const p = m.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], v.getComponent(k)); mx[k] = Math.max(mx[k], v.getComponent(k)); } } } }); o[n + '_handBox'] = mx.map((v, k) => +(v - mn[k]).toFixed(3)); o[n + '_hipY'] = c.hipY; o[n + '_head'] = +c.head.getWorldPosition(w).y.toFixed(3); } return o; };
 
 /* ---------- the standard scene API for the gate (library/PRODUCTION_LOOP.md): window.seek / window.SCENE. No visual change. ---------- */
@@ -809,12 +817,12 @@ window.IDLE = idle;
 if (!ANIM) window.seek = (t = 0) => { idle(t); scene.updateMatrixWorld(true); }; /* stills: t = 0 is the authored pose; any t adds the idle motion above */
 {
   const R = window.__ref || {}, Vv = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TT = 0.70;
-  const who = (name, ch, ci, ex = {}) => ch && ({ name, root: ch.root, ch, ...ex, visible: () => true, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) },
+  const who = (name, ch, ci, ex = {}) => ch && ({ name, root: ch.root, ch, ...ex, visible: () => ch.root.visible, boxes: { full: () => GH.visibleBox(ch.root), head: () => GH.visibleBox(ch.head), hands: () => GH.visibleBox(ch.arms.map(a => a.hand.g)) }, parts: { full: [ch.root], head: [ch.head], hands: ch.arms.map(a => a.hand.g) },
     faceCentres: () => GH.claycharFaceCentres(ch), face: () => GH.claycharFace(ch),
     garments: () => { const i = ch.sitInfo || {}; /* her outfit: skirt only, bare legs (shins in skin colour); his: trousers */ const legsShown = ch.legs.some(L => GH.shown(L)), skin = cast[ci].skin.toLowerCase();
       const trousers = ch.thighs ? (!i.thighIsSkirt || String(i.shinColor).toLowerCase() !== skin) : legsShown;
       return [{ name: 'skirt', lower: true, visible: !!(ch.skirt2 || (ch.skirt && GH.shown(ch.skirt))) }, { name: 'trousers', lower: true, visible: !!trousers }]; } });
-  const him = who('Him', R.you, 0, SET === 'apartment' ? { selfGroups: { grip: [window.__grip.grip] }, selfPairs: [{ a: 'grip', b: 'torso' }, { a: 'grip', b: 'lower' }, { a: 'grip', b: 'armR.fore' }, { a: 'grip', b: 'armR.hand' }, { a: 'grip', b: 'armR.upper' }] } : {}), her = who('Her', R.fr, 1, ANIM && K === 54 ? { selfGroups: { grip: [window.__grip2.grip] }, selfPairs: [{ a: 'grip', b: 'torso' }, { a: 'grip', b: 'lower' }, { a: 'grip', b: 'armR.fore' }, { a: 'grip', b: 'armR.hand' }, { a: 'grip', b: 'armR.upper' }] } : {}), cs = [him, her].filter(Boolean);
+  const him = who('Him', R.you, 0, SET === 'apartment' ? { selfGroups: { grip: [window.__grip.grip] }, selfPairs: [{ a: 'grip', b: 'torso' }, { a: 'grip', b: 'lower' }, { a: 'grip', b: 'armR.fore' }, { a: 'grip', b: 'armR.hand' }, { a: 'grip', b: 'armR.upper' }] } : {}), her = who('Her', R.fr, 1, ANIM && K === 54 ? { selfGroups: { grip: [window.__grip2.grip] }, selfPairs: [{ a: 'grip', b: 'torso' }, { a: 'grip', b: 'lower' }, { a: 'grip', b: 'armR.fore' }, { a: 'grip', b: 'armR.hand' }, { a: 'grip', b: 'armR.upper' }] } : {}), cs = [him, her].filter(c => c && c.root.visible);
   const FRAME = { cafe_ws: [['Him', 'full'], ['Her', 'full']], cafe_ws2: [['Him', 'full'], ['Her', 'full']], cafe_ms_him: [['Him', 'head']], cafe_ms_hands: [['Him', 'head']], cafe_ms_shrug: [['Him', 'head']], cafe_cu: [['Him', 'face']], cafe_cu_jaw: [['Him', 'face']], cafe_os: [['Her', 'head']], apt_ms: [['Him', 'head']], apt_cu: [['Him', 'face']] };
   const shots = [{ t0: ANIM ? SM[2] : 0, t1: ANIM ? SM[3] : 0.001, name: SHOT, frame: (FRAME[SHOT] || []).map(([c, part]) => ({ c, part })) }];
   const topOf = (o) => GH.pointsBox(o, 300).max.y, sizeOf = (o) => { const b = GH.pointsBox(o, 300); return b ? b.getSize(Vv()) : null; };
@@ -849,8 +857,8 @@ if (!ANIM) window.seek = (t = 0) => { idle(t); scene.updateMatrixWorld(true); };
   const HOLDS = () => SET === 'cafe' ? (ANIM && K === 54 ? [...HOLD_LIST, { id: 'her hand / phone', a: window.__grip2.gripHand, b: window.__grip2.ph, tol: 0.004, why: 'grip: fingers wrap the phone and the thumb rests on it (4 mm contact depth)' }] : HOLD_LIST) : SET === 'apartment' && R.you ? [{ id: 'his right hand / phone', a: window.__grip.gripHand, b: R.ph, tol: 0.004, why: 'grip: fingers wrap the phone and the thumb rests on it; nothing pokes through (4 mm contact depth)' }] : [];
   const GRIPS = () => ANIM && K === 54 && window.__grip2 ? [{ id: 'her hand / phone', phone: window.__grip2.ph, hand: window.__grip2.gripHand }] : SET === 'phone' && window.__hand ? [{ id: 'macro hand / phone', phone: window.__ph, hand: window.__hand[0] }] : SET === 'apartment' && window.__grip ? [{ id: 'his hand / phone', phone: R.ph, hand: window.__grip.gripHand }] : [];
   const SELFCHECKS = () => SET === 'phone' && window.__hand ? [{ id: 'hand vs phone', groups: { hand: window.__hand, phone: [window.__ph] }, pairs: [{ a: 'hand', b: 'phone', tol: 0.003, why: 'grip: 3 mm contact depth' }], max: 500 }] : [];
-  window.SCENE = () => ({ name: `modern sets: ${SET} / ${SHOT}`, kind: '3d', W, H, duration: ANIM ? SM[3] : 0, camera, shots, lines: ANIM ? window.__anim.lines : [], characters: cs, joints, contacts, scale, gaze: g,
-    g1: R.you ? { chars: chars.map(c => c.root), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), grips: GRIPS(), allowances: [] });
+  window.SCENE = () => ({ name: `modern sets: ${SET} / ${SHOT}`, kind: '3d', W, H, duration: ANIM ? SM[3] : 0, camera, shots, lines: ANIM ? window.__anim.lines : [], characters: cs, joints, contacts: contacts.filter(c => !(him && !him.root.visible && /^Him|cup \(Him\)/.test(c.id))), scale, gaze: g.filter(x => !(him && !him.root.visible && x.id.startsWith('Him'))),
+    g1: R.you ? { chars: chars.map(c => c.root).filter(r => r.visible), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), grips: GRIPS(), allowances: [] });
 }
 installGate();
 window.__reach = reach; window.__Ray = THREE.Raycaster; window.__ground = ground; window.__lean = lean; window.__torsoProfile = torsoProfile; window.__V = V; window.__cupY = () => window.__ref && window.__ref.cupY; window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;

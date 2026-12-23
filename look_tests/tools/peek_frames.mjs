@@ -14,4 +14,4 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 let perr = null; p.on('pageerror', e => { console.log('PAGE ERROR', e.message); perr = e; }); p.on('console', m => { if (m.type() === 'error') console.log('console error', m.text()); });
 const t0 = Date.now(); await p.goto(`http://127.0.0.1:${server.address().port}/${file}?${q}`, { timeout: 0, waitUntil: 'commit' }); await Promise.race([p.waitForFunction(() => window.READY, null, { timeout: 1800000 }), new Promise((_, rj) => { const iv = setInterval(() => { if (perr) { clearInterval(iv); rj(perr); } }, 500); })]); console.log('loaded', ((Date.now() - t0) / 1000).toFixed(0) + 's');
 for (const t of times.split(',').map(Number)) { const d = await p.evaluate(async t => { if (window.POSE) window.POSE(t); else if (window.seek) window.seek(t); return window.drawFrame(t); }, t); fs.writeFileSync(path.join(out, `t${t.toFixed(2)}.png`), Buffer.from(d.split(',')[1], 'base64')); console.log('t', t, ((Date.now() - t0) / 1000).toFixed(0) + 's'); }
-await b.close(); server.close();
+b.close().catch(() => {}); setTimeout(() => process.exit(0), 3000);

@@ -50,6 +50,7 @@ export class Actor {
     /* face: fast swap between keys, blinks, talking */
     const fk = N ? sm((tf - (N.t - N.fmv)) / N.fmv) : 0; let f = N ? mixFace(B.face, N.face, clamp01(fk)) : { ...B.face, look: [...B.face.look] };
     this.dartNow = !!((N && fk > 0.5 ? N : B).dart); const rk = (N && k > 0.5 ? N : B), rb = B.rest || {}, rn = N ? N.rest || {} : rb; this.restNow = { L: !!(rb.L && rn.L), R: !!(rb.R && rn.R) };
+    if (N && !N.dart && !B.dart) { const g = clamp01(hk); f.look = [lerp(B.face.look[0], N.face.look[0], g), lerp(B.face.look[1], N.face.look[1], g)]; } /* eyes on a target travel with the head (G9): only a deliberate dart jumps ahead */
     f.blink = this.blinkAt(tf); const tk = this.talkAt(tf); if (tk > f.open) f.open = tk; if (this.extraFace) this.extraFace(f, tf);
     if (f.blink >= 0.9) { f.look = [0, 0]; this.dartNow = true; } /* closed eyes look straight ahead: a turned eyeball poked through the closed flat lid (G13) */
     ch.setFace(f); this.lastFace = f; return f; }
