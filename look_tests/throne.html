@@ -21,6 +21,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildCharacter, clay, M, lathe } from './kit/claychar.js';
 import { qc, gap } from './kit/qc.js';
+import { depthAwareDof } from './kit/dof.js';
 import { installGate, H as GH } from './kit/gate.js';
 import { DAVID_LINES } from './kit/david_story.js';
 
@@ -528,7 +529,7 @@ const _q = new URLSearchParams(location.search); renderer.shadowMap.enabled = tr
 scene.traverse(o => { if (o.isLight && o.castShadow) { o.shadow.mapSize.set(o.isPointLight ? 2048 : 4096, o.isPointLight ? 2048 : 4096); o.shadow.bias = +(_q.get('sb') || (o.isPointLight ? -0.0004 : -0.001)); o.shadow.normalBias = +(_q.get('snb') || (o.isPointLight ? 0.02 : 0.04)); /* grainy shadow acne on the armrest next to the lion mane: normalBias 0.012 was too small for the 4096 map */ o.shadow.radius = o.isPointLight ? 3 : (o === key ? 9 : 5); /* soft-box shadows like a real miniature set */ o.shadow.map?.dispose(); o.shadow.map = null; } });
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
 const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.25, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 8 }); if (!new URLSearchParams(location.search).has("noao")) composer.addPass(ao);
-const bokeh = new BokehPass(scene, camera, { focus: camera.position.distanceTo(V(...S.focus)), aperture: S.ap, maxblur: S.ap * 2.5 }); composer.addPass(bokeh);
+const bokeh = new BokehPass(scene, camera, { focus: camera.position.distanceTo(V(...S.focus)), aperture: S.ap, maxblur: S.ap * 2.5 }); { const z = renderer.getDrawingBufferSize(new THREE.Vector2()); depthAwareDof(bokeh, z.x * 0.67, z.y * 0.67); } /* L43 */ composer.addPass(bokeh);
 /* ---------- edited sequences: ?cut=1 plays window.EDIT, a list of [t0, t1, shot, move] (CLAY_CAMERA_SPEC: about 1.3 s shots, mostly locked,
    moves with a reason; a move is already going at the cut, eases out to a stop and holds; camera on 1s, characters on 2s) ---------- */
 const setupShot = (name) => { const B = { ...SHOTS[name] }; scene.updateMatrixWorld(true); const h = new THREE.Vector3();  B.maxblur = name === 'ws' ? 0.03 : B.ap * 2.5;

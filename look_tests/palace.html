@@ -24,6 +24,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildCharacter, clay, M, lathe } from './kit/claychar.js';
+import { depthAwareDof } from './kit/dof.js';
 import { qc } from './kit/qc.js';
 import { installGate, H as GH } from './kit/gate.js';
 
@@ -159,7 +160,7 @@ terr.B.position.z = ZF - 0.7; terr.A.position.z = ZF - 0.98; terr.A.scale.z = 1.
   const yw = M(new THREE.PlaneGeometry(4, 4), plasterM('#ead9b8')); yw.visible = false;
   /* a pale plastered garden wall closing the courtyard on the left, with a stone cap (the sunlit wall of the throne room's view) */
   /* palm: ringed trunk and a crown of drooping fronds (throne.html: base (-2.2, -4.7); here taller to match the 2-storey palace) */
-  const palm = new THREE.Group(); palm.name = 'palm'; yardG.add(palm); palm.position.set(-5.9, 0, -5.6); /* fronds clear of the facade */
+  const palm = new THREE.Group(); palm.name = 'palm'; yardG.add(palm); palm.position.set(-6.9, 0, -5.6); /* fronds clear of the facade */
   const trunkH = 3.6; for (let k = 0; k < 16; k++) { const y0 = k * trunkH / 16, r0 = lerp(0.12, 0.085, k / 16); const seg = M(new THREE.CylinderGeometry(r0 * 0.93, r0 * 1.05, trunkH / 16 * 1.08, 14), clay(k % 2 ? '#8a6a44' : '#7e5f3c'), palm); seg.position.set(Math.sin(k / 16 * 1.4) * 0.06, y0 + trunkH / 32, 0); }
   const crown = new THREE.Group(); crown.position.set(Math.sin(1.4) * 0.06, trunkH, 0); palm.add(crown); window.PALM = palm;
   for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283 + 0.2, fr = new THREE.Group(); fr.rotation.y = a; crown.add(fr); let x = 0, y = 0, ang = 0.6 + 0.15 * (k % 3), len = 0.62 + 0.1 * (k % 2);
@@ -169,11 +170,11 @@ terr.B.position.z = ZF - 0.7; terr.A.position.z = ZF - 0.98; terr.A.scale.z = 1.
   /* the big jar (lathe from throne.html, enlarged to read at this distance), with two smaller ones and a basket */
   const jarProf = [[0, 0], [0.18, 0], [0.28, 0.25], [0.26, 0.5], [0.14, 0.66], [0.15, 0.72], [0, 0.72]];
   const bigJar = M(lathe(jarProf, 36), terra, yardG); bigJar.scale.setScalar(1.4); bigJar.position.set(-0.45, 0, -5.4); bigJar.name = 'big jar'; window.JAR = bigJar;
-  const j2 = M(lathe(jarProf, 28), terraD, yardG); j2.scale.setScalar(0.85); j2.position.set(-3.1, 0, -4.75); j2.name = 'jar 2'; const j3 = M(lathe(jarProf, 28), terra, yardG); j3.scale.setScalar(0.65); j3.position.set(-3.6, 0, -5.2); j3.name = 'jar 3'; window.JARS = [bigJar, j2, j3];
+  const j2 = M(lathe(jarProf, 28), terraD, yardG); j2.scale.setScalar(0.85); j2.position.set(-4.0, 0, -4.7); j2.name = 'jar 2'; const j3 = M(lathe(jarProf, 28), terra, yardG); j3.scale.setScalar(0.65); j3.position.set(-4.5, 0, -5.05); j3.name = 'jar 3'; window.JARS = [bigJar, j2, j3];
   const fj = M(lathe(jarProf, 36), terraD, yardG); fj.scale.setScalar(1.7); fj.position.set(2.1, 0, -12.6); fj.name = 'fore jar'; window.FJAR = fj; fj.visible = false; /* director: the dark blurred jar at the frame edge read as a blob (RENDER_QC: a blob at the edge is worse than nothing) */
   const basket2 = M(new THREE.CylinderGeometry(0.24, 0.17, 0.3, 20), clay('#b9944c'), yardG); basket2.position.set(-3.6, 0.15, -8.4); basket2.name = 'basket2'; window.BASKET2 = basket2;
   const sack = M(new THREE.SphereGeometry(0.2, 18, 12).scale(1, 0.75, 0.9), clay('#c8b690'), yardG); sack.position.set(-4.4, 0.15, -9.0); sack.name = 'sack'; window.SACK = sack;
-  for (let i = 0; i < 70; i++) { const st = M(new THREE.CylinderGeometry(0.005, 0.005, 0.18 + rand() * 0.2, 5), clay(rand() > 0.5 ? '#d9bd6a' : '#c4a458'), yardG); st.rotation.z = Math.PI / 2; st.rotation.y = rand() * 6.28; const a = rand() * 6.28, rr = rand() * 1.1, cxs = i % 2 ? -3.6 : -4.4, czs = i % 2 ? -8.4 : -9.0; st.position.set(cxs + Math.cos(a) * rr, 0.012, czs + Math.sin(a) * rr); st.userData.noQC = true; st.castShadow = false; } /* scattered straw */
+  for (let i = 0; i < 70; i++) { const st = M(new THREE.CylinderGeometry(0.005, 0.005, 0.18 + rand() * 0.2, 5), clay(rand() > 0.5 ? '#d9bd6a' : '#c4a458'), yardG); st.visible = false; /* loose straw read as specks */ st.rotation.z = Math.PI / 2; st.rotation.y = rand() * 6.28; const a = rand() * 6.28, rr = rand() * 1.1, cxs = i % 2 ? -3.6 : -4.4, czs = i % 2 ? -8.4 : -9.0; st.position.set(cxs + Math.cos(a) * rr, 0.012, czs + Math.sin(a) * rr); st.userData.noQC = true; st.castShadow = false; } /* scattered straw */
   const basket = M(new THREE.CylinderGeometry(0.28, 0.2, 0.34, 20), clay('#c9a45a'), yardG); basket.position.set(0.9, 0.17, -4.75); basket.name = 'basket'; window.BASKET = basket;
   for (let i = 0; i < 5; i++) { const fg = M(new THREE.SphereGeometry(0.07, 12, 8), clay(i % 2 ? '#5a2f4a' : '#c88a4a'), yardG); fg.position.set(0.9 + (rand() - 0.5) * 0.25, 0.34 + 0.04, -4.75 + (rand() - 0.5) * 0.25); fg.userData.noQC = true; } }
 
@@ -223,7 +224,7 @@ const CAMA = { pos: [2.0, 0.45, -15.8], look: [-1.5, 4.5, -5.5], fov: 62 };
 for (let i = 0; i < 70 * 3 + 0; i++) rand(); /* keep the random sequence of everything after unchanged */
 
 // ---------- characters: Nathan (config copied from throne.html) and the two guards ----------
-const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: 0.12, beardDepth: 0.85, beardLocks: 0, lidTop: 0.36 });
+const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: null, lidTop: 0.36 }); /* seen only from behind: no beard here, its hollow back showed as a dark ribbed strip under the skull */
 scene.add(nathan.root); nathan.root.name = 'Nathan';
 nathan.setFace({ lid: 0.1, look: [0, 0.05], open: 0 }); nathan.setHead({ turn: 0, nod: 0.02 });
 const guardCfg = (tunic, mantle) => ({ tunic, trim: '#d6a640', mantle, sash: '#4a3220', hair: '#2a1a10', browC: '#2a1a10', bald: false, beard: '#2a1a10', beardLen: 0.06, beardDepth: 0.9, beardLocks: 0, lidTop: 0.22 });
@@ -260,7 +261,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 7;
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(RW, RH, { samples: 4, type: THREE.HalfFloatType })); composer.setSize(RW, RH); composer.addPass(new RenderPass(scene, camera));
 const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 0.3, samples: 32 }); ao.updatePdMaterial({ samples: 32, rings: 4, radius: 8 }); if (!P.has('noao')) composer.addPass(ao);
-const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0011, maxblur: 0.02 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
+const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0011, maxblur: 0.02 }); { const z = renderer.getDrawingBufferSize(new THREE.Vector2()); depthAwareDof(bokeh, z.x * 0.67, z.y * 0.67); } /* L43 */ composer.addPass(bokeh); composer.addPass(new OutputPass());
 const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const camAt = (t) => { const k = ease(t / 2); const pos = V(...CAMA.pos), look = V(...CAMA.look); pos.y += lerp(0.15, 0, k); /* crane down 0.15 m */ const push = 0.02 * k; pos.lerp(look, push); camera.position.copy(pos); camera.lookAt(look);
   bokeh.uniforms.focus.value = camera.position.distanceTo(V(nathan.root.position.x, 1.2, nathan.root.position.z)); };

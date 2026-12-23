@@ -347,7 +347,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   if (!modern) { const belt = M(new THREE.TorusGeometry(0.232, 0.028, 14, 56), clay(sash), R.body); belt.rotation.x = Math.PI / 2; belt.position.y = 0.72;
   const knot = M(new THREE.SphereGeometry(0.038, 16, 12), clay(sash), R.body); knot.position.set(0.07, 0.71, 0.222);
   for (const s of [-1, 1]) { const tail = M(new THREE.CapsuleGeometry(0.02, 0.17, 8, 12), clay(sash), R.body); tail.position.set(0.08 + s * 0.016, 0.59, 0.228); tail.rotation.z = 0.08 * s; } }
-  if (mantle) { const mp = seated ? [[0.3, 0.58], [0.275, 0.7], [0.265, 0.95], [0.255, 1.14], [0.225, 1.24], [0.14, 1.3]] : [[0.31, 0.35], [0.28, 0.65], [0.265, 0.95], [0.255, 1.14], [0.225, 1.24], [0.14, 1.3]]; /* seated: the cloak ends on the seat, not through it */
+  if (mantle) { const mp = seated ? [[0.3, 0.58], [0.275, 0.7], [0.265, 0.95], [0.255, 1.14], [0.225, 1.24], [0.15, 1.298], [0.122, 1.296], [0.1, 1.27]] : [[0.31, 0.35], [0.28, 0.65], [0.265, 0.95], [0.255, 1.14], [0.225, 1.24], [0.15, 1.298], [0.122, 1.296], [0.1, 1.27]]; /* seated: the cloak ends on the seat, not through it */ /* L57: the neck edge tucks in under the collar (it stopped short and left a dark gap behind the neck) */
     const m = M(folds(lathe(mp, 64, Math.PI * 0.6, Math.PI * 0.8), 0.01, 7, 0.35, 1.0), clay(mantle, { side: THREE.DoubleSide }), R.body); m.scale.set(1.08, 1, 1.1); } // a cloak hanging behind the arms
   R.arms = [-1, 1].map(s => {
     const sh = new THREE.Group(); sh.position.set(0.3 * s, 1.17, 0); R.body.add(sh); /* shoulder at the edge of the chest: arms hang against the body */
