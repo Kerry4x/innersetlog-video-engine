@@ -56,8 +56,8 @@ export class Actor {
     ch.setFace(f); this.lastFace = f; return f; }
   fit() { if (this.fitFn) this.fitFn(this.ch); }
   blinkAt(tf) { const fr = Math.round(tf * 24); for (const at of this.blinks) { const d = fr - Math.round(at * 24); if (d === 0 || d === 5) return 0.5; if (d >= 1 && d <= 4) return 1; } return 0; }
-  talkAt(tf) { for (const [a, b] of this.talks) { if (tf < a || tf >= b) continue; const u = (tf - a) / (b - a), idx = Math.floor((tf - a) * 4.6), within = ((tf - a) * 4.6) % 1;
-      if (within > 0.8) return 0.05; const env = Math.min(1, u * 5, (1 - u) * 6), sh = this.talkShapes[Math.floor(hash(idx + a * 7) * this.talkShapes.length)]; return Math.max(0.08, sh * (0.55 + 0.45 * env)); } return 0; }
+  talkAt(tf) { for (const [a, b] of this.talks) { if (tf < a || tf >= b) continue; const u = (tf - a) / (b - a), q = (tf - a) * 4.6, idx = Math.floor(q), within = q % 1; /* each syllable opens and closes smoothly (no popping between shapes); the lips meet between syllables */
+      const env = Math.min(1, u * 5, (1 - u) * 6), sh = this.talkShapes[Math.floor(hash(idx + a * 7) * this.talkShapes.length)]; return sh * (0.6 + 0.4 * env) * Math.min(1, env * 1.5) * Math.pow(Math.sin(Math.PI * within), 0.8); } return 0; }
 }
 /* regular blinks away from emphasised beats */
 export const blinkTimes = (t0, t1, every = 3.1, phase = 0.9, avoid = []) => { const o = []; for (let t = t0 + phase; t < t1 - 0.3; t += every + 0.4 * Math.sin(t * 3.1)) if (!avoid.some(([a, b]) => t > a - 0.2 && t < b + 0.2)) o.push(+t.toFixed(2)); return o; };

@@ -106,6 +106,7 @@ function claycharSelf(ch, c = {}) {
   const upper = [], hem = [], torso = [], lower = [];
   for (const k of ch.body.children) { if (!k.isMesh || k === neck) continue; const t = tag(k); if (t === 'upper') upper.push(k); else if (t === 'hem') hem.push(k); else if (t === 'pelvis' || t === 'skirt') lower.push(k); else if (t === 'collar') continue; else torso.push(k); }
   for (const L of ch.legs || []) lower.push(L); if (ch.thighs) lower.push(ch.thighs); if (ch.feetG) lower.push(ch.feetG); if (ch.skirt2) lower.push(ch.skirt2);
+  groups.hips = ch.hips ? [ch.hips] : []; /* L44: seated hips run up inside the sweater by design, so they are checked against the arms, not against the sweater */
   const modern = upper.length > 0; groups.upper = upper.concat(hem); groups.torso = upper.concat(hem, torso); groups.lower = lower; groups.thighs = ch.thighs ? [ch.thighs] : []; groups.shins = ch.feetG ? [ch.feetG] : [];
   Object.assign(groups, c.selfGroups || {});
   const slim = ch.arms.some(a => a.el.children.some(k => k.userData && k.userData.elbow)); /* modern sleeves are slim (r 5.8 cm); the robe cast has a padded 7 cm sleeve and shoulder cap */
@@ -113,7 +114,7 @@ function claycharSelf(ch, c = {}) {
   const zz = ch.selfZones || [], pairs = [];
   ch.arms.forEach((a, i) => { const n = i ? 'armR' : 'armL', o = i ? 'armL' : 'armR';
     pairs.push({ a: n + '.upper', b: 'torso', zones: [shoulder(i), ...zz] }, { a: n + '.fore', b: 'torso', zones: zz }, { a: n + '.hand', b: 'torso', zones: zz });
-    for (const part of ['.upper', '.fore', '.hand']) pairs.push({ a: n + part, b: 'lower', zones: zz });
+    for (const part of ['.upper', '.fore', '.hand']) pairs.push({ a: n + part, b: 'lower', zones: zz }); if (ch.hips) for (const part of ['.fore', '.hand']) pairs.push({ a: n + part, b: 'hips', zones: zz });
     if (i === 0) { pairs.push({ a: 'armL.fore', b: 'armR.fore', zones: zz }, { a: 'armL.hand', b: 'armR.fore', zones: zz }, { a: 'armR.hand', b: 'armL.fore', zones: zz }, { a: 'armL.upper', b: 'armR.fore', zones: zz }, { a: 'armR.upper', b: 'armL.fore', zones: zz }); } });
   if (modern) { pairs.push({ a: 'upper', b: 'lower', zones: zz, why: 'the sweater and its ribbed hem sit over the lower garment' }); if (ch.thighs && ch.feetG) pairs.push({ a: 'thighs', b: 'shins', zones: zz }); if (ch.skirt2 && ch.feetG) pairs.push({ a: [ch.skirt2], b: 'shins', zones: zz }); }
   { const hair = [], brows = []; ch.head.traverse(o => { if (o.isMesh && o.userData.hair) hair.push(o); if (o.isMesh && o.userData.brow) brows.push(o); }); if (hair.length && brows.length) { groups.hair = hair; groups.brows = brows; pairs.push({ a: 'brows', b: 'hair', tol: 0.001, why: 'L35: eyebrows sit on the skin and never intersect the hair' }); } }
@@ -237,6 +238,11 @@ function g13b(S) { const rows = [];
   return rows; }
 /* G13 closed-lid integrity: a character whose blink is >= 0.9 must have the eyeball (sclera + pupil) fully hidden behind skin from the camera.
    Rays from the camera to a fan of points on each eyeball; the first thing hit must not be the eyeball itself. (Old kit: the lid cap left a ring of sclera and the pupil poking through, L24.) */
+/* G16 mouth (L42): the dark opening must stay inside the lips. Measured in head space: how far the opening's outline reaches past the lips' outline (left, right, top, bottom). */
+export function g16(S) { const rows = []; for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.mouth || !ch.lip || !ch.lip.visible || !ch.mouth.visible || (c.visible && !c.visible())) continue;
+    const box = (ms) => { const b = new THREE.Box3(), v = V3(), inv = ch.head.matrixWorld.clone().invert(); for (const m of ms) { const p = m.geometry.attributes.position; m.updateWorldMatrix(true, false); for (let i = 0; i < p.count; i++) b.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv)); } return b; };
+    ch.head.updateWorldMatrix(true, false); const a = box([ch.mouth]), l = box([ch.lip, ...(ch.lipLo ? [ch.lipLo] : []), ...(ch.lipEnds || [])]); const d = Math.max(0, l.min.x - a.min.x, a.max.x - l.max.x, l.min.y - a.min.y, a.max.y - l.max.y);
+    rows.push(row('G16', `${c.name}: mouth opening outside the lips`, d, 0.002, { unit: 'm' })); } return rows; }
 function g13(S) { const rows = [], cam = CTX.camera; cam.updateMatrixWorld(true); const C = cam.getWorldPosition(V3()), rc = new THREE.Raycaster();
   for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.eyes || !ch.faceState || ch.faceState.blink < 0.9 || (c.visible && !c.visible())) continue;
     ch.root.updateWorldMatrix(true, true); const targets = []; ch.root.traverse(m => { if (m.isMesh && shown(m)) targets.push(m); });
@@ -296,7 +302,7 @@ export function installGate() {
       const gz = g9(S); rows.push(...gz.rows); if (!gz.rows.length) na.push('G9');
       const gg = g10(S); rows.push(...gg.rows); if (!gg.rows.length) na.push('G10');
       const cm = g11(S, shot); rows.push(...cm.rows); if (cm.na) na.push('G11');
-      rows.push(...insideOut(S)); rows.push(...g13(S)); rows.push(...g13b(S));
+      rows.push(...insideOut(S)); rows.push(...g13(S)); rows.push(...g13b(S)); rows.push(...g16(S));
       { const p15 = gGrips(S); rows.push(...p15.rows); if (!p15.rows.length) na.push('G15'); }
       { const p14 = g14(S); rows.push(...p14.rows); allowed.push(...p14.allowed); if (p14.na) na.push('G14'); }
       const fr = await grab(t); const pr = pixelRows(S, fr.data); rows.push(...pr.rows);
