@@ -66,3 +66,6 @@ The default-on self-intersection check (G1 self) found Nathan's upper arms 8–2
 
 ### L55 — Paper puppets and lamb: parts pasted on top instead of growing out (paper theatre, 2026-12-23)
 Necks as a post behind a hanging jaw, plank arms, lamb legs stuck on the wool, forearms with no body, arrows passing behind the man. Fix: `kit/paper_puppet.js` (head + neck are one silhouette, arm is one tapered card rooted in the torso, lamb drawn in layers with wool over every leg, props and arrows are children of what holds them). Checks: paper_v2 gate G3 "root inside parent" (neck, shoulder, waist, arrow tips) and `node look_tests/tools/paper_joints.mjs` (lamb legs >= 1/3 hidden; also proves the old paper.html lamb fails at 0%).
+
+### L56 — Redrawn paper heads lost the character: everyone looked alike in an obvious way (2026-12-23)
+Kerry preferred the first paper theatre's heads (they match the clay cast). Rule: the heads in `kit/paper_puppet.js` `drawHead` are the original `profileHead` shapes in its own pixel space; fix faults (neck, jaw, headwear, expressions), never restyle. People differ by head height and width, nose length and droop, lid, jaw, beard and age lines (`WHO` table). Check: `look_tests/paper_heads.html` (old beside new, solid-black row) before any head change.

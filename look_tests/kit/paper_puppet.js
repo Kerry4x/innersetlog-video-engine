@@ -35,79 +35,89 @@ export function paperKit(THREE, { fibre, bump }) {
   const atop = (g, fn) => { g.save(); g.globalCompositeOperation = 'source-atop'; fn(); g.restore(); };
   const mix = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); };
 
-  // ---------- head + neck: ONE silhouette (units of head height, origin = base of the neck, faces right) ----------
+  // ---------- heads: the FIRST paper theatre's heads (profileHead in paper.html), drawn in that code's own pixel space, with only its faults fixed ----------
+  // Same egg, bulb nose with highlight disc, eye, flat lid, one slanted brow, plain ear, beard band with cut hatching, mouth, crown, turban, headcloth, flat colours.
+  // Fixed: the neck comes from under the skull and behind the jaw; the beard follows the jaw line; headwear sits on the skull; brows and lids can change.
+  // WHO varies the shared family look so nobody is a recolour: h = head height (head units), a = width / height, nose [size, x, y, long, tilt], eye size, lid = share of the eye the lid covers.
+  const WHO = {
+    david:     { h: 1.46, a: 0.86, nose: [1.1, 0, 0, 1, 0], eye: 1.05, lid: 0.42, jaw: 'round', beard: 'david' },
+    uriah:     { h: 1.34, a: 0.9, nose: [0.86, -0.01, -0.01, 1, 0], eye: 1.08, lid: 0.2, jaw: 'square', beard: 'short' },
+    rich:      { h: 1.36, a: 1.08, nose: [1.22, 0, 0.01, 0.92, 0], eye: 0.8, lid: 0.5, jaw: 'double', beard: 'point' },
+    poor:      { h: 1.6, a: 0.72, nose: [1.0, 0, 0.04, 1.3, 0.55], eye: 1.12, lid: 0.26, jaw: 'round', beard: 'scruff', age: true },
+    wife:      { h: 1.32, a: 0.82, nose: [0.76, -0.02, 0, 1, 0], eye: 0.98, lid: 0.55, jaw: 'round', beard: null },
+    guest:     { h: 1.3, a: 0.96, nose: [0.98, -0.01, -0.06, 1.2, -0.5], eye: 0.9, lid: 0.4, jaw: 'round', beard: 'long', age: true },
+    messenger: { h: 1.34, a: 0.8, nose: [0.74, -0.015, -0.035, 0.9, -0.2], eye: 1.1, lid: 0.16, jaw: 'round', beard: null },
+    soldier1:  { h: 1.3, a: 0.82, nose: [0.92, 0, 0.02, 1.1, 0.25], eye: 1.0, lid: 0.3, jaw: 'round', beard: 'short' },
+    soldier2:  { h: 1.34, a: 0.98, nose: [1.14, 0, 0, 0.9, 0], eye: 0.9, lid: 0.44, jaw: 'square', beard: 'scruff' },
+    soldier3:  { h: 1.26, a: 0.9, nose: [0.82, -0.01, -0.03, 1, -0.3], eye: 1.05, lid: 0.22, jaw: 'round', beard: null },
+  };
+  const whoIs = o => o.who || (o.female ? 'wife' : { crown: 'david', turban: 'rich', wrap: 'poor', helmet: 'uriah' }[o.wear]) || 'messenger';
+  /* brow ends as a share of head height above (-) the eye: [back, front (the nose end)] */
+  const BROW = { calm: [-0.135, -0.13], soft: [-0.15, -0.165], grief: [-0.11, -0.18], worried: [-0.11, -0.18], ashamed: [-0.105, -0.165], sly: [-0.17, -0.095], stern: [-0.17, -0.095], shock: [-0.175, -0.195], back: [-0.14, -0.13], closed: [-0.12, -0.13], tender: [-0.135, -0.14] };
   function drawHead(g, o, expr) {
-    const { skin = '#c98a5c', beard = null, hair = null, wear = null, wearC = '#d8c39a', female = false } = o;
+    const id = whoIs(o), c = WHO[id] || WHO.messenger, SKIN = o.skin || '#c98a5c', SKIN_D = mix(SKIN, -0.14);
     let [eye, mouth = 'shut'] = expr.split('+');
-    const dk = mix(skin, -0.2), nose = female ? 0.94 : 1;
-    /* veil / headcloth: the part that falls BEHIND the neck */
-    if (wear === 'veil') fill(g, mix(wearC, -0.1), [[0.1, 1.18], [-0.5, 1.2, -0.72, 0.8, -0.64, 0.3], [-0.6, -0.05, -0.82, -0.3, -0.72, -0.46], [-0.6, -0.62, -0.3, -0.58, -0.2, -0.36], [-0.1, 0.4]]);
-    if (wear === 'wrap') fill(g, mix(wearC, -0.14), [[-0.1, 1.05], [-0.62, 0.9], [-0.5, 0.4, -0.66, 0.05, -0.6, -0.18], [-0.18, -0.08], [-0.12, 0.6]]);
-    /* skull, face, jaw and neck in one path: nothing can open up between them */
-    fill(g, skin, [[-0.27, -0.16], [-0.23, 0.1, -0.22, 0.28, -0.3, 0.4], [-0.46, 0.55, -0.5, 0.72, -0.47, 0.86], [-0.44, 1.08, -0.22, 1.2, 0.0, 1.2], [0.22, 1.2, 0.4, 1.08, 0.43, 0.9],
-      [0.45, 0.82, 0.43, 0.76, 0.44, 0.72], [0.5, 0.66, 0.62 * nose, 0.62, 0.61 * nose, 0.54], [0.6 * nose, 0.47, 0.5, 0.46, 0.45, 0.47], [0.47, 0.4, 0.45, 0.36, 0.44, 0.34],
-      [0.46, 0.24, 0.4, 0.18, 0.3, 0.18], [0.24, 0.17, 0.2, 0.16, 0.18, 0.12], [0.16, 0.04, 0.17, -0.06, 0.2, -0.16]]);
-    atop(g, () => { fill(g, 'rgba(110,50,20,0.20)', [[-0.3, 0.36], [0.0, 0.14, 0.34, 0.2], [0.18, 0.1], [0.1, 0.06, -0.28, 0.2]]); }); /* shade under the jaw: jaw in front of the neck */
-    ell(g, 'rgba(220,110,80,0.20)', 0.19, 0.53, 0.11, 0.08);
-    /* hair */
-    if (hair && wear !== 'veil') {
-      fill(g, hair, [[0.42, 0.98], [0.36, 1.2, 0.14, 1.27, -0.04, 1.26], [-0.34, 1.25, -0.56, 1.04, -0.55, 0.78], [-0.55, 0.56, -0.52, 0.42, -0.4, 0.32], [-0.3, 0.26, -0.18, 0.34, -0.2, 0.46], [-0.24, 0.6, -0.2, 0.76, -0.04, 0.78], [0.04, 0.78, 0.04, 0.66, 0.02, 0.56], [0.1, 0.56], [0.14, 0.72, 0.1, 0.86, 0.18, 0.94], [0.26, 1.02, 0.36, 1.0, 0.42, 0.98]]);
-      atop(g, () => { for (const [y, x] of [[1.12, -0.1], [0.98, -0.28], [0.8, -0.38]]) line(g, 'rgba(255,210,160,0.14)', 0.035, [[x - 0.12, y - 0.14], [x - 0.04, y + 0.04, x + 0.18, y + 0.05]]); });
+    const h = 480, w = Math.round(480 * c.a), H = c.h, W = H * c.a, U = H / h;
+    const P = (c2, pts) => fill(g, c2, pts), E = (c2, x, y, rx, ry, rot = 0) => ell(g, c2, x, y, rx, ry, rot);
+    g.save(); g.translate(-0.45 * W, 0.17 + 0.42 * H + 0.48 * H); g.scale(U, -U); /* from here on: the old code's pixel space (x right, y down), egg centred over the neck */
+    const nx = x => (x - (-0.45 * W)) / U, ny = y => (0.17 + 0.9 * H - y) / U; /* head units -> pixels */
+    /* headcloth and veil: the part that falls behind the neck */
+    /* the neck: from under the skull and behind the jaw, about 45% of the head's width, down into the collar */
+    P(SKIN, [[nx(-0.25), ny(-0.18)], [nx(-0.215), ny(0.62)], [nx(0.15), ny(0.5)], [nx(0.13), ny(0.2), nx(0.19), ny(-0.18)]]);
+    atop(g, () => E('rgba(120,60,30,0.28)', nx(-0.02), ny(0.2), 0.3 / U, 0.085 / U));
+    g.save(); g.globalCompositeOperation = 'destination-over';
+    if (o.wear === 'wrap') P(mix(o.wearC, -0.12), [[w * 0.1, h * 0.45], [w * -0.02, h * 0.66], [w * 0.0, h * 0.95, w * 0.07, h * 1.1], [w * 0.2, h * 1.12, w * 0.31, h * 1.06], [w * 0.26, h * 0.9, w * 0.27, h * 0.72], [w * 0.3, h * 0.5]]);
+    g.restore();
+    E(SKIN, w * 0.45, h * 0.52, w * 0.33, h * 0.42); /* the tall egg */
+    if (c.jaw === 'square') P(SKIN, [[w * 0.2, h * 0.68], [w * 0.27, h * 0.92, w * 0.36, h * 0.945], [w * 0.66, h * 0.935], [w * 0.77, h * 0.86, w * 0.77, h * 0.66]]);
+    if (c.jaw === 'double') { E(SKIN, w * 0.52, h * 0.86, w * 0.255, h * 0.125); line(g, SKIN_D, h * 0.014, [[w * 0.36, h * 0.935], [w * 0.52, h * 0.99, w * 0.68, h * 0.925]]); }
+    /* the bulb nose with its paper highlight disc */
+    const [nz, ndx, ndy, long, tilt] = c.nose, ncx = w * (0.8 + 0.04 * nz + ndx), ncy = h * (0.6 + ndy);
+    E(SKIN, ncx, ncy, w * 0.17 * nz, h * 0.15 * nz * long, -tilt);
+    atop(g, () => E('rgba(255,220,180,0.4)', ncx - w * 0.035, ncy - h * 0.05 * long, w * 0.08 * nz, h * 0.06 * nz));
+    /* hair over the back of the head */
+    const hairC = o.hair || (o.beard && (o.wear === 'turban' || o.wear === 'helmet') ? o.beard.c : null);
+    if (hairC && o.wear !== 'veil') P(hairC, [[w * 0.12, h * 0.66], [w * 0.05, h * 0.3, w * 0.28, h * 0.07, w * 0.55, h * 0.09], [w * 0.74, h * 0.11, w * 0.81, h * 0.23, w * 0.71, h * 0.26], [w * 0.46, h * 0.22, w * 0.36, h * 0.36, w * 0.38, h * 0.56], [w * 0.28, h * 0.6], [w * 0.2, h * 0.66]]);
+    if (o.wear !== 'veil' && o.wear !== 'wrap') E(SKIN_D, w * 0.3, h * 0.55, w * 0.07, h * 0.09); /* ear */
+    /* eye: big white, black pupil, flat lid */
+    const ex = w * 0.62, ey = h * 0.44, rx = w * 0.1 * c.eye * (c.a < 0.8 ? 1.12 : 1), ry = h * 0.095 * c.eye, shut = eye === 'closed' || eye === 'tender';
+    if (!shut) {
+      E('#fbf7ee', ex, ey, rx, eye === 'shock' ? ry * 1.12 : ry);
+      let f = eye === 'shock' ? 0.02 : eye === 'sly' || eye === 'stern' ? c.lid + 0.1 : eye === 'soft' ? Math.max(0.08, c.lid - 0.1) : eye === 'ashamed' ? 0.58 : c.lid;
+      const ly = ey - ry + 2 * ry * f, slant = eye === 'sly' || eye === 'stern' ? h * 0.018 : eye === 'grief' || eye === 'worried' || eye === 'ashamed' ? -h * 0.018 : 0; /* + = lower at the nose end */
+      const px = eye === 'back' ? -0.04 : eye === 'ashamed' ? 0.02 : 0.04, pry = eye === 'shock' ? h * 0.028 : h * 0.038;
+      E('#120b08', ex + w * px, Math.min(ey + ry * 0.62, Math.max(ey + h * (eye === 'ashamed' ? 0.04 : 0.008), ly + pry * 0.55)), pry * 0.95, pry);
+      if (f > 0.04) { g.save(); g.beginPath(); g.ellipse(ex, ey, rx * 1.04, ry * 1.04, 0, 0, TAU); g.clip(); P(SKIN, [[ex - rx * 1.3, ey - ry * 1.4], [ex + rx * 1.3, ey - ry * 1.4], [ex + rx * 1.3, ly + slant], [ex - rx * 1.3, ly - slant]]); g.restore(); }
+    } else line(g, '#2a1a10', h * 0.019, eye === 'tender' ? [[ex - rx * 0.8, ey - ry * 0.1], [ex, ey + ry * 0.85, ex + rx * 0.8, ey - ry * 0.1]] : [[ex - rx * 0.8, ey + h * 0.01], [ex + rx * 0.8, ey + h * 0.01]]);
+    if (o.female) line(g, '#2a1a10', h * 0.013, [[ex + rx * 0.75, ey - ry * (shut ? -0.1 : 1 - 2 * c.lid)], [ex + rx * 1.3, ey - ry * (shut ? 0.1 : 1.25 - 2 * c.lid)]]);
+    /* a couple of age lines */
+    if (c.age) { line(g, SKIN_D, h * 0.011, [[w * 0.46, h * 0.56], [w * 0.5, h * 0.62, w * 0.47, h * 0.68]]); line(g, SKIN_D, h * 0.011, [[w * 0.5, h * 0.5], [w * 0.58, h * 0.56, w * 0.66, h * 0.545]]); }
+    /* beard: a band that follows the jaw line exactly, with cut hatching; the chin patch, mouth and moustache sit on it */
+    const my = h * 0.742, kind = o.beard && c.beard;
+    if (kind) {
+      const bc = o.beard.c, deep = { david: 0.075, short: 0.028, point: 0.05, scruff: 0.04, long: 0.1 }[kind], lower = [];
+      const t0 = 2.72, t1 = 0.72, rxj = c.jaw === 'square' ? 0.345 : 0.33, pow = c.jaw === 'square' ? 0.72 : 1; /* from in front of the ear, round the chin, to under the nose */
+      for (let i = 0; i <= 14; i++) { const u = i / 14, t = t0 + (t1 - t0) * u, sn = Math.sin(t), cs = Math.cos(t), d = deep * Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.04)) * (kind === 'scruff' && i % 2 ? 0.25 : 1) + (kind === 'point' && u > 0.55 && u < 0.85 ? 0.1 * (1 - Math.abs(u - 0.72) / 0.17) : 0);
+        const jy = c.jaw === 'double' ? 0.475 : 0.42; lower.push([w * (0.45 + (rxj + d * 0.5) * Math.sign(cs) * Math.abs(cs) ** pow), h * (0.52 + (jy + d) * sn ** pow)]); }
+      P(bc, [[w * 0.2, h * 0.6], ...lower, [w * 0.77, h * 0.78], [w * 0.62, h * 0.8], [w * 0.5, h * 0.815, w * 0.36, h * 0.76], [w * 0.27, h * 0.7, w * 0.27, h * 0.6]]);
+      atop(g, () => { g.beginPath(); g.moveTo(w * 0.2, h * 0.6); for (const p of lower) g.lineTo(...p); g.lineTo(w * 0.77, h * 0.78); g.lineTo(w * 0.36, h * 0.76); g.closePath(); g.clip(); for (let k = 0; k < 6; k++) line(g, 'rgba(0,0,0,0.22)', h * 0.011, [[w * (0.36 + k * 0.064), h * 0.82], [w * (0.385 + k * 0.064), h * 0.9, w * (0.42 + k * 0.064), h * (0.93 + (kind === 'david' || kind === 'long' ? 0.05 : 0))]]); });
+      P(SKIN, [[w * 0.6, h * 0.71], [w * 0.8, h * 0.69], [w * 0.8, h * 0.772], [w * 0.62, h * 0.782]]); /* chin skin above the beard */
     }
-    if (female) fill(g, '#2a1a14', [[0.42, 0.96], [0.3, 1.18, -0.3, 1.22, -0.45, 0.9], [-0.52, 0.6, -0.4, 0.3, -0.26, 0.24], [-0.1, 0.5, -0.02, 0.86, 0.14, 0.94], [0.26, 1.02, 0.36, 1.0, 0.42, 0.96]]);
-    /* ear */
-    if (!female && wear !== 'wrap') { ell(g, mix(skin, -0.08), -0.08, 0.6, 0.085, 0.115, 0.15); line(g, dk, 0.025, [[-0.06, 0.66], [-0.14, 0.62, -0.08, 0.54]]); }
-    /* beard with a moustache; the mouth sits above it */
-    if (beard) {
-      const pt = beard.style === 'point';
-      fill(g, beard.c, pt ? [[-0.02, 0.6], [-0.04, 0.34, 0.08, 0.16, 0.26, 0.1], [0.36, 0.06, 0.46, -0.06, 0.52, -0.14], [0.54, 0.0, 0.58, 0.14, 0.5, 0.3], [0.47, 0.35], [0.36, 0.33], [0.26, 0.4], [0.16, 0.46, 0.08, 0.5, 0.06, 0.6]]
-        : [[-0.02, 0.62], [-0.06, 0.34, 0.06, 0.13, 0.26, 0.1], [0.44, 0.06, 0.54, 0.18, 0.5, 0.3], [0.47, 0.35], [0.36, 0.32], [0.26, 0.4], [0.16, 0.46, 0.08, 0.5, 0.06, 0.62]]);
-      atop(g, () => { for (const x of [0.14, 0.26, 0.38]) line(g, 'rgba(0,0,0,0.16)', 0.022, [[x - 0.06, 0.34], [x - 0.02, 0.24, x + 0.04, 0.17]]); });
-    }
-    if (beard && (wear === 'turban' || wear === 'wrap')) fill(g, beard.c, wear === 'turban' ? [[-0.03, 0.56], [-0.01, 0.82, 0.01, 1.08], [0.05, 1.08], [0.05, 0.8, 0.1, 0.52]] : [[-0.02, 0.56], [-0.01, 0.74, 0.01, 0.9], [0.05, 0.9], [0.05, 0.7, 0.1, 0.52]]); /* the sideburn runs up under the headwear: the beard never starts with a cut end on the cheek */
-    const mx = 0.39, my = 0.385;
-    if (mouth === 'open') { ell(g, '#4a1a12', mx, my - 0.005, 0.065, 0.045, -0.15); ell(g, '#a5483a', mx - 0.005, my - 0.025, 0.035, 0.016, -0.15); }
-    else if (mouth === 'smile') line(g, '#5a2016', 0.028, [[0.28, 0.42], [0.34, 0.34, 0.46, 0.39]]);
-    else if (eye === 'grief' || eye === 'shock') line(g, '#5a2016', 0.028, [[0.31, 0.355], [0.37, 0.41, 0.45, 0.385]]);
-    else line(g, '#5a2016', 0.028, [[0.31, 0.39], [0.45, 0.395]]);
-    if (beard) fill(g, mix(beard.c, -0.12), [[0.24, 0.42], [0.32, 0.5, 0.48, 0.5, 0.52, 0.43], [0.46, 0.41, 0.42, 0.45, 0.24, 0.42]]);
-    /* eye and brow */
-    const ex = 0.25, ey = 0.74;
-    if (eye === 'closed' || eye === 'tender') { line(g, '#2a1a10', 0.032, eye === 'tender' ? [[ex - 0.085, ey + 0.01], [ex, ey - 0.075, ex + 0.085, ey + 0.01]] : [[ex - 0.085, ey - 0.01], [ex, ey - 0.035, ex + 0.085, ey - 0.01]]); }
-    else {
-      const wide = eye === 'shock';
-      ell(g, '#fbf7ee', ex, ey, 0.09, wide ? 0.108 : 0.092);
-      const px = eye === 'back' ? -0.03 : 0.035, py = eye === 'grief' ? -0.028 : eye === 'sly' ? -0.01 : 0;
-      ell(g, '#1c100a', ex + px, ey + py, wide ? 0.033 : 0.044, wide ? 0.037 : 0.05); ell(g, '#fbf7ee', ex + px + 0.014, ey + py + 0.018, 0.012, 0.012);
-      if (!wide) { const lo = eye === 'sly' ? 0.02 : eye === 'grief' ? 0.035 : 0.055; g.save(); g.beginPath(); g.ellipse(ex, ey, 0.093, 0.095, 0, 0, TAU); g.clip(); fill(g, skin, [[ex - 0.12, ey + 0.13], [ex + 0.12, ey + 0.13], [ex + 0.12, ey + lo], [ex - 0.12, ey + (eye === 'grief' ? 0.01 : lo)]]); g.restore();
-        line(g, '#4a2616', 0.022, [[ex - 0.09, ey + (eye === 'grief' ? 0.01 : lo)], [ex + 0.09, ey + lo]]); }
-      if (female) line(g, '#2a1a10', 0.022, [[ex + 0.07, ey + 0.055], [ex + 0.13, ey + 0.085]]);
-    }
-    const bc = female ? '#3a2218' : mix(beard ? beard.c : (hair || '#4a3020'), -0.15), bw = female ? 0.028 : 0.05;
-    const brow = { calm: [[0.13, 0.89], [0.26, 0.93, 0.39, 0.89]], back: [[0.13, 0.91], [0.26, 0.96, 0.39, 0.89]], closed: [[0.13, 0.87], [0.26, 0.91, 0.39, 0.87]], tender: [[0.13, 0.9], [0.26, 0.95, 0.39, 0.89]],
-      sly: [[0.12, 0.93], [0.26, 0.9, 0.4, 0.83]], shock: [[0.13, 0.95], [0.26, 1.04, 0.39, 0.97]], grief: [[0.13, 0.85], [0.26, 0.88, 0.38, 0.95]] }[eye];
-    line(g, bc, bw, brow);
-    /* headwear */
-    if (wear === 'crown') { const top = hair ? 0.04 : 0;
-      fill(g, '#d6a640', [[-0.4, 1.04], [-0.46, 1.42], [-0.29, 1.28], [-0.2, 1.52], [-0.04, 1.3], [0.08, 1.55], [0.2, 1.3], [0.34, 1.48], [0.36, 1.27], [0.48, 1.38], [0.42, 1.04], [0.0, 1.14 + top, -0.4, 1.04]]);
-      fill(g, '#e9c465', [[-0.4, 1.04], [0.0, 1.14 + top, 0.42, 1.04], [0.43, 1.13], [0.0, 1.24 + top, -0.41, 1.13]]);
-      for (const [x, y] of [[-0.24, 1.17], [0.02, 1.2], [0.27, 1.17]]) ell(g, '#9a1c2c', x, y, 0.052, 0.058); }
-    if (wear === 'turban') {
-      fill(g, wearC, [[-0.52, 0.74], [-0.66, 1.2, -0.36, 1.55, 0.02, 1.54], [0.38, 1.54, 0.6, 1.26, 0.48, 0.98], [0.2, 1.06, -0.2, 1.04, -0.26, 0.74], [-0.34, 0.66, -0.46, 0.66, -0.52, 0.74]]);
-      for (const k of [0, 1, 2]) line(g, mix(wearC, -0.18), 0.03, [[-0.5 + k * 0.1, 0.92 + k * 0.17], [-0.1 + k * 0.04, 1.22 + k * 0.13, 0.42 - k * 0.07, 1.14 + k * 0.14]]);
-      ell(g, '#d6a640', 0.33, 1.17, 0.1, 0.11); ell(g, '#8a1c2a', 0.33, 1.17, 0.058, 0.065); }
-    if (wear === 'wrap') {
-      fill(g, wearC, [[0.45, 0.93], [0.44, 1.2, 0.2, 1.32, -0.02, 1.31], [-0.44, 1.3, -0.64, 1.0, -0.6, 0.72], [-0.54, 0.34], [-0.5, 0.2, -0.3, 0.16, -0.14, 0.24], [-0.02, 0.4, -0.08, 0.62, 0.0, 0.8], [0.08, 0.98, 0.26, 1.0, 0.45, 0.93]]);
-      line(g, mix(wearC, -0.3), 0.07, [[0.4, 1.04], [0.0, 1.12, -0.57, 0.86]]); }
-    if (wear === 'veil') {
-      fill(g, wearC, [[0.47, 0.94], [0.46, 1.22, 0.2, 1.34, -0.02, 1.33], [-0.46, 1.32, -0.68, 1.0, -0.64, 0.62], [-0.62, 0.3, -0.62, 0.06, -0.72, -0.18], [-0.62, -0.32, -0.46, -0.28, -0.36, -0.14], [-0.2, 0.06, -0.04, 0.24, -0.06, 0.56], [-0.08, 0.84, 0.08, 0.98, 0.47, 0.94]]);
-      line(g, '#d6a640', 0.045, [[0.44, 0.99], [0.04, 1.04, -0.06, 0.6], [-0.06, 0.2, -0.4, -0.16]]);
-      for (const [x, y, c] of [[0.3, 1.2, '#c0394f'], [0.04, 1.27, '#f3d27a'], [-0.24, 1.23, '#c0394f']]) { for (let k = 0; k < 5; k++) ell(g, c, x + Math.cos(k * 1.257) * 0.055, y + Math.sin(k * 1.257) * 0.055, 0.052, 0.052); ell(g, '#8a5a20', x, y, 0.035, 0.035); } }
-    if (wear === 'helmet') {
-      fill(g, o.plume || '#b0303a', [[-0.34, 1.18], [-0.62, 1.5, -0.14, 1.78, 0.34, 1.54], [0.16, 1.52, 0.18, 1.34, 0.22, 1.2]]); /* plume first: the dome covers its root */
-      fill(g, '#a98a46', [[-0.54, 0.84], [-0.54, 1.22, -0.26, 1.42, 0.0, 1.42], [0.3, 1.42, 0.5, 1.22, 0.49, 0.96], [0.0, 1.06, -0.54, 0.84]]);
-      fill(g, '#7a5c2a', [[-0.58, 0.8], [0.0, 1.06, 0.52, 0.96], [0.53, 1.06], [0.0, 1.18, -0.58, 0.93]]);
-      fill(g, '#8f7034', [[-0.5, 0.86], [-0.22, 0.92], [-0.2, 0.46], [-0.32, 0.36, -0.46, 0.44]]); /* cheek / neck guard */ }
+    const mx0 = w * (kind ? 0.64 : 0.62), mx1 = w * (kind ? 0.785 : 0.755), mxm = (mx0 + mx1) / 2, mc = o.female ? '#8a2c26' : '#5a2a1c', yy = kind ? my : h * 0.765;
+    if (mouth === 'open') { E('#3a1410', mxm, yy + h * 0.008, w * 0.052, h * 0.033); E('#8a3a2a', mxm, yy + h * 0.02, w * 0.03, h * 0.013); }
+    else line(g, mc, h * 0.017, mouth === 'smile' ? [[mx0, yy - h * 0.004], [mxm, yy + h * 0.032, mx1, yy - h * 0.02]] : eye === 'grief' || eye === 'worried' || eye === 'ashamed' || eye === 'shock' ? [[mx0, yy + h * 0.016], [mxm, yy - h * 0.012, mx1, yy + h * 0.008]] : [[mx0, yy], [mx1, yy - h * 0.006]]);
+    if (kind) P(mix(o.beard.c, -0.05), [[w * 0.6, h * 0.7], [w * 0.72, h * 0.655, w * 0.87, h * 0.69], [w * 0.86, h * 0.728], [w * 0.62, h * 0.732]]); /* moustache under the nose */
+    /* headwear sits ON the skull */
+    if (o.wear === 'turban') { P(o.wearC, [[w * 0.1, h * 0.4], [w * 0.09, h * 0.04, w * 0.85, h * -0.03, w * 0.8, h * 0.27], [w * 0.6, h * 0.24, w * 0.3, h * 0.27, w * 0.1, h * 0.4]]); E('#d6a640', w * 0.69, h * 0.19, w * 0.055, h * 0.048); E('#8a1c2a', w * 0.69, h * 0.19, w * 0.03, h * 0.027); }
+    if (o.wear === 'crown') { P('#d6a640', [[w * 0.17, h * 0.27], [w * 0.17, h * 0.02], [w * 0.27, h * 0.09], [w * 0.36, h * -0.05], [w * 0.46, h * 0.065], [w * 0.56, h * -0.06], [w * 0.65, h * 0.065], [w * 0.76, h * 0.02], [w * 0.75, h * 0.25], [w * 0.46, h * 0.13, w * 0.17, h * 0.27]]); for (const [x, y] of [[0.29, 0.165], [0.46, 0.13], [0.63, 0.165]]) E('#8a1c2a', w * x, h * y, w * 0.024, h * 0.022); }
+    if (o.wear === 'veil') P(o.wearC, [[w * 0.64, h * 0.1], [w * 0.3, h * -0.03, w * 0.0, h * 0.25, w * 0.04, h * 0.7], [w * 0.0, h * 1.0, w * 0.16, h * 1.14, w * 0.34, h * 1.1], [w * 0.29, h * 0.8, w * 0.36, h * 0.4, w * 0.5, h * 0.24], [w * 0.58, h * 0.18, w * 0.66, h * 0.15, w * 0.64, h * 0.1]]);
+    if (o.wear === 'wrap') { P(o.wearC, [[w * 0.07, h * 0.74], [w * 0.01, h * 0.16, w * 0.5, h * -0.08, w * 0.76, h * 0.2], [w * 0.48, h * 0.18, w * 0.35, h * 0.32, w * 0.29, h * 0.74], [w * 0.18, h * 0.8, w * 0.07, h * 0.74]]); line(g, mix(o.wearC, -0.22), h * 0.028, [[w * 0.72, h * 0.19], [w * 0.4, h * 0.12, w * 0.09, h * 0.36]]); }
+    if (o.wear === 'band') line(g, o.wearC, h * 0.045, [[w * 0.73, h * 0.2], [w * 0.4, h * 0.17, w * 0.13, h * 0.34]]);
+    if (o.wear === 'helmet') { if (o.plume !== null) P(o.plume || '#b0303a', [[w * 0.26, h * 0.12], [w * 0.34, h * -0.2, w * 0.66, h * -0.18, w * 0.68, h * 0.1]]); P('#9a7a3a', [[w * 0.11, h * 0.33], [w * 0.09, h * -0.04, w * 0.79, h * -0.09, w * 0.82, h * 0.21], [w * 0.11, h * 0.33]]); P('#7a5a2a', [[w * 0.09, h * 0.29], [w * 0.84, h * 0.17], [w * 0.84, h * 0.235], [w * 0.09, h * 0.355]]); }
+    /* one slanted brow stroke */
+    const bw = BROW[eye] || BROW.calm, bk = shut || eye === 'ashamed' ? 0 : (c.eye - 1) * -0.06;
+    line(g, o.beard ? mix(o.beard.c, -0.25) : '#2a1a10', h * (o.female ? 0.017 : 0.028), [[ex - w * 0.11, ey + h * (bw[0] + bk)], [ex + w * 0.1, ey + h * (bw[1] + bk)]]);
+    g.restore();
   }
 
   // ---------- hands (units of head height; origin at the wrist, fingers along +x, thumb on +y) ----------
@@ -143,7 +153,6 @@ export function paperKit(THREE, { fibre, bump }) {
     if (!o.bare) fill(g, o.cuff || mix(sc, -0.25), [[-0.14, 0.14], [0.02, 0.165], [0.05, 0.0, 0.02, -0.165], [-0.14, -0.14]]);
     g.restore();
     g.save(); g.translate(w[0] + Math.cos(dir) * 0.02, w[1] + Math.sin(dir) * 0.02); g.rotate(ha); if (Math.cos(ha) < -0.2) g.scale(1, -1); drawHand(g, skin, hand, o.ring); g.restore();
-    atop(g, () => { line(g, 'rgba(255,230,200,0.05)', 0.07, [[0.02, -0.08], [e[0] * 0.9 + 0.03, e[1] * 0.9]]); });
     if (pose.over) pose.over(g);
   }
 
@@ -162,6 +171,7 @@ export function paperKit(THREE, { fibre, bump }) {
     join: { e: [0.3, -0.66], w: [0.92, -0.78], hand: 'flat', ha: -0.05 },
     hug: { e: [0.0, -0.86], w: [0.86, -0.8], hand: 'wrap', ha: 0.6 },
     cradle: { e: [-0.04, -0.82], w: [0.82, -0.9], hand: 'wrap', ha: 0.45 },
+    belt: { e: [-0.46, -0.52], w: [0.2, -0.82], hand: 'fist', ha: -0.15 },
     plate: { e: [0.18, -0.74], w: [0.72, -1.0], hand: 'flat', ha: 0.05 },
   };
   function person(o) {
@@ -177,38 +187,42 @@ export function paperKit(THREE, { fibre, bump }) {
       foot(-0.26, mix(o.skin || '#c98a5c', -0.18)); foot(0.12, o.skin || '#c98a5c');
       const hem = o.tunic ? 1.02 : 0.2, hw = o.tunic ? 0.5 : (o.wide || 1) * 0.58;
       fill(g, o.robe, [[-0.44 * (o.wide || 1), 1.88], [0.42 * (o.wide || 1), 1.88], [0.44, 1.2, hw, hem], [0.0, hem - 0.09, -hw - 0.04, hem + 0.02], [-0.46, 1.2, -0.44 * (o.wide || 1), 1.88]]);
-      atop(g, () => { line(g, 'rgba(0,0,0,0.13)', 0.06, [[-0.1, 1.6], [-0.2, 0.9, -0.24, hem]]); line(g, 'rgba(0,0,0,0.13)', 0.06, [[0.18, 1.5], [0.22, 1.0, 0.26, hem]]);
+      atop(g, () => {
         if (o.trim) line(g, o.trim, 0.13, [[-hw - 0.1, hem + 0.09], [0.0, hem - 0.02, hw + 0.1, hem + 0.07]]);
         if (o.patch) { fill(g, mix(o.robe, 0.18), [[-0.3, 1.0], [0.02, 0.98], [0.04, 0.66], [-0.28, 0.68]]); for (const y of [0.72, 0.84, 0.95]) line(g, mix(o.robe, -0.3), 0.03, [[-0.33, y], [-0.24, y]]); } });
     }, { rim, z });
     P.add(lower);
     const upper = new THREE.Group(); upper.position.set(0, Y(WAIST), 0); P.add(upper);
-    const inU = c => { c.position.y -= Y(WAIST); upper.add(c); return c; };
+    const inU = c => { c.position.y -= Y(WAIST); upper.add(c); return c; }; /* returns the card */
     const wd = o.wide || 1;
     const torsoPath = [[-0.22, N + 0.06], [-0.48, N - 0.02, -0.56 * wd, N - 0.34, -0.5 * wd, N - 0.66], [-0.42 * wd, 2.0, -0.45 * wd, 1.6], [0.43 * wd, 1.6], [0.42 * wd, 2.0, 0.47 * wd, N - 0.44], [0.46, N - 0.06, 0.18, N + 0.02], [0.0, N - 0.1, -0.22, N + 0.06]];
     if (o.cloak) inU(cardU([-1.3, 0.8, 0.3, 3.0], [0, WAIST], g => { fill(g, o.cloak, [[0.0, N], [-0.5, N + 0.05, -0.7, N - 0.3], [-0.9, 1.9, -1.15, 1.05], [-0.8, 1.16, -0.55, 0.95], [-0.3, 1.1], [-0.1, 2.0]]); atop(g, () => line(g, 'rgba(0,0,0,0.18)', 0.07, [[-0.5, 2.5], [-0.66, 1.8, -0.78, 1.2]])); }, { rim, z: z - 0.003 }));
     inU(cardU([-0.8, 1.55, 0.8, 3.0], [0, WAIST], g => {
       fill(g, o.robe, torsoPath);
-      atop(g, () => { ell(g, 'rgba(255,230,200,0.10)', 0.16, 2.25, 0.2, 0.45);
+      atop(g, () => {
         if (o.armor) { for (const y of [2.1, 2.3, 2.5]) line(g, 'rgba(0,0,0,0.22)', 0.05, [[-0.6, y + 0.04], [0.0, y - 0.04, 0.6, y + 0.04]]); }
         fill(g, o.belt || mix(o.robe, -0.3), [[-0.6, 1.95], [0.0, 1.87, 0.6, 1.93], [0.6, 1.74], [0.0, 1.68, -0.6, 1.76]]);
         if (o.belt) ell(g, mix(o.belt, -0.2), 0.3, 1.82, 0.1, 0.1); });
-    }, { rim, z: z + 0.0012, noRim: [[-0.2, 1.6, 0.34], [0.15, 1.6, 0.34], [0.4, 1.6, 0.14], [-0.4, 1.6, 0.14]] }));
+    }, { rim, z: z + 0.0012, noRim: [[-0.2, 1.6, 0.34], [0.15, 1.6, 0.34], [0.4, 1.6, 0.14], [-0.4, 1.6, 0.14]] })).userData.mesh.castShadow = false;
     /* head (+ neck) variants, hinged at the base of the neck */
     const head = new THREE.Group(); head.position.set(0, Y(N) - Y(WAIST), 0); upper.add(head);
     const heads = [], hmap = {};
-    for (const ex of o.eyes) { const c = cardU([-0.95, N - 0.65, 0.75, N + 1.85], [0, N], g => { g.translate(0, N); drawHead(g, o, ex); }, { rim, z: z + 0.004 }); c.position.set(0, 0, 0); c.visible = !heads.length; head.add(c); heads.push(c); hmap[ex] = c; }
-    /* collar / mantle in FRONT of the neck base */
-    inU(cardU([-0.7, N - 0.45, 0.7, N + 0.2], [0, WAIST], g => {
-      fill(g, o.robe, [[-0.47, N - 0.16], [-0.42, N + 0.04, -0.25, N + 0.09], [-0.02, N - 0.08, 0.21, N + 0.04], [0.38, N + 0.0, 0.44, N - 0.14], [0.06, N - 0.38, -0.47, N - 0.16]]);
-      line(g, o.collar || o.trim || mix(o.robe, -0.3), 0.075, [[-0.3, N + 0.06], [-0.02, N - 0.11, 0.24, N + 0.02]]);
-    }, { rim: 0, z: z + 0.0065 }));
+    for (const ex of o.eyes) { const c = cardU([-1.05, N - 0.75, 1.05, N + 2.3], [0, N], g => { g.translate(0, N); drawHead(g, o, ex); }, { rim, z: z + 0.004 }); c.position.set(0, 0, 0); c.visible = !heads.length; head.add(c); heads.push(c); hmap[ex] = c; }
+    /* collar / mantle in FRONT of the neck base. Its outer edge IS the torso's own outline (the same curves, split), so no sliver of cut edge or speck can show between them */
+    const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const bq = [[-0.22, N + 0.06], [-0.48, N - 0.02], [-0.56 * wd, N - 0.34], [-0.5 * wd, N - 0.66]], a1 = mid(bq[0], bq[1], 0.42), a2 = mid(bq[1], bq[2], 0.42), a3 = mid(bq[2], bq[3], 0.42), b1 = mid(a1, a2, 0.42), b2 = mid(a2, a3, 0.42), back = mid(b1, b2, 0.42);
+    const fq = [[0.47 * wd, N - 0.44], [0.46, N - 0.06], [0.18, N + 0.02]], f1 = mid(fq[0], fq[1], 0.5), f2 = mid(fq[1], fq[2], 0.5), front = mid(f1, f2, 0.5);
+    inU(cardU([-0.8, N - 0.55, 0.8, N + 0.2], [0, WAIST], g => {
+      fill(g, o.robe, [back, [b1[0], b1[1], a1[0], a1[1], bq[0][0], bq[0][1]], [0.0, N - 0.1, 0.18, N + 0.02], [f2[0], f2[1], front[0], front[1]], [0.06, N - 0.4, back[0], back[1]]]);
+      line(g, o.collar || o.trim || mix(o.robe, -0.3), 0.075, [[-0.21, N + 0.02], [0.0, N - 0.13, 0.17, N - 0.015]]);
+    }, { rim, z: z + 0.0065, noRim: [0.04, 0.16, 0.28, 0.4, 0.5, 0.6, 0.72, 0.84, 0.96].map(t => { const u = 1 - t; return [u * u * front[0] + 2 * u * t * 0.06 + t * t * back[0], u * u * front[1] + 2 * u * t * (N - 0.4) + t * t * back[1], 0.075]; }) })).userData.mesh.castShadow = false;
     const arm = new THREE.Group(), far = new THREE.Group();
     const ap = [SH[0], SH[1]]; arm.position.set(X(ap[0]), Y(ap[1] - WAIST), 0); far.position.set(X(ap[0] + 0.12), Y(ap[1] - WAIST + 0.03), 0); upper.add(far, arm);
     const cache = { near: {}, far: {} };
     const armCard = (side, name) => { if (!cache[side][name]) { const pose = typeof name === 'string' && o.poses && o.poses[name] ? o.poses[name] : POSES[name]; const nearSide = side === 'near';
       const oo = nearSide ? { ...o, sleeve: o.sleeve || mix(o.robe, -0.1), shoulderC: o.robe } : { ...o, sleeve: mix(o.sleeve || o.robe, -0.28), skin: mix(o.skin || '#c98a5c', -0.16), ring: false, cuff: o.cuff ? mix(o.cuff, -0.25) : null };
-      const c = cardU([-1.4, -2.4, 2.4, 2.4], [0, 0], g => drawArm(g, oo, pose), { rim, z: nearSide ? z + 0.011 : z - 0.0045, noRim: nearSide && !pose.rimAll ? [[0, 0.02, UP + 0.07]] : [] });
+      const xs = [0, pose.e[0], pose.w[0], pose.w[0] + Math.cos(pose.ha ?? -1.4) * 0.5], ys = [0, pose.e[1], pose.w[1], pose.w[1] + Math.sin(pose.ha ?? -1.4) * 0.5];
+      const c = cardU(pose.behind || pose.over ? [-1.4, -2.6, 2.4, 2.4] : [Math.min(...xs) - 0.45, Math.min(...ys) - 0.45, Math.max(...xs) + 0.45, Math.max(...ys) + 0.45], [0, 0], g => drawArm(g, oo, pose), { rim, z: nearSide ? z + 0.011 : z - 0.0045, noRim: nearSide && !pose.rimAll ? [[0, 0.02, UP + 0.07]] : [] });
       c.position.set(0, 0, 0); (nearSide ? arm : far).add(c); cache[side][name] = c; } return cache[side][name]; };
     const show = (side, name) => { const c = armCard(side, name); for (const k in cache[side]) cache[side][k].visible = k === name; return c; };
     for (const n of o.near) show('near', n); for (const n of o.far || []) show('far', n);
@@ -231,22 +245,18 @@ export function paperKit(THREE, { fibre, bump }) {
   function puff(g, c, cx, cy, rx, ry, n, r) { ell(g, c, cx, cy, rx, ry); for (let i = 0; i < n; i++) { const a = i / n * TAU; ell(g, c, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, r, r); } }
   /* The lamb is drawn in LAYERS, in order: far legs, tail and body, near legs, a woolly thigh / shoulder OVER the top of each near leg, neck, head, a wool ruff over the back of the head, ear.
      Every leg starts well inside the wool (at least a third of it is hidden), so it visibly comes out of the body. lambLayers() returns the layers so the joint check (lambJoints) measures what is drawn. */
-  function lambHeadBase(g, mood) {
-    fill(g, mix(FACE, -0.18), [[-0.02, 0.1], [0.08, 0.36, 0.22, 0.3], [0.15, 0.15, 0.06, 0.07]]); /* far ear, its root under the head */
-    fill(g, FACE, [[-0.2, 0.02], [-0.2, 0.22, 0.0, 0.23], [0.16, 0.23, 0.2, 0.08], [0.24, 0.02, 0.32, -0.01], [0.38, -0.05, 0.35, -0.13], [0.32, -0.22, 0.14, -0.23], [-0.14, -0.24, -0.2, 0.02]]);
-    ell(g, 'rgba(226,120,100,0.30)', 0.08, -0.09, 0.075, 0.05);
-    if (mood === 'sleep' || mood === 'happy') line(g, '#3a2418', 0.028, mood === 'sleep' ? [[0.02, 0.02], [0.08, -0.035, 0.15, 0.02]] : [[0.02, 0.0], [0.08, 0.07, 0.15, 0.0]]);
-    else { if (mood === 'shock') ell(g, '#fbf7ee', 0.085, 0.02, 0.078, 0.088); ell(g, '#2a1810', 0.09, 0.02, mood === 'shock' ? 0.042 : 0.055, mood === 'shock' ? 0.05 : 0.068); ell(g, '#fdf9f0', 0.108, 0.045, 0.02, 0.022);
-      if (mood === 'shock') line(g, '#7a5236', 0.025, [[0.0, 0.12], [0.08, 0.18, 0.16, 0.16]]); }
-    fill(g, '#9a5f4c', [[0.3, -0.03], [0.34, 0.0, 0.375, -0.045], [0.35, -0.085, 0.32, -0.075]]); /* nose */
-    if (mood === 'shock') ell(g, '#5a2a20', 0.27, -0.14, 0.035, 0.04); else line(g, '#7a4434', 0.022, [[0.35, -0.085], [0.3, -0.155, 0.21, -0.125]]);
+  function lambHeadBase(g, mood, face) {
+    const dark = face === 'dark', C1 = dark ? '#3a2d26' : FACE;
+    ell(g, C1, 0.06, 0.2, 0.075, 0.045, 0.9); /* far ear */
+    ell(g, C1, 0.07, -0.01, 0.235, 0.215, -0.25); /* the old round head, a little forward */
+    if (mood === 'sleep' || mood === 'happy') line(g, dark ? '#e9dcc4' : '#3a2418', 0.026, [[0.04, 0.025], [0.1, mood === 'sleep' ? -0.015 : 0.06, 0.17, 0.025]]);
+    else { const r = mood === 'shock' ? 0.072 : 0.052; ell(g, '#fbf7ee', 0.11, 0.025, r, r * 1.05); ell(g, '#111', 0.122, 0.02, r * 0.5, r * 0.52); }
   }
-  function lambEar(g) { fill(g, mix(FACE, -0.06), [[-0.1, 0.14], [-0.28, 0.18, -0.4, -0.01], [-0.42, -0.09, -0.32, -0.09], [-0.18, -0.07, -0.06, 0.07]]); fill(g, '#dd9f8c', [[-0.15, 0.08], [-0.27, 0.09, -0.35, -0.02], [-0.25, -0.04, -0.15, 0.03]]); }
-  const headLayers = (x, y, mood, rot) => { const at = fn => g => { g.save(); g.translate(x, y); g.rotate(rot); fn(g); g.restore(); };
-    return [{ id: 'head', draw: at(g => lambHeadBase(g, mood)) },
+  function lambEar(g, face) { if (face === 'dark') return ell(g, '#3a2d26', -0.17, 0.09, 0.15, 0.06, 0.5); ell(g, mix(FACE, -0.1), -0.17, 0.09, 0.15, 0.06, 0.5); }
+  const headLayers = (x, y, mood, rot, face) => { const at = fn => g => { g.save(); g.translate(x, y); g.rotate(rot); fn(g); g.restore(); };
+    return [{ id: 'head', draw: at(g => lambHeadBase(g, mood, face)) },
       { id: 'ruff', draw: at(g => { for (const [dx, dy, r] of [[-0.19, -0.02, 0.085], [-0.17, -0.13, 0.095], [-0.09, -0.21, 0.08], [-0.19, 0.08, 0.07]]) ell(g, WOOL, dx, dy, r, r); }) },
-      { id: 'ear', draw: at(g => lambEar(g)) },
-      { id: 'tuft', draw: at(g => puff(g, WOOL, -0.07, 0.19, 0.11, 0.055, 9, 0.065)) }]; };
+      { id: 'ear', draw: at(g => lambEar(g, face)) }]; };
   /* one leg: thick where it leaves the body, a knee (or hock) and a small hoof. pts = [root, joint, ankle]; the hoof sits under the ankle */
   function leg(g, pts, c, hoofTilt = 0) { const [a, b, d] = pts;
     for (let i = 0; i <= 60; i++) { const u = i / 60, p = u < 0.55 ? [a[0] + (b[0] - a[0]) * u / 0.55, a[1] + (b[1] - a[1]) * u / 0.55] : [b[0] + (d[0] - b[0]) * (u - 0.55) / 0.45, b[1] + (d[1] - b[1]) * (u - 0.55) / 0.45];
@@ -254,18 +264,20 @@ export function paperKit(THREE, { fibre, bump }) {
     g.save(); g.translate(d[0], d[1]); g.rotate(hoofTilt); fill(g, HOOF, [[-0.04, 0.02], [0.04, 0.02], [0.056, -0.05], [-0.05, -0.05]]); g.restore(); }
   const legL = (id, pts, c, tilt) => ({ id, root: pts[0], pts, draw: g => leg(g, pts, c, tilt) });
   const bumps = (id, list) => ({ id, draw: g => { for (const [x, y, rx, ry] of list) { puff(g, mix(WOOL_S, -0.07), x, y - 0.024, rx, ry, 9, 0.045); puff(g, WOOL, x, y, rx, ry, 9, 0.045); } } }); /* woolly thigh / shoulder with a soft lower edge */
-  function lambLayers(kind) {
-    const far = mix(FACE, -0.27), near = FACE;
+  function lambLayers(kind, face = 'cream') {
+    const dk = face === 'dark', far = dk ? '#2a201b' : mix(FACE, -0.27), near = dk ? '#4a3a30' : FACE;
+    if (kind === 'curled') return [{ id: 'body', draw: g => { ell(g, WOOL, -0.52, 0.31, 0.1, 0.085); puff(g, WOOL, -0.1, 0.34, 0.34, 0.19, 15, 0.1); atop(g, () => ell(g, WOOL_S, -0.08, 0.16, 0.42, 0.11)); } },
+      bumps('wool', [[-0.3, 0.25, 0.12, 0.08], [0.0, 0.23, 0.1, 0.065]]), ...headLayers(0.33, 0.37, 'sleep', -0.25, face)];
     if (kind === 'sleep') return [ /* folded: the legs come out from under hip and chest and lie along the ground */
       legL('legFarFront', [[0.04, 0.3], [0.2, 0.13], [0.3, 0.13]], far, 1.4),
       { id: 'body', draw: g => { ell(g, WOOL, -0.52, 0.31, 0.1, 0.085); puff(g, WOOL, -0.1, 0.34, 0.34, 0.19, 15, 0.1); atop(g, () => ell(g, WOOL_S, -0.08, 0.16, 0.42, 0.11)); } },
       legL('legNearHind', [[-0.3, 0.32], [-0.14, 0.11], [-0.23, 0.1]], near, -1.45), legL('legNearFront', [[0.0, 0.32], [0.14, 0.1], [0.24, 0.095]], near, 1.5),
-      bumps('wool', [[-0.3, 0.25, 0.12, 0.08], [0.0, 0.23, 0.1, 0.065]]), ...headLayers(0.33, 0.37, 'sleep', -0.25)];
+      bumps('wool', [[-0.3, 0.25, 0.12, 0.08], [0.0, 0.23, 0.1, 0.065]]), ...headLayers(0.33, 0.37, 'sleep', -0.25, face)];
     if (kind === 'held' || kind === 'heldSleepy' || kind === 'heldShock') return [ /* carried: the legs dangle from shoulder and hip, knees bent */
       legL('legFarHind', [[-0.19, 0.45], [-0.13, 0.22], [-0.16, 0.09]], far, -0.1), legL('legFarFront', [[0.14, 0.45], [0.31, 0.27], [0.33, 0.11]], far, 0.35),
       { id: 'body', draw: g => { ell(g, WOOL, -0.47, 0.47, 0.1, 0.09); puff(g, WOOL, -0.08, 0.46, 0.31, 0.19, 14, 0.1); atop(g, () => ell(g, WOOL_S, -0.1, 0.28, 0.4, 0.1)); } },
       legL('legNearHind', [[-0.29, 0.39], [-0.39, 0.21], [-0.4, 0.06]], near, -0.25), legL('legNearFront', [[0.02, 0.39], [0.19, 0.22], [0.17, 0.05]], near, 0.15),
-      bumps('wool', [[-0.28, 0.37, 0.11, 0.095], [0.04, 0.36, 0.1, 0.095]]), ...headLayers(0.27, 0.69, kind === 'heldSleepy' ? 'happy' : kind === 'heldShock' ? 'shock' : 'calm', 0.05)];
+      bumps('wool', [[-0.28, 0.37, 0.11, 0.095], [0.04, 0.36, 0.1, 0.095]]), ...headLayers(0.27, 0.69, kind === 'heldSleepy' ? 'happy' : kind === 'heldShock' ? 'shock' : 'calm', 0.05, face)];
     const eat = kind === 'eat' || kind === 'eat2';
     return [
       legL('legFarHind', [[-0.23, 0.46], [-0.31, 0.22], [-0.25, 0.085]], far), legL('legFarFront', [[0.09, 0.46], [0.15, 0.22], [0.12, 0.085]], far),
@@ -273,9 +285,9 @@ export function paperKit(THREE, { fibre, bump }) {
       legL('legNearHind', [[-0.31, 0.4], [-0.42, 0.2], [-0.35, 0.05]], near), legL('legNearFront', [[0.0, 0.4], [0.07, 0.2], [0.025, 0.05]], near),
       bumps('wool', [[-0.32, 0.385, 0.12, 0.095], [0.01, 0.385, 0.11, 0.095]]),
       { id: 'neck', draw: g => puff(g, WOOL, eat ? 0.2 : 0.13, eat ? 0.45 : 0.56, 0.085, 0.09, 8, 0.07) },
-      ...(eat ? headLayers(0.4, kind === 'eat' ? 0.33 : 0.38, 'calm', kind === 'eat' ? -0.5 : -0.3) : headLayers(0.27, 0.72, kind === 'shock' ? 'shock' : 'calm', kind === 'shock' ? 0.15 : 0))];
+      ...(eat ? headLayers(0.4, kind === 'eat' ? 0.33 : 0.38, 'calm', kind === 'eat' ? -0.5 : -0.3, face) : headLayers(0.27, 0.72, kind === 'shock' ? 'shock' : 'calm', kind === 'shock' ? 0.15 : 0, face))];
   }
-  function drawLamb(g, kind) { for (const l of lambLayers(kind)) l.draw(g); }
+  function drawLamb(g, kind, face) { for (const l of lambLayers(kind, face)) l.draw(g); }
 
   /* JOINT CHECK (2D): how much of a child part is hidden under parts drawn after it. layers: [{ id, draw(g) }] in draw order, box = [x0,y0,x1,y1].
      A leg pasted on top of the wool scores 0; a leg that comes out of the body scores at least a third. */
@@ -286,8 +298,8 @@ export function paperKit(THREE, { fibre, bump }) {
   const lambJoints = kind => { const L = lambLayers(kind), box = [-0.8, -0.15, 0.8, 1.15]; return L.filter(l => l.id.startsWith('leg')).map(l => ({ id: `lamb ${kind}: ${l.id} comes out of the body`, hidden: coveredFraction(L, l.id, ['body', 'wool'], box), min: 0.33 })); };
 
   /* a lamb card of height L; pivot between the hooves. flip = faces left */
-  function lamb(L, kind, { flip = false, z = 0, rim = 0.0032 } = {}) {
-    return card(flip ? [-0.82 * L, -0.08 * L, 0.66 * L, 1.1 * L] : [-0.66 * L, -0.08 * L, 0.82 * L, 1.1 * L], [0, 0], g => { g.scale(flip ? -L : L, L); drawLamb(g, kind); }, { rim, z });
+  function lamb(L, kind, { flip = false, z = 0, rim = 0.0032, face = 'cream' } = {}) {
+    return card(flip ? [-0.82 * L, -0.08 * L, 0.66 * L, 1.1 * L] : [-0.66 * L, -0.08 * L, 0.82 * L, 1.1 * L], [0, 0], g => { g.scale(flip ? -L : L, L); drawLamb(g, kind, face); }, { rim, z });
   }
 
   return { card, person, setHead, lamb, drawHead, drawHand, drawArm, drawLamb, lambLayers, lambJoints, coveredFraction, fill, ell, line, path, atop, mix, puff, POSES, N };

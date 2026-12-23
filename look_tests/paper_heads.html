@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Paper heads v3: the old style, fixed</title>
+<style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+// The paper heads (the first version's style, fixed) on their puppet bodies from the waist up, beside the old heads drawn by the original code in paper.html.
+//   window.SHOT(who, expr, black) / window.OLD(who) / window.LAMB(face, mood) -> PNG data URL
+import * as THREE from 'three';
+import { paperKit } from './kit/paper_puppet.js';
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fibre = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const v = 110 + rand() * 40 | 0; g.strokeStyle = `rgba(${v},${v},${v},0.35)`; g.lineWidth = 0.6 + rand(); const x = rand() * 512, y = rand() * 512, a = rand() * 6.3, l = 3 + rand() * 12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } return c; })();
+const bump = new THREE.CanvasTexture(fibre); bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+const K = paperKit(THREE, { fibre, bump });
+const W = 960, H = 1200;
+const scene = new THREE.Scene();
+const hemi = new THREE.HemisphereLight('#ffe7c8', '#6a4a2a', 1.1), key = new THREE.SpotLight('#fff0d8', 23, 10, Math.PI / 6, 0.9, 1.2); key.position.set(-0.55, 2.0, 3.7); key.target.position.set(0, 0.5, 0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.intensity = 0.55; key.shadow.normalBias = 0.002; scene.add(hemi, key, key.target);
+const back = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ color: '#e7c486', roughness: 1 })); back.position.set(0, 0.5, -0.06); back.receiveShadow = true; scene.add(back);
+const camera = new THREE.PerspectiveCamera(20, W / H, 0.05, 30);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; document.body.appendChild(renderer.domElement);
+const BODY = {
+  david: { robe: '#5b3591', sleeve: '#4c2b7a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', beard: { c: '#3a2416' }, hair: '#3a2416', wear: 'crown', H: 0.58 },
+  uriah: { robe: '#8a5a40', sleeve: '#96684c', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#4e321c' }, hair: '#4e321c', cloak: '#b02c30', wear: 'helmet', plume: '#c0303a', H: 0.57 },
+  rich: { robe: '#8e2a32', sleeve: '#7a222a', trim: '#d6a640', belt: '#d6a640', cuff: '#d6a640', wide: 1.2, beard: { c: '#6e4c32' }, wear: 'turban', wearC: '#efe3c9', H: 0.6 },
+  poor: { robe: '#8a6240', sleeve: '#7b5535', belt: '#c9a45a', patch: true, beard: { c: '#7a5a42' }, wear: 'wrap', wearC: '#d8c39a', H: 0.58 },
+  wife: { female: true, skin: '#c98a5c', robe: '#a83c62', sleeve: '#933256', trim: '#e9c27a', belt: '#e9c27a', cuff: '#e9c27a', hair: '#2a1a14', wear: 'veil', wearC: '#f0e2c8', H: 0.54 },
+  guest: { robe: '#6f8588', sleeve: '#62787c', belt: '#8a6a48', beard: { c: '#8d8478' }, wear: 'wrap', wearC: '#c9b48a', H: 0.57 },
+  messenger: { robe: '#5f7048', sleeve: '#536240', belt: '#b9925a', cuff: '#b9925a', trim: '#b9925a', hair: '#2e1e12', wear: 'band', wearC: '#b9925a', H: 0.56 },
+  soldier1: { robe: '#6a5a4a', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#3e2a1a' }, wear: 'helmet', plume: null, H: 0.56 },
+  soldier2: { robe: '#7a6248', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#241810' }, wear: 'helmet', plume: null, H: 0.57 },
+  soldier3: { robe: '#5e5244', tunic: true, armor: true, belt: '#5a3a24', wear: 'helmet', plume: null, skin: '#b87a4e', H: 0.55 },
+};
+const made = new Map();
+window.SHOT = (who, expr = 'calm', black = false, tilt = 0) => {
+  for (const p of made.values()) p.visible = false;
+  const id = who + expr + black;
+  if (!made.has(id)) { const o = { ...BODY[who], who, dir: 1, eyes: [expr], near: ['rest'], far: ['rest'] }; const P = K.person(o); scene.add(P);
+    if (black) P.traverse(m => { if (m.isMesh) { m.material.color.set('#000000'); m.material.roughness = 1; m.castShadow = false; m.receiveShadow = false; } }); made.set(id, P); }
+  const P = made.get(id); P.visible = true; P.userData.tilt(tilt); for (const p of oldMade.values()) p.visible = false; for (const p of lambs.values()) p.visible = false; return shoot(black, P.userData.s, 3.02, 3.9);
+};
+const shoot = (black, s, cyu, hhu) => { back.material.color.set(black ? '#f4ecdc' : '#e7c486'); back.material.emissive.set(black ? '#f4ecdc' : '#000000'); hemi.intensity = black ? 0 : 1.1; key.intensity = black ? 0 : 23;
+  const cy = cyu * s, hh = hhu * s; camera.position.set(0.03 * s, cy, hh / 2 / Math.tan(Math.PI * 10 / 180)); camera.lookAt(0.03 * s, cy, 0); camera.updateProjectionMatrix(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); };
+/* the OLD head: the original profileHead code, lifted from paper.html as it is, with its own card and cut edge */
+const src = await (await fetch('./paper.html')).text();
+const line1 = n => src.split('\n').find(l => l.startsWith(`const ${n} = `));
+const oldHead = new Function([line1('path'), line1('fill'), line1('ell'), line1('shade'), "const SKIN = '#c98a5c', SKIN_D = '#a96d44';", src.slice(src.indexOf('function profileHead('), src.indexOf('/* A paper puppet.')), 'return profileHead;'].join('\n'))();
+const OLDP = { david: [0.21, 0.24, { beard: 'short', beardC: '#3a2416', hair: '#3a2416', cloth: 'crown', nose: 1.05 }], rich: [0.24, 0.27, { beard: 'point', beardC: '#6e4c32', cloth: 'turban', clothC: '#efe3c9', eye: 'sly', nose: 1.15 }],
+  poor: [0.2, 0.24, { beard: 'short', beardC: '#7a5a42', cloth: 'wrap', clothC: '#d8c39a', nose: 1 }], wife: [0.2, 0.24, { hair: '#2a1a14', longHair: true, cloth: 'veil', clothC: '#f0e2c8', nose: 0.78 }],
+  guest: [0.2, 0.24, { beard: 'short', beardC: '#5a4a3a', cloth: 'wrap', clothC: '#c9b48a', nose: 0.95 }] };
+const oldMade = new Map();
+window.OLD = who => { for (const p of made.values()) p.visible = false; for (const p of oldMade.values()) p.visible = false;
+  if (!OLDP[who]) return null; if (!oldMade.has(who)) { const [wm, hm, opt] = OLDP[who]; const c = K.card([-0.04, -0.06, wm + 0.06, hm + 0.07], [wm / 2, hm / 2], g => { g.translate(0, hm); g.scale(1 / 2000, -1 / 2000); oldHead(g, wm * 2000, hm * 2000, { eye: 'calm', faceRight: true, ...opt }); }, { rim: 0.004 }); c.position.set(0, 0.45, 0); scene.add(c); oldMade.set(who, c); }
+  oldMade.get(who).visible = true; return shoot(false, 0.14, 3.21, 2.6); };
+/* the two lamb faces */
+const lambs = new Map();
+window.LAMB = (face, mood = 'stand') => { for (const p of made.values()) p.visible = false; for (const p of oldMade.values()) p.visible = false; for (const p of lambs.values()) p.visible = false;
+  const id = face + mood; if (!lambs.has(id)) { const c = K.lamb(0.2, mood, { face, flip: false }); scene.add(c); lambs.set(id, c); } lambs.get(id).visible = true; return shoot(false, 0.1, 1.0, 4.2); };
+window.READY = true;
+</script>
+</body></html>
