@@ -15,7 +15,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { depthAwareDof } from './kit/dof.js';
-import { seatedLegs } from './kit/sculpt.js';
+import { seatedLegs, makeShoe } from './kit/sculpt.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 RectAreaLightUniformsLib.init();
@@ -135,7 +135,7 @@ function lapSkirt(ch, S, hipY, tl, col) { /* a lofted superellipse tube: z from 
   const top = (x, z) => { const zc = Math.max(z0 + E0, Math.min(z1 - E1, z)); if (z > z1 - E1) return [-Infinity, 0]; const w0 = W(zc), hh = HH(zc), u = Math.min(1, Math.abs(x) / (w0 + 0.05)); const wz = sm01((z + 0.12) / 0.12), wx = 1 - sm01((Math.abs(x) - w0) / 0.05);
     return [cy + hh * Math.pow(Math.max(0, 1 - Math.pow(u, NP)), 1 / NP), wz * wx]; };
   return { geo: g, top }; }
-function sit(ch, { S = 0.30, tl = 0.30, skirtCol = null, shin = null, shoe = '#ece6da', pants = '#2f3a52' } = {}) {
+function sit(ch, { S = 0.30, tl = 0.30, skirtCol = null, shin = null, shoe = '#ece6da', pants = '#3b4b6d' } = {}) {
   ch.sitInfo = { thighIsSkirt: !!skirtCol, shinColor: shin || pants, skirt: !!skirtCol }; /* read by the gate's garment declaration */
   ch.legs.forEach(L => L.traverse(o => { o.visible = false; })); if (ch.skirt) ch.skirt.visible = false; if (ch.pelvis) ch.pelvis.visible = false; /* standing legs, A-line skirt and the standing hip piece are replaced */
   const hj = ch.legs[0].position.y; /* standing hip joint height (0.56 + legLen) */
@@ -147,7 +147,8 @@ function sit(ch, { S = 0.30, tl = 0.30, skirtCol = null, shin = null, shoe = '#e
     const wz = V(0, S + 0.24, -0.045); ch.waistZone = { c: () => ch.root.localToWorld(wz.clone()), r: 0.205, why: 'the waist: trousers / skirt run up inside the sweater' }; }
   for (const s of [-1, 1]) { const knee = V(0.1 * s, hipY, tl), ank = V(0.1 * s, 0.1, tl);
     ch.selfZones.push({ c: () => ch.root.localToWorld(knee.clone()), r: skirtCol ? 0.17 : 0.11, why: skirtCol ? 'knee under the hem: the bare shin leaves through the open skirt hem' : 'knee hinge: the shin capsule starts inside the thigh capsule at the knee joint' });
-    const ft = M(new THREE.SphereGeometry(0.075, 32, 20), clay(shoe, { roughness: 0.45 }), ch.feetG); ft.scale.set(1.0, 0.62, 1.75); ft.position.set(0.1 * s, 0.0465, tl + 0.06); }
+    const ft = makeShoe(skirtCol ? 'flat' : 'sneaker', skirtCol ? { upper: clay('#6b2f3d', { roughness: 0.5 }), sole: clay('#3a231c', { roughness: 0.75 }), buckle: clay('#d6a640', { roughness: 0.35 }) } : { upper: clay('#a4482f', { roughness: 0.72 }), sole: clay('#e9e0cc', { roughness: 0.62 }) }); ft.position.set(0.097 * s, 0, tl + 0.004); ft.rotation.y = 0.13 * s; ch.feetG.add(ft); /* L48 */
+    (ch.legZones = ch.legZones || []).push(skirtCol ? { c: () => ch.root.localToWorld(V(0.097 * s, hipY, tl - 0.05)), r: 0.21, why: 'bare thigh inside the open skirt' } : { c: () => ch.root.localToWorld(V(0.097 * s, 0.09, tl + 0.004)), r: 0.1, why: 'the shoe goes up into the trouser leg' }); }
   if (skirtCol) { const L = lapSkirt(ch, S, hipY, tl, skirtCol); ch.lapTop = L.top; }
   else { const A = 0.095, ext = 0.025; ch.lapTop = (x, z) => { if (z > tl) return [-Infinity, 0]; const dz = Math.max(0, -z), dd = Math.max(0, Math.abs(x) - A), a = R + ext; const h = Math.sqrt(Math.max(0, 1 - (dd / a) ** 2 - (dz / (R + 0.01)) ** 2)); return [hipY + R * h, sm01((z + 0.12) / 0.12) * (1 - sm01((dd - R) / 0.05))]; }; }
   { /* the sweater's flat bottom is a fan of a few huge triangles: re-cut it as rings so the lifted hem can follow the lap (and the thigh's hip end never pokes up through the middle of the fan) */
@@ -208,7 +209,7 @@ const wpos = (o) => o.getWorldPosition(new THREE.Vector3());
 /* ---------- the cast (copied exactly from modern_cast.html) ---------- */
 const LOOK = { legLen: 0.13, chest: 0, chin: 1, muzzle: 1, eyeSink: 0.3, headShape: 'egg', headScale: [0.84, 0.96, 0.87], lidWrap: 0.88, lidTube: 0.32, lidTop: 0.3, browW: 1.4, browY: 0.05 };
 const cast = [
-  { ...LOOK, nose: 0.52, browW: 1.15, lidTop: 0.25, name: 'you', sculpt: { cheek: 0.6, jaw: 0, brow: 0.7, lips: 0.5, nape: 1 }, earArc: 1.2, earScale: 0.88, earZ: 0.02, skin: '#b9734a', hair: '#2a1c14', browC: '#2a1c14', bald: false, hairStyle: Q.get('hs0') || 'soft', hairline: 0.04, armLen: +(Q.get('al') || 1.3), lidStyle: 'flat', browArc: 0.45, eyeSink: 0.5, mouthY: 0.11, lips: '#9b4a3c', tunic: '#c9952e', trim: '#a87a22', pants: '#2f3a52', shoes: '#ece6da', },
+  { ...LOOK, nose: 0.52, browW: 1.15, lidTop: 0.25, name: 'you', sculpt: { cheek: 0.6, jaw: 0, brow: 0.7, lips: 0.5, nape: 1 }, earArc: 1.2, earScale: 0.88, earZ: 0.02, skin: '#b9734a', hair: '#2a1c14', browC: '#2a1c14', bald: false, hairStyle: Q.get('hs0') || 'soft', hairline: 0.04, armLen: +(Q.get('al') || 1.3), lidStyle: 'flat', browArc: 0.45, eyeSink: 0.5, mouthY: 0.11, lips: '#9b4a3c', tunic: '#c9952e', trim: '#a87a22', pants: '#3b4b6d', shoes: '#ece6da', },
   { ...LOOK, bust: 0.035, waist: -0.035, hips: 0.03, shoulderIn: 0.03, skirt: { color: '#7d5570' }, legLen: 0.11, muzzle: 0.3, chin: 0.3, headScale: [0.95, 0.91, 0.9], lidTop: 0.24, lidTube: 0.3, browY: 0.075, mouthY: 0.1, sculpt: { cheek: 1.1, cheekY: 0.23, jaw: 0, brow: 0.3, lips: 1, nape: 1 }, earArc: 1.2, earScale: 0.8, earZ: 0.02, eyeR: 0.072, eyeX: 0.1, eyeSink: 0.32, noseRoot: 0.05, name: 'friend', lidStyle: 'flat', browArc: 0.5, skin: '#c4825a', hair: '#3a2418', browC: '#3a2418', bald: false, hairStyle: Q.get('hs1') || 'wavy', nose: 0.46, noseUp: 0.015, lips: '#b5525c', browW: 0.65, earrings: '#d6a640', face: { lid: -0.2 }, tunic: '#7c8f6a', trim: '#62744f', pants: '#c4825a', shoes: '#e9e0d0' }];
 const mk = (i, face = {}) => { const c = cast[i]; const ch = wrapFace(buildCharacter({ outfit: 'modern', noseStyle: Q.get('ns') || 'wedge', ...c })); ch.setArm('L', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setArm('R', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setFace({ lid: -0.08, raise: 0.4, soft: 1, smile: 1, look: [0, 0], ...(c.face || {}), ...face }); scene.add(ch.root); chars.push(ch); if (SET !== 'apartment') smoothHands(ch); else smoothHands(ch); return ch; };
 /* ---------- renderer ---------- */

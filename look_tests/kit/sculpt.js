@@ -24,20 +24,58 @@ export function sculpt(f, mn, mx, h, uvf) {
     if (a !== (D[id(i, j, k + 1)] < 0)) quad(vi[id(i - 1, j - 1, k)], vi[id(i, j - 1, k)], vi[id(i, j, k)], vi[id(i - 1, j, k)], !a); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(idx); return G; }
 
+/* L48 hand-made surface: thumb dents (soft, uneven, ~5 cm) and pressed creases. Added to a distance field: + sinks, - bulges */
+export const dents = (x, y, z, a = 0.0015, p = 0) => a * (Math.sin(x * 61 + 1.3 * Math.sin(y * 37 + p) + p) * Math.sin(y * 53 + 1.7 + p * 2) + Math.sin(z * 57 + 1.1 * Math.sin(x * 41) + p * 3) * Math.sin(y * 31 + z * 29) * 0.8);
+const valley = (u) => { const c = Math.cos(u); return Math.pow(0.5 + 0.5 * c, 3); }; /* thin pressed line, broad soft roll between lines */
+const win = (v, a, b, c, d) => sm((v - a) / (b - a)) * (1 - sm((v - c) / (d - c)));
 /* the seated lower body, in root space. S seat top, hy hip/knee height, tl thigh length, X half the leg spacing */
 export function seatedLegs({ S, hy, tl, X = 0.097, skirt = false }) {
   const hips = (() => { const b = [-1, 1].map(s => ell([0.088 * s, S + 0.102, -0.055], [0.1, 0.1, 0.102])), w = ell([0, S + 0.19, -0.012], [0.168, 0.115, 0.13]); return (x, y, z) => smin(smin(b[0](x, y, z), b[1](x, y, z), 0.05), w(x, y, z), 0.09); })();
   const seat = (d, y, z) => smax(d, S + 0.002 - Math.max(0, z - 0.17) * 3 - y, 0.012); /* flattened where it rests on the chair */
   const uvLeg = (x, y, z) => [Math.atan2(Math.abs(Math.abs(x) - X), Math.max(y - hy, z - tl)) * 0.38, (z - y) * 2.2];
   if (!skirt) { /* trousers: one piece from the waist to the ankles, tapering, with a soft knee and a little calf */
-    const L = [-1, 1].map(s => { const t = cone([0.092 * s, hy, 0.0], [X * s, hy - 0.004, tl - 0.012], 0.0875, 0.073), c = cone([X * s, hy - 0.012, tl - 0.006], [X * s, 0.09, tl + 0.004], 0.069, 0.056), m = ell([X * s, 0.245, tl - 0.018], [0.063, 0.095, 0.066]); return (x, y, z) => smin(smin(t(x, y, z), c(x, y, z), 0.07), m(x, y, z), 0.05); });
-    const f = (x, y, z) => seat(smin(smin(L[0](x, y, z), L[1](x, y, z), 0.016), hips(x, y, z), 0.075), y, z);
-    return { body: sculpt(f, [-0.23, 0.02, -0.19], [0.23, S + 0.34, tl + 0.12], 0.0068, uvLeg) }; }
+    const L = [-1, 1].map(s => { const t = cone([0.092 * s, hy, 0.0], [X * s, hy - 0.004, tl - 0.012], 0.0875, 0.076), c = cone([X * s, hy - 0.012, tl - 0.004], [X * s, 0.06, tl + 0.008], 0.072, 0.069); return (x, y, z) => smin(t(x, y, z), c(x, y, z), 0.06); }); /* a straight, roomy leg */
+    const HEM = 0.07, f = (x, y, z) => { const sd = x < 0 ? -1 : 1, lx = (x - X * sd) * sd, dz = z - tl; let d = seat(smin(smin(L[0](x, y, z), L[1](x, y, z), 0.016), hips(x, y, z), 0.075), y, z); if (Math.abs(d) > 0.03) return smax(d, HEM - y, 0.006);
+      const ph = sd * 0.9, ankle = win(y, 0.105, 0.125, 0.16, 0.25), knee = win(y, hy - 0.16, hy - 0.09, hy - 0.03, hy + 0.05) * sm((-dz + 0.02) / 0.06), hip = win(z, -0.02, 0.03, 0.07, 0.15) * sm((y - hy + 0.05) / 0.06);
+      d += 0.0062 * ankle * valley((y + 0.30 * lx - 0.22 * Math.abs(dz + 0.01) + 0.006 * Math.sin(lx * 60 + ph)) * 190 + ph) * (0.55 + 0.45 * Math.sin(Math.atan2(lx, dz) * 2 + ph)); /* the cloth stacks above the shoe */
+      d += 0.0058 * knee * valley(Math.atan2(y - hy + 0.05, -dz + 0.03) * 8.5 + ph); /* creases fanning out behind the knee */
+      d += 0.0048 * hip * valley((z - 0.55 * (y - hy) + 0.25 * lx) * 150 + ph); /* pulled cloth where the leg folds at the hip */
+      const q = smax(y - hy, dz, 0.16); if (lx > 0.01 && y > HEM + 0.045) d += 0.0022 * Math.exp(-((q / 0.0042) ** 2)); /* outside seam */
+      if (y < HEM + 0.05) d += -0.0042 * (1 - sm((y - HEM - 0.03) / 0.007)) + 0.0014 * Math.exp(-(((y - HEM - 0.037) / 0.004) ** 2)); /* turned-up hem */
+      d += dents(x, y, z, 0.0016, sd); d = smax(d, HEM - y, 0.006); return smax(d, -smax(d + 0.009, y - HEM - 0.03, 0.004), 0.004); };
+    return { body: sculpt(f, [-0.23, 0.05, -0.19], [0.23, S + 0.34, tl + 0.12], 0.0048, uvLeg) }; }
   /* skirt: cloth over hips and both thighs, sagging a little between them, open at the hem just above the knees; bare legs in one piece come out of the opening */
   const lap = (x, y, z) => { const t = Math.max(0, Math.min(1, z / tl)), R = 0.098 - 0.009 * t, w = 0.092, q = Math.min(1, Math.abs(x) / w), sag = 0.016 * (1 - q * q) * sm(z / 0.2), dx = Math.max(0, Math.abs(x) - w), dz = Math.max(0, -z, z - (tl + 0.02)); return Math.hypot(dx, y - hy, dz) - (R - sag); }; /* cloth stretched across BOTH thighs: one skirt with one opening (two openings read as shorts) */
   const out = (x, y, z) => smin(lap(x, y, z), hips(x, y, z), 0.085);
   const hem = (y, z) => (z - 0.16 * (hy - y) - (tl - 0.022)) * 0.985;
-  const f = (x, y, z) => { const o = out(x, y, z); let d = smax(seat(o, y, z), hem(y, z), 0.012); d = smax(d, -smax(o + 0.015, tl - 0.1 - z, 0.01), 0.012); return d; };
+  const f = (x, y, z) => { let o = out(x, y, z); if (Math.abs(o) < 0.03) { const e = tl - 0.022 - z - 0.16 * (y - hy), nh = win(z, 0.02, 0.12, tl - 0.05, tl + 0.02), an = Math.atan2(x, y - hy);
+      o += 0.0045 * nh * valley(an * 5.2 + z * 9 + 0.7) + 0.004 * win(z, -0.03, 0.02, 0.07, 0.13) * valley((z - 0.4 * Math.abs(x)) * 140) + dents(x, y, z, 0.0014, 2) - 0.003 * (1 - sm((e - 0.02) / 0.006)) + 0.0013 * Math.exp(-(((e - 0.025) / 0.004) ** 2)); } let d = smax(seat(o, y, z), hem(y, z), 0.012); d = smax(d, -smax(o + 0.015, tl - 0.1 - z, 0.01), 0.012); return d; };
   const uvS = (x, y, z) => { const r = Math.hypot(x, (y - hy) * 1.6); return [Math.abs(Math.atan2(x, y - hy)) / (Math.PI * 2) * 2.4, (z - (z < 0 ? Math.max(0, 0.15 - r) : 0)) * 2.2]; };
-  const G = [-1, 1].map(s => { const t = cone([X * s, hy - 0.012, tl - 0.13], [X * s, hy - 0.014, tl - 0.006], 0.068, 0.061), c = cone([X * s, hy - 0.02, tl + 0.002], [X * s, 0.075, tl + 0.006], 0.057, 0.037), m = ell([X * s, 0.262, tl - 0.014], [0.052, 0.088, 0.055]), k = ell([X * s, hy + 0.004, tl + 0.012], [0.05, 0.05, 0.05]); return (x, y, z) => smin(smin(smin(t(x, y, z), c(x, y, z), 0.06), m(x, y, z), 0.05), k(x, y, z), 0.03); });
-  return { skirt: sculpt(f, [-0.24, S - 0.09, -0.19], [0.24, S + 0.34, tl + 0.05], 0.005, uvS), legs: sculpt((x, y, z) => Math.min(G[0](x, y, z), G[1](x, y, z)), [-0.19, 0.02, tl - 0.21], [0.19, hy + 0.1, tl + 0.1], 0.006, uvLeg) }; }
+  const G = [-1, 1].map(s => { const t = cone([X * s, hy - 0.012, tl - 0.13], [X * s, hy - 0.014, tl - 0.006], 0.068, 0.061), c = cone([X * s, hy - 0.02, tl + 0.002], [X * s, 0.075, tl + 0.006], 0.057, 0.036), m = ell([X * s, 0.262, tl - 0.014], [0.052, 0.088, 0.055]), k = ell([X * s, hy + 0.004, tl + 0.012], [0.05, 0.05, 0.05]); const ft = foot(); return (x, y, z) => smin(smin(smin(smin(t(x, y, z), c(x, y, z), 0.06), m(x, y, z), 0.05), k(x, y, z), 0.03), ft(...toShoe(x, y, z, s, X, tl)), 0.045) + dents(x, y, z, 0.0009, s); });
+  return { skirt: sculpt(f, [-0.24, S - 0.09, -0.19], [0.24, S + 0.34, tl + 0.05], 0.0046, uvS), legs: sculpt((x, y, z) => Math.min(G[0](x, y, z), G[1](x, y, z)), [-0.2, 0.0, tl - 0.21], [0.2, hy + 0.1, tl + 0.21], 0.0052, uvLeg) }; }
+
+/* ---------------- shoes (L48): a chunky toe, a separate flat sole with a groove, real construction (toe cap, tongue, laces / strap) ----------------
+   Shoe space: x across, y up from the floor, z toward the toe, origin under the ankle. */
+const TOE = 0.13, CA = Math.cos(TOE), SA = Math.sin(TOE);
+export function toShoe(x, y, z, s, X, tl) { const dx = x - X * s, dz = z - tl - 0.004; return [dx * CA - dz * SA * s, y, dx * SA * s + dz * CA]; } /* feet turned out a little */
+const foot = () => { const t = ell([0, 0.04, 0.108], [0.046, 0.033, 0.062]), h = ell([0, 0.05, -0.004], [0.041, 0.047, 0.048]), i = cone([0, 0.066, 0.012], [0, 0.044, 0.09], 0.04, 0.034); return (x, y, z) => smax(smin(smin(t(x, y, z), h(x, y, z), 0.04), i(x, y, z), 0.04), 0.014 - y, 0.006); };
+const print2 = (x, z, r0, r1) => { const t = Math.max(0, Math.min(1, (z + 0.004) / 0.122)); return Math.hypot(x, z + 0.004 - 0.122 * t) - (r0 + (r1 - r0) * t * t * (3 - 2 * t)) + 0.006 * Math.exp(-(((t - 0.42) / 0.2) ** 2)); }; /* footprint: round heel, narrow waist, wide ball */
+const uvS2 = (x, y, z) => [x * 3.2, (z + y) * 3.2], MN = [-0.09, -0.004, -0.075], MX = [0.09, 0.15, 0.21];
+export function shoeParts(kind) {
+  if (kind === 'flat') { const ft = foot(), side = (z) => z > 0.075 ? 0.036 + 0.12 * sm((z - 0.078) / 0.02) : z < 0.0 ? 0.036 + 0.034 * sm(-z / 0.04) : 0.036;
+    const sole = (x, y, z) => { const d = smax(print2(x, z, 0.044, 0.051), Math.abs(y - 0.0095) - 0.0085, 0.005); return z < 0.012 ? smin(d, smax(print2(x, z, 0.042, 0.05), smax(Math.abs(y - 0.009) - 0.008, z - 0.012, 0.004), 0.004), 0.004) : d; };
+    const up = (x, y, z) => smax(smax(ft(x, y, z) - 0.0065 + dents(x, y, z, 0.0007, 1), y - side(z), 0.006), 0.012 - y, 0.004);
+    const strap = (x, y, z) => smax(ft(x, y, z) - 0.0098, Math.abs(z - 0.038 - (y - 0.04) * 0.25) - 0.0085, 0.005);
+    const rim = (x, y, z) => Math.hypot(ft(x, y, z) - 0.0065, y - side(z)) - 0.0044;
+    return { upper: [(x, y, z) => smin(smin(up(x, y, z), smax(strap(x, y, z), 0.014 - y, 0.004), 0.003), smax(rim(x, y, z), 0.014 - y, 0.004), 0.004), 0.0021], sole: [sole, 0.0042], buckle: true }; }
+  const toe = ell([0, 0.05, 0.112], [0.058, 0.044, 0.069]), heel = ell([0, 0.066, 0.0], [0.05, 0.064, 0.055]), ins = cone([0, 0.078, 0.012], [0, 0.052, 0.098], 0.045, 0.041);
+  const body = (x, y, z) => smin(smin(toe(x, y, z), heel(x, y, z), 0.05), ins(x, y, z), 0.04) + dents(x, y, z, 0.001, 4);
+  const upper = (x, y, z) => { let d = body(x, y, z); const g = Math.abs(x) - 0.021 - 0.10 * Math.max(0, 0.1 - z); if (z > 0.03 && z < 0.122 && y > 0.05) d += 0.0030 * Math.exp(-((g / 0.0035) ** 2)) - 0.0016 * sm(-g / 0.006); /* tongue between the two lace flaps */ if (z < 0.05) d += 0.0018 * Math.exp(-(((z + 0.018 + (y - 0.05) * 0.2) / 0.0035) ** 2)); /* heel panel seam */ return smax(d, 0.024 - y, 0.004); };
+  const sole = (x, y, z) => smax(print2(x, z, 0.056, 0.066) + 0.0022 * Math.exp(-(((y - 0.021) / 0.003) ** 2)) , Math.abs(y - 0.0165) - 0.0155, 0.007);
+  const cap = (x, y, z) => smax(smax(body(x, y, z) - 0.0042, 0.137 - 5.5 * x * x - z, 0.007), 0.026 - y, 0.004);
+  return { upper: [upper, 0.0036], sole: [sole, 0.0042], cap: [cap, 0.0024], laces: [0.079, 0.094, 0.109].map(z => { const P = []; for (let k = 0; k <= 12; k++) { const x = -0.03 + 0.06 * k / 12; let y = 0.13; for (let r = 0; r < 60; r++) { const d = upper(x, y, z); if (d < 0.0004) break; y -= d * 0.8; } P.push([x, y + (k === 0 || k === 12 ? -0.003 : 0.0022), z + 0.004 * Math.sin(k / 12 * Math.PI)]); } return P; }) }; }
+const cacheS = {};
+export function makeShoe(kind, mats) { const c = cacheS[kind] || (cacheS[kind] = (() => { const P = shoeParts(kind), g = {}; for (const k of ['upper', 'sole', 'cap']) if (P[k]) g[k] = sculpt(P[k][0], MN, MX, P[k][1], uvS2); if (P.laces) g.laces = P.laces.map(l => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map(p => new THREE.Vector3(...p))), 24, 0.0046, 10)); return g; })());
+  const G = new THREE.Group(), add = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; G.add(o); return o; }; add(c.upper, mats.upper); add(c.sole, mats.sole); if (c.cap) add(c.cap, mats.sole); (c.laces || []).forEach(g => add(g, mats.sole));
+  if (kind === 'flat') for (const s of [-1, 1]) { const b = add(new THREE.SphereGeometry(0.0062, 16, 12), mats.buckle); b.position.set(0.0475 * s, 0.045, 0.0395); }
+  return G; }
