@@ -539,8 +539,8 @@ function buildCafe() {
       Y.key({ t: 88.55, mv: 0.14, pose: (c) => { gz(c, her(), { ...FH.huff }); }, face: 'rig', dart: true }); /* from here he is deliberately looking away */
       arm(you, 'L', ground(you, 0.14, -0.3, 0.96), { pn: V(0, -1, 0), curl: 0.2, seed: 47, wn: 1, wf: 0, rx: 'full', iters: 3000, floor: TT }); arm(you, 'R', ground(you, 0.14, 0.32, 0.96), { pn: V(0, -1, 0), curl: 0.2, seed: 48, wn: 1, wf: 0, rx: 'full', iters: 3000, floor: TT });
       Y.key({ t: 88.86, mv: 0.28, pose: (c) => { gz(c, V(-0.6, 1.35, 1.8), { lid: 0.25, angry: 0.25, soft: 0 }, { maxTurn: 0.4 }); }, face: 'rig', dart: true });
-      lean(you, 0.1, { sway: 0.03, twist: -0.5 }); /* he turns his shoulders away; the hands stay drawn in above the table (dropping them to the lap swept them through the tabletop) */
-      Y.key({ t: 89.2, mv: 0.5, pose: (c) => { gz(c, V(-0.9, 1.3, 1.9), { lid: 0.25, angry: 0.3, squint: 0.2, soft: 0 }, { maxTurn: 0.3 }); }, face: 'rig', dart: true });
+      lean(you, 0.1, { sway: 0.03, twist: -0.2 }); palmDown(you, 'L', 0.37, -0.19, 5, { y: 0.062 }); palmDown(you, 'R', 0.35, 0.05, 6, { y: 0.062 }); /* L51: he turns away and his hands come down to rest on the table; held in the air they read as paws */
+      Y.key({ t: 89.26, mv: 0.4, pose: (c) => { gz(c, V(-0.9, 1.3, 1.9), { lid: 0.25, angry: 0.3, squint: 0.2, soft: 0 }, { maxTurn: 0.3 }); }, face: 'rig', dart: true });
       Y.key({ t: 89.62, mv: 0.3, pose: (c) => { c.head.rotation.x += 0.03; }, face: 'rig', dart: true });
       F.key({ t: T0, face: 'rig', rest: { L: true, R: true } }); F.key({ t: 88.6, mv: 0.4, pose: (c) => { gz(c, him(), { ...FH.sadT, lid: 0.18 }); }, face: 'rig' });
     }

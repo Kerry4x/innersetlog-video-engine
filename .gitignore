@@ -21,4 +21,3 @@ production/david/*/qc_*.json
 production/david/*/progress.txt
 production/david/*/work/
 production/david/*/.lock
-look_tests/modern_55.html
