@@ -32,6 +32,7 @@ Kerry, 2026-12-20: "I had to keep mentioning things for you to set rules in plac
 | G14 | No particle systems or tiny bright specks (dust motes read as glitches) | scene-graph scan: THREE.Points, Sprite, small (r <= 2 cm) bright / additive meshes outside characters | 0, unless the page declares them in `SCENE().declare.particles` with a reason |
 | G15 | Grip anatomy for declared one-handed holds (`SCENE().grips`): thumb tip height inside the four fingertip heights +-10% of the phone height; every fingertip and the thumb tip within 1 cm of the phone | tip points registered by the hand sculpt, phone-local frame | 0 excess, <= 1 cm |
 | G16 | Mouth: the dark opening stays inside the lips (L42) | head-space outline of the opening vs the lips, every sampled frame | 2 mm |
+| Wardrobe | Hems clear the legs and shoes; left and right shoes are on the right feet (L49) | `node look_tests/tools/wardrobe_test.mjs` (about 15 s, geometry only) | skirt 6 mm, trousers 4 mm |
 | G13b | Eye window (modern `lidStyle:'flat'` faces): looking down >= 10 deg the opening follows the pupil | lid edge elevations from `ch.eyes[].flat.state` vs the pupil (radius 15 deg) | white under the pupil <= 6 deg, lower lid over the pupil <= 1 deg, white above <= 2 deg, upper lid hides <= 70% of the pupil |
 | G1 self | (added) brows vs hair: eyebrow meshes never intersect the hair mass | `userData.brow` vs `userData.hair`, qcSelf | <= 1 mm |
 
