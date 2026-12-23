@@ -867,5 +867,5 @@ if (!ANIM) window.seek = (t = 0) => { idle(t); scene.updateMatrixWorld(true); };
     g1: R.you ? { chars: chars.map(c => c.root).filter(r => r.visible), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), grips: GRIPS(), allowances: [] });
 }
 installGate();
-window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => chars.map(c => c.root); /* set_audit.mjs */ window.__reach = reach; window.__Ray = THREE.Raycaster; window.__ground = ground; window.__lean = lean; window.__torsoProfile = torsoProfile; window.__V = V; window.__cupY = () => window.__ref && window.__ref.cupY; window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
+window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => chars.map(c => c.root); window.EYECHARS = () => chars; /* set_audit.mjs */ window.__reach = reach; window.__Ray = THREE.Raycaster; window.__ground = ground; window.__lean = lean; window.__torsoProfile = torsoProfile; window.__V = V; window.__cupY = () => window.__ref && window.__ref.cupY; window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
 </script></body></html>

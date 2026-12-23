@@ -270,7 +270,7 @@ export function paperKit(THREE, { fibre, bump }) {
       const box = pose.behind || pose.over ? [-1.4, -2.6, 2.6, 2.4] : [Math.min(...xs) - 0.45, Math.min(...ys) - 0.45, Math.max(...xs) + 0.45, Math.max(...ys) + 0.45];
       /* the near arm lies on the body: its cut edge shows only past the body's outline (never a cream slit inside the figure); the hand and anything it holds keep theirs */
       const onBody = nearSide && !pose.behind && !pose.rimAll;
-      const cut = g => { mir(g); g.translate(-SH[0], -SH[1]); fill(g, '#000', torsoPath); if (!o.noSkirtCut) fill(g, '#000', skirtPath); };
+      const cut = g => { mir(g); if (pose.cutAbove != null) { g.beginPath(); g.rect(-9, pose.cutAbove, 18, 9); g.clip(); } /* below this line something else (a table) stands in front of the body: the arm keeps its cut edge there */ g.translate(-SH[0], -SH[1]); fill(g, '#000', torsoPath); if (!o.noSkirtCut) fill(g, '#000', skirtPath); };
       const keep = g => { mir(g); drawArm(g, { ...oo, handOnly: true }, pz); if (pz.over) pz.over(g); };
       const c = cardU(box, [0, 0], g => drawArm(g, oo, pz), { rim, z: nearSide ? z + 0.011 : z - 0.0045, noRim: nearSide && !pose.rimAll ? [[0, 0.02, UP + 0.07]] : [], rimCut: onBody ? cut : null, rimKeep: onBody ? keep : null });
       c.position.set(0, 0, 0); (nearSide ? arm : far).add(c); cache[side][name] = c; } return cache[side][name]; };
@@ -335,7 +335,7 @@ export function paperKit(THREE, { fibre, bump }) {
       legL('legNearHind', [[-0.31, 0.4], [-0.42, 0.2], [-0.35, 0.05]], near), legL('legNearFront', [[0.0, 0.4], [0.07, 0.2], [0.025, 0.05]], near),
       bumps('wool', [[-0.32, 0.385, 0.12, 0.095], [0.01, 0.385, 0.11, 0.095]]),
       { id: 'neck', draw: g => puff(g, WOOL, eat ? 0.2 : 0.13, eat ? 0.45 : 0.56, 0.085, 0.09, 8, 0.07) },
-      ...(eat ? headLayers(0.4, kind === 'eat' ? 0.33 : 0.38, 'calm', kind === 'eat' ? -0.5 : -0.3, face) : headLayers(0.27, 0.72, kind === 'shock' ? 'shock' : 'calm', kind === 'shock' ? 0.15 : 0, face))];
+      ...(eat ? headLayers(0.4, kind === 'eat' ? 0.318 : 0.352, 'calm', kind === 'eat' ? -0.52 : -0.4, face) : headLayers(0.27, 0.72, kind === 'shock' ? 'shock' : 'calm', kind === 'shock' ? 0.15 : 0, face))];
   }
   function drawLamb(g, kind, face) { for (const l of lambLayers(kind, face)) l.draw(g); }
 

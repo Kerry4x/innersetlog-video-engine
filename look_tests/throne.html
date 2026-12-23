@@ -148,15 +148,17 @@ const lions = [], rests = []; const throne = new THREE.Group(); throne.position.
     // lion head on the end of each armrest
     const lion = new THREE.Group(); lion.position.set(0.41 * s, seatTop + 0.29, 0.385); lion.scale.setScalar(0.75); throne.add(lion); lions.push(lion); /* carved on the front of the armrest end: the hand rests on the wood and curls over the lion's head */
     /* carved and gilded: a ring of mane locks, brow ridge, muzzle pads, nose, sunken eyes, a mouth line (it fills the frame in the insert) */
-    const maneM = clay('#a8742e', { roughness: 0.45 }), giltM = clay('#c99a3e', { roughness: 0.36 });
-    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; const lk = M(new THREE.SphereGeometry(0.03, 14, 10).scale(1, 1.9, 0.8), maneM, lion); lk.position.set(Math.cos(a) * 0.085, Math.sin(a) * 0.085, -0.005); lk.rotation.z = a - Math.PI / 2; }
-    for (let k = 0; k < 16; k++) { const a = (k + 0.5) / 16 * 6.283; const lk = M(new THREE.SphereGeometry(0.024, 12, 8).scale(1, 1.7, 0.8), maneM, lion); lk.position.set(Math.cos(a) * 0.105, Math.sin(a) * 0.105, -0.02); lk.rotation.z = a - Math.PI / 2; }
+    const LQ = new URLSearchParams(location.search).has('oldears'), maneM = clay('#a8742e', { roughness: 0.45 }), giltM = clay('#c99a3e', { roughness: 0.36 });
+    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; const lk = M(new THREE.SphereGeometry(0.03, LQ ? 14 : 32, LQ ? 10 : 24).scale(1, 1.9, 0.8), maneM, lion); lk.position.set(Math.cos(a) * 0.085, Math.sin(a) * 0.085, -0.005); lk.rotation.z = a - Math.PI / 2; }
+    for (let k = 0; k < 16; k++) { const a = (k + 0.5) / 16 * 6.283; const lk = M(new THREE.SphereGeometry(0.024, LQ ? 12 : 28, LQ ? 8 : 20).scale(1, 1.7, 0.8), maneM, lion); lk.position.set(Math.cos(a) * 0.105, Math.sin(a) * 0.105, -0.02); lk.rotation.z = a - Math.PI / 2; }
     M(new THREE.SphereGeometry(0.068, 28, 20).scale(1, 1.05, 0.8), giltM, lion).position.z = 0.02;
     const brow = M(new THREE.TorusGeometry(0.04, 0.012, 10, 24, Math.PI * 0.8), giltM, lion); brow.position.set(0, 0.026, 0.066); brow.rotation.set(-0.3, 0, Math.PI * 0.1);
     for (const e of [-1, 1]) { const pad = M(new THREE.SphereGeometry(0.024, 16, 12), giltM, lion); pad.position.set(0.018 * e, -0.028, 0.078); }
     const snout = M(new THREE.SphereGeometry(0.02, 14, 10).scale(1.2, 0.8, 1), clay('#8a5a2a', { roughness: 0.5 }), lion); snout.position.set(0, -0.008, 0.094);
     const mouthL = M(new THREE.TorusGeometry(0.022, 0.004, 6, 16, Math.PI * 0.7), clay('#5a3a1a', { bumpScale: 0 }), lion); mouthL.position.set(0, -0.042, 0.088); mouthL.rotation.z = Math.PI * 1.15;
-    for (const e of [-1, 1]) { const eye = M(new THREE.SphereGeometry(0.009, 10, 8), clay('#140d09', { bumpScale: 0 }), lion); eye.position.set(0.026 * e, 0.012, 0.074); const ear = M(new THREE.SphereGeometry(0.022, 10, 8), gold, lion); ear.position.set(0.055 * e, 0.06, 0); }
+    for (const e of [-1, 1]) { const eye = M(new THREE.SphereGeometry(0.009, 10, 8), clay('#140d09', { bumpScale: 0 }), lion); eye.position.set(0.026 * e, 0.012, 0.074); /* L65: round ears standing on the mane, rooted in the face (they sat inside the mane and showed as yellow slivers between the locks). ?oldears: single frames re-rendered into the finished wide shots */
+      if (new URLSearchParams(location.search).has('oldears')) { const ear = M(new THREE.SphereGeometry(0.022, 10, 8), gold, lion); ear.position.set(0.055 * e, 0.06, 0); }
+      else { const ear = M(new THREE.SphereGeometry(0.021, 24, 18).scale(1, 1.05, 0.7), giltM, lion); ear.position.set(0.054 * e, 0.056, 0.034); const inn = M(new THREE.SphereGeometry(0.0125, 18, 14).scale(1, 1.05, 0.5), maneM, lion); inn.position.set(0.0555 * e, 0.0575, 0.0455); } }
   }
   const stool = box(0.62, 0.1, 0.18, wood, 0.03); stool.position.set(0, 0.05, 0.81); stool.castShadow = false; throne.add(stool); /* in front of the feet (front edge 0.68): feet and hem rest on the dais, nothing buried */
 }
@@ -677,5 +679,5 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
     allowances: sceneOpts.allow.map(a => ({ check: 'G1', id: `${a.part} -> ${a.into}`, why: a.why })) });
 }
 installGate();
-window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => [david.root, nathan.root]; /* set_audit.mjs */ window.READY = true;
+window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => [david.root, nathan.root]; window.EYECHARS = () => [david, nathan]; /* set_audit.mjs */ window.READY = true;
 </script></body></html>

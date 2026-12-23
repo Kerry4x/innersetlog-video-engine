@@ -237,6 +237,10 @@ function g13b(S) { const rows = [];
   return rows; }
 /* G13 closed-lid integrity: a character whose blink is >= 0.9 must have the eyeball (sclera + pupil) fully hidden behind skin from the camera.
    Rays from the camera to a fan of points on each eyeball; the first thing hit must not be the eyeball itself. (Old kit: the lid cap left a ring of sclera and the pupil poking through, L24.) */
+/* G13w blank eyes (L65): while an eye is open its pupil must be on the surface of the eyeball, not sunk inside it (the white of the eye with no pupil reads as rolled back). */
+function g13w(S) { const rows = []; for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.eyes || !ch.faceState || ch.faceState.blink >= 0.9 || (c.visible && !c.visible())) continue; let sunk = 0;
+    for (const e of ch.eyes) { if (!e.pupil) continue; const st = e.flat && e.flat.state; if (st && st.up - st.low < 7) continue; if (e.shutG.visible) continue; const front = (e.pupil.position.z + e.eR * 0.27 * e.pupil.scale.z) / e.eR; sunk = Math.max(sunk, 1.02 - front); }
+    rows.push(row('G13', `${c.name}: blank eye (open, but the pupil is sunk into the eyeball)`, sunk, 0.001, { unit: 'eR' })); } return rows; }
 /* G16 mouth (L42): the dark opening must stay inside the lips. Measured in head space: how far the opening's outline reaches past the lips' outline (left, right, top, bottom). */
 export function g16(S) { const rows = []; for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.mouth || !ch.lip || !ch.lip.visible || !ch.mouth.visible || (c.visible && !c.visible())) continue;
     const box = (ms) => { const b = new THREE.Box3(), v = V3(), inv = ch.head.matrixWorld.clone().invert(); for (const m of ms) { const p = m.geometry.attributes.position; m.updateWorldMatrix(true, false); for (let i = 0; i < p.count; i++) b.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv)); } return b; };
@@ -251,6 +255,7 @@ function g13(S) { const rows = [], cam = CTX.camera; cam.updateMatrixWorld(true)
       for (let r = 0; r <= 3; r++) for (let k = 0; k < (r ? 12 : 1); k++) { const ang = k / 12 * Math.PI * 2, rr = r / 3 * 0.92; /* the camera-facing disc of the eyeball */
         const P = ctr.clone().addScaledVector(a, Math.cos(ang) * rr * eR).addScaledVector(b, Math.sin(ang) * rr * eR).addScaledVector(toC, Math.sqrt(1 - rr * rr) * eR * 0.98);
         rc.set(C, P.clone().sub(C).normalize()); const h = rc.intersectObjects(targets, false)[0]; if (!h) continue; tot++; if (h.object.userData.eyeball) { bare++; px = px || (() => { const q = projPx(P); return [q.x, q.y]; })(); } } }
+    /* (see g13w for the opposite fault: an open slit with no pupil) */
     rows.push(row('G13', `${c.name}: eyeball showing through a closed lid`, tot ? bare / tot : 0, 0.02, { unit: 'of eye', px, note: `${bare}/${tot} rays hit sclera or pupil at blink ${ch.faceState.blink}` })); }
   return rows; }
 

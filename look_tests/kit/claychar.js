@@ -384,7 +384,10 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     const close = Math.max(lid >= 0 ? lid * 0.75 : lid * 0.6, blink * 1.35); // expression lids stay readable; only a blink fully shuts
     const shut = close > 0.95, pk = Math.min(1, Math.max(0, (close - 0.3) / 0.5)); /* pk: the pupil sinks back into the eyeball as the lid passes over it */
     R.eyes.forEach(({ aim, top, bot, s, tilt = 0, shutG, crease, pupil, pz, eR, lidTop, flat }) => {
-      pupil.position.z = pz - 0.14 * pk * eR; pupil.scale.set(1 - 0.3 * pk, 1 - 0.3 * pk, 0.45 * (1 - 0.3 * pk));
+      /* L65: while any slit is open the pupil stays on the surface, only pressed flatter so it slips under the lid (front at 1.035 eR, lids start at 1.05). It used to sink into the eyeball from close = 0.3 on,
+         which left blank white eyes in every half-shut frame and whenever a character looked down with heavy lids. It sinks only when the eye is really shut. */
+      if (shut || blink >= 0.9) { pupil.position.z = pz - 0.14 * eR; pupil.scale.set(0.7, 0.7, 0.315); }
+      else { const fl = Math.min(1, Math.max(0, (close - 0.3) / 0.1)); pupil.position.z = pz - 0.015 * fl * eR; pupil.scale.set(1, 1, 0.45 - 0.19 * fl); }
       if (flat) { aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0); flat.set({ close, blink, lid, squint, angry, sad, phi: aim.rotation.x, look }); top.rotation.set(0.1 + flat.lowered, 0, 0); return; } /* the kit lid groups stay hidden; top.rotation.x mirrors the lid so G9b keeps working */
       shutG.visible = crease.visible = shut; for (const m of top.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; for (const m of bot.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; { const u = Math.min(1, Math.max(0, (close - 0.3) / 0.25)), k = 1 - 0.38 * u * u * (3 - 2 * u); for (const m of top.userData.sides) m.scale.setScalar(k); } shutG.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0);
       aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0);

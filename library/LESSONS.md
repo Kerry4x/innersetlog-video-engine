@@ -93,3 +93,8 @@ Eight heavy browsers ran at once, memory ran out, the graphics process was kille
 
 ### L64 — Sleeves half in shadow, elbow through the cuff, cape off the shoulder, beard tip behind the neck (found in review, 2026-12-23)
 Seen only when finished frames were zoomed in: the forearm lathe was drawn top-down (inside-out, so half of it shadowed itself and Nathan's cuff looked grey), its open top let the upper arm poke through when bent, the cape stood 2.5 cm off the robe with a dark gap, and the beard's jaw band was centred on the ear instead of the chin. Fix in `kit/claychar.js`: both sleeve halves are closed turned shapes, points bottom-up, meeting in the same 7 cm ball at the elbow; the cape follows the robe's own profile and tucks under the collar; the beard band is centred on the chin. Rule: look at every limb bent, from the side and from behind, in the real shot, zoomed in.
+
+### L65 — Blank white eyes, a mouth beside the bowl, a sliver that was an ear (Kerry, 2026-12-23)
+**Eyes:** the pupil sank into the eyeball as soon as the lid was a third down, so every half-shut frame showed white with no pupil. Now it stays on the surface until the eye is really shut. Check: gate G13 "blank eye". `tools/eye_frames.mjs` lists half-shut frames, `production/david/redo_fix.py` re-renders only chosen frames of a finished shot.
+**Bowl:** an action must touch what it is about: the muzzle goes INTO the bowl, the hand ON the lamb. Ask of every prop: does the thing that uses it reach it?
+**Lion:** a part half buried in another reads as a colour mistake. A part is either clearly visible or not there.
