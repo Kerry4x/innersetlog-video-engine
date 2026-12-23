@@ -97,7 +97,7 @@ function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
 const shutCoverK = 0.7;
 function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
   HP = headShape === 'egg' ? HP_EGG : HP_BASE; /* every feature is placed on hr(): they all follow the shape */
-  const g = new THREE.Group(), sk = clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
+  const g = new THREE.Group(), sk = lidStyle === 'flat' ? clay(skin, { bumpScale: 0.3 }) /* fingerprints this strong read as ripples beside the mouth in close-ups */ : clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
   const skullG = lathe(HP, headShape === 'egg' ? 128 : 72); /* the throne cast keeps its original mesh */
   FACE = { muzzle, chin, s: sculpt };
   if (muzzle || chin || sculpt) { const p = skullG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-5 || y < 0.004) continue; /* keep the bottom pole closed */
@@ -214,7 +214,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
         const roll = (o.roll ?? 0.012) * top * Math.sin(x * 14 + 0.6) * Math.exp(-(((th + 0.1) / 1.2) ** 2)) * fr; /* wide soft clumps at the front, not strands */
         const d = (quiff + ridge + roll) * sm(r, 0.0, 0.13) /* fades out at the pole: no spike */; ct.set(x, y - CY, z); const L = ct.length(); if (L < 1e-5) continue; const k2 = (L + d) / L; hpos.setXYZ(i, x * k2, CY + (y - CY) * k2, z * k2); }
       hg.computeVertexNormals(); smoothSeams(hg); }
-    const SWEPT = hairStyle === 'swept'; const cap = M(SOFT ? hg : LOCKS && !SWEPT ? (hg.computeVertexNormals(), smoothSeams(hg)) : grooves(hg, 0.005, SWEPT ? 40 : 30), SOFT ? clay(hair, { roughness: 1, specularIntensity: 0.12, bumpScale: 0.35, sheen: 0 }) /* matte: a back light on the ridges drew white dashes (L45) */ : LOCKS && !SWEPT ? clay(new THREE.Color(hair).multiplyScalar(0.9).getStyle()) : hm, g); /* swept: the shell shows at the back and nape, so it is grooved hair, not a dark cap */ cap.userData.hair = true; cap.scale.z = SZ; /* under the strands: a darker shell, so gaps read as depth */
+    const SWEPT = hairStyle === 'swept'; const cap = M(SOFT ? hg : LOCKS && !SWEPT ? (sweepBack(hg, -0.12, 0.9), hg) : grooves(hg, 0.005, SWEPT ? 40 : 30), SOFT ? clay(hair, { roughness: 1, specularIntensity: 0.12, bumpScale: 0.35, sheen: 0 }) /* matte: a back light on the ridges drew white dashes (L45) */ : LOCKS && !SWEPT ? clay(new THREE.Color(hair).multiplyScalar(0.9).getStyle()) : hm, g); /* swept: the shell shows at the back and nape, so it is grooved hair, not a dark cap */ cap.userData.hair = true; cap.scale.z = SZ; /* under the strands: a darker shell, so gaps read as depth */
     if (hairStyle === 'wavy' || hairStyle === 'swept') { hairLocks(hairStyle, g, hm, T, R); if (hairFlip) R.hairLocks.scale.x = -1; /* part on the other side */ }
 
     if (R.earrings) for (const sd of [-1, 1]) { const ring = M(new THREE.TorusGeometry(0.022, 0.0055, 8, 24), clay(R.earrings, { roughness: 0.3, bumpScale: 0 }), g); ring.position.set((hr(0.2) + 0.01) * sd, 0.17, 0.0); ring.rotation.y = Math.PI / 2; }
@@ -260,6 +260,8 @@ function lockGeo(pts, R0, flat, up, blunt = 0) { const cv = new THREE.CatmullRom
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   { const p = g.attributes.position, n = g.attributes.normal; cv.getPointAt(0.5, P); const k = Math.floor(N / 2) * (S + 1); const dx = p.getX(k) - P.x, dy = p.getY(k) - P.y, dz = p.getZ(k) - P.z; if (dx * n.getX(k) + dy * n.getY(k) + dz * n.getZ(k) < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } g.setIndex(idx); g.computeVertexNormals(); } } /* faces point outward */
   return smoothSeams(g); }
+/* L54: below the cheeks long hair is swept back, clear of the jaw: hanging in front of the chin, the far side read as a beard in profile */
+function sweepBack(geo, z0 = -0.03, k = 0.66) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i); if (y > 0.34 || z < z0) continue; const t = Math.min(1, (0.34 - y) / 0.2); p.setZ(i, z0 + (z - z0) * (1 - k * t * t * (3 - 2 * t))); } p.needsUpdate = true; geo.computeVertexNormals(); smoothSeams(geo); }
 function hairLocks(style, g, hm, T, R) {
   let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const rad = y => y >= 0.3 ? hr(Math.min(y, 0.628)) + (style === 'wavy' ? 0.012 * (0.62 - y) : 0) : hr(0.3) + (style === 'wavy' ? 0.004 + 0.14 * (0.3 - y) : 0.05 * (0.3 - y)); /* wavy: volume, the bob flares out toward the ends */ /* below the cheeks the hair hangs straight down, flaring a little */
@@ -289,7 +291,8 @@ function hairLocks(style, g, hm, T, R) {
       for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push(at(th0 + (th1 - th0) * t, sy + (y1 - sy) * Math.pow(t, 1.3), T + (1 - u) * 0.01 + R0 * (0.6 * sm01(t / 0.12) - 0.4 * (1 - sm01(t / 0.12))) + 0.004 * t)); }
       geos.push(lockGeo(pts, R0, 0.62, true)); }
   }
-  const lm = M(mergeGeometries(geos), hm, g); lm.userData.locks = true; lm.userData.hair = true; R.hairLocks = lm; }
+  const mg = mergeGeometries(geos); if (style === 'wavy') sweepBack(mg);
+  const lm = M(mg, hm, g); lm.userData.locks = true; lm.userData.hair = true; R.hairLocks = lm; }
 
 function buildHand(skin, s) {
   const g = new THREE.Group(), sk = clay(skin), H = { g, fingers: [] };
