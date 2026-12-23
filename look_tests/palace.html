@@ -225,7 +225,7 @@ for (let i = 0; i < 70 * 3 + 0; i++) rand(); /* keep the random sequence of ever
 
 // ---------- characters: Nathan (config copied from throne.html) and the two guards ----------
 const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: null, lidTop: 0.36 }); /* seen only from behind: no beard here, its hollow back showed as a dark ribbed strip under the skull */
-scene.add(nathan.root); nathan.root.name = 'Nathan';
+scene.add(nathan.root); nathan.root.name = 'Nathan'; nathan.mouth.visible = false; if (nathan.lip) nathan.lip.visible = false; /* never seen from the front here */
 nathan.setFace({ lid: 0.1, look: [0, 0.05], open: 0 }); nathan.setHead({ turn: 0, nod: 0.02 });
 const guardCfg = (tunic, mantle) => ({ tunic, trim: '#d6a640', mantle, sash: '#4a3220', hair: '#2a1a10', browC: '#2a1a10', bald: false, beard: '#2a1a10', beardLen: 0.06, beardDepth: 0.9, beardLocks: 0, lidTop: 0.22 });
 const guards = [buildCharacter(guardCfg('#c58a4e', '#2f4a6a')), buildCharacter(guardCfg('#bb8048', '#2f4a6a'))];
