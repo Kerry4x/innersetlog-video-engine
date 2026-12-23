@@ -1,0 +1,10 @@
+[
+["throne", "^set:(Extrude|Buffer)", "door frame and wall thickness: the bottom stands on the floor"],
+["throne", "Lathe#(5b3591|8b2c3a|d9c7a3|7a5536)", "sleeves, skirt and cape are cloth with real openings"],
+["modern", "Lathe#(3d6a55|c7794a|e8c890|f0d8a8)", "lamp shades"],
+["modern", "Lathe#(c9952e|7c8f6a|c4825a|b9734a)", "sweater cuffs and collars"],
+["modern", "Tube#(efe6d4|d8795a|7aa6a0|e0b96a|c9553b)", "cup handles end inside the 3 mm wall of the cup"],
+["modern", "Tube#e9e0cc", "shoe laces, 2 mm, pressed into the tongue (replace with ridge() in the kit)"],
+["throne", "Nathan:Sphere#ece7dc", "hair tufts: the texture seam of a grooved ball, turned to the head"],
+["throne", "David:Buffer#3a2416@0.92", "the beard's upper edge lies under the sideburns and on the cheek"]
+]
