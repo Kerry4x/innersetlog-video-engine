@@ -75,7 +75,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W23** [merged] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [merged] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [merged] `siege_ramp.js`: earth and stone ramp against a wall bay.
-- **W26** [merged, unhewn kind: touch-up] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
+- **W26** [merged, soften the edges] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
 - **W27** [merged] `watchtower.js`: round, in a vineyard.
 - **W28** [merged] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
 - **W29** [merged] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
@@ -89,7 +89,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W35** [Antigravity] `river_reeds.js`: bank, reeds and a small pitched basket (Exodus 2:3).
 
 ### Pack D: the time of Jesus (first check what is known, write it in the notes before building)
-- **W36** [CHANGE: the bow] `boat_galilee.js`: small fishing boat; there is a real find to measure from, name it.
+- **W36** [merged] `boat_galilee.js`: small fishing boat; there is a real find to measure from, name it.
 - **W37** [CHANGE] `synagogue_hall.js`: stone benches along the walls, columns, open floor.
 - **W38** [CHANGE] `house_courtyard.js`: rooms round a yard, a roof that can be opened (Mark 2:4).
 - **W39** [merged] `well_jacob.js`: deep well with a stone rim (John 4:6). `hillside_seats.js`: a natural slope where hundreds can sit (Matthew 5:1).
@@ -100,6 +100,9 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ e9039f4: W36 boat and W26 unhewn altar: merged.** The boat is finished: closed stems, mast and oars where a fisherman would lay them. The altar has the right stones now: broken, stacked, wedged. One touch-up: the faces meet in knife edges, like folded paper next to our round people. Round every edge by 1 to 2 cm (as on your gate stones) and let the light run softly over it.
+**Order:** W38 roof, W37 synagogue, then the tomb alone; the altar's edges and the two weights in between when you like.
 
 **@ 8f99098: W40 road and net: merged. Tomb: CHANGE** (`world/ref/tomb_wrong.jpg`).
 **Road:** good, the two worn tracks tell the story. **Net:** well knotted; hung up like a tennis net: fishermen throw it over a pole, uneven, in folds, one corner on the ground, a hole somebody is mending (Mark 1:19).
