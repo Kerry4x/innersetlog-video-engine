@@ -44,5 +44,7 @@ export function wrapLids(M, e, eR, sk, { coverTop, coverLow, tubeTop, tubeLow })
   let last = ''; const F = { mesh, state: null, set({ topX, topZ, lowX, lowZ, drop, shut, thin = 0 }) { const key = [topX, topZ, lowX, lowZ, drop, shut, thin].join(); mesh.upRim.visible = mesh.lowRim.visible = !shut; if (key === last) return; last = key;
     const u0 = capEdge(topX, topZ, coverTop, false), l0 = capEdge(lowX, lowZ, coverLow, true), low = az => l0(az), up = az => Math.max(low(az) + 2 * D, u0(az) - drop * hinge(az));
     skin(mesh.up.geometry, up, true); skin(mesh.low.geometry, az => { const t = Math.min(1, Math.max(0, (Math.abs(az) / D - 26) / 34)); return Math.max(-89 * D, low(az) - 32 * D * t * t * (3 - 2 * t)); }, false); const thinAt = (a0, a1) => az => { const t = Math.min(1, Math.max(0, (Math.abs(az) - a0) / (a1 - a0))); return 1 - 0.97 * t * t * (3 - 2 * t); }, tu = thinAt(100, 150); /* the upper rim thins out into the lid skin before it passes behind the eye */
-    rim(mesh.upRim.geometry, up, az => tubeTop * (1 - 0.3 * thin) * tu(az)); lowerLid(mesh.lowRim.geometry, low); F.state = { up: up(0) / D, low: low(0) / D }; } };
+    rim(mesh.upRim.geometry, up, az => tubeTop * (1 - 0.3 * thin) * tu(az)); lowerLid(mesh.lowRim.geometry, low); F.state = { up: up(0) / D, low: low(0) / D }; },
+    /* elevation (deg) of the upper lid's lowest visible line at an azimuth: the edge minus the thickness of its rim */
+    visibleTop: ({ topX, topZ, drop = 0, thin = 0 }, az = 0) => (capEdge(topX, topZ, coverTop, false)(az) - drop * hinge(az)) / D - Math.asin(Math.min(1, tubeTop * (1 - 0.3 * thin) / LR)) / D };
   return F; }

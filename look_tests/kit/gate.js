@@ -240,6 +240,8 @@ function g13b(S) { const rows = [];
 /* G13w blank eyes (L65): while an eye is open its pupil must be on the surface of the eyeball, not sunk inside it (the white of the eye with no pupil reads as rolled back). */
 function g13w(S) { const rows = []; for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.eyes || !ch.faceState || ch.faceState.blink >= 0.9 || (c.visible && !c.visible())) continue; let sunk = 0;
     for (const e of ch.eyes) { if (!e.pupil) continue; const st = e.flat && e.flat.state; if (st && st.up - st.low < 7) continue; if (e.shutG.visible) continue; const front = (e.pupil.position.z + e.eR * 0.27 * e.pupil.scale.z) / e.eR; sunk = Math.max(sunk, 1.02 - front); }
+    { const E = ch.eyes.filter(e => e.wrap && e.seen != null && !e.shutG.visible); if (E.length) { rows.push(row('G13', `${c.name}: pupil comes out through the upper lid`, Math.max(...E.map(e => e.under ? e.front - 1.045 : 0)), 0.001, { unit: 'eR' })); /* L72 */
+      if (!ch.faceState.blink) rows.push(row('G13', `${c.name}: pupil hidden under the upper lid`, Math.max(...E.map(e => 0.5 - e.seen)), 0.001, { unit: 'of pupil' })); } }
     rows.push(row('G13', `${c.name}: blank eye (open, but the pupil is sunk into the eyeball)`, sunk, 0.001, { unit: 'eR' })); } return rows; }
 /* G16 mouth (L42): the dark opening must stay inside the lips. Measured in head space: how far the opening's outline reaches past the lips' outline (left, right, top, bottom). */
 export function g16(S) { const rows = []; for (const c of S.characters || []) { const ch = c.ch; if (!ch || !ch.mouth || !ch.lip || !ch.lip.visible || !ch.mouth.visible || (c.visible && !c.visible())) continue;

@@ -198,13 +198,14 @@ const davidM = who(tMsg, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 
 const davidL = who(tLet, { ...DAVID_O, H: 0.58, dir: -1, eyes: ['calm', 'back', 'grief', 'ashamed', 'closed'], near: ['give', 'rest'], far: ['rest'], poses: T_POSES }, 0.145, 0, 0.052);
 /* Uriah, the same man as in the battle: red cloak, the same tunic and beard, the same helmet and plume, here tucked under his arm */
 const URIAH_O = { robe: '#8a5a40', sleeve: '#96684c', tunic: true, armor: true, belt: '#5a3a24', beard: { c: '#4e321c' }, cloak: '#b02c30', who: 'uriah' };
-const uriahL = who(tLet, { ...URIAH_O, H: 0.57, dir: 1, hair: '#4e321c', eyes: ['calm', 'calm+smile', 'closed', 'tender+smile'], near: ['takeNear', 'keep'], far: [], poses: T_POSES }, -0.212, 0, 0.05);
-/* the helmet on his far hip, held by the far arm: in front of the cloak, behind his body */
-{ const u = uriahL.userData, q = u.s, at = [-0.04 + 0.1, 2.5]; const c = K.card([-1.7 * q, 0.7 * q, 0.5 * q, 2.9 * q], [0, 1.75 * q], g => { g.scale(q, q); g.save(); g.translate(...at);
-    const hx = -0.76, hy = -0.92; fill(g, '#c0303a', [[hx - 0.26, hy + 0.28], [hx - 0.6, hy + 0.66, hx - 0.04, hy + 0.92], [hx + 0.42, hy + 0.66], [hx + 0.24, hy + 0.66, hx + 0.26, hy + 0.48], [hx + 0.3, hy + 0.34]]);
-    fill(g, '#a98a46', [[hx - 0.46, hy - 0.04], [hx - 0.46, hy + 0.34, hx - 0.18, hy + 0.54, hx + 0.06, hy + 0.54], [hx + 0.34, hy + 0.54, hx + 0.56, hy + 0.34, hx + 0.56, hy + 0.08], [hx + 0.06, hy + 0.18, hx - 0.46, hy - 0.04]]); fill(g, '#7a5c2a', [[hx - 0.5, hy - 0.08], [hx + 0.06, hy + 0.18, hx + 0.59, hy + 0.08], [hx + 0.6, hy + 0.18], [hx + 0.06, hy + 0.3, hx - 0.5, hy + 0.05]]);
-    K.drawArm(g, { ...URIAH_O, sleeve: mix('#96684c', -0.28), skin: mix('#c98a5c', -0.12) }, { e: [-0.5, -0.66], w: [-0.62, -1.02], hand: 'wrap', ha: 2.9 }); g.restore(); }, { rim: 0.0028 }); c.position.set(0, 0, 0); c.userData.mesh.position.z = 0.05 - 0.0018; u.upper.add(c); }
-
+/* L72: one arm on each side of the body. The FAR arm reaches out from behind him for the letter; the NEAR arm carries the helmet on his hip, forearm under it, fingers round the front of the rim */
+const helmetSide = (g, hx, hy, k = 1, rot = 0) => { g.save(); g.translate(hx, hy); g.rotate(rot); g.scale(k, k);
+  fill(g, '#c0303a', [[-0.4, 0.3], [-0.62, 0.62, -0.2, 0.86, 0.14, 0.78], [0.36, 0.72, 0.4, 0.56], [0.12, 0.6, -0.1, 0.52, -0.2, 0.34]]);
+  fill(g, '#a98a46', [[-0.5, 0], [-0.5, 0.36, -0.24, 0.56, 0.02, 0.56], [0.32, 0.56, 0.5, 0.34, 0.5, 0]]); fill(g, '#c2a25a', [[-0.36, 0.14], [-0.32, 0.36, -0.16, 0.46, 0.0, 0.47], [-0.16, 0.38, -0.25, 0.26, -0.26, 0.14]]);
+  fill(g, '#7a5c2a', [[-0.56, 0.09], [0.0, 0.05, 0.56, 0.09], [0.56, -0.05], [0.0, -0.09, -0.56, -0.05]]); g.restore(); };
+const HIP = { e: [-0.46, -0.66], w: [0.06, -1.07], hand: 'wrap', ha: 0.3, rimAll: true };
+const uriahL = who(tLet, { ...URIAH_O, H: 0.57, dir: 1, hair: '#4e321c', eyes: ['calm', 'calm+smile', 'closed', 'tender+smile'], near: ['hip'], far: ['takeNear', 'keep'], poses: { ...T_POSES, hip: HIP } }, -0.212, 0, 0.05);
+{ const u = uriahL.userData, q = u.s, c = K.card([-1.2 * q, 0.7 * q, 1.2 * q, 3.0 * q], [0, 1.75 * q], g => { g.scale(q, q); helmetSide(g, -0.02, 1.5, 0.95, -0.12); }, { rim: 0.0028 }); c.position.set(0, 0, 0); c.userData.mesh.position.z = 0.05 + 0.0062; u.upper.add(c); u.cache.near.hip.userData.mesh.position.z = 0.05 + 0.0125; } /* its own card: a cream edge all round, between his tunic and his arm */
 /* ======================= the battle at the wall of Rabbah (11:15-17) ======================= */
 const B = mkStage('battle', 30);
 lay(B, 1.9, 2.7, 0, -0.2, -0.16, gradient([[0, '#c9a27a'], [1, '#ead2a8']]));
@@ -395,8 +396,8 @@ window.POSE = (t0) => { const t = Math.floor(t0 * 12) / 12, S = window.SHOTS.fin
       msgr.userData.lean(0.16 + 0.28 * seg(t, 12.54, 13.0)); msgr.position.x = -0.185 - 0.06 * seg(t, 13.25, 13.65); /* he steps back and stays bowed */ msgr.userData.pose(t < 13.3 ? 'offer' : 'rest', 'rest'); davidM.userData.pose(rd ? 'read' : 'take', 'rest');
       msgr.updateMatrixWorld(true); davidM.updateMatrixWorld(true); const h = has ? davidM.userData.handWorld(rd ? 'read' : 'take') : msgr.userData.handWorld('offer'); note.position.set(h.x - T.position.x + (has ? -0.016 : 0.01), h.y + 0.03, 0.059); note.rotation.z = rd ? -0.14 : 0;
       act(msgr, t, 'calm', 0.12, 0.3); act(davidM, t, t < 13.16 ? 'calm' : t < 13.5 ? 'shock' : 'grief', t < 13.16 ? 0.06 : rd ? 0.14 : 0.1, 0.9); }
-    else { const kept = t >= 14.85; still(davidL); still(uriahL); davidL.userData.pose(kept ? 'rest' : 'give', 'rest'); uriahL.userData.pose(t >= 15.0 ? 'keep' : 'takeNear'); uriahL.userData.lean(0.16 * seg(t, 14.8, 15.2));
-      davidL.updateMatrixWorld(true); uriahL.updateMatrixWorld(true); const hu = uriahL.userData.handWorld(t >= 15.0 ? 'keep' : 'takeNear'); hu.x -= T.position.x;
+    else { const kept = t >= 14.85; still(davidL); still(uriahL); davidL.userData.pose(kept ? 'rest' : 'give', 'rest'); uriahL.userData.pose('hip', t >= 15.0 ? 'keep' : 'takeNear'); uriahL.userData.lean(0.16 * seg(t, 14.8, 15.2));
+      davidL.updateMatrixWorld(true); uriahL.updateMatrixWorld(true); const hu = uriahL.userData.handWorld(t >= 15.0 ? 'keep' : 'takeNear', 'far'); hu.x -= T.position.x;
       letter.position.set(hu.x + 0.034, hu.y + 0.027, 0.0443);
       act(davidL, t, t < 14.2 ? 'calm' : 'ashamed', t < 14.2 ? 0.06 : 0.14, 0.9); davidL.userData.head.scale.x = t >= 14.2 ? -1 : 1; if (t >= 14.2) davidL.userData.tilt(-0.14); /* he will not meet the man's eyes */ act(uriahL, t, t < 14.6 ? 'calm+smile' : 'tender+smile', 0.02 + 0.1 * seg(t, 14.6, 15.0), 0.3); } }
   if (st === 'battle') { const back = seg(t, 15.42, 16.0), going = back > 0 && back < 1;

@@ -121,3 +121,7 @@ First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 
 
 ### L71 — Too few camera setups (Kerry, 2026-12-24)
 "Some of them didn't feel too intentional." Measured: about 22 throne-room shots used about 6 setups; one David close-up played 6 times, the hand on the lion 4 times. **Every angle answers "what does this moment mean?":** below him while he has the power, over the shoulder when they argue, through his eyes when he is accused, above him once he is guilty. Count the setups in the shot list before rendering; the same setup twice needs a reason. Try angles as stills first: `look_tests/tools/cam_try.mjs`.
+
+### L72 — Pupils poking through the eyelid; two arms on the same side (Kerry, 2026-12-24)
+**Eyes:** the open pupil bulges to 1.10 of the eyeball, the lid sits at 1.06, and it was only pressed flat when the lid was more than 30% shut, so a half-heavy lid with an upward look left black specks in the skin. Now the upper lid follows the gaze (at least 60% of the pupil in sight outside a blink) and the covered part is always flatter than the lid. Checks: gate G13 "pupil comes out through the upper lid" and "pupil hidden", and `tools/eye_scan.mjs` over every pose without rendering.
+**Paper figures seen from the side:** the far arm comes out from BEHIND the body (`far:`), the near arm lies in front (`near:`). Two jobs, two sides. A held thing lies between the body and the hand, with its own cut edge.

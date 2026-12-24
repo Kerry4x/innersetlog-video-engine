@@ -403,7 +403,12 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
       aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0);
       top.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0.12 * s * (1 - Math.min(1, soft)) + sad * 0.15 * s); /* soft also levels the lids: their inward tilt is what reads stern */
       bot.rotation.set(Math.PI - 0.1 - squint * 0.35 - blink * 0.2, 0, -0.12 * s);
-      if (wrap) wrap.set({ topX: 0.1 + tilt + Math.min(close, 0.3) + angry * 0.1 + sad * 0.12, topZ: top.rotation.z, lowX: bot.rotation.x, lowZ: bot.rotation.z, drop: Math.max(0, close - 0.3), shut, thin: Math.min(1, Math.max(0, (close - 0.3) / 0.4)) });
+      if (wrap) { const st = { topX: 0.1 + tilt + Math.min(close, 0.3) + angry * 0.1 + sad * 0.12, topZ: top.rotation.z, lowX: bot.rotation.x, lowZ: bot.rotation.z, drop: Math.max(0, close - 0.3), shut, thin: Math.min(1, Math.max(0, (close - 0.3) / 0.4)) };
+        /* L72: the upper lid follows the gaze, as a real one does. Pupil radius 16 deg; outside a blink at least 60% of its height stays in sight (Nathan looked up under a heavy lid and only two black specks were left) */
+        const az = look[0] * 0.45, phi = look[1] * 0.4 * 57.3, seen = () => (wrap.visibleTop(st, az) - (phi - 16)) / 32; if (!blink) { for (let q = 0; q < 24 && seen() < 0.6; q++) { if (st.drop > 0) st.drop = Math.max(0, st.drop - 0.03); else st.topX -= 0.03; } }
+        /* and whatever part of the pupil is under the lid lies flatter than the lid (1.06 eR): at full height it is 1.10 eR and came out through the skin */
+        const rec = R.eyes.find(q => q.wrap === wrap); if (!shut && blink < 0.9 && wrap.visibleTop(st, az) < phi + 17) { pupil.position.z = pz - 0.015 * eR; pupil.scale.z = 0.26; } rec.seen = seen(); rec.front = (pupil.position.z + 0.27 * eR * pupil.scale.z) / eR; rec.under = wrap.visibleTop(st, az) < phi + 16;
+        wrap.set(st); }
     });
     R.brows.forEach(({ g, s, y0 }, i) => { const extra = i === 0 ? browL : 0; g.position.y = y0 + 0.03 * (raise + extra) - 0.018 * angry + 0.008 * sad; g.rotation.z = R.flatFace ? s * (0.35 * angry - 0.38 * sad - 0.1 * soft) : s * (-0.35 * angry + 0.35 * sad + 0.3 * soft); }); /* soft: relaxed brows (the resting brow reads stern) */
     if (R.brows[0].g.userData.lay) { const top = Math.max(...R.brows.map(({ g }) => g.userData.lay())); if (R.wrinkles) R.wrinkles(top); }
