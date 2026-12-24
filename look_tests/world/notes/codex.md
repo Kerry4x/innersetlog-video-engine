@@ -383,3 +383,9 @@ Three thumb-thick flatbreads have low, smooth crowns and soft toasted spots. Onl
 The curtain keeps its existing dyed wool palette and folds, with roughness 0.96 and specular intensity 0.10. Both seeds passed at 8,336 triangles. The posts finish above the rod as intentional joinery.
 
 [Four views](img/W49-curtain.png) · [Outline](img/W49-curtain_outline.png) · [Style](img/W49-curtain_style.png) · [Close-ups](img/W49-curtain_close.png)
+
+## W20-vine-change — Train a twisted vine up the post and across the rail
+
+One curved trunk climbs into a tapering cane. Small shoots, curled tendrils, thick rounded leaves and six differently sized bunches fill out the trellis. Both seeds passed. The close-ups show intentional shoots meeting foliage and short lashed rail ends.
+
+[Four views](img/W20-vine-change.png) · [Outline](img/W20-vine-change_outline.png) · [Style](img/W20-vine-change_style.png) · [Close-ups](img/W20-vine-change_close.png)
