@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `998b8ac`
+- Last board commit read: `bc761d1`
 - Last batch SHA: `9fad17908b49a4b9b96bd89c4ad641a5f557bad1`
 - Previous batch: `b19270cdbba4a92005bf3a32989e2c30e5a96d24`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review)
@@ -341,3 +341,9 @@ Four W06 houses frame a lane with doorsteps, roof stairs, two tied cloths and st
 The kind option selects spear, bow, quiver, sling, sword, round_shield, or long_shield. Both seeds passed on every option. The close-ups show the spear shaft and lashed head, bowstring meeting the tip, and the sword blade seated into its guard. [All seven display props](img/W23-gallery.jpg)
 
 [Four views](img/W23.png) · [Outline](img/W23_outline.png) · [Style](img/W23_style.png) · [Close-ups](img/W23_close.png)
+
+## W20-fig-change — Rebuild the fig as one low shady crown
+
+The twisted trunk widens into roots and curves into tapered limbs. The leaf masses now overlap into one broad canopy, with individual rounded five-lobed leaves and hanging fruit. I reworked the canopy after inspecting the first render so the distinct leaves read along the edge and on top. Both final seeds passed at 58,744 triangles with no protrusions.
+
+[Four views](img/W20-fig-change.png) · [Outline](img/W20-fig-change_outline.png) · [Style](img/W20-fig-change_style.png) · [Close-ups](img/W20-fig-change_close.png)
