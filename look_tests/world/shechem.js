@@ -14,23 +14,25 @@ import { build as sack } from './sack_grain.js';
 import { build as lamp } from './oil_lamp.js';
 import { build as bench } from './bench_stone.js';
 import { build as fire } from './campfire.js';
+import { build as sky } from './sky_clay.js';
+import { build as road, roadCenterX, roadHalfWidth } from './road_out.js';
 
 export const SPEC = {
   name: 'Shechem gathering place',
   role: 'ground',
-  size: [150, 31, 150],
+  size: [150, 31, 221],
   source: 'TEXT: Shechem, the assembly and tents (1 Kings 12:1–3, 16). DIG: the Tell Balata pass and gate remains. GUESS: the town, foreground and staging.',
   by: 'codex',
 };
 
 const groundY = 0.16;
 
-// The close ground patch fits into this 150 m plain. Its edge levels out to
+// The close ground patch fits into the valley plain. Its edge levels out to
 // the same height so there is exactly one visible surface at the joint.
 function makePlain() {
   const shape = new THREE.Shape();
-  shape.moveTo(-75, -39);
-  shape.lineTo(75, -39);
+  shape.moveTo(-75, -110);
+  shape.lineTo(75, -110);
   shape.lineTo(75, 111);
   shape.lineTo(-75, 111);
   shape.closePath();
@@ -53,7 +55,9 @@ function makePlain() {
   return ground;
 }
 
-export function build({ seed = 1 } = {}) {
+// The grounded set includes the roadside when built wide. Portrait callers
+// can opt into the road if they do not already mount it separately.
+export function build({ seed = 1, wide = false, roadside = wide } = {}) {
   const place = new THREE.Group();
   const pads = [];
 
@@ -77,13 +81,22 @@ export function build({ seed = 1 } = {}) {
   pads.push({ x: 0, z: 0, halfX: 4.7, halfZ: 3.3 });
   pads.push({ x: 0, z: 1.5, halfX: 20, halfZ: 0.78 });
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-      setPiece('Town wall ' + (side < 0 ? 'left ' : 'right ') + (i + 1),
+    const bayCount = wide ? 6 : 4;
+    const sideName = side < 0 ? 'left' : 'right';
+    for (let i = 0; i < bayCount; i++) {
+      setPiece('Town wall ' + sideName + ' ' + (i + 1),
         bay({ seed: seed + i + (side > 0 ? 10 : 1) }), side * (6.49 + 4 * i), 1.5);
+    }
+    if (wide) {
+      const corner = setPiece('Town wall return ' + sideName, bay({ seed: seed + 30 + side }),
+        side * 26.03, -0.15, Math.PI / 2);
+      corner.scale.x = 1.07;
+      setPiece('House beyond wall ' + sideName, house({ seed: seed + 33 + side }),
+        side * 24.2, -5.55, side * 0.12);
     }
   }
 
-  const hills = setPiece('Gerizim and Ebal', mountains({ seed }), 0, -65);
+  const hills = setPiece('Gerizim and Ebal', mountains({ seed }), 0, -65, 0, groundY - 0.002);
   hills.scale.set(0.72, 2.16, 1);
 
   const leftTent = tent({ seed: seed + 12 });
@@ -105,7 +118,10 @@ export function build({ seed = 1 } = {}) {
   setPiece('Lamp on the stone bench', lamp(), -5.90, 4.64, 0.64, groundY + 0.452);
   houseLot('Campfire behind the gate', fire({ seed: seed + 23 }), -5.3, -9.1, 0);
 
-  const ground = clearing({ seed, pads, levelBorder: true });
+  if (roadside) setPiece('Road out of Shechem', road({ seed }), 0, 0, 0, groundY - 0.006);
+
+  const replacementRoad = roadside ? { centre: roadCenterX, halfWidth: roadHalfWidth } : undefined;
+  const ground = clearing({ seed, pads, levelBorder: true, replacementRoad });
   ground.name = 'Detailed gathering ground';
   place.add(ground, makePlain());
   place.userData.anchor = {
@@ -115,8 +131,28 @@ export function build({ seed = 1 } = {}) {
     lane: { x: 0, width: 2.8 },
   };
   place.userData.cameras = {
-    walkout: { position: [0.25, 3.6, 28], target: [0, 4.0, 0], fov: 56, aspect: 9 / 16 },
-    answer: { position: [1.72, 2.06, 9.2], target: [0, 1.48, 3.8], fov: 41, aspect: 9 / 16 },
+    walkout: { position: [0.25, 3.6, 28], target: [0, 4.0, 0], fov: wide ? 43 : 56, aspect: wide ? 16 / 9 : 9 / 16 },
+    answer: { position: [1.72, 2.06, 9.2], target: [0, 1.48, 3.8], fov: 41, aspect: wide ? 16 / 9 : 9 / 16 },
   };
   return place;
+}
+
+
+// A shot has separate ground and atmosphere layers. The clouds keep their
+// own mount and can be relit or replaced without rebuilding the town.
+export function buildScene({ seed = 1, wide = false, time = 'evening' } = {}) {
+  const scene = new THREE.Group();
+  const ground = build({ seed, wide, roadside: true });
+  ground.name = 'Shechem ground set';
+  const clouds = sky({ seed, time });
+  const { x, y, z } = clouds.userData.mount;
+  clouds.position.set(x, y, z);
+  clouds.name = 'Clay cloud banks';
+  clouds.traverse(part => {
+    if (part.isMesh) part.userData.noShadow = true;
+  });
+  scene.add(ground, clouds);
+  scene.userData.anchor = ground.userData.anchor;
+  scene.userData.cameras = ground.userData.cameras;
+  return scene;
 }

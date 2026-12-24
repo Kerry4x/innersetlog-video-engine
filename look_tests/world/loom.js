@@ -30,7 +30,7 @@ export function build({ seed = 1 } = {}) {
     timber([x, 0.09, 0.02], [x, 2.21, -0.13], 0.13, 0.13);
     timber([x, 0.12, -0.42], [x, 0.98, -0.044], 0.086, 0.085);
   }
-  timber([-1.04, 2.18, -0.12], [1.04, 2.18, -0.12], 0.15);
+  timber([-0.995, 2.18, -0.12], [0.995, 2.18, -0.12], 0.15);
   timber([-1.00, 1.13, 0.04], [1.00, 1.13, 0.04], 0.072);
 
   const fabric = new THREE.BoxGeometry(1.54, 0.73, 0.039, 26, 12, 1);
@@ -55,12 +55,21 @@ export function build({ seed = 1 } = {}) {
   const weight = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 18);
   const weights = new THREE.InstancedMesh(weight, mat('terracotta'), 12);
   const knots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.020, 8, 6), line, 12);
-  const warps = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0065, 0.0065, 1, 6), line, 24);
+  const warps = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0065, 0.0065, 1, 6), line, 36);
   const dummy = new THREE.Object3D();
   const axis = new THREE.Vector3(0, 1, 0);
+  function thread(index, from, to) {
+    const direction = to.clone().sub(from);
+    dummy.position.copy(from).addScaledVector(direction, 0.5);
+    dummy.scale.set(1, direction.length(), 1);
+    dummy.quaternion.setFromUnitVectors(axis, direction.normalize());
+    dummy.updateMatrix();
+    warps.setMatrixAt(index, dummy.matrix);
+  }
+
   for (let i = 0; i < 12; i++) {
-    const x = -0.72 + i * 0.131;
-    const low = 0.38 + (i % 2) * 0.082 + (random() - 0.5) * 0.027;
+    const x = -0.802 + i * 0.138;
+    const low = 0.34 + (i % 2) * 0.157 + (random() - 0.5) * 0.027;
     const z = i % 2 === 0 ? -0.015 : 0.075;
     dummy.position.set(x, low, z);
     dummy.rotation.set(0, random() * Math.PI, 0);
@@ -71,19 +80,14 @@ export function build({ seed = 1 } = {}) {
     dummy.updateMatrix();
     knots.setMatrixAt(i, dummy.matrix);
 
-    for (const [k, offset] of [-0.025, 0.025].entries()) {
-      const a = new THREE.Vector3(x, low - 0.006, z);
+    const joined = new THREE.Vector3(x, low + 0.135, z);
+    thread(i * 3, new THREE.Vector3(x, low - 0.006, z), joined);
+    for (const [k, offset] of [-0.012, 0.012].entries()) {
       // The free warp disappears into the woven edge, so it cannot
       // flicker through the visible cloth when the pattern waves.
       const topX = x + offset;
       const topZ = -0.065 + 0.024 * Math.sin((topX + 0.045) * 16 - 0.61);
-      const b = new THREE.Vector3(topX, 1.478, topZ);
-      const d = b.clone().sub(a);
-      dummy.position.copy(a).addScaledVector(d, 0.5);
-      dummy.quaternion.setFromUnitVectors(axis, d.clone().normalize());
-      dummy.scale.set(1, d.length(), 1);
-      dummy.updateMatrix();
-      warps.setMatrixAt(i * 2 + k, dummy.matrix);
+      thread(i * 3 + k + 1, joined, new THREE.Vector3(topX, 1.478, topZ));
     }
   }
   loom.add(weights, knots, warps);

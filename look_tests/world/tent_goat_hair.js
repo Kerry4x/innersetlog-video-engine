@@ -47,7 +47,7 @@ export function build({ seed = 1 } = {}) {
   }
 
   // Each woven strip has two faces and sewn edges.
-  function fabric(left, right, back, front, material, lift = () => 0) {
+  function fabric(left, right, back, front, material, lift = () => 0, thickness = 0.027) {
     const nx = 12;
     const nz = 22;
     const stride = nx + 1;
@@ -55,7 +55,7 @@ export function build({ seed = 1 } = {}) {
     const p = [];
     const uv = [];
     const index = [];
-    for (const offset of [0, -0.027]) {
+    for (const offset of [0, -thickness]) {
       for (let row = 0; row <= nz; row++) {
         for (let col = 0; col <= nx; col++) {
           const a = col / nx;
@@ -92,11 +92,11 @@ export function build({ seed = 1 } = {}) {
     tent.add(new THREE.Mesh(geo, material));
   }
 
-  function binding(points, radius, material) {
+  function binding(points, radius, material, steps = points.length * 2) {
     const shape = new THREE.Shape();
     shape.absarc(0, 0, radius, 0, Math.PI * 2, false);
     const path = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
-    const geometry = new THREE.ExtrudeGeometry(shape, { steps: points.length * 2, curveSegments: 4,
+    const geometry = new THREE.ExtrudeGeometry(shape, { steps, curveSegments: 4,
       bevelEnabled: false, extrudePath: path });
     tent.add(new THREE.Mesh(geometry, material));
   }
@@ -116,14 +116,14 @@ export function build({ seed = 1 } = {}) {
   for (const z of [-1.63, 1.63]) {
     binding(Array.from({ length: 39 }, (_, k) => {
       const x = -halfWidth + k * 2 * halfWidth / 38;
-      return [x, clothY(x, z) - 0.014, z];
+      return [x, clothY(x, z) - 0.014, z + Math.sign(z) * 0.012];
     }), 0.021, hem);
   }
   // The right-hand front panel is thrown back over the canopy.
   fabric(1.41, 3.22, 0.58, 1.60, hem,
-    (a, b) => 0.009 + 0.12 * Math.sin(Math.PI * b / 2) * Math.sin(4 * Math.PI * a) ** 2);
+    (a, b) => 0.038 + 0.11 * Math.sin(Math.PI * b / 2) * Math.sin(4 * Math.PI * a) ** 2, 0.021);
   fabric(-2.72, -2.14, 0.65, 1.12, repaired,
-    (a, b) => 0.012 + 0.020 * Math.sin(Math.PI * a) * Math.sin(Math.PI * b));
+    (a, b) => 0.023 + 0.020 * Math.sin(Math.PI * a) * Math.sin(Math.PI * b), 0.012);
 
   function skirt(width, x, z) {
     const geometry = new THREE.BoxGeometry(width, 1, 0.035, 28, 8, 1);
@@ -144,7 +144,7 @@ export function build({ seed = 1 } = {}) {
   skirt(0.76, -2.87, 1.608);
 
   for (const x of [-3.06, 0.12, 3.06]) {
-    rod([x - 0.05, 0, 0], [x, clothY(x, 0) - 0.016, 0], 0.043, 0.036, wood);
+    rod([x - 0.05, 0, 0], [x, clothY(x, 0) - 0.037, 0], 0.043, 0.036, wood);
     rod([x, 0, 1.6], [x, clothY(x, 1.59) - 0.014, 1.59], 0.037, 0.03, wood);
     rod([x, 0, -1.60], [x, clothY(x, -1.59) - 0.014, -1.59], 0.037, 0.03, wood);
   }
@@ -156,7 +156,25 @@ export function build({ seed = 1 } = {}) {
       rod([anchorX, 0, anchorZ], [anchorX, 0.19, anchorZ], 0.036, 0.027, wood);
       const lipY = clothY(x, side * 1.63) - 0.025;
       rod([x - 0.067, lipY, side * 1.64], [x + 0.067, lipY, side * 1.64], 0.018, 0.017, wood);
-      rod([x, lipY, side * 1.64], [anchorX, 0.11, anchorZ], 0.012, 0.012, rope);
+      const toggleZ = side * 1.64;
+      const loop = Array.from({ length: 13 }, (_, i) => {
+        const angle = -Math.PI / 2 + i * Math.PI / 6;
+        return [x - 0.018 + 0.025 * i / 12, lipY + 0.025 * Math.sin(angle),
+          toggleZ + side * 0.025 * Math.cos(angle)];
+      });
+      const start = loop.at(-1);
+      const incoming = Math.atan2(start[2] - anchorZ, start[0] - anchorX);
+      const tangent = incoming - Math.PI / 2;
+      const pointOnPeg = (angle, y, radius = 0.043) =>
+        [anchorX + radius * Math.cos(angle), y, anchorZ + radius * Math.sin(angle)];
+      const beginning = pointOnPeg(tangent, 0.155);
+      const points = [...loop, [x + 0.02, lipY - 0.047, toggleZ + side * 0.05],
+        start.map((v, i) => THREE.MathUtils.lerp(v, beginning[i], 0.86)), beginning];
+      for (let i = 1; i <= 30; i++) {
+        points.push(pointOnPeg(tangent - i * Math.PI / 8, 0.155 - i * 0.0026));
+      }
+      points.push(pointOnPeg(tangent - 31 * Math.PI / 8, 0.068, 0.068));
+      binding(points, 0.009, rope, 150);
     }
   }
 
