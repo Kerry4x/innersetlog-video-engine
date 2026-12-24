@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Hand lab: a hand on its phone, alone, from every side</title><style>body{margin:0;background:#222}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+/* L96: a hand is judged alone, from six sides, before it goes on anybody. ?f=<json in cache/> with p (positions), i (triangles), in the phone's axes */
+import * as THREE from 'three'; const Q = new URLSearchParams(location.search), D = await (await fetch('cache/' + (Q.get('f') || 'hand_lab.json'))).json();
+const W = 1500, H = 1240, r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setScissorTest(true); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color('#cfc6b8'); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setIndex(D.i); g.computeVertexNormals();
+const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: '#b9734a', roughness: 0.58, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; s.add(m);
+const ph = new THREE.Mesh(new THREE.BoxGeometry(0.0874, 0.19, 0.0114), [0, 1, 2, 3, 4, 5].map(k => new THREE.MeshStandardMaterial({ color: k === 4 ? '#e8ecf0' : '#3a4252', roughness: 0.5 }))); ph.castShadow = ph.receiveShadow = true; s.add(ph);
+s.add(new THREE.HemisphereLight('#fff4e6', '#7a5a48', 1.1)); const cam = new THREE.PerspectiveCamera(26, W / 3 / (H / 2), 0.01, 5), L = new THREE.DirectionalLight('#fff0dc', 2.6); L.castShadow = true; L.shadow.mapSize.set(2048, 2048); Object.assign(L.shadow.camera, { left: -0.2, right: 0.2, top: 0.2, bottom: -0.2, near: 0.05, far: 2 }); L.shadow.bias = -0.0005; s.add(L, L.target);
+const VIEW = [[0, -0.12, 0.72], [0.45, -0.25, 0.5], [-0.5, -0.05, 0.5], [0, 0, -0.75], [0.62, -0.1, -0.35], [0.05, -0.68, 0.3]]; VIEW.forEach((v, k) => { const x = (k % 3) * W / 3, y = (1 - Math.floor(k / 3)) * H / 2; r.setViewport(x, y, W / 3, H / 2); r.setScissor(x, y, W / 3 - 4, H / 2 - 4); cam.position.set(...v); cam.lookAt(0.01, -0.03, 0); L.position.copy(cam.position).add(new THREE.Vector3(-0.35, 0.45, 0.05)); r.render(s, cam); });
+window.READY = true; window.drawFrame = () => r.domElement.toDataURL('image/png');
+</script>
