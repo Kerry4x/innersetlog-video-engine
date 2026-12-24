@@ -353,3 +353,9 @@ The twisted trunk widens into roots and curves into tapered limbs. The leaf mass
 The cap now carries interlaced brush instead of isolated twigs. Smaller wedges break up the larger stone courses, with the entrance kept clear. Both seeds passed at 57,780 triangles.
 
 [Four views](img/W49-sheep.png) · [Outline](img/W49-sheep_outline.png) · [Style](img/W49-sheep_style.png) · [Close-ups](img/W49-sheep_close.png)
+
+## W49-thresh — Show the harvest on the threshing floor
+
+Sheaves, a trodden straw ring and a grain mound with a wooden fork now dress the floor. Both seeds passed at 16,782 triangles, and the set audit found zero crossings. The pictured fork head is joined around the handle as flagged by the close-up check.
+
+[Four views](img/W49-thresh.png) · [Outline](img/W49-thresh_outline.png) · [Style](img/W49-thresh_style.png) · [Close-ups](img/W49-thresh_close.png)
