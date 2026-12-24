@@ -233,3 +233,7 @@ I called the phone hand solved because every fingertip touched and the gate pass
 
 ### L97 — After changing one thing, look at everything it touches (24 December)
 I slimmed Nathan's belt and never looked at David: his thighs swallowed it, and a partner's picture showed it to me. **A change in the kit is looked at on EVERY character that uses it, from the front too.** Cloth is tied in by a belt: it stays below and inside it.
+
+### L98 — Right shape, in clear parts (24 December, Kerry)
+Kerry on the real-shaped phone hand: "that hand model is actually solid." And what it lacked against David's old hand: that one "had details that didn't make it feel smooth and like depth to it. It's not realism but clear parts broken down." **This is our style in one sentence: the proportions and joints are true, the surface is broken into clear, rounded parts with a pressed crease between them.** Not smooth all over (computer), not wrinkled (noise), not realistic skin.
+For hands: `look_tests/tools/hand/parts.py` (a crease at every joint, soft swelling between, knuckles, the ball of the thumb set off). The same question for everything else: which parts is it made of, and does one see them?
