@@ -25,6 +25,7 @@ import { depthAwareDof } from './kit/dof.js';
 import { ridge, onEllipsoid } from './kit/ridge.js';
 import { installGate, H as GH } from './kit/gate.js';
 import { DAVID_LINES } from './kit/david_story.js';
+import { sculptRobe, sculptNape } from './kit/robe_sculpt.js';
 
 const W = 1080, H = 1920, SHOT = new URLSearchParams(location.search).get('shot') || 'ws';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -71,7 +72,7 @@ const cedar = clay('#7a3f24'), wood = new THREE.MeshPhysicalMaterial({ color: '#
 const cushionR = clay('#8b2c3a'), straw = clay('#c9a45a'), bread = clay('#c88a4a'), fig = clay('#5a2f4a'), linen = clay('#e6dcc6');
 
 // ---------- the room: ~ 3.2 character-heights high (character ≈ 2.0) ----------
-const ROOM_W = 7, ROOM_D = 6, ROOM_H = 4.6;
+const ROOM_W = 7, ROOM_D = 6, ROOM_H = 4.6, ABOVE = new URLSearchParams(location.search).has('above'); /* ?above: the room as a model seen from above, without ceiling and right wall. The finished video never uses it */
 { const f = M(new THREE.PlaneGeometry(ROOM_W + 4, ROOM_D + 4), floorM); f.rotation.x = -Math.PI / 2; scene.add(f); }
 const DOOR = { x: -1.45, w: 1.2, h: 2.25 }; /* arched doorway behind Nathan, out to a sunlit courtyard */
 const archPath = (p, x, w, h) => { p.moveTo(x - w / 2, 0); p.lineTo(x - w / 2, h); p.absarc(x, h, w / 2, Math.PI, 0, true); p.lineTo(x + w / 2, 0); };
@@ -80,10 +81,10 @@ const archPath = (p, x, w, h) => { p.moveTo(x - w / 2, 0); p.lineTo(x - w / 2, h
   const geo = new THREE.ShapeGeometry(sh, 48), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + ROOM_W / 2) / ROOM_W, uv.getY(i) / ROOM_H);
   const back = M(geo, plasterM); back.position.set(0, 0, -2.4); scene.add(back); }
 const left = M(new THREE.PlaneGeometry(ROOM_D, ROOM_H), plasterM); left.rotation.y = Math.PI / 2; left.position.set(-ROOM_W / 2, ROOM_H / 2, 0.6); scene.add(left);
-const right = M(new THREE.PlaneGeometry(ROOM_D, ROOM_H), plasterM); right.rotation.y = -Math.PI / 2; right.position.set(ROOM_W / 2, ROOM_H / 2, 0.6); scene.add(right);
+const right = M(new THREE.PlaneGeometry(ROOM_D, ROOM_H), plasterM); right.rotation.y = -Math.PI / 2; right.position.set(ROOM_W / 2, ROOM_H / 2, 0.6); if (!ABOVE) scene.add(right); else window.SCENE3 = scene;
 // cedar ceiling beams (2 Sam 5:11), with a plank ceiling
-for (let i = 0; i < 7; i++) { const b = box(0.24, 0.24, ROOM_D + 0.4, cedar, 0.04); b.position.set(-3 + i, ROOM_H - 0.12, 0.6); scene.add(b); }
-{ const c = M(new THREE.PlaneGeometry(ROOM_W, ROOM_D), darkWood); c.rotation.x = Math.PI / 2; c.position.set(0, ROOM_H, 0.6); scene.add(c); }
+for (let i = 0; i < 7; i++) { const b = box(0.24, 0.24, ROOM_D + 0.4, cedar, 0.04); b.position.set(-3 + i, ROOM_H - 0.12, 0.6); if (!ABOVE) scene.add(b); }
+{ const c = M(new THREE.PlaneGeometry(ROOM_W, ROOM_D), darkWood); c.rotation.x = Math.PI / 2; c.position.set(0, ROOM_H, 0.6); if (!ABOVE) scene.add(c); }
 // cedar wainscot, pilasters and the arched doorway with a carved cedar frame
 const setNew = new THREE.Group(); scene.add(setNew); setNew.name = 'set';
 { const add = (m) => { setNew.add(m); return m; };
@@ -197,6 +198,7 @@ for (const [x, z, m] of [[-3.0, 0.2, cushionR], [-2.9, -0.45, clay('#2d4a6a')]])
 // ---------- the characters ----------
 const david = buildCharacter({ seated: true, tunic: '#5b3591', trim: '#d6a640', mantle: '#8b2c3a', sash: '#c99a32', hair: '#3a2416', browC: '#3a2416', bald: false, beard: '#3a2416', beardLen: +(new URLSearchParams(location.search).get('db') || -0.02), beardDepth: +(new URLSearchParams(location.search).get('dd') || 1.15), /* option A (Kerry, 2026-11-18): short and thick, ends at the collar, round in profile */ beardLocks: +(new URLSearchParams(location.search).get('dl') || 0), beardArc: 2.7, /* ends under the sideburns (a tip stuck out behind the jaw) */ crown: true, lidTop: 0.3 });
 throne.add(david.root); david.root.position.set(0, 0.5 - 0.55 + 0.03, 0.02); // seat top
+if (new URLSearchParams(location.search).has('body2')) { sculptRobe(david, { tunic: '#5b3591', sash: '#c99a32', press: throne.children.filter(o => o.isMesh && o.material === wood) }); sculptNape(david, { hair: '#3a2416', skin: '#c8784e' }); } /* L86, for approval: one-piece body */
 // David at ease: right forearm on the armrest, hand curled over the lion; left hand resting on his thigh
 david.setBody({ twist: -0.15 }); /* shoulders turn a little toward Nathan */ david.setArm('L', { fwd: -0.1, out: 0.38, bend: 1.75, wrist: -0.3, curl: 0.6 }); david.setArm('R', { fwd: -0.4, out: 0.52, bend: 1.9, wrist: -0.5, curl: 0.6 }); /* found by HANDSEARCH: fists resting on the wood of the armrests (not on top of the mane), 0 mm inside, gap 1-2 mm; one hand over the lion, the other further back along the armrest */
 david.setFace({ lid: 0.2, look: [-0.6, 0] }); david.setHead({ turn: -0.8, tilt: 0.05 });
@@ -498,11 +500,16 @@ const key = new THREE.SpotLight('#fff0dc', 50, 14, Math.PI / 7, 1.0, 1.5); key.p
 const rim = new THREE.DirectionalLight('#9ab8ff', 0.6); rim.position.set(3, 3, -3); scene.add(rim);
 const rimD = new THREE.SpotLight('#ffd8a8', 22, 6, 0.35, 0.8, 1.5); rimD.position.set(1.4, 4.0, -2.2); rimD.target.position.set(1.0, 1.9, -1.35); scene.add(rimD, rimD.target); /* rim on David's head and shoulders: lifts him off the hanging */
 const coolF = new THREE.SpotLight('#9fb6e0', 5, 12, 0.6, 1.0, 1.5); coolF.position.set(3.3, 2.2, 2.6); coolF.target.position.set(0.3, 1.3, -0.9); scene.add(coolF, coolF.target); /* cool fill: colour contrast with the warm key */
+if (ABOVE) { /* one light plan: daylight from the front left (the court side), soft sky light, two oil lamps as small warm accents. No lamp without a source (L84) */
+  for (const l of [sun, fillN, key, rim, rimD, coolF]) scene.remove(l);
+  scene.add(new THREE.HemisphereLight('#fff1de', '#b98a5e', 1.15));
+  const day = new THREE.DirectionalLight('#ffe9c8', 3.1); day.position.set(-5.2, 8.2, 5.6); day.target.position.set(0.4, 0.6, -1); day.castShadow = true; day.shadow.mapSize.set(4096, 4096); day.shadow.radius = 9; day.shadow.blurSamples = 20; day.shadow.bias = -0.0004; day.shadow.normalBias = 0.02;
+  Object.assign(day.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 }); scene.add(day, day.target); }
 { const from = V(-1.45, 2.4, -2.35), to = V(0.3, 0, 0.5), len = from.distanceTo(to); /* sunlight through the doorway */
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { op: { value: 0.11 } },
     vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
     fragmentShader: 'uniform float op; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ float a = op*pow(abs(dot(vN,vV)),2.)*smoothstep(0.,.4,vUv.y)*smoothstep(1.,.7,vUv.y); gl_FragColor = vec4(vec3(1.,.82,.55)*a, a); }' });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.1, len, 48, 1, true), mat); shaft.position.copy(from).lerp(to, 0.5); shaft.quaternion.setFromUnitVectors(V(0, -1, 0), to.clone().sub(from).normalize()); scene.add(shaft); }
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.1, len, 48, 1, true), mat); shaft.position.copy(from).lerp(to, 0.5); shaft.quaternion.setFromUnitVectors(V(0, -1, 0), to.clone().sub(from).normalize()); if (!ABOVE) scene.add(shaft); /* a see-through beam draws hard-edged wedges over the people as soon as the camera is not square to it */ }
 /* (dust specks removed: they read as speckle marks on walls and doors) */
 
 
@@ -587,7 +594,7 @@ window.PREP = (t = 0) => { if (window.POSE) window.POSE(t); applyCam(camAt(t) ||
 window.CH = { david, nathan }; /* test hook: set faces from Playwright (blink regression, G13) */
 window.drawFrame = (t = 0) => {
   if (window.POSE) window.POSE(t); applyCam(camAt(t) || { name: SHOT, t0: -1, k: 0 }); /* stills use the same shot setup as the edit */
-  david.solve(); nathan.solve();
+  david.solve(); nathan.solve(); if (david.updateRobe) david.updateRobe();
   composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH);
   const g = o.createRadialGradient(RW / 2, RH / 2, RH * 0.3, RW / 2, RH / 2, RH * 0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)'); o.fillStyle = g; o.fillRect(0, 0, RW, RH);
   return out.toDataURL('image/png');
