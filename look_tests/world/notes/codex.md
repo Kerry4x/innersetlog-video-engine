@@ -293,3 +293,9 @@ Nine rows contain 198 plants, with instanced stems, blades, seed heads, and long
 The builder accepts footstool, fig_stand, lamp_stand, rolled_carpet, curtain, scroll_chest, and drink_tray. Use the hall anchor’s floor or platform height as the support. Curtain span defaults to 2.6 m and can be adjusted. All seven options passed on two seeds. The fig stand’s upper leg tenons sit inside its top, and the curtain posts finish above the rod. [All seven furnishings](img/W48-gallery.jpg)
 
 [Four views](img/W48.png) · [Outline](img/W48_outline.png) · [Style](img/W48_style.png) · [Close-ups](img/W48_close.png)
+
+## W49-hills — Break the continuous mountain folds into ledges and gullies
+
+Branching gullies and intermittent pale ledges break up the slopes. I adjusted the inner toe outline and normals, then re-rendered the pass to verify the straight edge was gone. Both piece seeds passed. [Updated view down the pass](img/W49-hills-pass.png)
+
+[Four views](img/W49-hills.png) · [Outline](img/W49-hills_outline.png) · [Style](img/W49-hills_style.png) · [Close-ups](img/W49-hills_close.png)
