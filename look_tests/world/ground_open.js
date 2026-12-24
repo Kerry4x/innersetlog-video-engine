@@ -11,6 +11,7 @@ export const SPEC = {
 
 const edge = 20;
 const grade = 0.16;
+const sections = 160;
 
 function pathCentre(z) {
   const distance = Math.max(0, Math.abs(z) - 3);
@@ -36,9 +37,9 @@ function elevation(x, z) {
 export function build({ seed = 1 } = {}) {
   const ground = new THREE.Group();
   const random = seeded(seed);
-  const geometry = new THREE.PlaneGeometry(2 * edge, 2 * edge, 160, 160);
-  geometry.rotateX(-Math.PI / 2);
-  const vertices = geometry.attributes.position;
+  const surface = new THREE.PlaneGeometry(2 * edge, 2 * edge, sections, sections);
+  surface.rotateX(-Math.PI / 2);
+  const vertices = surface.attributes.position;
   const earth = mat('earth', { repeat: [5, 5] }).clone();
   const dark = mat('earth_dark').color;
   const colour = new THREE.Color();
@@ -53,30 +54,43 @@ export function build({ seed = 1 } = {}) {
     colour.copy(earth.color).lerp(dark, blend);
     vertexColours.push(colour.r / earth.color.r, colour.g / earth.color.g, colour.b / earth.color.b);
   }
+  // Use the same perimeter samples for the top, sides and underside.
+  const stride = sections + 1;
+  const rim = [];
+  for (let i = 0; i < sections; i++) rim.push(i);
+  for (let i = 0; i < sections; i++) rim.push(i * stride + sections);
+  for (let i = sections; i > 0; i--) rim.push(sections * stride + i);
+  for (let i = sections; i > 0; i--) rim.push(i * stride);
+  const positions = Array.from(vertices.array);
+  const uv = Array.from(surface.attributes.uv.array);
+  const triangles = Array.from(surface.index.array);
+  const topCount = triangles.length;
+  const bottom = vertices.count;
+  positions.push(0, 0, 0);
+  uv.push(0.5, 0.5);
+  vertexColours.push(1, 1, 1);
+
+  rim.forEach((point, i) => {
+    const next = (i + 1) % rim.length;
+    const a = bottom + 1 + i;
+    const b = bottom + 1 + next;
+    positions.push(vertices.getX(point), 0, vertices.getZ(point));
+    uv.push(uv[point * 2], uv[point * 2 + 1]);
+    vertexColours.push(...vertexColours.slice(point * 3, point * 3 + 3));
+    const t = rim[next];
+    triangles.push(bottom, a, b, a, point, t, a, t, b);
+  });
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(vertexColours, 3));
+  geometry.setIndex(triangles);
+  geometry.addGroup(0, topCount, 0);
+  geometry.addGroup(topCount, triangles.length - topCount, 1);
   geometry.computeVertexNormals();
   earth.vertexColors = true;
-  ground.add(new THREE.Mesh(geometry, earth));
-
-  // Close the ground mesh down to y = 0 along the four sides and underneath.
-  const border = [];
-  const indices = [];
-  for (let i = 0; i <= 160; i++) {
-    const t = -edge + i * 2 * edge / 160;
-    for (const [side, x, z] of [[0, t, edge], [1, edge, -t], [2, -t, -edge], [3, -edge, t]]) {
-      const start = border.length / 3;
-      border.push(x, 0, z, x, elevation(x, z), z);
-      if (i < 160) indices.push(start, start + 8, start + 1, start + 1, start + 8, start + 9);
-    }
-  }
-  const sides = new THREE.BufferGeometry();
-  sides.setAttribute('position', new THREE.Float32BufferAttribute(border, 3));
-  sides.setIndex(indices);
-  sides.computeVertexNormals();
-  ground.add(new THREE.Mesh(sides, mat('earth')));
-  const underside = new THREE.Mesh(new THREE.PlaneGeometry(2 * edge, 2 * edge), mat('earth_dark'));
-  underside.rotation.x = Math.PI / 2;
-  ground.add(underside);
+  ground.add(new THREE.Mesh(geometry, [earth, mat('earth_dark')]));
 
   const pebble = new THREE.IcosahedronGeometry(1, 1);
   const stones = new Map([['fieldstone', []], ['limestone_dark', []]]);

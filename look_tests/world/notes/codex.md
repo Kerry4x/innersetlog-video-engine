@@ -35,3 +35,9 @@ Two low, asymmetric ridges flank a clear central pass. Gerizim, on camera left w
 The two 90 m ridges now have uneven shoulders and gullies, each with a paler crest behind it. Their terrain flattens into an approximately 12 m apron. I widened the crests, reduced the palette contrast and closed each apron as one continuous mesh. Both seeds passed the stronger check at 12,560 triangles with no open-edge or support findings. The standalone overhead preview still shows the rectangular extents of the aprons. The intended portrait crop leaves the outer ends offscreen; confirm that shot in W09, with the agreed walk-out and answer cameras.
 
 [Four views](img/W04.png) · [Outline](img/W04_outline.png)
+
+### Stronger checker re-run
+
+W01 and W02 passed for seeds 1 and 2 with no support or closure findings. W03 initially reported open edges at the top, side strip, and underside. They now share perimeter samples in one closed mesh; W03 passed for both seeds at 67,600 and 67,920 triangles. W04's recheck is above.
+
+**Lesson:** A ground surface, skirt and underside can look closed while their borders have incompatible subdivisions. Give all three the same boundary samples and verify the welded edge count.
