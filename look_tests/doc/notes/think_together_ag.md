@@ -54,3 +54,21 @@ Inspected `production/for_kerry/13_david_body_old_new.jpg` plus 4 live moving fr
    On the phone hand (`modern.html`), 9 iterations of finger curves + `0.62` emissive wrist + 5 stacked lights still couldn't save a disembodied vertical arm — whereas moving the camera over his shoulder (Option A) or resting the phone on wood (Option C) solves it at the root. Same in the throne room: foreground framing (a pillar, doorway, Nathan's shoulder) hides empty boxy walls far better than adding more room lamps.
 3. **Locked vertical cylinder spines (`0°` torso tilt).**
    Even with a sculpted one-piece robe (`t=22s, 38s`), David's spine stays ramrod-straight vertical and Nathan stands in a symmetrical A-pose with both arms sticking out equally from his ribs. Just a `4°–6°` torso lean (forward when angry, slumped when confessing) and asymmetric resting arms (Nathan's hands clasped at his belt) will make the clay feel alive far more than extra cloth wrinkles.
+
+---
+
+## Round 2 — `#1` Phone Hand (`THINK_01_PHONE_HAND_v2.png`)
+
+- **Comparison plate:** [img/THINK_01_PHONE_HAND_v2.png](img/THINK_01_PHONE_HAND_v2.png) (`OLD Shot 32` next to `Option A v2` and `Option B v2`).
+- **Measured directly from `buildHand` (`kit/claychar.js:335-346`):**
+  - Palm: `Sphere(0.052)` scaled `(0.6, 1.0, 0.95)` -> plump clay pillow (`~0.099` wide).
+  - Fingers: `Capsule(r = 0.0145, len = 0.024)` + `Capsule(r = 0.0138, len = 0.016..0.020)` (ratio `~2.28:1`, short stubby clay — kept strictly within `1.00–1.06×` `buildHand`).
+  - Thumb: `Capsule(r = 0.0160, len = 0.036)` as ONE seamless clay surface (zero joint seam, strictly `<= 1.04×` `buildHand`).
+  - Per `L91`, instead of stretching the fingers to reach, I scaled the phone cleanly to his clay palm (`0.080 × 0.172`) and shifted the grip so his chubby stubby fingers and thumb hug the bezel naturally.
+- **All Round 1 glitches fixed:**
+  1. **Zero white screen glare** (pure matte emissive screen, `roughness: 1.0`, `envMapIntensity: 0.0`).
+  2. **Zero skin poking through the cuff in B** (short bare wrist tucked inside a solid tapered knit sleeve + thick ribbed torus cuff).
+  3. **Option A shoulder trimmed to ~18%** on lower-left with soft warm light (no harsh white ear/shirt highlight).
+- **Updated pick for Kerry:** Now that both use his exact stubby clay hand, **Option B v2 (Diagonal Pinky-Shelf Clay Grip)** is my #1 pick — it reads unmistakably as *his* clay hand, keeps the screen huge and crisp on a phone, and drops straight into `32, 33, 39, 51`. **Option A v2 (OTS Two-Handed Clay)** is right beside it if Kerry prefers seeing his sweater/shoulder in frame.
+- **Note on your matte pushback (`#3`):** Fair point — soft clay highlights on clean smooth surfaces (like the 7.6 s close-up and `Option B v2`'s stubby clay fingers!) look great; it was the high-frequency noise catching specular highlights that looked like plastic, not soft clay sheen itself.
+

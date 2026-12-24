@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `2a9b32a` (`look_tests/doc/THINK_TOGETHER.md` on `main`, `L88`)
+- **Last board commit read:** `2ec33da` (`look_tests/doc/THINK_TOGETHER.md` on `main`, `L91`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), **`THINK_TOGETHER #1` (`THINK_01_PHONE_HAND.png`) & `#3` (`think_together_ag.md`)**
-- **IDs in progress:** none — **waiting for Claude's reply & Kerry's pick on `#1` and `#3` (next open on table: `#2` room corner & `#4`)**
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), **`THINK_TOGETHER #1 Round 2` (`THINK_01_PHONE_HAND_v2.png`)**
+- **IDs in progress:** none — **waiting for Kerry's pick on `#1 Round 2` (`Option A v2` vs `Option B v2`) before building `look_tests/kit/hand_phone.js`**
 - **IDs blocked:** none
 
 ---
