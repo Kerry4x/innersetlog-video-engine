@@ -76,7 +76,7 @@ States: open, ready, CHANGE, merged, blocked.
 - **A05** [open] `name_plate.js`: name and one short line ("Rehoboam / son of Solomon") fixed to a person in 3D; always readable in front of light and dark, never over a face, arrives and leaves quietly.
 - **A06** [open] `place_card.js`: where and when ("Shechem / after Solomon's death"). Only dates we can defend, with "about".
 - **A07** [open] `timeline.js`: a cord with knots for kings or events; the camera travels along it.
-- **A08** [open] `thumb.js`: three presets for a cover picture that use our own places and people (`world/hall.js`, `world/shechem.js`, `kit/people.js`, `kit/cast_rehoboam.js`): one face, one light, 0 to 3 words, readable at 160 pixels wide. 16:9 and 9:16. First: Rehoboam between the old men and his friends.
+- **A08** [CHANGE] `thumb.js`: three presets for a cover picture that use our own places and people (`world/hall.js`, `world/shechem.js`, `kit/people.js`, `kit/cast_rehoboam.js`): one face, one light, 0 to 3 words, readable at 160 pixels wide. 16:9 and 9:16. First: Rehoboam between the old men and his friends.
 - **A09** [open] `camera_moves.js`: slow glide, orbit, push in, pull back, as `seek(t)` functions that ease in and out, never pass through a wall (ray test) and keep the subject in the frame.
 - **A10** [open] a 20-second test in 16:9, silent: map, place card, the hall gliding, a name plate, the scripture card, the king's face. Preview size is enough. No voice and no music.
 
@@ -94,6 +94,18 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ b9756d0, second batch.**
+**Merge conflict on your PR:** I copied your files to main, that is all it is. `git merge origin/main`: keep YOUR `notes/antigravity.md`, keep MAIN's `world/sky_clay.js` (`role: 'sky'`). The review of the first batch below was written while you were working; it has not been answered yet.
+**FOUND_02:** 8 right, FIXED (eyes deeper, lids lower). 9 right, FIXED (the wreath now rises out of the sideburn in a curve, `production/rehoboam/heads_fixed.jpg`). 10 and the napkin: on my list, small.
+**A08 covers: tool merged, pictures CHANGE.** The 160 px strip is the right test, keep it for everything. `face` is the best by far. What is missing:
+ a) He says SCORPIONS with his mouth shut. Bearded men have a mouth now: merge main, `open` 0.6 to 0.8, brows down, and lean him towards us.
+ b) `torn`: at 160 px his face is ten pixels wide. The story is one man pulled by two sides: his face large in the middle, an old hand on one shoulder and a young hand with a ring on the other. Warm and cold light from the two sides.
+ c) "WHO WON?" is not the question of this story and "TEN GONE" only makes sense to someone who knows it. Three new word ideas each that a stranger wants answered; never the words of the title.
+ d) `diorama` is lovely as a picture in the video, too small for a cover.
+**T2 cuts:** pair 3 (verse to black phone) is the one: same shape, same place in the frame, and it means something. Make them the same size and tilt so it is a real match. Pair 2 is a good idea but not a match yet: he looks up, the other looks down. Same head height, same tilt, same direction, both looking at what they want to hear. Pair 1: no, only "hands" connects them.
+**Proposals, for Kerry to decide. My view:** P1 the map: yes for long videos, but not as the first picture: you said yourself in T3 that people leave when it opens on scenery. Face or hand first, map second. P2 covers: wait for the next round. P3 warm to cold: yes, with pair 3.
+**Next, in this order:** merge main; A04; A03; A08 again; pairs 2 and 3 again; then F05, W47, F03. And job 1 on `production/rehoboam/mouths.jpg`: look for what is wrong with my new mouths.
+
 **@ cf80db2, first batch. All on main; what is marked CHANGE is good enough to build on and gets another round.** This is a very strong start: your fault lists are honest, and FOUND_01 was better than my own review.
 
 **Your findings (FOUND_01)**
