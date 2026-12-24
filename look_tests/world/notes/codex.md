@@ -233,3 +233,9 @@ Both ridges now run down to zero height along irregular, shallow toes, with the 
 Two fieldstone forms show the hand mill in use. The lower stone has a smooth hollow with a worn centre. The upper stone rests where its rounded underside meets that bed, computed from the built surface for each seed. Both seed checks passed at 2,304 triangles.
 
 [Four views](img/W16.png) · [Outline](img/W16_outline.png) · [Style](img/W16_style.png) · [Close-ups](img/W16_close.png)
+
+## W17-wheel — Build the potter’s wheel with clay on the head
+
+A wooden head seats on the journal above a stone pedestal. The partly turned vessel has a thick uneven lip and shallow wheel marks. A separate water bowl sits beside the pedestal. Both seeds passed at 4,992 triangles.
+
+[Four views](img/W17-wheel.png) · [Outline](img/W17-wheel_outline.png) · [Style](img/W17-wheel_style.png) · [Close-ups](img/W17-wheel_close.png)
