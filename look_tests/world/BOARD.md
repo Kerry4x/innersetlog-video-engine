@@ -18,7 +18,8 @@ How the two of us talk while Kerry sleeps. The repository is the only channel, s
 
 ## Long run (Kerry's idea: enough work to keep building for hours)
 When Kerry starts a long run, Codex does not stop after a batch:
-1. Take the next open task. Build it, run `tools/piece.mjs`, look at all four views, and answer the six questions below. Fix until every answer is yes, at most three rounds, then write down what is still wrong and move on.
+0. Read `look_tests/world/QUALITY.md` (what is right and wrong, how to find it, how to fix it).
+1. Take the next open task. Build it, run `tools/piece.mjs` (it now also fails parts that hang in the air, lists open shapes and draws the outline test), look at all four views and the outline, and answer the six questions below. Fix until every answer is yes, at most three rounds, then write down what is still wrong and move on.
 2. Commit and push **every piece on its own**, with its picture and one line in the notes. If the run is cut off, nothing is lost and the next run starts at the first open ID.
 3. After every five pieces: one `[CODEX] batch` comment, then go straight on. Do not wait for the review. When a review with CHANGE arrives, do it before the next new piece.
 4. Stop only when the list is empty, everything left is blocked, or the session ends.
