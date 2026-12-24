@@ -572,7 +572,7 @@ window.QC = () => { david.root.name = 'David'; nathan.root.name = 'Nathan'; thro
   /* a character's hands against its own robe (the main check skips a character's own parts): hands must not sink into the body */
   const self = []; for (const C of [david, nathan]) for (const a of C.arms) { const r = qc({ chars: [a.hand.g], world: [C.robe], pairs: false, tol: 0.008 }).issues; for (const h of r) self.push({ ...h, part: (C === david ? 'David' : 'Nathan') + ' hand', into: 'own robe' }); }
   const H = qc({ chars: [david.root, nathan.root], world: [scene], floorY: 0, floors: [{ y: 0.2, minX: -0.2, maxX: 2.2, minZ: -2.2, maxZ: -0.5 }], walls: [{ axis: 'z', at: -2.4, sign: -1, thick: 0.32, opening: { axis: 'x', min: DOOR.x - DOOR.w / 2, max: DOOR.x + DOOR.w / 2, ymax: DOOR.h + DOOR.w / 2 } }, { axis: 'x', at: -3.5, sign: -1 }, { axis: 'x', at: 3.5, sign: 1 }],
-      allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' },
+      allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:', into: '^throne:Extrude#8b2c3a$', max: 0.03, why: 'the new back cushion gives when he leans back' },
               { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }] }); H.issues.push(...self); H.issues.sort((a, b) => b.depth - a.depth);
   return { hits: H,
     handsOnRests: rests.map((r, i) => Math.min(gap(david.arms[i].hand.g, r), gap(david.arms[i].hand.g, lions[i]))), feetDavid: david.feet.map(f => +(new THREE.Box3().setFromObject(f).min.y - 0.2).toFixed(3)), feetNathan: nathan.feet.map(f => +new THREE.Box3().setFromObject(f).min.y.toFixed(3)) }; };
@@ -673,7 +673,7 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
   const shots = E ? E.map(e => ({ t0: e[0], t1: e[1], name: `${e[2]}${e[3] && e[3].push ? ' push' : ''}`, frame: frameOf(e[2], e[0]) })) : [{ t0: 0, t1: window.DURATION || 0.001, name: SHOT, frame: frameOf(SHOT, -1) }];
   const sceneOpts = { chars: [david.root, nathan.root], world: [scene], floorY: 0, floors: [{ y: 0.2, minX: -0.2, maxX: 2.2, minZ: -2.2, maxZ: -0.5 }], tol: 0.006,
     walls: [{ axis: 'z', at: -2.4, sign: -1, thick: 0.32, opening: { axis: 'x', min: DOOR.x - DOOR.w / 2, max: DOOR.x + DOOR.w / 2, ymax: DOOR.h + DOOR.w / 2 } }, { axis: 'x', at: -3.5, sign: -1 }, { axis: 'x', at: 3.5, sign: 1 }],
-    allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }],
+    allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:', into: '^throne:Extrude#8b2c3a$', max: 0.03, why: 'the new back cushion gives when he leans back' }, { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }],
     own: [david, nathan].flatMap((C, i) => C.arms.map((a, k) => ({ chars: [a.hand.g], world: [C.robe], tol: 0.008, label: `${i ? 'Nathan' : 'David'} hand ${k ? 'R' : 'L'} vs own robe` }))) };
   const resting = (i) => { const t = T(); if (!E) return true; return i === 0 ? (t < 45.4 || t >= 52.44) : (t < 46.48 || t >= 52.44); };
   const walking = () => E && T() > 0.3 && T() < 5.2;
