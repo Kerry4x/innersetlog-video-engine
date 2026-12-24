@@ -105,3 +105,9 @@ The broad heel bears the weight, with a pinched folded neck, two turns of cord, 
 The reservoir has a closed foot and a wick seated in a pinched spout. I checked the bowl, spout and wick in the four views. It reads as a lamp in the overhead and close views; at figure scale its outline is very small and the shepherd obscures part of the style crop. Both seeds passed at 1,232 triangles.
 
 [Four views](img/W08-lamp.png) · [Outline](img/W08-lamp_outline.png) · [Style](img/W08-lamp_style.png)
+
+## W08-bench — worn limestone bench
+
+The seat slab bears into both grounded supports and has one shallow worn centre. I checked leg seating, seat height and the bench silhouette. Both seeds passed at 1,188 triangles.
+
+[Four views](img/W08-bench.png) · [Outline](img/W08-bench_outline.png) · [Style](img/W08-bench_style.png)
