@@ -189,3 +189,18 @@ Shot 56: David has just confessed and his fist is still clenched in rage, becaus
 
 ### L88 — A brainstorm is an open question, not an order (24 December)
 Kerry: we were under-using Antigravity. I had been handing over finished instructions, so it could only repeat my way of seeing. **Unsolved things go to the other one as a question, with what was tried, without my solution; three really different options come back; Kerry chooses.** Table: `look_tests/doc/THINK_TOGETHER.md`. After two failed attempts of my own at the same thing, it goes on that table.
+
+### L89 — The close-up is the measure: clean thick shapes and a light that rolls over them (24 December)
+Kerry on the wrinkled robe: not good and not the solution; the same face looks soft from above and right in the close-up. Side by side (`production/for_kerry/14_david_clean_clay.jpg`): the close-up has smooth clay in few, thick, clear shapes (lids, nose, crown rim), a warm key from one side, a real dark side and a warm edge. I had added small wrinkles and an even daylight without a dark side. **Not more detail: clearer shapes. No wrinkles or noise on cloth; a fold is as thick and as clean as an eyelid. Every angle gets key, dark side and edge, from sources that belong to the place. Before showing: put it next to the 7.6 s close-up.**
+
+### L90 — The gate said PASS and Kerry circled five glitches (24 December)
+| What Kerry saw | Cause | Fix (kit) |
+|---|---|---|
+| gap and notch at the wrist | palm and forearm were two loose balls | wrist and back of the hand are one skin, from inside the sleeve into the palm (`robe_sculpt.js`) |
+| something in the ear | the sideburn tube ran through the ear | hair, sideburns and nape are ONE piece with an opening for the ear (`sculptHair`); the ear ring is closed |
+| hard patches on chest and lap | slivers of the oil lamps past throne and arm | a lamp reaches its own corner only; no shadow-casting second light on the body |
+| feet cut by the hem | two brown balls in a solid robe | `sandalFoot`, hem hollow and lifted in front |
+**Pieces laid on each other always show seams: what is one thing in life is one surface here. Before showing: render every joint close up (wrist, ear, neck, hem, feet), and render each lamp alone. A light that shows nothing alone is not doing what its comment says.**
+
+### L91 — First ask whether the camera is the problem (24 December, from Antigravity)
+Nine versions of the phone hand kept the same framing: an arm rising from the bottom edge, which reads as a puppet whatever the fingers look like. **After a second failed attempt at a shape, change the staging: another place for the camera, something in the foreground, the hand resting on something.** Also: no spine stands like a cylinder (lean with anger, sink with shame), arms are never mirrored. And from Kerry: code-made hands fail by getting long fingers: **measure fingers against the same person's hand in another shot; if they do not reach, change the grip, not the finger.**
