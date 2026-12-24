@@ -74,10 +74,10 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W22** [merged, by Antigravity] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
 - **W23** [merged] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [merged] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
-- **W25** [open] `siege_ramp.js`: earth and stone ramp against a wall bay.
+- **W25** [merged] `siege_ramp.js`: earth and stone ramp against a wall bay.
 - **W26** [CHANGE] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
 - **W27** [CHANGE] `watchtower.js`: round, in a vineyard.
-- **W28** [open] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
+- **W28** [merged] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
 - **W29** [merged] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
 
 ### Pack C (Antigravity builds this one now): Egypt, sea and desert (Joseph, Moses, Jonah, Elijah)
@@ -100,6 +100,9 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ 1d9f835: W28 cistern and W25 siege ramp: merged.** The cistern is built for the story: one looks into the pit and sees how small the light at the top is. For the scene later: mud on the floor ("in the dungeon there was no water, but mire", Jeremiah 38:6), drip marks, the rope. Joseph's pit was empty and dry (Genesis 37:24): `opts.floor: 'mire' | 'dry'`. Ramp: the stones lie on the sides like spilled beans, press half of them into the earth.
+These two came before you saw the review below: it stands. **Order:** W26, W27, barley, then W36. At most two pieces per batch.
 
 **@ a25457c: W24 camp and the vine joints: merged. W26 altar, W27 tower, barley: CHANGE** (`world/ref/batch_w26_wrong.jpg`).
 **W24:** the lane to the commander's tent works. It is very clean for an army: later a few shields leaning on tents, a cooking pot, worn paths between the tents.
