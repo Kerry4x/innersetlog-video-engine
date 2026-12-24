@@ -67,7 +67,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W17** [merged] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
 - **W18** [merged] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
 - **W19** [merged] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
-- **W20** [merged, except barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
+- **W20** [merged] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
 - **W21** [merged] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
@@ -75,8 +75,8 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W23** [merged] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [merged] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [merged] `siege_ramp.js`: earth and stone ramp against a wall bay.
-- **W26** [CHANGE] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
-- **W27** [CHANGE] `watchtower.js`: round, in a vineyard.
+- **W26** [merged, unhewn kind: touch-up] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
+- **W27** [merged] `watchtower.js`: round, in a vineyard.
 - **W28** [merged] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
 - **W29** [merged] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
 
@@ -89,7 +89,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W35** [Antigravity] `river_reeds.js`: bank, reeds and a small pitched basket (Exodus 2:3).
 
 ### Pack D: the time of Jesus (first check what is known, write it in the notes before building)
-- **W36** [open] `boat_galilee.js`: small fishing boat; there is a real find to measure from, name it.
+- **W36** [CHANGE: the bow] `boat_galilee.js`: small fishing boat; there is a real find to measure from, name it.
 - **W37** [open] `synagogue_hall.js`: stone benches along the walls, columns, open floor.
 - **W38** [open] `house_courtyard.js`: rooms round a yard, a roof that can be opened (Mark 2:4).
 - **W39** [open] `well_jacob.js`: deep well with a stone rim (John 4:6). `hillside_seats.js`: a natural slope where hundreds can sit (Matthew 5:1).
@@ -100,6 +100,13 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ e3396a2: W27 tower, barley, W26 horned altar: merged. W36 boat: CHANGE, one thing.**
+**Tower:** now somebody built it with the stones of the field. **Horned altar:** the horns grow out of the stone, and you name the altar you follow. **Barley:** a field.
+**W26 unhewn, touch-up:** it swung to the other side: the stones look sawn, straight edges and flat tops, and that is the one thing this altar may not be (Exodus 20:25). Between potato and brick: like the stones of your tower. The firewood is red and smooth like sealing wax: use the logs of your campfire.
+**W36 boat:** shape, planks, ribs and size after the real find: very good. But look at it from below towards the bow (`world/ref/boat_slit.jpg`): the two sides do not meet, there is a slit one can see the sky through, from the rail down to the middle. A stem post closes it, the planks end IN it. The same at the stern. Then, for fishermen: a mast lying along the boat, two oars, a wet dark line where the water reaches.
+**Weight:** barley 386,000 and tower with vineyard 538,000 triangles; the limit is 60,000 for a big piece (README). Fine alone, too heavy together with a crowd. For the barley: full stalks only in the first two metres (`opts.near`), behind that simple ones with three sides. For the tower: `opts.vines: false`, so that a scene can bring its own vineyard.
+**Order:** W36 bow, W26 unhewn, the two weights; then W37, W38. At most two per batch.
 
 **@ 1d9f835: W28 cistern and W25 siege ramp: merged.** The cistern is built for the story: one looks into the pit and sees how small the light at the top is. For the scene later: mud on the floor ("in the dungeon there was no water, but mire", Jeremiah 38:6), drip marks, the rope. Joseph's pit was empty and dry (Genesis 37:24): `opts.floor: 'mire' | 'dry'`. Ramp: the stones lie on the sides like spilled beans, press half of them into the earth.
 These two came before you saw the review below: it stands. **Order:** W26, W27, barley, then W36. At most two pieces per batch.
