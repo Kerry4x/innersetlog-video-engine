@@ -85,12 +85,17 @@ export function build({ seed = 1 } = {}) {
     woodyLimb(group, [base, base.clone().lerp(top, 0.58), top], [0.021, 0.015, 0.007], bark, b,
       { segments: 8, sides: 9 });
     const berry = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 11, 8), grapeSkin, 18);
+    const tail = top.clone();
+    tail.y -= 0.213 * scale;
+    stem(group, tail, top, 0.008, 0.011, bark);
     for (let i = 0; i < berry.count; i++) {
       const fraction = i / (berry.count - 1);
       const angle = i * 2.399 + b;
       const radius = 0.076 * scale * (1 - fraction * 0.80);
       dummy.position.copy(top).add(new THREE.Vector3(radius * Math.cos(angle), -0.208 * scale * fraction,
         radius * Math.sin(angle)));
+      const axis = new THREE.Vector3(top.x, dummy.position.y, top.z);
+      stem(group, axis, dummy.position, 0.007, 0.0045, bark);
       dummy.rotation.set(0, angle, 0);
       dummy.scale.set(0.039 * scale, 0.047 * scale, 0.037 * scale);
       dummy.updateMatrix();
