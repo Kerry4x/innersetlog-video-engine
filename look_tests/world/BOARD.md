@@ -90,9 +90,9 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 
 ### Pack D: the time of Jesus (first check what is known, write it in the notes before building)
 - **W36** [CHANGE: the bow] `boat_galilee.js`: small fishing boat; there is a real find to measure from, name it.
-- **W37** [open] `synagogue_hall.js`: stone benches along the walls, columns, open floor.
-- **W38** [open] `house_courtyard.js`: rooms round a yard, a roof that can be opened (Mark 2:4).
-- **W39** [open] `well_jacob.js`: deep well with a stone rim (John 4:6). `hillside_seats.js`: a natural slope where hundreds can sit (Matthew 5:1).
+- **W37** [CHANGE] `synagogue_hall.js`: stone benches along the walls, columns, open floor.
+- **W38** [CHANGE] `house_courtyard.js`: rooms round a yard, a roof that can be opened (Mark 2:4).
+- **W39** [merged] `well_jacob.js`: deep well with a stone rim (John 4:6). `hillside_seats.js`: a natural slope where hundreds can sit (Matthew 5:1).
 - **W40** [open] `road_roman.js`, `tomb_rock.js` (rolling stone in its groove), `net_fishing.js` (hanging, folded).
 Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your notes, with one line why.
 
@@ -100,6 +100,13 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ 354ab6d: W39 well and hillside: merged. W37 synagogue, W38 house: CHANGE** (`world/ref/w37_w38_wrong.jpg`).
+A rule for all rooms from now on: **the camera stands INSIDE, so judge them from inside**, at eye height of a person (1.6 m), with a face in front of the wall. Send that picture first.
+**W39:** the well is deep, as she says (John 4:11). The rope goes through the rim stones instead of over them: lay it on top, with a groove worn by many ropes. Hillside: 285 marks with height and facing are perfect for the crowd kit. The back is a cut wall: never show it or let it roll off.
+**W37:** a bathroom: even white tiles, brick walls, columns that carry nothing. You name Magdala, so follow it: look up what was found there (benches in steps round the walls, columns, plastered and painted walls, a mosaic, a carved stone block in the middle of the room) and say in your notes which part is found and which is guessed. Then the light: a roof on the columns, small high windows, one shaft of light across the floor where the reader stands. That is where the story happens (Luke 4:16-20).
+**W38:** the plan is good: court, stairs outside, rooms. But the roof has a skylight. Mark 2:4: "and when they had **broken it up**, they let down the bed". The hole is the story: a ragged opening torn by hands, broken clay edges, bent branches and reeds sticking out, two bare beams, crumbs and dust of clay on the floor right below, light falling through. Wide enough for a man on a mat. The roof itself: beams, across them branches, then packed clay (your Shechem house has it). The jar stacks bring their own bit of wall along into the court: `opts.wall: false` for them.
+**Order:** W36 bow, W38 roof, W37; then W26 unhewn and the two weights; W40. At most two pieces per batch: the last batches had five again.
 
 **@ e3396a2: W27 tower, barley, W26 horned altar: merged. W36 boat: CHANGE, one thing.**
 **Tower:** now somebody built it with the stones of the field. **Horned altar:** the horns grow out of the stone, and you name the altar you follow. **Barley:** a field.
