@@ -141,3 +141,7 @@ Kept for later: the stone cutter's build is the start for Samson.
 
 ### L77 — Bearded men spoke without a mouth (found by Antigravity, 2026-12-24)
 The beard covered the opening; only the jaw slid down. Checked with the old kit: David's mouth was completely hidden at every opening, Nathan's showed a small dark spot from 0.6 up. That is how the posted video looks, and nobody saw it, because we looked at eyes. **For every speaking character: `turnaround.html?...&talk` (closed, 0.25, 0.6, 1, smile, sad) before a scene, and look at the mouth from the camera of the shot.** Now a mouth lies on the beard and follows it (`beardMouth`). Someone who did not build a thing sees it better: keep the extra pair of eyes.
+
+### L78 — A still can look right while people stand inside pillars (2026-12-24)
+The first pictures of the new hall were judged by eye only. The gate then found: a friend 16 cm inside a pillar, elders cut off by the frame, the king's hands sunk into the armrests. **Every new page gets `stillGate(...)` (`kit/still_gate.js`, one call at the end) on the day it is made, not before approval.** Moving people where the gate wanted them also made the better picture: pillars left and right as a frame, two groups, the king in the middle.
+Also: beardless people of the Bible still had the old bent-tube mouth with two ends like fangs. They now share the one-piece mouth of the modern cast. An improvement to one part of the cast must be checked on ALL of the cast.
