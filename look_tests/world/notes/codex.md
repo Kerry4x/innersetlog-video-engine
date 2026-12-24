@@ -3,7 +3,7 @@
 - Last board commit read: `d3be6cb`
 - Last batch SHA: `e9fc5184fd4dff38742e387cdc6ca25b6a24f373`
 - Previous batch: `ddfa25d7b1603fcb3bdf8f82ebff1e140b9f5899`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -463,3 +463,9 @@ The uneven masonry tapers inward with smaller wedges and two solid doorposts car
 Each planted stem is one soft arch from root to grain head. Across the two seeds the stand now contains over 700 plants, with a much fuller view from standing height and sparse plants fading at its ends. Both final seeds passed.
 
 [Four views](img/W20-barley-arch.png) · [Outline](img/W20-barley-arch_outline.png) · [Style](img/W20-barley-arch_style.png) · [Close-ups](img/W20-barley-arch_close.png)
+
+## W36 — Build the shallow Ginosar fishing boat
+
+The hull uses the archaeological Ginosar boat’s approximate 8.2 m length and 2.3 m beam. In the reconstruction, tapered planking wraps a closed interior with standing boards, ribs, and benches. The waterline and stern seat are exported as anchors. Both seeds passed at 14,856 triangles.
+
+[Four views](img/W36.png) · [Outline](img/W36_outline.png) · [Style](img/W36_style.png) · [Close-ups](img/W36_close.png)
