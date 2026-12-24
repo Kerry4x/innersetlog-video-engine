@@ -3,7 +3,7 @@
 - Last board commit read: `8be8eab`
 - Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (style revision ready for review); W06 (revision ready for review); W07 (board marked merged)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (style revision ready for review); W06 (revision ready for review); W07 (style revision and W41 ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -87,3 +87,7 @@ The rim and standing ribs support a single arched handle. I moved the alternatin
 ### W05 style revision
 
 The ridge is 2.5 m high. Ten thick strips sag between the poles, with raised seams, rolled hems and wooden toggles where the ropes pull. One front panel folds back over the roof and a single patch sits off to the left. I compared it beside the shepherd, checked the hem, loose panel and ties from all angles, and conformed the rear curtain to the canopy. Both seeds passed at 28,502 triangles. [Four views](img/W05.png) · [Outline](img/W05_outline.png) · [Style](img/W05_style.png)
+
+### W07 style revision and W41
+
+The canopy has 96 small lobed clumps on wood-bearing sprays, with a cooler silver-green outer surface and dark interiors. Seeds vary the crown spread, twig angles and clump size. I cut twisted grooves and a hollow into the old trunk and checked the foliage gaps, crotches and roots next to the shepherd. Both seeds passed at 39,452 triangles. [Four views](img/W07.png) · [Outline](img/W07_outline.png) · [Style](img/W07_style.png)
