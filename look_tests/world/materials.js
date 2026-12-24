@@ -11,7 +11,7 @@ const grain = seed => cv(256, 1024, (g, w, h) => { const r = rng(seed); g.fillSt
 const DEF = {
   limestone: ['#d8c39a', 0.85, 'stone'], limestone_dark: ['#a98d66', 0.88, 'stone'], ashlar: ['#e4d3ae', 0.72, 'stone'], fieldstone: ['#a3896a', 0.92, 'stone'], plaster: ['#dcc7a0', 0.9, 'stone'], mudbrick: ['#b48a5e', 0.95, 'stone'],
   earth: ['#b8935f', 0.97, 'stone'], earth_dark: ['#8a6a44', 0.97, 'stone'], hill_near: ['#8f8a55', 0.97, 'stone'], hill_far: ['#a7a37e', 0.97, 'stone'],
-  cedar: ['#7a3f22', 0.6, 'wood'], cedar_dark: ['#4e2816', 0.62, 'wood'], olive_wood: ['#7d6243', 0.7, 'wood'], bark: ['#6b5a45', 0.92, 'wood'],
+  cedar: ['#7a3f22', 0.6, 'wood'], cedar_dark: ['#4e2816', 0.62, 'wood'], olive_wood: ['#7d6243', 0.7, 'wood'], bark: ['#6b5a45', 0.92, 'wood'], horse_bay: ['#8f704e', 0.72, 'plain'], horse_dark: ['#332419', 0.75, 'plain'],
   gold: ['#d6a640', 0.34, 'metal'], bronze: ['#a9783a', 0.42, 'metal'], iron: ['#4c4844', 0.55, 'metal'], ivory: ['#efe3c6', 0.45, 'plain'],
   terracotta: ['#b5623a', 0.8, 'plain'], terracotta_pale: ['#cf9a6c', 0.82, 'plain'], goat_hair: ['#3a2c24', 0.98, 'cloth'], wool_cream: ['#e6d8ba', 0.95, 'cloth'], linen: ['#efe6d2', 0.92, 'cloth'],
   royal_purple: ['#5b3591', 0.85, 'cloth'], crimson: ['#8b2c3a', 0.88, 'cloth'], indigo: ['#2f4570', 0.88, 'cloth'], ochre: ['#c28a35', 0.9, 'cloth'], rope: ['#a88c5c', 0.95, 'cloth'], leaf_olive: ['#7c8a58', 0.8, 'plain'], leaf_dark: ['#4f6238', 0.8, 'plain'], water: ['#4f7f86', 0.2, 'plain'],

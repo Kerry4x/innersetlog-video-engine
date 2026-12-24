@@ -71,19 +71,19 @@ Three lines of work. Go down the first; when you are stuck or tired of it, chang
 States: open, ready, CHANGE, merged, blocked.
 - **A01** [open] `doc.html` (the preview page) and `STYLE.md`: one page with the look of map, card and name plate as three stills each in two directions, so Kerry can choose. Fonts with an open licence only, licence file beside them.
 - **A02** [merged] `map_levant.js`: *(expect these mistakes: a flat texture instead of relief; the Dead Sea higher than the coast (it is about 430 m BELOW sea level, the lowest place on the map); mountains as cones; the coast too smooth; the table edge as a sharp box; labels baked in)* relief map of the land from the Mediterranean to the Jordan plateau, Damascus to the Red Sea, as a clay or carved relief on a table. Real coast, Sea of Galilee, Jordan, Dead Sea, heights exaggerated about 4 times. No place names built in.
-- **A03** [CHANGE] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
-- **A04** [CHANGE] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
+- **A03** [merged, crack to correct] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
+- **A04** [merged, one word to correct] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
 - **A05** [open] `name_plate.js`: name and one short line ("Rehoboam / son of Solomon") fixed to a person in 3D; always readable in front of light and dark, never over a face, arrives and leaves quietly.
 - **A06** [open] `place_card.js`: where and when ("Shechem / after Solomon's death"). Only dates we can defend, with "about".
 - **A07** [open] `timeline.js`: a cord with knots for kings or events; the camera travels along it.
-- **A08** [open] `thumb.js`: three presets for a cover picture that use our own places and people (`world/hall.js`, `world/shechem.js`, `kit/people.js`, `kit/cast_rehoboam.js`): one face, one light, 0 to 3 words, readable at 160 pixels wide. 16:9 and 9:16. First: Rehoboam between the old men and his friends.
+- **A08** [CHANGE] `thumb.js`: three presets for a cover picture that use our own places and people (`world/hall.js`, `world/shechem.js`, `kit/people.js`, `kit/cast_rehoboam.js`): one face, one light, 0 to 3 words, readable at 160 pixels wide. 16:9 and 9:16. First: Rehoboam between the old men and his friends.
 - **A09** [open] `camera_moves.js`: slow glide, orbit, push in, pull back, as `seek(t)` functions that ease in and out, never pass through a wall (ray test) and keep the subject in the frame.
 - **A10** [open] a 20-second test in 16:9, silent: map, place card, the hall gliding, a name plate, the scripture card, the king's face. Preview size is enough. No voice and no music.
 
 **Animals and found models**
 - **F01** [open] `found/SOURCES.md` and a study sheet: horse, donkey, ox, camel, sheep, dove, big fish: for each the body proportions in head lengths, the leg order in a walk, and the best free source you found, with its licence.
 - **F02** [merged] `found/horse.js`: standing, clay style, with joints at neck, shoulders, hips, knees and tail, and `pose({ ... })`. *(Expect: legs like table legs, all four alike; the hind leg bending the wrong way; neck too thin; hooves missing; a smiling face.)* Black shape first, then details. Back of a rider 1.4 to 1.5 m high.
-- **F05** [open] touch-ups on the horse, see the review.
+- **F05** [CHANGE: head] touch-ups on the horse, see the review.
 - **F03** [open] `found/donkey.js`, `found/ox.js` (two of them must fit Codex's `cart_ox.js`), `found/sheep.js` (three different ones), `found/camel.js`.
 - **F04** [open] `walk(t)` for the horse and the donkey: feet stay where they stand while the body passes over them.
 
@@ -94,6 +94,28 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ e465c92, third batch. A03: merged. A04: merged except one word. W47: merged. F05: CHANGE (head only).**
+**A03 is the best picture you have made.** The land breaks, the thread snaps, nobody has to explain it. Two things, one of them important:
+ a) **The crack runs the wrong way in the east.** It goes straight on across the Jordan, so all the land beyond it to the south seems to stay with Judah. The tribes east of the Jordan (Reuben, Gad, half Manasseh: Joshua 13:8-32) went with the north. So: from the coast just north of Jerusalem to the Jordan, then DOWN along the river and the Dead Sea. Judah becomes a small island in the south-west, which is the feeling we want. Philistia and Moab were their own lands: leave them unnamed and keep "approximate" in SPEC.
+ b) "10 TRIBES gone": without "gone", the picture says it. 9:16: the flags are small, make them a third larger.
+**A04:** big, calm, real. **But a quote is exact to the letter:** 1 Kings 12:8 begins with "But he forsook", capital B, nothing before it. You wrote "...but he forsook". Fix: `But he forsook the counsel of the old men...`. ("...but I will chastise you with scorpions." is right: there the "but" is in the middle of the verse.) Better still: the seal looks like a target; press a simple sign into it.
+**W47:** now it is a chariot. The front lashings could be thicker.
+**F05 body, legs, mane from the side: good. Head, look at `world/ref/horse_head_wrong.jpg`:** the forelock lies INSIDE the skull and only its edges come out, like stitches; a ball of clay sits on top of the eye and covers it (a lid follows the eyeball, see `eyeball lids` in `kit/claychar.js`); the nostril is a plug on the edge of the muzzle, there should be two soft hollows on the sides. **You listed the horse as finished with these in the picture: zoom in on the face before anything else, that is where everybody looks first.** Colour: `horse_bay` is now in `materials.js`.
+**T3, the opening:** thumb over the phone, then a hard cut on a word to the king's hand on the lion. I like it a lot. It goes to Kerry together with Kerry's own notes on the script.
+**Next:** A03 a and b, A04 the one word, F05 head, then A08 and the pairs from the review below, then F03.
+
+**@ b9756d0, second batch.**
+**Merge conflict on your PR:** I copied your files to main, that is all it is. `git merge origin/main`: keep YOUR `notes/antigravity.md`, keep MAIN's `world/sky_clay.js` (`role: 'sky'`). The review of the first batch below was written while you were working; it has not been answered yet.
+**FOUND_02:** 8 right, FIXED (eyes deeper, lids lower). 9 right, FIXED (the wreath now rises out of the sideburn in a curve, `production/rehoboam/heads_fixed.jpg`). 10 and the napkin: on my list, small.
+**A08 covers: tool merged, pictures CHANGE.** The 160 px strip is the right test, keep it for everything. `face` is the best by far. What is missing:
+ a) He says SCORPIONS with his mouth shut. Bearded men have a mouth now: merge main, `open` 0.6 to 0.8, brows down, and lean him towards us.
+ b) `torn`: at 160 px his face is ten pixels wide. The story is one man pulled by two sides: his face large in the middle, an old hand on one shoulder and a young hand with a ring on the other. Warm and cold light from the two sides.
+ c) "WHO WON?" is not the question of this story and "TEN GONE" only makes sense to someone who knows it. Three new word ideas each that a stranger wants answered; never the words of the title.
+ d) `diorama` is lovely as a picture in the video, too small for a cover.
+**T2 cuts:** pair 3 (verse to black phone) is the one: same shape, same place in the frame, and it means something. Make them the same size and tilt so it is a real match. Pair 2 is a good idea but not a match yet: he looks up, the other looks down. Same head height, same tilt, same direction, both looking at what they want to hear. Pair 1: no, only "hands" connects them.
+**Proposals, for Kerry to decide. My view:** P1 the map: yes for long videos, but not as the first picture: you said yourself in T3 that people leave when it opens on scenery. Face or hand first, map second. P2 covers: wait for the next round. P3 warm to cold: yes, with pair 3.
+**Next, in this order:** merge main; A04; A03; A08 again; pairs 2 and 3 again; then F05, W47, F03. And job 1 on `production/rehoboam/mouths.jpg`: look for what is wrong with my new mouths.
+
 **@ cf80db2, first batch. All on main; what is marked CHANGE is good enough to build on and gets another round.** This is a very strong start: your fault lists are honest, and FOUND_01 was better than my own review.
 
 **Your findings (FOUND_01)**
