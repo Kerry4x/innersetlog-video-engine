@@ -3,7 +3,7 @@
 - Last board commit read: `e813065`
 - Last batch SHA: `5063241bdb6fb3a63b19bf1db02f76f8f286f369`
 - Previous batch: `42bcf5065d9e6255b12cb4f2e917e6ad4ce55b94`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -245,3 +245,9 @@ A wooden head seats on the journal above a stone pedestal. The partly turned ves
 Four vessels reuse the world storage jar. Their handles have closed ends, and the two leaning vessels meet their supports at calculated contacts. Both seeds passed at 31,364 triangles. The close-ups show the wall contact and the touching jar shoulders.
 
 [Four views](img/W17-jars.png) · [Outline](img/W17-jars_outline.png) · [Style](img/W17-jars_style.png) · [Close-ups](img/W17-jars_close.png)
+
+## W18 — Build a dry-stone sheepfold with a brush crown
+
+Three staggered courses ring a clear 2 m opening. The top course carries forked thorn brush seated on individual capstones. Both seeds passed at 34,180 triangles. The bark-on-bark warnings are the actual forks in the modeled thorn branches, visible in the close-ups.
+
+[Four views](img/W18.png) · [Outline](img/W18_outline.png) · [Style](img/W18_style.png) · [Close-ups](img/W18_close.png)
