@@ -189,3 +189,6 @@ Shot 56: David has just confessed and his fist is still clenched in rage, becaus
 
 ### L88 — A brainstorm is an open question, not an order (24 December)
 Kerry: we were under-using Antigravity. I had been handing over finished instructions, so it could only repeat my way of seeing. **Unsolved things go to the other one as a question, with what was tried, without my solution; three really different options come back; Kerry chooses.** Table: `look_tests/doc/THINK_TOGETHER.md`. After two failed attempts of my own at the same thing, it goes on that table.
+
+### L89 — The close-up is the measure: clean thick shapes and a light that rolls over them (24 December)
+Kerry on the wrinkled robe: not good and not the solution; the same face looks soft from above and right in the close-up. Side by side (`production/for_kerry/14_david_clean_clay.jpg`): the close-up has smooth clay in few, thick, clear shapes (lids, nose, crown rim), a warm key from one side, a real dark side and a warm edge. I had added small wrinkles and an even daylight without a dark side. **Not more detail: clearer shapes. No wrinkles or noise on cloth; a fold is as thick and as clean as an eyelid. Every angle gets key, dark side and edge, from sources that belong to the place. Before showing: put it next to the 7.6 s close-up.**
