@@ -3,7 +3,7 @@
 - Last board commit read: `6dd0853`
 - Last batch SHA: `ddfa25d7b1603fcb3bdf8f82ebff1e140b9f5899`
 - Previous batch: `60f688ad83d39cbb62ffa88be7502afecfec10bb`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -431,3 +431,17 @@ The round tower has a low open entry, a carried lintel and a roof deck within it
 A low toe blends into the ground slab. The shoulders hold irregular fieldstones and the earth meets the masonry. Both seeds passed at 16,976 triangles and the set audit found zero crossings.
 
 [Four views](img/W25.png) · [Outline](img/W25_outline.png) · [Style](img/W25_style.png) · [Close-ups](img/W25_close.png)
+
+## Pack D source notes
+
+- W36. The ancient Sea of Galilee hull recovered near Ginosar in 1986 is described by Shelley Wachsmann in *The Sea of Galilee Boat* (1995). Approximate reported dimensions are 8.2 m by 2.3 m and 1.2 m deep. Use the footprint and shallow wooden form as reference. The surviving hull does not identify its crew or the arrangement of its gear.
+- W37. The first-century synagogue at Magdala supplies a local example with a square main room and stone benches. Use it for broad spatial proportions, with columns and an open floor for blocking. The result is a generic Galilean hall.
+- W38. Mark 2:1–4 places the roof opening in a house at Capernaum. The passage does not specify the floor plan. Basalt masonry, the courtyard plan, and the size of the opening are scenic choices.
+- W39. John 4:6 names Jacob’s well. Matthew 5:1 gives a mountainside and a seated teacher. The present well association does not establish the first-century visible rim, and the text does not identify a measured seating slope.
+- W40. Rough paving, roadside drainage, and a subdued worn crown are generic Roman-road conventions. Matthew 27:60 describes a rock-cut tomb and a rolled stone, and John 21:6–11 describes a fishing net. The groove layout, verge and net mesh are scenic choices.
+
+## W28 — Open a bottle-shaped cistern for an interior camera
+
+The cutaway shows a narrow neck, broad chamber and continuous rock walls, and includes floor and mouth anchors. The whole shell is also available with cutaway false so it can be buried to its mouth. Both variants passed on both seeds. [Whole cistern](img/W28-whole.png)
+
+[Four views](img/W28.png) · [Outline](img/W28_outline.png) · [Style](img/W28_style.png) · [Close-ups](img/W28_close.png)
