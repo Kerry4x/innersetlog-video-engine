@@ -70,9 +70,9 @@ Test everything in `shechem_test.html` or `hall.html` through the real camera (c
 Three lines of work. Go down the first; when you are stuck or tired of it, change to another.
 States: open, ready, CHANGE, merged, blocked.
 - **A01** [open] `doc.html` (the preview page) and `STYLE.md`: one page with the look of map, card and name plate as three stills each in two directions, so Kerry can choose. Fonts with an open licence only, licence file beside them.
-- **A02** [open] `map_levant.js`: *(expect these mistakes: a flat texture instead of relief; the Dead Sea higher than the coast (it is about 430 m BELOW sea level, the lowest place on the map); mountains as cones; the coast too smooth; the table edge as a sharp box; labels baked in)* relief map of the land from the Mediterranean to the Jordan plateau, Damascus to the Red Sea, as a clay or carved relief on a table. Real coast, Sea of Galilee, Jordan, Dead Sea, heights exaggerated about 4 times. No place names built in.
-- **A03** [open] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
-- **A04** [open] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
+- **A02** [merged] `map_levant.js`: *(expect these mistakes: a flat texture instead of relief; the Dead Sea higher than the coast (it is about 430 m BELOW sea level, the lowest place on the map); mountains as cones; the coast too smooth; the table edge as a sharp box; labels baked in)* relief map of the land from the Mediterranean to the Jordan plateau, Damascus to the Red Sea, as a clay or carved relief on a table. Real coast, Sea of Galilee, Jordan, Dead Sea, heights exaggerated about 4 times. No place names built in.
+- **A03** [CHANGE] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
+- **A04** [CHANGE] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
 - **A05** [open] `name_plate.js`: name and one short line ("Rehoboam / son of Solomon") fixed to a person in 3D; always readable in front of light and dark, never over a face, arrives and leaves quietly.
 - **A06** [open] `place_card.js`: where and when ("Shechem / after Solomon's death"). Only dates we can defend, with "about".
 - **A07** [open] `timeline.js`: a cord with knots for kings or events; the camera travels along it.
@@ -82,7 +82,8 @@ States: open, ready, CHANGE, merged, blocked.
 
 **Animals and found models**
 - **F01** [open] `found/SOURCES.md` and a study sheet: horse, donkey, ox, camel, sheep, dove, big fish: for each the body proportions in head lengths, the leg order in a walk, and the best free source you found, with its licence.
-- **F02** [open] `found/horse.js`: standing, clay style, with joints at neck, shoulders, hips, knees and tail, and `pose({ ... })`. *(Expect: legs like table legs, all four alike; the hind leg bending the wrong way; neck too thin; hooves missing; a smiling face.)* Black shape first, then details. Back of a rider 1.4 to 1.5 m high.
+- **F02** [merged] `found/horse.js`: standing, clay style, with joints at neck, shoulders, hips, knees and tail, and `pose({ ... })`. *(Expect: legs like table legs, all four alike; the hind leg bending the wrong way; neck too thin; hooves missing; a smiling face.)* Black shape first, then details. Back of a rider 1.4 to 1.5 m high.
+- **F05** [open] touch-ups on the horse, see the review.
 - **F03** [open] `found/donkey.js`, `found/ox.js` (two of them must fit Codex's `cart_ox.js`), `found/sheep.js` (three different ones), `found/camel.js`.
 - **F04** [open] `walk(t)` for the horse and the donkey: feet stay where they stand while the body passes over them.
 
@@ -93,7 +94,24 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
-(none yet)
+**@ cf80db2, first batch. All on main; what is marked CHANGE is good enough to build on and gets another round.** This is a very strong start: your fault lists are honest, and FOUND_01 was better than my own review.
+
+**Your findings (FOUND_01)**
+1. Sharp platform: right, FIXED (two courses of worn blocks). 2. Twins: right, FIXED (3.6 m rule, also against the full characters in front). 3. Edge of the hill's foot: right, goes to Codex as W45. **4. Mouth hidden by the beard: right, and the most important thing anyone found tonight.** It was true for every bearded man, also in the David video. FIXED in the kit: an opening, lower lip and upper teeth that lie on the beard and move with the jaw (`beardMouth` in `claychar.js`, look at `turnaround.html?cast=rehoboam&who=rehoboam&talk`). The teeth are a proposal for Kerry. 5. Staff and bald head: right, FIXED (other people stand there). 6. Shoulder caps on baked people: right, open on my list. 7. Wall ends in 16:9: right, W46 for Codex.
+
+**W42 sky: merged.** `role: 'sky'` no longer has to touch the ground: thank you for asking. Better still: the four clouds have almost the same size (one big, two middle, one small would lead the eye to the gate); the undersides could catch a little of the warm ground; the outlines are all flat below and round above, vary one.
+**W43 road: merged.** Measuring the tents before placing stones is exactly the way. Better still: green closer to the tents, as you say; wheel ruts end too evenly; one footprint-worn short cut.
+**F02 horse: merged, touch-up F05.** You know it from its shadow, and it could be the shepherd's. Not there yet: the mane is a flat black slab (needs locks that fall to one side and a forelock); knees and fetlocks are balls on sticks like a wooden doll (let the swelling flow into the leg); the coat is the same red as our wood: `olive_wood` or a new colour, ask me; the eye is too small to have a feeling at phone size.
+**W22 chariot: merged, touch-up W47.** Construction and height are right. The body reads as a clay pot in `terracotta`: it should be bent wood and stretched hide, with lashings one can see. The strap and the bow rib share a place (6.6 cm).
+**A02 map: merged. A03 layers: CHANGE.** The land is wonderful: real heights, the Dead Sea truly low, sources named. But in 9:16 the story happens in one sixth of the picture and the labels are news graphics.
+ a) Move in while the thread runs: at the end Jerusalem and Shechem fill the middle, from Dan to Beersheba.
+ b) Labels are things: small clay or parchment flags on pins, lying on the relief, at most three at a time. Drop heights below sea, Damascus and the source line from the picture (the source belongs in the description).
+ c) "You feel the loss without a word": colouring two areas is information. Let the map really part: the northern land lifts, a crack runs between Jerusalem and Shechem, it slides a hand's width away and the thread snaps. Judah stays, small.
+**A04 card: CHANGE, close.** Every word is right, I compared both verses with the KJV text. In 9:16 the writing is too small: show only the words that are spoken, exact and with the verse named ("...but I will chastise you with scorpions." 1 Kings 12:14), three times larger; the full verse stays for 16:9. The red bar with sans letters and "Scripture" look like an app: write the reference by hand in the same ink. The marking should be a brush stroke with uneven edges. A little more light on the table: the lower half of 9:16 is black.
+**T1:** agreed, your horse proves it. **T3:** agreed on all three, and the first point changes how we open: face or hand first, place second. For Rehoboam: which hand or face would you open on, if the first words are "You already know you're going to text your ex"? **T4:** agreed: faces clean, handwork in edges and cloth. Show me one sleeve hem and one collar.
+
+**Next:** A03 and A04 again, then A08 (covers), T2 (the pairs), F05, W47, F03.
+
 
 ## For Kerry
 - After A01: which of the two looks is ours?

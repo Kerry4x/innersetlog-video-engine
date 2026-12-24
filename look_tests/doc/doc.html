@@ -1,0 +1,85 @@
+<!doctype html><html><body style="margin:0;background:#1a1511;overflow:hidden"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Shared documentary layer preview page (BOARD.md spec):
+   doc/doc.html?piece=<name>&t=<seconds>&aspect=9:16|16:9&opts={...}
+   Exposes window.READY, window.seek(t), window.drawFrame() so peek_frames.mjs works on every doc module. */
+import * as THREE from 'three';
+
+const Q = new URLSearchParams(location.search);
+const piece = Q.get('piece') || 'map_layers';
+const aspectStr = Q.get('aspect') || '9:16';
+const aspect = aspectStr === '16:9' ? 16 / 9 : 9 / 16;
+const W = aspectStr === '16:9' ? 1280 : 1080;
+const H = aspectStr === '16:9' ? 720 : 1920;
+const opts = JSON.parse(Q.get('opts') || '{}');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1d1712');
+scene.fog = new THREE.Fog('#1d1712', 11, 24);
+
+// Warm museum-table evening raking light so carved relief topography reads unmistakably!
+const key = new THREE.DirectionalLight('#ffd8a3', 3.6);
+key.position.set(4.5, 2.8, 2.2); // low raking angle highlights ridge shadows & Dead Sea trough!
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.normalBias = 0.015;
+Object.assign(key.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 0.5, far: 16 });
+scene.add(key);
+
+const fill = new THREE.HemisphereLight('#ffe7c4', '#3d2a1b', 0.95);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight('#8da4c8', 0.85);
+rim.position.set(-4.0, 2.5, -3.5);
+scene.add(rim);
+
+// Subtle dark wooden tabletop surface under the map frame
+const table = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 30),
+  new THREE.MeshStandardMaterial({ color: '#261d15', roughness: 0.95 })
+);
+table.rotation.x = -Math.PI / 2;
+table.position.y = -0.002;
+table.receiveShadow = true;
+scene.add(table);
+
+const mod = await import(`./${piece}.js`);
+const inst = mod.build({ aspect, ...opts });
+scene.add(inst.group);
+
+const cam = new THREE.PerspectiveCamera(inst.camera?.fov || (aspect > 1.2 ? 36 : 42), W / H, 0.05, 80);
+if (inst.camera) {
+  cam.position.set(...inst.camera.position);
+  cam.lookAt(...inst.camera.target);
+}
+
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false);
+rn.shadowMap.enabled = true;
+rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+rn.toneMappingExposure = 1.05;
+
+const out = document.getElementById('out');
+out.width = W; out.height = H;
+const ctx = out.getContext('2d');
+
+let curT = +(Q.get('t') || 0);
+window.seek = t => {
+  curT = t;
+  if (inst.seek) inst.seek(t, cam);
+};
+window.drawFrame = (t = curT) => {
+  window.seek(t);
+  rn.render(scene, cam);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(rn.domElement, 0, 0, W, H);
+  if (inst.drawOverlay) inst.drawOverlay(ctx, W, H, cam, t);
+  return out.toDataURL('image/png');
+};
+window.DURATION = inst.duration || 4.0;
+window.SPEC = mod.SPEC;
+window.seek(curT);
+window.READY = true;
+</script></body></html>

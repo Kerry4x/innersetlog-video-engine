@@ -1,0 +1,123 @@
+<!doctype html><html><body style="margin:0;background:#cfc0a2"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Standalone preview for F02 found/horse.js (and future animals):
+   4 views (front, side, back, 3/4) + black silhouette outline + beside Claude's shepherd in evening light + pose test. */
+import * as THREE from 'three';
+import { build } from '../found/horse.js';
+import { buildPerson, pose } from '../kit/people.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import * as HOLD from '../kit/hold.js';
+
+const Q = new URLSearchParams(location.search);
+const mode = Q.get('mode') || 'sheet'; // sheet | outline | style | posed
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(mode === 'style' ? '#e9c592' : '#cfc0a2');
+
+const horse = build({ seed: +(Q.get('seed') || 1) });
+if (mode === 'posed') {
+  horse.userData.pose({
+    neckPitch: 0.14, headPitch: -0.08, tailPitch: 0.25,
+    flHip: -0.35, flKnee: 0.55, frHip: 0.22, frKnee: 0.05,
+    blHip: 0.25, blHock: -0.35, brHip: -0.22, brHock: -0.08,
+  });
+}
+scene.add(horse);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: mode === 'style' ? '#a98455' : '#b9a582', roughness: 1 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.001;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// 1.8m shepherd beside horse in style mode (or grey cylinder height marker in sheet)
+let refPerson = null;
+if (mode === 'style') {
+  const P = pose(buildPerson(CAST.shepherd), CAST.shepherd, HOLD);
+  P.root.position.set(0.95, 0, 0.25);
+  P.root.rotation.y = -0.5;
+  P.root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  scene.add(P.root);
+  refPerson = P.root;
+} else if (mode === 'sheet') {
+  const mMat = new THREE.MeshStandardMaterial({ color: '#8f7f6a', roughness: 0.9 });
+  const man = new THREE.Group();
+  const b1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.20, 1.08, 8, 18), mMat); b1.position.y = 0.75;
+  const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), mMat); b2.position.y = 1.66;
+  man.add(b1, b2); man.position.set(0.35, 0, -1.65);
+  man.traverse(o => o.castShadow = true);
+  scene.add(man);
+}
+
+horse.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(horse);
+const sz = box.getSize(new THREE.Vector3());
+const c = box.getCenter(new THREE.Vector3());
+let tris = 0;
+horse.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+
+const k = new THREE.DirectionalLight(mode === 'style' ? '#ffd09a' : '#fff0d4', mode === 'style' ? 4.0 : 3.0);
+k.position.set(4.5, 6.0, 5.0);
+k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.normalBias = 0.03;
+Object.assign(k.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 20 });
+scene.add(k, new THREE.HemisphereLight(mode === 'style' ? '#ffe6cc' : '#dfe8f5', '#7a5230', mode === 'style' ? 0.9 : 1.25));
+
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+const out = document.getElementById('out');
+const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 100);
+
+window.REPORT = {
+  size: sz.toArray().map(v => +v.toFixed(3)),
+  minY: +box.min.y.toFixed(4),
+  maxY: +box.max.y.toFixed(3),
+  backHeight: horse.userData.backHeight,
+  hitchHeight: horse.userData.hitchHeight,
+  tris: Math.round(tris),
+};
+
+window.drawFrame = () => {
+  if (mode === 'outline') {
+    const W = 240, H = 220;
+    rn.setSize(W, H, false);
+    out.width = W * 3; out.height = H;
+    const o = out.getContext('2d');
+    scene.background = new THREE.Color('#eee4d0');
+    scene.overrideMaterial = new THREE.MeshBasicMaterial({ color: '#120e0a' });
+    floor.visible = false;
+    [[Math.PI / 2, 0.04], [0.68, 0.08], [0, 0.04]].forEach(([a, e], i) => {
+      const D = 5.4;
+      cam.aspect = W / H; cam.updateProjectionMatrix();
+      cam.position.set(c.x + Math.sin(a) * Math.cos(e) * D, c.y + Math.sin(e) * D, c.z + Math.cos(a) * Math.cos(e) * D);
+      cam.lookAt(c.x, c.y, c.z);
+      rn.render(scene, cam);
+      o.drawImage(rn.domElement, i * W, 0);
+    });
+    scene.overrideMaterial = null; floor.visible = true;
+    return out.toDataURL('image/png');
+  }
+  if (mode === 'style') {
+    const N = 800; rn.setSize(N, N, false); out.width = N; out.height = N;
+    cam.aspect = 1; cam.updateProjectionMatrix();
+    cam.position.set(3.8, 1.85, 3.8);
+    cam.lookAt(0.35, 0.92, 0.05);
+    rn.render(scene, cam);
+    out.getContext('2d').drawImage(rn.domElement, 0, 0);
+    return out.toDataURL('image/png');
+  }
+  // 4-view sheet: side (critical anatomy!), 3/4 front, front, back + top inset
+  const N = 560; rn.setSize(N, N, false); out.width = N * 4; out.height = N;
+  const o = out.getContext('2d');
+  [[Math.PI / 2, 0.06, 5.2], [0.65, 0.16, 5.2], [0.0, 0.10, 5.0], [Math.PI, 0.16, 5.2]].forEach(([a, e, D], i) => {
+    cam.aspect = 1; cam.updateProjectionMatrix();
+    cam.position.set(c.x + 0.15 + Math.sin(a) * Math.cos(e) * D, c.y + Math.sin(e) * D, c.z + Math.cos(a) * Math.cos(e) * D);
+    cam.lookAt(c.x + 0.15, c.y - 0.02, c.z);
+    rn.render(scene, cam);
+    o.drawImage(rn.domElement, i * N, 0);
+  });
+  return out.toDataURL('image/png');
+};
+window.seek = () => {};
+window.READY = true;
+</script></body></html>

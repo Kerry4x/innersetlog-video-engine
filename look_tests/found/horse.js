@@ -1,0 +1,511 @@
+import * as THREE from 'three';
+import { mat, seeded } from '../world/materials.js';
+
+export const SPEC = {
+  name: 'Clay chariot horse',
+  role: 'stands on',
+  size: [0.68, 1.88, 2.25],
+  source: 'DIG: Iron Age / ANE chariot horses ~1.35-1.45 m at withers (see found/SOURCES.md). GUESS: bay clay coat, sculpted proportions matched to our 1.8 m cast.',
+  by: 'antigravity',
+};
+
+/**
+ * Helper: builds a closed tapered sculpted limb segment along -Y from y=0 down to y=-len,
+ * with smoothly rounded closed ends so joints never show flat caps.
+ */
+function makeSegment(len, rTop, rBot, { rMid = null, bulgeZ = 1, bulgeX = 1, segR = 14, segH = 10, material } = {}) {
+  const pts = [];
+  const rm = rMid ?? (rTop + rBot) * 0.5;
+  for (let i = 0; i <= segH; i++) {
+    const t = i / segH; // 0 = bottom (-len), 1 = top (0)
+    const theta = t * Math.PI;
+    const y = -len * 0.5 * (1 + Math.cos(theta)); // cosine spacing for round ends!
+    const env = Math.sin(theta);
+    const u = 0.5 * (1 - Math.cos(theta));
+    const base = THREE.MathUtils.lerp(rBot, rTop, u);
+    const midLift = Math.sin(u * Math.PI) * (rm - (rTop + rBot) * 0.5);
+    // Keep thick shafts round-ended rather than pointy spindles
+    const capBoost = Math.pow(Math.max(0.0001, env), 0.34);
+    const r = i === 0 || i === segH ? 0.0001 : Math.max(0.004, (base + midLift) * capBoost);
+    pts.push(new THREE.Vector2(r, y));
+  }
+  const geo = new THREE.LatheGeometry(pts, segR);
+  geo.scale(bulgeX, 1, bulgeZ);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/**
+ * Builds one flared flat-bottomed clay hoof whose exact base sits at y = -height in local space.
+ */
+function makeHoof(radius, height, material) {
+  const pts = [
+    new THREE.Vector2(0.0001, -height),
+    new THREE.Vector2(radius * 1.18, -height),
+    new THREE.Vector2(radius * 1.16, -height * 0.86),
+    new THREE.Vector2(radius * 0.96, -height * 0.18),
+    new THREE.Vector2(radius * 0.78, 0),
+    new THREE.Vector2(0.0001, 0),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 16);
+  geo.scale(0.95, 1, 1.12);
+  geo.translate(0, 0, radius * 0.14);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/**
+ * Builds a broad, smoothly rounded sculpted barrel torso aligned along +Z
+ * (chest forward +Z, rump back -Z). Uses cosine-spaced true ellipsoid ends so
+ * the chest and rump are soft round clay domes with ZERO cone point.
+ */
+function makeBarrel(material) {
+  const segZ = 28;
+  const segR = 26;
+  const halfLen = 0.74;
+  const pts = [];
+  for (let i = 0; i <= segZ; i++) {
+    const theta = (i / segZ) * Math.PI; // 0 = rear rump (-halfLen), PI = front chest (+halfLen)
+    const u = 0.5 - 0.5 * Math.cos(theta); // 0..1 smoothly bunched at ends!
+    const z = -halfLen * Math.cos(theta);
+    // True ellipsoid end curve: smooth dome tangent perpendicular to Z axis at both tips
+    const env = Math.sin(theta);
+    const chestFull = 0.048 * Math.exp(-Math.pow((u - 0.80) / 0.22, 2));
+    const rumpFull = 0.052 * Math.exp(-Math.pow((u - 0.18) / 0.22, 2));
+    const barrelFull = 0.032 * Math.exp(-Math.pow((u - 0.52) / 0.28, 2));
+    const r = i === 0 || i === segZ ? 0.0001 : (0.255 + chestFull + rumpFull + barrelFull) * Math.pow(env, 0.76);
+    pts.push(new THREE.Vector2(Math.max(0.0001, r), z));
+  }
+  const geo = new THREE.LatheGeometry(pts, segR);
+  geo.rotateX(Math.PI / 2);
+
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    let y = p.getY(i);
+    const z = p.getZ(i);
+    const u = THREE.MathUtils.clamp((z + halfLen) / (2 * halfLen), 0, 1);
+
+    // Equine torso slab: slightly narrower horizontally than deep vertically
+    const nx = x * 0.88;
+    if (y > 0) {
+      const withers = 0.088 * Math.exp(-Math.pow((u - 0.72) / 0.15, 2));
+      const croup = 0.062 * Math.exp(-Math.pow((u - 0.18) / 0.18, 2));
+      const dip = -0.022 * Math.exp(-Math.pow((u - 0.46) / 0.17, 2));
+      y = y * 0.94 + (withers + croup + dip) * Math.min(1, y / 0.16);
+    } else {
+      const chestDrop = -0.072 * Math.exp(-Math.pow((u - 0.72) / 0.22, 2));
+      const flankTuck = 0.068 * Math.exp(-Math.pow((u - 0.26) / 0.15, 2));
+      y = y * 1.12 + (chestDrop + flankTuck) * Math.min(1, -y / 0.16);
+    }
+    p.setXYZ(i, nx, y, z);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = m.receiveShadow = true;
+  m.name = 'Barrel torso';
+  return m;
+}
+
+/**
+ * Helper to sweep a closed rounded cross-section ribbon along a CatmullRomCurve3
+ * (zero open ends, smooth clay normals).
+ */
+function makeClosedRibbon(curve, segT, segR, profileFn, material) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  const right = new THREE.Vector3(1, 0, 0);
+  for (let i = 0; i <= segT; i++) {
+    const t = i / segT;
+    const pt = curve.getPoint(t);
+    const tan = curve.getTangent(t).normalize();
+    const fwd = new THREE.Vector3().crossVectors(right, tan).normalize();
+    const { rx, rz, crest = 1, dx = 0, dz = 0 } = profileFn(t, i, segT);
+    for (let j = 0; j <= segR; j++) {
+      const a = (j / segR) * Math.PI * 2;
+      const lx = Math.cos(a) * rx + dx;
+      const crestBoost = Math.sin(a) < 0 ? crest : 1.0;
+      const lz = Math.sin(a) * rz * crestBoost + dz;
+      const v = pt.clone().addScaledVector(right, lx).addScaledVector(fwd, lz);
+      positions.push(v.x, v.y, v.z);
+      uvs.push(j / segR, t);
+    }
+  }
+  const stride = segR + 1;
+  for (let i = 0; i < segT; i++) {
+    for (let j = 0; j < segR; j++) {
+      const a = i * stride + j;
+      indices.push(a, a + 1, a + stride, a + 1, a + stride + 1, a + stride);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/**
+ * Builds the thick, arched clay horse neck rising smoothly out of the chest/withers
+ * with one continuous sculpted clay mane crest draped gently along the neck.
+ */
+function makeNeck(coatMat, maneMat) {
+  const g = new THREE.Group();
+  g.name = 'Neck group';
+
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -0.10, -0.10), // deeply rooted inside chest/withers!
+    new THREE.Vector3(0, 0.14, 0.04),
+    new THREE.Vector3(0, 0.36, 0.18),
+    new THREE.Vector3(0, 0.57, 0.32),
+  ]);
+  const neckMesh = makeClosedRibbon(curve, 18, 18, (t, i, n) => {
+    const cap = i === 0 || i === n ? 0.004 : Math.pow(Math.sin((i / n) * Math.PI), 0.18);
+    return {
+      rx: THREE.MathUtils.lerp(0.205, 0.098, Math.pow(t, 0.85)) * cap,
+      rz: THREE.MathUtils.lerp(0.275, 0.132, Math.pow(t, 0.86)) * cap,
+      crest: 1.22,
+    };
+  }, coatMat);
+  neckMesh.name = 'Neck';
+  g.add(neckMesh);
+
+  // Continuous sculpted clay mane draped slightly right along the back crest (no bead spheres!)
+  const maneCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.015, -0.02, -0.22),
+    new THREE.Vector3(0.032, 0.18, -0.10),
+    new THREE.Vector3(0.036, 0.38, 0.05),
+    new THREE.Vector3(0.022, 0.56, 0.21),
+    new THREE.Vector3(0.005, 0.62, 0.29),
+  ]);
+  const maneMesh = makeClosedRibbon(maneCurve, 20, 14, (t, i, n) => {
+    const env = i === 0 || i === n ? 0.004 : Math.sin((i / n) * Math.PI);
+    const wave = 1 + 0.08 * Math.sin(t * 14);
+    return {
+      rx: 0.052 * Math.pow(env, 0.45) * wave,
+      rz: (0.095 + 0.035 * Math.sin(t * Math.PI)) * Math.pow(env, 0.42),
+      crest: 1.15,
+    };
+  }, maneMat);
+  maneMesh.name = 'Mane crest';
+  g.add(maneMesh);
+
+  return g;
+}
+
+/**
+ * Builds the calm, sculpted clay horse head projecting FORWARD (+Z, slightly downward):
+ * rounded skull + jowls -> tapered nasal bridge -> dark blunt muzzle -> side eyes -> pointed ears.
+ */
+function makeHead(coatMat, darkMat, blazeMat) {
+  const head = new THREE.Group();
+  head.name = 'Head group';
+
+  // Main skull + rounded cheek/jowl
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), coatMat);
+  skull.scale.set(0.118, 0.132, 0.162);
+  skull.position.set(0, 0.0, 0.03);
+  skull.name = 'Skull';
+  skull.castShadow = skull.receiveShadow = true;
+  head.add(skull);
+
+  for (const s of [-1, 1]) {
+    const jowl = new THREE.Mesh(new THREE.SphereGeometry(0.094, 14, 10), coatMat);
+    jowl.scale.set(0.68, 1.02, 0.94);
+    jowl.position.set(s * 0.056, -0.025, -0.02);
+    jowl.castShadow = jowl.receiveShadow = true;
+    head.add(jowl);
+  }
+
+  // Tapered muzzle / nasal bridge rotating -0.92 rad around X so local -Y points FORWARD (+Z) and downward!
+  const muzzleGroup = new THREE.Group();
+  muzzleGroup.position.set(0, 0.015, 0.075);
+  muzzleGroup.rotation.x = -0.92;
+  const bridge = makeSegment(0.36, 0.114, 0.078, { rMid: 0.096, bulgeX: 0.88, bulgeZ: 1.06, segR: 16, segH: 12, material: coatMat });
+  bridge.name = 'Nasal bridge';
+  muzzleGroup.add(bridge);
+
+  // Dark blunt nose/muzzle pad blended smoothly into bridge tip (no doorknob bulge)
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.074, 16, 12), darkMat);
+  nose.scale.set(0.90, 0.86, 1.04);
+  nose.position.set(0, -0.338, 0.002);
+  nose.name = 'Muzzle';
+  nose.castShadow = nose.receiveShadow = true;
+  muzzleGroup.add(nose);
+
+  // Quiet subtle nostrils seated on the forward sides of the muzzle
+  for (const s of [-1, 1]) {
+    const nost = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), darkMat);
+    nost.scale.set(0.7, 1.0, 1.2);
+    nost.position.set(s * 0.049, -0.312, 0.044);
+    muzzleGroup.add(nost);
+  }
+
+  // Clean cream forehead/bridge blaze seated flush along upper-front bridge face
+  const blaze = new THREE.Mesh(new THREE.CapsuleGeometry(0.020, 0.16, 6, 10), blazeMat);
+  blaze.scale.set(0.95, 1.0, 0.34);
+  blaze.position.set(0, -0.15, 0.098);
+  blaze.rotation.x = -0.09;
+  blaze.name = 'Blaze';
+  muzzleGroup.add(blaze);
+
+  head.add(muzzleGroup);
+
+  // Calm dark side-set eyes seated slightly recessed into the brow ridge
+  for (const s of [-1, 1]) {
+    const brow = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), coatMat);
+    brow.scale.set(0.8, 0.65, 1.2);
+    brow.position.set(s * 0.092, 0.052, 0.075);
+    head.add(brow);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), mat('iron'));
+    eye.position.set(s * 0.098, 0.032, 0.080);
+    eye.name = s < 0 ? 'Eye L' : 'Eye R';
+    head.add(eye);
+  }
+
+  // Alert pointed ears seated firmly into the poll
+  for (const s of [-1, 1]) {
+    const earPts = [
+      new THREE.Vector2(0.0001, 0),
+      new THREE.Vector2(0.038, 0.01),
+      new THREE.Vector2(0.034, 0.07),
+      new THREE.Vector2(0.018, 0.145),
+      new THREE.Vector2(0.0001, 0.175),
+    ];
+    const earGeo = new THREE.LatheGeometry(earPts, 12);
+    earGeo.scale(0.82, 1.0, 0.62);
+    earGeo.computeVertexNormals();
+    const ear = new THREE.Mesh(earGeo, coatMat);
+    ear.position.set(s * 0.068, 0.092, -0.01);
+    ear.rotation.set(0.18, s * 0.18, -s * 0.20);
+    ear.name = s < 0 ? 'Ear L' : 'Ear R';
+    ear.castShadow = ear.receiveShadow = true;
+    head.add(ear);
+  }
+
+  // Smooth clay forelock tucked cleanly between the ears
+  const forelock = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), darkMat);
+  forelock.scale.set(0.95, 1.25, 0.55);
+  forelock.position.set(0, 0.092, 0.078);
+  forelock.rotation.x = -0.45;
+  forelock.castShadow = forelock.receiveShadow = true;
+  head.add(forelock);
+
+  return head;
+}
+
+/**
+ * Articulated foreleg: shoulder tucked into torso -> forearm -> knee (carpus, bends BACK) -> cannon -> pastern -> hoof.
+ */
+function makeForeleg(side, coatMat, darkMat, hoofMat) {
+  const hip = new THREE.Group();
+  hip.name = `Foreleg ${side < 0 ? 'L' : 'R'} shoulder`;
+
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(0.148, 18, 14), coatMat);
+  sh.scale.set(0.82, 1.22, 1.12);
+  sh.position.set(0, -0.02, 0.01);
+  sh.castShadow = sh.receiveShadow = true;
+  hip.add(sh);
+
+  const upperLen = 0.44;
+  const upper = makeSegment(upperLen, 0.128, 0.068, { rMid: 0.096, bulgeZ: 1.12, bulgeX: 0.90, material: coatMat });
+  upper.position.set(0, -0.01, 0.01);
+  hip.add(upper);
+
+  // Knee / carpus joint: positive rotation.x bends LOWER leg BACKWARD!
+  const knee = new THREE.Group();
+  knee.name = `Foreleg ${side < 0 ? 'L' : 'R'} knee`;
+  knee.position.set(0, -upperLen - 0.005, 0.01);
+  const kCap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), darkMat);
+  kCap.scale.set(0.92, 1.0, 1.02);
+  kCap.castShadow = kCap.receiveShadow = true;
+  knee.add(kCap);
+
+  const cannonLen = 0.34;
+  const cannon = makeSegment(cannonLen, 0.056, 0.046, { rMid: 0.048, bulgeZ: 1.08, bulgeX: 0.86, material: darkMat });
+  knee.add(cannon);
+
+  const pastern = new THREE.Group();
+  pastern.name = `Foreleg ${side < 0 ? 'L' : 'R'} pastern`;
+  pastern.position.set(0, -cannonLen + 0.01, 0);
+  pastern.add(new THREE.Mesh(new THREE.SphereGeometry(0.050, 12, 10), darkMat));
+
+  const pSeg = makeSegment(0.10, 0.046, 0.048, { material: darkMat });
+  pSeg.rotation.x = -0.34; // angles forward cleanly to hoof
+  pastern.add(pSeg);
+
+  const hoof = makeHoof(0.068, 0.072, hoofMat);
+  hoof.position.set(0, -0.088, 0.036);
+  hoof.name = `Foreleg ${side < 0 ? 'L' : 'R'} hoof`;
+  pastern.add(hoof);
+
+  knee.add(pastern);
+  hip.add(knee);
+  return { root: hip, knee, pastern };
+}
+
+/**
+ * Articulated hindleg: wide haunch tucked into croup -> gaskin angled back -> HOCK (bends FORWARD!) -> cannon -> pastern -> hoof.
+ */
+function makeHindleg(side, coatMat, darkMat, hoofMat) {
+  const hip = new THREE.Group();
+  hip.name = `Hindleg ${side < 0 ? 'L' : 'R'} hip`;
+
+  const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.180, 18, 14), coatMat);
+  haunch.scale.set(0.84, 1.26, 1.16);
+  haunch.position.set(0, -0.02, -0.02);
+  haunch.castShadow = haunch.receiveShadow = true;
+  hip.add(haunch);
+
+  const upperPivot = new THREE.Group();
+  upperPivot.position.set(0, -0.03, -0.02);
+  const gaskinLen = 0.45;
+  const gaskin = makeSegment(gaskinLen, 0.148, 0.066, { rMid: 0.108, bulgeZ: 1.18, bulgeX: 0.86, material: coatMat });
+  gaskin.rotation.x = 0.24; // places hock clearly behind hip line
+  upperPivot.add(gaskin);
+
+  // Hock joint: negative rotation.x bends lower leg FORWARD!
+  const hock = new THREE.Group();
+  hock.name = `Hindleg ${side < 0 ? 'L' : 'R'} hock`;
+  hock.position.set(0, -Math.cos(0.24) * gaskinLen, -Math.sin(0.24) * gaskinLen);
+  const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), darkMat);
+  hCap.scale.set(0.86, 1.15, 1.25);
+  hCap.castShadow = hCap.receiveShadow = true;
+  hock.add(hCap);
+
+  const cannonLen = 0.36;
+  const cannon = makeSegment(cannonLen, 0.056, 0.046, { rMid: 0.048, bulgeZ: 1.10, bulgeX: 0.85, material: darkMat });
+  hock.add(cannon);
+
+  const pastern = new THREE.Group();
+  pastern.name = `Hindleg ${side < 0 ? 'L' : 'R'} pastern`;
+  pastern.position.set(0, -cannonLen + 0.01, 0);
+  pastern.add(new THREE.Mesh(new THREE.SphereGeometry(0.050, 12, 10), darkMat));
+
+  const pSeg = makeSegment(0.10, 0.046, 0.048, { material: darkMat });
+  pSeg.rotation.x = -0.34;
+  pastern.add(pSeg);
+
+  const hoof = makeHoof(0.066, 0.072, hoofMat);
+  hoof.position.set(0, -0.088, 0.036);
+  hoof.name = `Hindleg ${side < 0 ? 'L' : 'R'} hoof`;
+  pastern.add(hoof);
+
+  hock.add(pastern);
+  upperPivot.add(hock);
+  hip.add(upperPivot);
+  return { root: hip, knee: hock, pastern };
+}
+
+/**
+ * Arched solid clay tail dock rooted deep inside the rump (no hollow back ring!).
+ */
+function makeTail(darkMat) {
+  const g = new THREE.Group();
+  g.name = 'Tail group';
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.02, 0.12),   // firmly rooted inside rump!
+    new THREE.Vector3(0, -0.02, -0.08),
+    new THREE.Vector3(0, -0.22, -0.17),
+    new THREE.Vector3(0, -0.52, -0.17),
+    new THREE.Vector3(0, -0.78, -0.14),
+  ]);
+  const tail = makeClosedRibbon(curve, 18, 14, (t, i, n) => {
+    const r = i === 0 || i === n ? 0.004 : (0.046 + 0.050 * Math.sin(Math.pow(t, 0.85) * Math.PI));
+    return { rx: r * 0.88, rz: r * 1.12 };
+  }, darkMat);
+  tail.name = 'Tail';
+  g.add(tail);
+  return g;
+}
+
+export function build({ seed = 1, coat = 'cedar' } = {}) {
+  const random = seeded(seed);
+  const root = new THREE.Group();
+  root.name = 'Clay horse';
+
+  // Clone from world/materials.js and clear wood bump grain so coat reads matte clay, not mahogany!
+  const coatMat = mat(coat).clone();
+  coatMat.bumpMap = null;
+  coatMat.roughness = 0.88;
+  coatMat.name = coat;
+
+  const darkMat = mat('cedar_dark').clone();
+  darkMat.bumpMap = null;
+  darkMat.roughness = 0.90;
+  darkMat.name = 'cedar_dark';
+
+  const hoofMat = mat('iron');
+  const blazeMat = mat('ivory');
+
+  const body = new THREE.Group();
+  body.name = 'Horse body';
+  body.position.set(0, 1.09, 0);
+  root.add(body);
+
+  body.add(makeBarrel(coatMat));
+
+  // Neck rooted deep inside chest/withers so zero seam gap shows
+  const neck = makeNeck(coatMat, darkMat);
+  neck.position.set(0, 0.04, 0.36);
+  body.add(neck);
+
+  const head = makeHead(coatMat, darkMat, blazeMat);
+  head.position.set(0, 0.57, 0.31);
+  neck.add(head);
+
+  const tail = makeTail(darkMat);
+  tail.position.set(0, 0.14, -0.58);
+  body.add(tail);
+
+  // Shoulders & haunches tucked slightly inward so legs flow out of the barrel
+  const fl = makeForeleg(-1, coatMat, darkMat, hoofMat);
+  fl.root.position.set(0.138, -0.08, 0.45);
+  const fr = makeForeleg(1, coatMat, darkMat, hoofMat);
+  fr.root.position.set(-0.138, -0.08, 0.45);
+  const bl = makeHindleg(-1, coatMat, darkMat, hoofMat);
+  bl.root.position.set(0.148, -0.04, -0.45);
+  const br = makeHindleg(1, coatMat, darkMat, hoofMat);
+  br.root.position.set(-0.148, -0.04, -0.45);
+
+  body.add(fl.root, fr.root, bl.root, br.root);
+
+  const slight = (random() - 0.5) * 0.04;
+  neck.rotation.y = slight;
+  head.rotation.y = -slight * 0.6;
+
+  // Ground absolute lowest hoof flat at exactly y = 0
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  body.position.y += -box.min.y;
+
+  const joints = { body, neck, head, tail, fl, fr, bl, br };
+  root.userData.joints = joints;
+  root.userData.pose = ({
+    neckPitch = 0, neckYaw = 0, headPitch = 0, headYaw = 0,
+    tailPitch = 0, tailYaw = 0,
+    flHip = 0, flKnee = 0, frHip = 0, frKnee = 0,
+    blHip = 0, blHock = 0, brHip = 0, brHock = 0,
+  } = {}) => {
+    neck.rotation.set(neckPitch, neckYaw, 0);
+    head.rotation.set(headPitch, headYaw, 0);
+    tail.rotation.set(tailPitch, tailYaw, 0);
+    fl.root.rotation.x = flHip; fl.knee.rotation.x = flKnee;
+    fr.root.rotation.x = frHip; fr.knee.rotation.x = frKnee;
+    bl.root.rotation.x = blHip; bl.knee.rotation.x = blHock;
+    br.root.rotation.x = brHip; br.knee.rotation.x = brHock;
+    return root;
+  };
+  root.userData.hitchHeight = 1.42;
+  root.userData.backHeight = 1.41;
+
+  return root;
+}

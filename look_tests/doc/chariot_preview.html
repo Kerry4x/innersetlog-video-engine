@@ -1,0 +1,72 @@
+<!doctype html><html><body style="margin:0;background:#e9c592"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Integration preview: W22 chariot.js hitched to TWO F02 found/horse.js horses with Rehoboam standing inside! */
+import * as THREE from 'three';
+import { build as buildChariot } from '../world/chariot.js';
+import { build as buildHorse } from '../found/horse.js';
+import { buildPerson, pose } from '../kit/people.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import * as HOLD from '../kit/hold.js';
+
+const Q = new URLSearchParams(location.search);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9c592');
+
+const ch = buildChariot({ seed: 1, rich: Q.get('rich') === '1' });
+scene.add(ch);
+const A = ch.userData.anchor;
+
+// Mount twin bay horses squarely under the withers yoke pads (y=1.42 m)!
+A.horseOffsets.forEach(([hx, hy, hz], i) => {
+  const h = buildHorse({ seed: i + 1 });
+  h.position.set(hx, hy, hz);
+  h.userData.pose({ neckPitch: 0.08, headPitch: -0.05, flHip: i ? -0.18 : 0.10, frHip: i ? 0.12 : -0.16 });
+  scene.add(h);
+});
+
+// Mount Rehoboam standing in the open-back cab facing forward (+Z)
+const c = { ...CAST.rehoboam, pose: { L: { fwd: 0.72, out: 0.25, bend: 0.65, curl: 0.8 }, R: { fwd: 0.68, out: 0.25, bend: 0.65, curl: 0.8 } }, face: { angry: 0.55, lid: 0.1 } };
+const R = buildPerson(c);
+R.root.position.set(0, A.floorY, 0.02);
+R.root.rotation.y = 0;
+pose(R, c, HOLD);
+R.root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+scene.add(R.root);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#b48f5e', roughness: 1 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.001;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const k = new THREE.DirectionalLight('#ffd09a', 4.0);
+k.position.set(7, 8, 6);
+k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.normalBias = 0.04;
+Object.assign(k.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 25 });
+scene.add(k, new THREE.HemisphereLight('#ffe6cc', '#7a5230', 1.0));
+
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const N = 640; rn.setSize(N, N, false);
+rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+const out = document.getElementById('out'); out.width = N * 2; out.height = N * 2;
+const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 100);
+
+window.drawFrame = () => {
+  const o = out.getContext('2d');
+  [
+    [[7.4, 1.65, 1.25], [0, 1.18, 1.25]],
+    [[5.8, 2.25, 6.2], [0, 1.15, 1.35]],
+    [[-2.5, 2.05, -4.3], [0, 1.22, 0.35]],
+    [[2.8, 1.85, 2.45], [0, 1.48, 2.30]],
+  ].forEach(([P, L], i) => {
+    cam.position.set(...P); cam.lookAt(...L);
+    rn.render(scene, cam);
+    o.drawImage(rn.domElement, (i % 2) * N, Math.floor(i / 2) * N);
+  });
+  return out.toDataURL('image/png');
+};
+window.seek = () => {};
+window.READY = true;
+</script></body></html>
