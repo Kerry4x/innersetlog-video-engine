@@ -4,12 +4,14 @@ Upload the original file to every app. Never download it from one app to post on
 
 ## YouTube Shorts (people search, and videos keep being found for months)
 **Title**
-David Sentenced Himself (2 Samuel 12)
+The King Who Sentenced Himself
 
 **Description**
-King David had taken another man's wife. The prophet Nathan didn't accuse him. He told him a story about a stolen lamb, and David passed sentence on himself before he knew it was about him.
+The story of King David and the prophet Nathan (2 Samuel 12).
 
-The story of David and Nathan, from 2 Samuel 12 (KJV), and why we still see the stolen lamb in everyone's life but our own.
+David had taken another man's wife. The prophet Nathan didn't accuse him. He told him a story about a stolen lamb, and David passed sentence on himself before he knew it was about him.
+
+Bible quotes are from the King James Version. This one is also about today: why we still see the stolen lamb in everyone's life but our own.
 
 #BibleStories #KingDavid #Shorts
 

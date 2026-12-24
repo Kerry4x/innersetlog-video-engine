@@ -3,7 +3,7 @@ Copy the shape of `production/david/posting/`. Write each platform fresh; never 
 
 | | What we lean on | Write | Hashtags |
 |---|---|---|---|
-| YouTube Shorts | search | short title with the name and the reference; first lines of the description say what it is, using 1-2 main words also in the title | 3 |
+| YouTube Shorts | search | short title that makes people ask a question and does not give the answer (Kerry's "The King Who Sentenced Himself" beat my "David Sentenced Himself (2 Samuel 12)"); the names and the reference go in the first line of the description | 3 |
 | TikTok | search in plain questions | the question a person would type, early in the caption | 3-5 |
 | Instagram | sends to friends | the turn of the story, a line worth sending, "send this to" | 3-5 |
 | Facebook | comments and shares | the story in two lines, then an honest question; no links | 2-3 |
