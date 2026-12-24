@@ -28,12 +28,22 @@ def build(q,INF=.0031,levels=2,waist=.0013,swell=.0007,box=None):
         if ins.any():
             nb=[set() for _ in x]
             for p,q_,r_ in t: nb[p]|={q_,r_}; nb[q_]|={p,r_}; nb[r_]|={p,q_}
-            zone=set(np.where(ins)[0]); [zone.update(nb[i]) for i in list(zone)]; zone=np.array(sorted(zone))
-            for _ in range(6):
+            zone=set(np.where(ins)[0])
+            for _ in range(4): [zone.update(nb[i]) for i in list(zone)]
+            zone=np.array(sorted(zone)); NB=[np.array(list(nb[i])) for i in zone]
+            for _ in range(24):
                 y=x.copy()
-                for i in zone: y[i]=.5*x[i]+.5*x[list(nb[i])].mean(0)
+                for i,nn in zip(zone,NB): y[i]=.5*x[i]+.5*x[nn].mean(0)
                 x=y; d=np.abs(x)-box; k=d.max(1)<.0002; a2=d.argmax(1)
                 for i in np.where(k)[0]: x[i,a2[i]]=np.sign(x[i,a2[i]] or 1)*(box[a2[i]]+.0002)
+    # folds: a triangle whose normal turns against its neighbours is ironed flat
+    for _ in range(12):
+        f=np.cross(x[t[:,1]]-x[t[:,0]],x[t[:,2]]-x[t[:,0]]); f/=np.maximum(np.linalg.norm(f,axis=1,keepdims=True),1e-15); n=normals(x); bad=np.unique(t[((f*n[t[:,0]]).sum(1)<.25)|((f*n[t[:,1]]).sum(1)<.25)|((f*n[t[:,2]]).sum(1)<.25)])
+        build.folds=len(bad)
+        if not len(bad): break
+        S_=np.zeros_like(x); C_=np.zeros(len(x))
+        for a_,b_ in ((0,1),(1,2),(2,0)): np.add.at(S_,t[:,a_],x[t[:,b_]]); np.add.at(S_,t[:,b_],x[t[:,a_]]); np.add.at(C_,t[:,a_],1); np.add.at(C_,t[:,b_],1)
+        x[bad]=S_[bad]/C_[bad,None]
     return x,t,A,R0,Rj,normals(x)
 if __name__=='__main__':
     q=json.load(open(sys.argv[1]))['q']; H=np.array([.0437,.095,.0057]); x,t,A,R0,Rj,N=build(q,box=H); json.dump(dict(p=np.round(x,5).ravel().tolist(),i=t.ravel().tolist()),open(sys.argv[2],'w')); print(len(x),len(t))
