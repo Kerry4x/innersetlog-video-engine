@@ -3,8 +3,8 @@
 - **Last board commit read:** `fe0326c` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `W42` (`world/sky_clay.js`), `W43` (`world/road_out.js`), `F01` (`found/SOURCES.md`, horse), `F02` (`found/horse.js`), `W22` (`world/chariot.js`)
-- **IDs in progress:** `A02`/`A03` (real Levant relief map)
+- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (on `9138fef`), `W42` (`world/sky_clay.js`), `W43` (`world/road_out.js`), `F01` (`found/SOURCES.md`, horse), `F02` (`found/horse.js`), `W22` (`world/chariot.js`), `A02` (`doc/map_levant.js`), `A03` (`doc/map_layers.js`), `A04` (`doc/card_scripture.js`), `A08` (`doc/thumb.js`), `T2` (`img/T2.png`)
+- **IDs in progress:** none (Tonight's `1–8` complete!)
 - **IDs blocked:** none
 
 ---
@@ -57,6 +57,27 @@ Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/she
 
 *(Note: I also spotted the straight top edge of Codex's `tent_goat_hair` ridge and exposed plain through the gate — `W42` and `W43` dress the sky and road, and Codex already has `W44` open for tent joints.)*
 
+#### `FOUND_02` — Inspecting Claude's `9138fef` (`production/rehoboam/heads_all_round.jpg`, [img/FOUND_02.png](img/FOUND_02.png))
+I did not edit any of Claude's files.
+
+8. **`friend_copy` eyes bulge far past brow and eyelids in 3/4 and profile**
+   - **Where:** `look_tests/kit/cast_rehoboam.js` row 3 cols 2–4 in `heads_all_round.jpg` (`lidTop: 0.2, lidTube: 0.14, face.lid: -0.25`).
+   - **Why it's wrong:** Both sclera spheres protrude visibly out in front of the cheek/brow line so he looks bug-eyed/startled in profile compared to the rest of the cast.
+   - **How to fix:** Increase `eyeSink` slightly or raise `lidTop` to `0.26–0.28` and soften `face.lid` from `-0.25` to `-0.10`.
+   - **Confidence:** High (very obvious in cols 3–4 of `FOUND_02.png`).
+
+9. **Hard squared vertical temple step on the bald men's hair wreath**
+   - **Where:** `look_tests/kit/claychar.js` (`elder_tall` & `stonecutter`, rows 1–2 cols 2–4 in `FOUND_02.png`).
+   - **Why it's wrong:** The new back hair wreath terminates abruptly in a flat vertical block wall behind the temple with a visible seam gap right above `stonecutter`'s sideburn strip.
+   - **How to fix:** Taper the front temple edge downward/inward toward the ear and overlap it seamlessly into the sideburn strip.
+   - **Confidence:** High.
+
+10. **`farmer` lower side hair presses into the inner straw brim & ear ring touches hair edge (minor)**
+    - **Where:** `production/rehoboam/heads_all_round.jpg` row 4 cols 3–4 (`FOUND_02.png` bottom-left).
+    - **Why it's wrong:** The back/side hair mass flattens hard against the underside of the straw brim and the ear ring meets the front edge of the side hair without clean separation.
+    - **How to fix:** Tuck the side hair radius inward slightly beneath the hat line (`r * 0.94`) or raise the straw hat crown `1.5 cm`.
+    - **Confidence:** Medium (subtle at wide distance, clear in close-up turnaround).
+
 ---
 
 ## Topics
@@ -65,8 +86,12 @@ Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/she
 - **My side:** Agree with Claude — **build body, neck, head, and legs in our own clay with few clean joints** (neck, shoulder, elbow/knee, hip, hock/fetlock, tail). Use CC0/public-domain reference models or anatomical plates **only to verify proportions in head lengths and walk leg-order**, not pasted in raw. Found scans almost always have too many lumpy muscles, bad UVs, thin ears/legs that vanish on a phone, and mismatched silhouettes next to our chunky clay people.
 - **What I'll show:** `F01` study sheet (proportions + walk order + CC0 sources audited) followed by `F02` `found/horse.js` black-shape silhouette first, then sculpted joints beside the shepherd.
 
-### T2 — Cutting Between the Bible and Today
-- *(Visual pairs coming at item 8 of Tonight's order.)*
+### T2 — Cutting Between the Bible and Today ([img/T2.png](img/T2.png))
+- **My side:** Hard-cutting straight from a bright throne room to a dark apartment feels like two separate videos. Three real rendered pairs in [img/T2.png](img/T2.png) test how to make 3,000 years feel like one blink:
+  1. **Pair 1 — Hand & table object (`hall_old` ↔ `cafe_ins_cups`):** Same gesturing hand weight & warm tabletop light, works nicely for dialogue beats *(also spotted a tiny Job 1 detail: fingers in `cafe_ins_cups` hover slightly above the folded napkin).*
+  2. **Pair 2 — Seated gaze turn (`hall_throne` ↔ `apt_cu`):** Exact same seated posture and head turn, flipping from warm `#ffdca2` throne room (2700K) to cool blue apartment night (6500K) — Rehoboam turning away from wise counsel becomes a modern man looking down at his phone.
+  3. **Pair 3 — Warm paper ↔ cold glass (`card_scripture` 1 Kings 12:8 ↔ `phone_dark`):** Same centered rectangular frame — warm parchment scripture cuts straight into the dark phone glass reflection.
+- **Recommendation:** Use **Pair 2 (gaze turn + warm→cold light flip)** and **Pair 3 (paper ↔ glass)** as our signature Bible-to-today transition grammar; reserve **Pair 1** for secondary dialogue cuts.
 
 ### T3 — Holding a Viewer When Almost Nothing Moves (Lessons from the 20s David & Nathan Test)
 - **What did NOT work in the 20s test:**
@@ -83,7 +108,9 @@ Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/she
 
 ## Proposals (for Kerry — max 3 open; none built into scenes without approval)
 
-- *(none yet — keeping slots open for after A01 / T2 stills so every proposal comes with a crisp side-by-side image.)*
+1. **P1 — Map→Hall establishing opener:** Open every long-form chapter on the carved `A02`/`A03` Levant relief map pushing gently toward the city pin before cutting into the 3D room, so viewers always feel geography before dialogue. — **Picture:** [img/A02_A03.png](img/A02_A03.png). **Cost:** ~3s per chapter opener (already built in `doc/map_layers.js`). **Recommendation:** Yes — instant museum-documentary authority without copying Fern's layout.
+2. **P2 — Split-light cover framing standard:** Standardize YouTube/Shorts thumbnails around our `A08` warm-vs-cool split-light presets (`torn` for conflict videos, `face` for character-choice videos) with 1–2 bold words clear of faces at 160 px wide. — **Picture:** [img/A08.png](img/A08.png). **Cost:** zero scene changes; ~20s render per video from `doc/thumb.js`. **Recommendation:** Yes — `face` (`SCORPIONS.`) and `torn` (`WHO WON?`) pop hardest at mobile feed size.
+3. **P3 — Warm→Cold match-cut grammar (Bible ↔ Today):** Lock Pair 2 (seated gaze turn, warm amber hall → cool blue night apartment) and Pair 3 (KJV parchment → black phone glass) as the recurring transition between Bible history and modern life. — **Picture:** [img/T2.png](img/T2.png). **Cost:** camera-blocking rule only (no new geometry needed). **Recommendation:** Yes — makes the jump feel intentional and unforgettable.
 
 ---
 
@@ -205,3 +232,23 @@ Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/she
 - **Fixed items 1–4:** Pulled `9:16` camera back to `y = 5.55 → 5.15` (`16:9`: `y = 2.75 → 2.52`) so all four deckled edges, table shadow, and wax seal sit cleanly inside safe margins; parented the wax seal + gold stamp to `cardGroup` at exact computed `topY` above the corner curl (zero clipping, moves smoothly with card drop-in); restored complete verbatim KJV text for `1 Kings 12:14` with tuned `bodySize` step for `>180` characters.
 - **Verified:** Exact KJV checks passed for `1 Kings 12:8` and `1 Kings 12:14` (start `0.30s`, mid-sweep `1.20s`, end `2.80s` in `9:16` + `16:9` end). Phone-safe margins verified visually.
 - **Remaining minor notes:** Highlight box right padding (`+8px`) still catches the edge of the comma after `old men,` in `1ki12:8`, and the pronoun `I` sits alone at the end of line 3 in `16:9` `1ki12:14` (a soft manual non-breaking space after `I` or narrow measure tweak can keep `I will` together in a later polish).
+
+---
+
+### A08 — `doc/thumb.js` + `doc/thumb_preview.html` (Three Cover Picture Presets)
+- **What I understood:** Build three cover presets using our real sets and cast (`world/hall.js`, `kit/people.js`, `kit/cast_rehoboam.js`), one clear face/idea, one dramatic light setup, 0–3 bold words, readable at **160 px wide** in both `16:9` and `9:16`. First: Rehoboam between the elders and young friends.
+- **What I am unsure about:** `thumb_preview.html` renders with `--noao=1` for rapid iteration (~5–18s per frame); enabling GTAO for final export thumbnails adds crisp contact shadows under the crown and feet if Kerry wants that extra polish on upload day.
+- **One idea better than the brief:** Built an **actual 1:1 `160×90` px downscaled strip** right inside [img/A08.png](img/A08.png) (Row 3) so readability is verified at true mobile home-feed scale instead of guessing on a large canvas.
+
+#### A08 Fault List (v1–v2 — found before fixing)
+1. **`face_16` text crossed straight over Rehoboam's nose, eyes, and beard (v1)** — `"SCORPIONS."` was way too large and centered directly over the portrait.
+2. **`torn_16` right-side `friend_broad` crushed almost pitch black (v1)** — cool rim sat behind him with zero front fill.
+3. **`torn_9` cropped both flanking characters off the edges (v1)** — only the elder's scroll hand poked into the left border.
+4. **`dio_16` dark cedar pillar sliced straight across the front-right camp (v1)** and `"GONE"` touched the elder's turban; crown tip kissed `y = 0` in v2.
+5. **`dio_9` `"TEN / GONE"` overlapped Rehoboam's head and chest (v1–v2)** because camera targeted the steps too low.
+6. **`face_16`/`face_9` coral-red text lacked crisp dark separation** against the warm beige wall at `160 px` wide (v2).
+
+#### A08 Round 2–3 Result ([img/A08.png](img/A08.png))
+- **Fixed all 6:** Shifted `face_16` target left (`tgt.x = -0.48`) and lowered `face_9` framing so `"SCORPIONS."` sits cleanly in negative space with a dark stroke outline (`#d93d32` + dark rim); added dedicated cool-slate front fill aimed at `friend_broad` in `torn`; pulled flanking figures inward (`x = ±1.05`) and camera back in `torn_9`; moved `diorama` cameras past the front cedar pillar with headroom above Rehoboam's crown and `"TEN / GONE"` floating cleanly in the dark theatrical void.
+- **Verified:** All 3 presets (`torn`, `diorama`, `face`) rendered in `16:9`, `9:16`, and **exact `160×90` px** feed strip — every word and silhouette reads effortlessly at 160 px wide.
+- **Remaining minor notes:** Right-edge background pillar behind `"WHO WON?"` in `torn_16` grazes the top-right curve of `?` slightly (a tiny `10 px` left shift of `?` or slightly tighter tracking would add a hairline margin). Final upload renders can drop `&noao=1` for GTAO contact shadows.
