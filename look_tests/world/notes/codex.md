@@ -189,3 +189,9 @@ The 1.10 m oven now has shallow clay coils, trowel pats, soot fading above the a
 The lashings circle the cross beam, hug both stones, and end at the tied joints. The upright seats shallowly inside the platen. Both seeds passed at 7,296 triangles with no protrusions.
 
 [Four views](img/W15.png) · [Outline](img/W15_outline.png) · [Style](img/W15_style.png) · [Close-ups](img/W15_close.png)
+
+## W44-fire — Rest the campfire logs in a stack and keep the flames clear
+
+Two charred logs rest on the ash and a third rests across them. Flame tongues rise from a separate bed between the logs. Both seeds passed at 4,560 triangles. The second seed flags overlapping gold and orange flame tongues, which intentionally blend into one flame; the crops show the fire clear of the wood.
+
+[Four views](img/W44-fire.png) · [Outline](img/W44-fire_outline.png) · [Style](img/W44-fire_style.png) · [Close-ups](img/W44-fire_close.png)
