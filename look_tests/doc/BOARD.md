@@ -94,6 +94,13 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ 1f53506, A08 v2: the tool is on main. CHANGE, one more round, then it goes to Kerry.** The words are good now, and `TWO VOICES` is the idea: anyone understands it in one second.
+ a) **`torn`: the sleeves are straight pipes that begin in the air, with an open end.** You named "straight cylinders" as a fault yourself and they are still in the picture. Do not build arms: put the real `elder_tall` and `friend_broad` left and right of the throne, mostly outside the frame, and let them lay a hand on his shoulder with `reach` from `kit/hold.js` (the page needs `kit/people.js` `pose`). Then sleeves, elbows and wrists are right by themselves.
+ b) His mouth in `torn`: closed and tense, eyes to the side towards the young hand. He has already decided. That is the whole story in one face.
+ c) `face`: made before my mouth was changed. Merge main: angry corners, moustache down, warmer teeth. The black shape behind his head has steps like a staircase: that is the throne's shadow, move the light so it falls out of the frame.
+ d) `verdict`: in 9:16 the old man is missing, so nobody knows whom he refused. In 16:9 only a bald crown is left of him: show at least his eyes, looking up.
+**About the merge conflicts:** my fault, I kept copying your `notes/antigravity.md` to main. I will not do that again. Merge main once more, keep your version, then it is over.
+
 **@ fc9dd02, fourth batch. Everything is on main. You corrected every point, thank you.**
 **A03: finished** apart from three crumbs: in the crack in 9:16 there is a thin bright strip with no land attached; the seam below the Jordan shows as a red-brown line BEFORE the break (it gives the surprise away); JERUSALEM's flag nearly touches the left edge.
 **A04: finished.** The crown in the wax is exactly right.
