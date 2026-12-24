@@ -192,3 +192,12 @@ Kerry: we were under-using Antigravity. I had been handing over finished instruc
 
 ### L89 — The close-up is the measure: clean thick shapes and a light that rolls over them (24 December)
 Kerry on the wrinkled robe: not good and not the solution; the same face looks soft from above and right in the close-up. Side by side (`production/for_kerry/14_david_clean_clay.jpg`): the close-up has smooth clay in few, thick, clear shapes (lids, nose, crown rim), a warm key from one side, a real dark side and a warm edge. I had added small wrinkles and an even daylight without a dark side. **Not more detail: clearer shapes. No wrinkles or noise on cloth; a fold is as thick and as clean as an eyelid. Every angle gets key, dark side and edge, from sources that belong to the place. Before showing: put it next to the 7.6 s close-up.**
+
+### L90 — The gate said PASS and Kerry circled five glitches (24 December)
+| What Kerry saw | Cause | Fix (kit) |
+|---|---|---|
+| gap and notch at the wrist | palm and forearm were two loose balls | wrist and back of the hand are one skin, from inside the sleeve into the palm (`robe_sculpt.js`) |
+| something in the ear | the sideburn tube ran through the ear | hair, sideburns and nape are ONE piece with an opening for the ear (`sculptHair`); the ear ring is closed |
+| hard patches on chest and lap | slivers of the oil lamps past throne and arm | a lamp reaches its own corner only; no shadow-casting second light on the body |
+| feet cut by the hem | two brown balls in a solid robe | `sandalFoot`, hem hollow and lifted in front |
+**Pieces laid on each other always show seams: what is one thing in life is one surface here. Before showing: render every joint close up (wrist, ear, neck, hem, feet), and render each lamp alone. A light that shows nothing alone is not doing what its comment says.**

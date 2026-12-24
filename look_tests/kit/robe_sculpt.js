@@ -2,17 +2,17 @@
 // The lap is one cloth over both knees. The two meet under the belt. The old parts stay in the scene, hidden: posing and gaze code keep working.
 import * as THREE from 'three';
 import { smin, smax, cone, ell, sculpt, dents } from './sculpt.js';
-import { M, clay, hr } from './claychar.js';
+import { M, clay, hr } from './claychar.js'; import { sandalFoot } from './feet.js';
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, win = (v, a, b, c, d) => sm((v - a) / (b - a)) * (1 - sm((v - c) / (d - c)));
 const valley = (u) => Math.pow(0.5 + 0.5 * Math.cos(u), 3), lerp = (a, b, t) => a + (b - a) * t;
 const prof = (P) => (y) => { if (y <= P[0][0]) return P[0]; for (let i = 1; i < P.length; i++) if (y <= P[i][0]) { const t = sm((y - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[i].map((v, k) => lerp(P[i - 1][k], v, t)); } return P[P.length - 1]; };
 const oval = (x, z, a, b) => { const k0 = Math.hypot(x / a, z / b), k1 = Math.hypot(x / (a * a), z / (b * b)); return k1 < 1e-6 ? -Math.min(a, b) : k0 * (k0 - 1) / k1; };
-const BELT = 0.72, W = prof([[0.5, 0.262, 0.2, 0], [0.62, 0.24, 0.19, 0], [BELT, 0.214, 0.17, 0], [0.82, 0.226, 0.182, 0.004], [1.0, 0.226, 0.176, 0.004], [1.12, 0.205, 0.156, 0], [1.21, 0.155, 0.128, -0.002], [1.29, 0.108, 0.104, 0], [1.34, 0.104, 0.1, 0]]); /* height, half width, half depth, forward shift */
+const BELT = 0.72, W = prof([[0.5, 0.262, 0.2, 0], [0.62, 0.24, 0.19, 0], [BELT, 0.214, 0.17, 0], [0.82, 0.226, 0.182, 0.004], [1.0, 0.226, 0.176, 0.004], [1.12, 0.212, 0.168, 0.002], [1.21, 0.165, 0.142, 0], [1.29, 0.108, 0.104, 0], [1.34, 0.104, 0.1, 0]]); /* height, half width, half depth, forward shift */
 
-export function sculptRobe(R, { tunic, sash, h = 0.0068, trim = null, press = [] /* box meshes the sleeves rest on: the cloth flattens against them instead of sinking in */ }) {
+export function sculptRobe(R, { tunic, sash, skin, h = 0.0068, trim = null, press = [] /* box meshes the sleeves rest on: the cloth flattens against them instead of sinking in */ }) {
   const mat = clay(tunic), hex = new THREE.Color(tunic).getHexString(), hide = (o) => { o.visible = false; o.userData.noQC = true; };
   for (const o of R.body.children) if (o.isMesh && o.material.color && (o.material.color.getHexString() === hex || (o.geometry.type === 'TorusGeometry' && Math.abs(o.position.y - 0.72) < 0.01))) hide(o);
-  for (const a of R.arms) { a.sh.children.filter(o => o.isMesh).forEach(hide); hide(a.el.children[0]); const fa = a.el.children[1]; fa.geometry = new THREE.CapsuleGeometry(0.044, 0.02, 10, 28); fa.position.set(0, -0.222, 0); fa.quaternion.identity(); /* only the wrist is skin: nothing hidden runs through the sleeve */ }
+  for (const a of R.arms) { a.sh.children.filter(o => o.isMesh).forEach(hide); hide(a.el.children[0]); const fa = a.el.children[1]; hide(fa); /* the wrist below replaces it */ }
   /* ---- the lap: static, both thighs and the fall of the cloth in one ---- */
   const TH = [-1, 1].map(s => cone([0.1 * s, 0.605, 0.0], [0.112 * s, 0.598, 0.425], 0.12, 0.108)), SH = [-1, 1].map(s => cone([0.112 * s, 0.585, 0.43], [0.128 * s, 0.06, 0.462], 0.108, 0.13));
   const mid = (x, y, z) => { const dx = Math.max(0, Math.abs(x) - 0.1), dy = Math.max(0, 0.05 - y, y - 0.52), dz = z - (0.448 + 0.02 * sm((0.5 - y) / 0.4)); return Math.hypot(dx, dy, dz) - 0.098; }; /* the cloth hanging between the shins */
@@ -22,9 +22,15 @@ export function sculptRobe(R, { tunic, sash, h = 0.0068, trim = null, press = []
       d += 0
         + 0.013 * sm((0.52 - y) / 0.4) * sm((z - 0.42) / 0.07) * (0.5 + 0.5 * Math.cos(x * 40 + 0.5)) /* three broad pleats, as clear as an eyelid: no small wrinkles (Kerry: the wrinkled cloth does not fit the clean face) */
         
-         - 0.004 * (1 - sm((y - 0.075) / 0.008)); }
-    d = smax(d, 0.034 - y, 0.01); return smax(d, z < 0.3 ? 0.5 - y : -1, 0.012); };
+         ; }
+    const hemY = 0.034 + 0.052 * sm((z - 0.4) / 0.16); const inn = smax(d + 0.015, y - 0.22, 0.01); d = smax(d, hemY - y, 0.01); d = smax(d, -inn, 0.006); /* the robe is a hollow bell at the hem: the feet stand in it and step out under it */ return smax(d, z < 0.3 ? 0.5 - y : -1, 0.012); };
   const uv = (x, y, z) => [Math.atan2(x, z) * 0.6, y * 2.2 + z], lapM = M(sculpt(lap, [-0.34, 0.02, -0.24], [0.34, 0.76, 0.64], h, uv), mat, R.body); lapM.userData.part = 'upper';
+  for (const f of R.feet) f.removeFromParent(); R.feet = [-1, 1].map(s => { const L = sandalFoot(skin, { side: s, leg: 0.17 }); L.scale.setScalar(1.28); L.position.set(0.108 * s, 0.02, 0.492); L.rotation.y = 0.1 * s; R.root.add(L); return L; });
+  /* wrist and back of the hand are ONE skin (two loose balls left a notch and a gap in the cuff): from inside the sleeve into the palm, following the bend of the wrist */
+  const wrists = R.arms.map(a => { const palm = a.hand.g.children.find(o => o.isMesh && o.geometry.type === 'SphereGeometry'); hide(palm); const m = M(new THREE.BufferGeometry(), palm.material, a.hand.g); m.userData.part = 'hand'; return { a, m, key: '' }; });
+  const fitWrist = (w) => { const q = w.a.wr.rotation.x.toFixed(3); if (q === w.key) return; w.key = q; const inv = new THREE.Matrix4().compose(w.a.wr.position, w.a.wr.quaternion, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().compose(w.a.hand.g.position, w.a.hand.g.quaternion, w.a.hand.g.scale)).invert();
+    const P = (y) => new THREE.Vector3(0, y, 0).applyMatrix4(inv).toArray(), A = P(-0.15), B = P(-0.225), C = [0, 0.012, 0], c1 = cone(A, B, 0.036, 0.0325), c2 = cone(B, C, 0.0325, 0.029), pl = ell([0, 0, 0], [0.0318, 0.0525, 0.0498]);
+    w.m.geometry.dispose(); w.m.geometry = sculpt((x, y, z) => smin(smin(c1(x, y, z), c2(x, y, z), 0.02), pl(x, y, z), 0.034), [-0.07, -0.07, Math.min(A[2], 0) - 0.075], [0.07, A[1] + 0.05, Math.max(A[2], 0) + 0.075], 0.0036, (x, y, z) => [Math.atan2(x, z) * 0.1, y]); };
   /* ---- the belt lies on the waist (an oval), sagging a little in front ---- */
   { const P = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.2832; P.push(new THREE.Vector3(Math.sin(a) * 0.222, BELT - 0.012 * sm(Math.cos(a)), Math.cos(a) * 0.179)); } const b = M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, true), 120, 0.026, 14, true), clay(sash), R.body); b.userData.part = 'belt';
     for (const o of R.body.children) if (o.isMesh && o.visible && o !== b && o.position.z > 0.21 && o.position.z < 0.24 && o.material === b.material) o.position.z -= 0.022; }
@@ -32,7 +38,7 @@ export function sculptRobe(R, { tunic, sash, h = 0.0068, trim = null, press = []
   /* ---- chest, shoulders, sleeves: one surface from the joints ---- */
   const up = M(new THREE.BufferGeometry(), mat, R.body); up.userData.part = 'upper'; let key = '';
   const v = new THREE.Vector3(), inv = new THREE.Matrix4(), at = (o, y = 0) => { o.updateWorldMatrix(true, false); return v.set(0, y, 0).applyMatrix4(o.matrixWorld).applyMatrix4(inv).toArray(); };
-  R.updateRobe = () => { R.body.updateWorldMatrix(true, false); inv.copy(R.body.matrixWorld).invert();
+  R.updateRobe = () => { wrists.forEach(fitWrist); R.body.updateWorldMatrix(true, false); inv.copy(R.body.matrixWorld).invert();
     const A = R.arms.map(a => ({ s: a.s, e: at(a.el), c: at(a.el, -0.213) })), PR = press.map(m => { m.updateWorldMatrix(true, false); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const e = new THREE.Matrix4().copy(m.matrixWorld).invert().multiply(R.body.matrixWorld).elements.slice(), b = m.geometry.boundingBox; return { e, c: b.getCenter(new THREE.Vector3()).toArray(), H: b.getSize(new THREE.Vector3()).toArray().map(q => q / 2) }; }), k = [...A.map(a => [...a.e, ...a.c]), ...PR.map(b => b.e)].flat().map(q => q.toFixed(4)).join(); if (k === key) return up; key = k;
     cuffs.forEach((q, i) => { const E = new THREE.Vector3(...A[i].e), C = new THREE.Vector3(...A[i].c), n = C.clone().sub(E).normalize(); q.position.copy(C).addScaledVector(n, -0.013); q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); });
     const L = A.map(({ s, e, c }) => { const S0 = [0.262 * s, 1.128, -0.002], U = cone(S0, e, 0.079, 0.07), F = cone(e, c, 0.07, 0.079), T = cone([0.06 * s, 1.235, -0.008], [0.235 * s, 1.15, -0.004], 0.066, 0.074), I = cone(e, c, 0.05, 0.064);
@@ -42,7 +48,7 @@ export function sculptRobe(R, { tunic, sash, h = 0.0068, trim = null, press = []
           arm += 0.008 * win(r, 0.02, 0.045, 0.07, 0.12) * sm(side * 1.6 - 0.1) * (0.5 + 0.5 * Math.cos((f - (ul - su)) * 48)) /* one clear fold inside a bent elbow */ + (trim ? 0.003 : -0.0045) * sm((f - ln + 0.04) / 0.016); /* hem band: a soft step, wider than the grid (a sharp one came out jagged) */ }
         arm = smax(arm, f - ln, 0.008); arm = smax(arm, -smax(I(x, y, z), ln - 0.05 - f, 0.006), 0.006); /* the sleeve is open: the wrist goes up inside it */
         return [arm, T(x, y, z), 0.012 + 0.07 * (1 - sm((su - 0.02) / 0.13)) * (1 - sm(f / 0.05))]; }; });
-    const f = (x, y, z) => { const w = W(y); let t = oval(x, z - w[3], w[1], w[2]); const l = L[0](x, y, z), r = L[1](x, y, z); t = smin(smin(t, l[1], 0.1), r[1], 0.1);
+    const f = (x, y, z) => { const w = W(y); let t = oval(x, z - w[3], w[1], w[2]); const l = L[0](x, y, z), r = L[1](x, y, z); t = smin(smin(t, l[1], 0.17), r[1], 0.17); /* wide blend: the shoulders melt into the chest without a band */
       if (Math.abs(t) < 0.03) { const an = Math.atan2(x, z), fr = sm((z - 0.02) / 0.08), ax = Math.abs(x);
         t += 0; }
       t = smax(smax(t, BELT - 0.02 - y, 0.008), y - 1.315, 0.01); let d = smin(smin(t, l[0], l[2]), r[0], r[2]); if (d < 0.02) for (const { e, c, H } of PR) { let o = 0, m = -1; for (let i = 0; i < 3; i++) { const q = Math.abs(e[i] * x + e[4 + i] * y + e[8 + i] * z + e[12 + i] - c[i]) - H[i]; o += Math.max(0, q) ** 2; m = i ? Math.max(m, q) : q; } d = smax(d, 0.0015 - (o ? Math.sqrt(o) : m), 0.01); } return d; };
@@ -54,13 +60,18 @@ export function sculptRobe(R, { tunic, sash, h = 0.0068, trim = null, press = []
   const solve0 = R.solve; R.solve = (o) => { const r = solve0(o); R.updateRobe(); return r; }; /* posing always ends in solve(): the cloth follows there, so checks, viewer and render see the same sleeve */
   R.updateRobe(); R.robeParts = { up, lap: lapM }; return R; }
 
-/* hair down to the nape in one sculpted piece of locks (the cap ended like a helmet above a bare neck), and a real ear bowl inside the ring of the ear */
-export function sculptNape(R, { hair, skin, h = 0.0062 }) {
-  const SZ = 0.94, g = R.head.children.find(o => { let f = false; o.traverse(q => { if (q.userData.skull) f = true; }); return f; }), host = g && !g.isMesh ? g : R.head;
-  const f = (x, y, z) => { const an = Math.atan2(x, -z), rs = Math.max(hr(Math.max(0.02, y)), 0.905 * hr(0.17) - 0.35 * Math.max(0, 0.1 - y)), lk = an * 13 + 0.9 * Math.sin(y * 17 + an * 2) + 0.4 * Math.sin(an * 5);
-    let d = oval(x, z / SZ, rs, rs) - (0.036 - 0.014 * sm((y - 0.3) / 0.13)); d += 0.012 * valley(lk) * sm((0.42 - y) / 0.1) + 0.003 * Math.sin(lk * 2.7 + 1) + dents(x, y, z, 0.0012, 6);
-    const low = 0.012 + 0.022 * Math.pow(Math.abs(Math.sin(lk / 2)), 0.7) * -1 + 0.05 * Math.pow(Math.abs(an) / 1.3, 3); /* lock tips of different length, shorter toward the ears */
-    d = smax(d, low - y, 0.018); d = smax(d, y - 0.43, 0.02); return smax(d, z + 0.062 + 0.05 * sm((0.16 - y) / 0.16), 0.022); };
-  const m = M(sculpt(f, [-0.34, -0.05, -0.36], [0.34, 0.46, 0.0], h, (x, y, z) => [Math.atan2(x, -z), y]), clay(hair, { roughness: 0.62 }), host); m.userData.hair = true; m.userData.part = 'hair';
-  R.head.traverse(o => { if (o.isMesh && o.geometry.type !== 'SphereGeometry' && Math.abs(Math.abs(o.position.x) - 0.012) < 1e-6 && Math.abs(o.rotation.y - Math.PI / 2) < 1e-6 && !o.userData.bowl) { const b = M(new THREE.SphereGeometry(0.05, 28, 20), clay(new THREE.Color(skin).multiplyScalar(0.86).getStyle()), o.parent); b.scale.set(0.22, 1.02, 0.9); b.position.x = o.position.x * 0.2; b.userData.bowl = true; o.userData.bowl = true; } });
-  return m; }
+/* All the hair as ONE piece: under the crown, sideburns, around the ear, down to the nape. (Cap + back + strips laid on each other showed seams, knobs and ragged edges.)
+   dist: signed distance to the skull seen as a turned profile, looked up from a table. low(th): the lower edge of the hair around the head, th = 0 at the face, PI at the back. */
+export function sculptHair(R, { hair, h = 0.0062 }) {
+  const SZ = 0.94; let skull = null; R.head.traverse(o => { if (o.userData.skull) skull = o; }); const host = skull.parent;
+  for (const o of host.children) if (o.isMesh && (o.userData.hair || (o.geometry.type === 'CapsuleGeometry' && Math.abs(o.position.y - 0.31) < 1e-6 && Math.abs(o.position.z - 0.05) < 1e-6))) { o.visible = false; o.userData.noQC = true; }
+  const table = (r) => { const P = []; for (let y = -0.12; y <= 0.63; y += 0.01) P.push([r(y), y]); P.push([0, 0.632]); const NR = 110, NY = 220, st = 0.004, T = new Float32Array(NR * NY);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NR; i++) { const x = i * st, y = -0.14 + j * st; let m = 9; for (let k = 1; k < P.length; k++) { const [ax, ay] = P[k - 1], bx = P[k][0] - ax, by = P[k][1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1))); m = Math.min(m, Math.hypot(x - ax - bx * t, y - ay - by * t)); } T[i + NR * j] = (y < 0.632 && x < r(y) ? -m : m); }
+    return (x, y) => { const u = Math.max(0, Math.min(NR - 1.001, x / st)), v = Math.max(0, Math.min(NY - 1.001, (y + 0.14) / st)), i = u | 0, j = v | 0, a = u - i, b = v - j, q = i + NR * j; return (T[q] * (1 - a) + T[q + 1] * a) * (1 - b) + (T[q + NR] * (1 - a) + T[q + NR + 1] * a) * b; }; };
+  const r0 = hr(0.17), D1 = table(y => hr(Math.max(0.02, Math.min(0.629, y)))), D2 = table(y => y < 0.17 ? r0 * (0.93 + 0.07 * sm((y - 0.02) / 0.15)) - 0.3 * Math.max(0, 0.05 - y) : hr(Math.min(0.629, y))); /* behind: the hair hangs on past the narrowing skull */
+  const LOW = prof([[0, 0.455], [0.8, 0.452], [0.98, 0.4], [1.08, 0.07], [1.24, 0.06], [1.36, 0.33], [1.52, 0.352], [1.78, 0.335], [2.0, 0.05], [2.35, 0.012], [Math.PI, 0]].map(([a, y]) => [a, y])), lowA = (th) => LOW(th)[1];
+  const f = (x, y, z) => { const rr = Math.hypot(x, z / SZ), th = Math.abs(Math.atan2(x, z / SZ)), bk = sm((th - 1.75) / 0.35), lk = th * 11 + 0.45 * Math.sin(y * 9 + th * 2);
+    let d = lerp(D1(rr, y), D2(rr, y), bk) - lerp(0.024, 0.034, bk * sm((0.42 - y) / 0.12)) ; if (d > 0.05) return d;
+    d += lerp(0.009, 0.015, bk) * Math.pow(0.5 + 0.5 * Math.cos(lk), 4) * sm(rr / 0.09); /* broad rounded locks with one clear line between them, meeting at the crown of the head */
+    const e = 0.02, g = (lowA(th + e) - lowA(Math.max(0, th - e))) / (2 * e) / Math.max(0.08, rr), lo = lowA(th) - 0.02 * bk * (0.5 - 0.5 * Math.cos(lk)); return smax(d, (lo - y) / Math.sqrt(1 + g * g), 0.026); };
+  const m = M(sculpt(f, [-0.36, -0.06, -0.36], [0.36, 0.68, 0.36], h, (x, y, z) => [Math.atan2(x, z), y]), clay(hair, { roughness: 0.6, bumpScale: 0 /* the print texture has a seam where the angle jumps */ }), host); m.userData.hair = true; m.userData.part = 'hair'; return m; }
