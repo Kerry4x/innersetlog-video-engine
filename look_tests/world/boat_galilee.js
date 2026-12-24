@@ -45,6 +45,7 @@ export function build({ seed = 1 } = {}) {
   const random = seeded(seed);
   const wood = mat('cedar', { repeat: [2.4, 1.7] }).clone();
   const tarred = mat('cedar_dark').color;
+  const waterline = 0.39;
   const repair = mat('olive_wood').color;
   const grain = new THREE.Color();
   wood.vertexColors = true;
@@ -64,7 +65,8 @@ export function build({ seed = 1 } = {}) {
         const strakes = Math.abs(u) * 6;
         const board = Math.min(5, Math.floor(strakes));
         const joint = Math.exp(-0.12 * (Math.min(strakes % 1, 1 - strakes % 1) * 14) ** 2);
-        const darken = 0.075 + (board % 3) * 0.09 + 0.28 * joint + (!inner ? 0.16 : 0);
+        const wet = inner ? 0 : 0.28 * (1 - THREE.MathUtils.smoothstep(p.y, waterline - 0.055, waterline + 0.055));
+        const darken = 0.075 + (board % 3) * 0.09 + 0.28 * joint + wet + (!inner ? 0.12 : 0);
         grain.copy(wood.color).lerp(tarred, darken);
         const repaired = row > 20 && row < 33 && u < -0.4 && u > -0.69;
         if (repaired) grain.lerp(repair, 0.33);
@@ -99,6 +101,25 @@ export function build({ seed = 1 } = {}) {
 
   const trim = mat('olive_wood');
   const dark = mat('cedar_dark');
+  for (const t of [0, 1]) {
+    const side = t === 0 ? -1 : 1;
+    const bottom = section(t, 0).y - 0.034;
+    const top = section(t, 1).y + 0.022;
+    const h = top - bottom;
+    const post = new RoundedBoxGeometry(0.149, h, 0.22, 3, 0.043);
+    const p = post.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i);
+      const rise = THREE.MathUtils.clamp(y / h + 0.5, 0, 1);
+      p.setXYZ(i, p.getX(i) * (0.89 + 0.18 * rise), y,
+        p.getZ(i) + side * (0.024 - 0.081 * (1 - rise) ** 1.6));
+    }
+    post.computeVertexNormals();
+    const stem = new THREE.Mesh(post, dark);
+    stem.name = side < 0 ? 'Stem post' : 'Stern post';
+    stem.position.set(0, bottom + h / 2, side * (length / 2 - 0.045));
+    boat.add(stem);
+  }
   for (const side of [-1, 1]) {
     const path = Array.from({ length: 29 }, (_, j) => section(j / 28, side)
       .add(new THREE.Vector3(side * 0.003, 0.005, 0)));
@@ -122,7 +143,32 @@ export function build({ seed = 1 } = {}) {
     floor.position.set(x, 0.141, 0);
     boat.add(floor);
   }
-  boat.userData.anchor = { amidships: [0, 0.167, 0], waterline: 0.39,
+  function spar(from, to, base, tip, material) {
+    const direction = to.clone().sub(from);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(tip, base, direction.length(), 14), material);
+    mesh.position.copy(from).lerp(to, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    boat.add(mesh);
+  }
+  spar(new THREE.Vector3(0.017, 0.219, -2.2), new THREE.Vector3(0.038, 0.202, 2.02), 0.052, 0.032, trim);
+  for (const side of [-1, 1]) {
+    const x = side * 0.204;
+    const offset = side * 0.19;
+    spar(new THREE.Vector3(x, 0.196, -1.26 + offset), new THREE.Vector3(x, 0.196, 0.97 + offset),
+      0.024, 0.028, trim);
+    const blade = new RoundedBoxGeometry(0.147, 0.054, 0.52, 3, 0.023);
+    const p = blade.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getZ(i);
+      const spread = THREE.MathUtils.lerp(0.40, 1, THREE.MathUtils.smoothstep(z, -0.26, 0.12));
+      p.setX(i, p.getX(i) * spread);
+    }
+    blade.computeVertexNormals();
+    const paddle = new THREE.Mesh(blade, trim);
+    paddle.position.set(x, 0.193, 1.20 + offset);
+    boat.add(paddle);
+  }
+  boat.userData.anchor = { amidships: [0, 0.167, 0], waterline,
     sternSeat: [0, section(0.80, 0.94, true).y + 0.038, section(0.80, 0.94, true).z] };
   return boat;
 }

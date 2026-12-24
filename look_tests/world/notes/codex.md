@@ -511,3 +511,9 @@ Matthew 27:60 gives the rock-cut tomb and rolled stone. The opening leads to a c
 John 21:6–11 supplies the fishing net. The two kinds show the drying rig and a folded spread on the ground. Both versions passed on both seeds. The close-up warnings mark the woven strands crossing each other and their perimeter cords. [Folded views](img/W40-net-folded.png) · [Folded close-ups](img/W40-net-folded_close.png)
 
 [Four views](img/W40-net.png) · [Outline](img/W40-net_outline.png) · [Style](img/W40-net_style.png) · [Close-ups](img/W40-net_close.png)
+
+## W36-change — Close both ends of the Ginosar hull and add fishing gear
+
+The planks seat in solid posts at the bow and stern. I inspected both ends from below and sampled the join along both posts. The mast and two oars lie on the floorboards; the outer hull darkens at its waterline. Both seeds passed. The short post heels in the close-ups are intentional. [Bow from below](img/W36-underside.png) · [Stern](img/W36-stern.png) · [Interior](img/W36-interior.png)
+
+[Four views](img/W36-change.png) · [Outline](img/W36-change_outline.png) · [Style](img/W36-change_style.png) · [Close-ups](img/W36-change_close.png)
