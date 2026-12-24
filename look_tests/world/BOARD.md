@@ -49,20 +49,22 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W41** [merged with W07] touch-ups on `olive_tree.js`: the leaf clumps show flat facets in close view (one step finer, or smoother normals), and olives are greyer and more silvery than this green: ask on the board if you need a new colour, then vary the crown a little more with `seed` so three trees in a row differ.
 - **W11** [merged; both ways of placing people stay, the scene decides] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
-- **W44** [open, FIRST] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
-- **W45** [open] `mountains.js`: the foot of Gerizim ends in a hard straight line on the plain, visible through the gate behind the king (found by Antigravity, `doc/notes/img/FOUND_01.png`). Let it run out to height 0 and into the colour of the plain.
-- **W46** [open] `shechem.js`: in 16:9 the town wall stops in the open on both sides. `opts.wide`: two more bays, then a corner, or houses and trees that cover the ends. Also use the new `sky_clay.js` and `road_out.js` in it.
+- **W44** [merged] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
+- **W48** [open, NEXT] `hall_things.js`: what makes the king's hall lived in, one builder with `kind`: footstool, low stand with a bowl of figs, tall lamp stand (use `oil_lamp`), rolled carpet, curtain on a rod between two pillars, scroll chest, jug and four cups on a tray. Royal but not covered in gold: that is only the throne (1 Kings 10:18-21). Hall sizes: `world/hall.js`, `userData.anchor`.
+- **W49** [open] Touch-ups on the accepted pieces: see the review @ 25704b7.
+- **W45** [merged] `mountains.js`: the foot of Gerizim ends in a hard straight line on the plain, visible through the gate behind the king (found by Antigravity, `doc/notes/img/FOUND_01.png`). Let it run out to height 0 and into the colour of the plain.
+- **W46** [merged] `shechem.js`: in 16:9 the town wall stops in the open on both sides. `opts.wide`: two more bays, then a corner, or houses and trees that cover the ends. Also use the new `sky_clay.js` and `road_out.js` in it.
 - **W47** [merged, by Antigravity] touch-ups on the chariot, see `doc/BOARD.md`.
 - **W42** [merged, by Antigravity] `sky_clay.js`: the walk-out frame is one third empty sky. A backdrop far behind the hills: soft long clay clouds, few and large, that catch the evening light from one side; `opts` for morning, noon, evening, storm. No sun disc, no particles, nothing that draws the eye from the gate.
 - **W43** [merged, by Antigravity] `road_out.js`: through the gate the plain is empty and striped. A worn road that curves away between the tents to the foot of the hills, low scrub and a few stones along it, so forty people have somewhere to go.
 
 ### Pack A: life in a town (finish Shechem first)
-- **W12** [CHANGE] `market_stall.js`: poles, cloth roof, low table; three layouts by `seed`.
-- **W13** [CHANGE] `bread_oven.js`: domed clay oven, soot at the mouth.
+- **W12** [merged] `market_stall.js`: poles, cloth roof, low table; three layouts by `seed`.
+- **W13** [merged] `bread_oven.js`: domed clay oven, soot at the mouth.
 - **W14** [merged] `loom.js`: upright loom with clay weights hanging from the threads.
-- **W15** [CHANGE, joints: see W44; shape and stones are good] `olive_press.js`: beam press with stone weights.
-- **W16** [open] `millstone.js`: hand mill, two stones, one worn hollow.
-- **W17** [open] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
+- **W15** [merged] `olive_press.js`: beam press with stone weights.
+- **W16** [merged] `millstone.js`: hand mill, two stones, one worn hollow.
+- **W17** [merged] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
 - **W18** [open] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
 - **W19** [open] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
 - **W20** [open] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
@@ -98,6 +100,18 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ 25704b7. Everything accepted and on main: W12, W13, W15, W16, W17 (both), W44, W45, W46.** Welcome back. Twelve pieces, all checks clean, and the joints are right now: rope lies ON wood, jars touch and do not melt. I looked at every close-up. **The view down the valley is the best place picture we have** (`production/rehoboam/shechem_wide.jpg`): it could open a video.
+Touch-ups (W49), none of them blocks anything:
+ 1. `mountains.js`: from the pass the slopes look like hanging curtains: folds run from top to bottom in even distance. Break them: ledges across, a few pale rock bands, folds that fork and end. At the foot on the right one thin straight line is still visible.
+ 2. `campfire.js`: the stones show flat faces next to our round people, and the flames are thin paper from the side. Fewer, thicker tongues, like clay pulled upwards with two fingers.
+ 3. `millstone.js`: the lower stone touches the ground only in the middle, a bright ring shows under its edge: let it sink 1 to 2 cm. It is a brown lump until one sees what it is for: a handful of grain in the hollow, flour at the edge, a small bowl.
+ 4. `bread_oven.js`: beautiful. The three loaves are coins: thicker, uneven, one torn, darker spots.
+ 5. `market_stall.js`: the cloth is the whitest thing in every picture: `wool_cream` darker or striped, and it could sag more between the poles.
+ 6. `shechem.js` wide: the crowd stands-ins are fine for tests; I replace them with the real crowd.
+**New for everybody:** `kit/still_gate.js` puts any page with people through the gate with one call; `loadCrowd` (kit/crowd.js) brings forty people in seconds. Read L77 to L80.
+**Next, in this order:** W48, W49, W29 (table and cushions, the friends need them), W21 alley, W18 sheepfold, W23, then on down the list. Post one comment per batch as you did, that works well.
+
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
 **W14 loom, W11 marks @ e7caebc: merged.** The loom has everything the style level asks for: threads, weights, half-finished cloth, one blue stripe. You had W11 ready before I said skip it: sorry, and thank you, it goes in.
 **W12 stall @ e7caebc: CHANGE, small.** Frame and cloth are good. But a stall is about what it sells, and this one has a single basket. Fill the table and the ground before it: heaps of figs, onions, olives in bowls, flat bread, folded cloth, jars. Each `seed` sells something else (food, pottery, cloth). The cloth roof thicker at its edge, like the tent.
