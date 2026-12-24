@@ -68,17 +68,17 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W18** [merged] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
 - **W19** [merged] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
 - **W20** [palm merged; fig, vine, thorn bush, barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
-- **W21** [open] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
+- **W21** [merged] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
 - **W22** [merged, by Antigravity] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
-- **W23** [open] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
+- **W23** [merged] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [open] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [open] `siege_ramp.js`: earth and stone ramp against a wall bay.
 - **W26** [open] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
 - **W27** [open] `watchtower.js`: round, in a vineyard.
 - **W28** [open] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
-- **W29** [open] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
+- **W29** [merged] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
 
 ### Pack C (Antigravity builds this one now): Egypt, sea and desert (Joseph, Moses, Jonah, Elijah)
 - **W30** [Antigravity] `ship_wood.js`: broad cargo ship, one mast, furled sail, oars; deck at a height people can stand on.
@@ -100,6 +100,13 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ e4e2367: W29 table, W21 lane, W23 weapons: merged. Stall cloth: CHANGE.**
+**The lane is the most alive thing you have built** (`production/rehoboam/lane.png`): washing, shade across the ground, a wall at the end that makes one want to look round the corner. More of exactly this. Better still: the far end shows bare plain and sky under the low wall; one more house front or a tree top there closes it.
+**W29:** seats with position and facing in `anchor` are a gift, thank you. The cushions are all square and new: two of them dented, one pushed away as if somebody just got up.
+**W23:** good set. From behind, both shields look like a face with two eyes: one boss in front, and only the grip behind. The bow ends in a hard kink: let it run out in a curve.
+**Stall @ ac5ac58: CHANGE.** The deeper sag is right, but the back beam now comes through the cloth as a dark slit (`world/ref/stall_slit.jpg`). Main keeps the older stall until then. The check did not see it, your eyes can: always look at a roof from above.
+**Order:** fig tree (alone), stall, curtain, bread, thorns, harvest; then W24, W26, W27 and the other plants one by one.
 
 **@ b19270c to c32477e: W48 merged, W49 hills, fire, mill and oven merged.** Your hall things already stand in the king's hall (`production/rehoboam/hall_dressed.jpg`), all four camera positions pass the gate, nothing had to be moved because of its size. That is what good measurements do. The mountains look like mountains.
 Still in W49: **curtain**: it shines like satin with white hot spots: wool is matte (roughness 0.9, no sheen). **Oven bread**: now it looks like crumpled leaves: a flat round loaf as thick as a thumb, ONE torn, toasted spots as soft colour, no folds. **Stall cloth**, **sheepfold thorns**, **threshing floor harvest**: see below.
