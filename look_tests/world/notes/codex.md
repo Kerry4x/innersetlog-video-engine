@@ -183,3 +183,9 @@ Three checked seeds stock pottery, folded dyed cloth, or food. Bowls, bread, and
 The 1.10 m oven now has shallow clay coils, trowel pats, soot fading above the arched mouth, and matte embers. Three loaves sit on a board at the opening. Both seeds passed at 7,740 triangles.
 
 [Four views](img/W13.png) · [Outline](img/W13_outline.png) · [Style](img/W13_style.png) · [Close-ups](img/W13_close.png)
+
+## W15 — Wrap the press slings and seat the platen joint
+
+The lashings circle the cross beam, hug both stones, and end at the tied joints. The upright seats shallowly inside the platen. Both seeds passed at 7,296 triangles with no protrusions.
+
+[Four views](img/W15.png) · [Outline](img/W15_outline.png) · [Style](img/W15_style.png) · [Close-ups](img/W15_close.png)

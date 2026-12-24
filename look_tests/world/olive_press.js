@@ -49,20 +49,35 @@ export function build({ seed = 1 } = {}) {
     mat.rotation.y = 0.16 * i;
   }
   block(0.88, 0.13, 0.85, 'olive_wood', 0, 0.625, bedZ);
-  block(0.27, level - 0.115 - 0.64, 0.28, 'olive_wood', 0, (level - 0.115 + 0.64) / 2, bedZ);
+  const plungerFoot = 0.688;
+  const plungerHead = level - 0.105;
+  block(0.27, plungerHead - plungerFoot, 0.28, 'olive_wood', 0,
+    (plungerHead + plungerFoot) / 2, bedZ);
 
   for (const [x, radius, low] of [[-0.48, 0.32, 0.27], [0.48, 0.28, 0.43]]) {
     const z = 1.69;
     const weight = part(new THREE.IcosahedronGeometry(1, 2), 'fieldstone', x, low + radius, z);
     weight.scale.set(radius, radius, radius * 0.86);
-    for (const side of [-1, 1]) {
-      const a = new THREE.Vector3(x + 0.068 * side, level + 0.030, z);
-      const b = new THREE.Vector3(x + radius * 0.91 * side, low + radius * 0.66, z);
-      const d = b.clone().sub(a);
-      const mid = a.clone().addScaledVector(d, 0.5);
-      const rope = part(new THREE.CylinderGeometry(0.022, 0.022, d.length(), 8), 'rope', mid.x, mid.y, mid.z);
-      rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    const wrap = [];
+    const stoneTie = low + radius * 0.66;
+    wrap.push(new THREE.Vector3(x - radius * 0.94, stoneTie, z));
+    wrap.push(new THREE.Vector3(x - radius * 1.04, low + radius * 1.28, z));
+    wrap.push(new THREE.Vector3(x - 0.057, level - 0.24, z));
+    for (let step = 0; step <= 40; step++) {
+      const t = step / 40;
+      const angle = 4 * Math.PI * t;
+      wrap.push(new THREE.Vector3(x - 0.050 + 0.097 * t,
+        level - 0.035 - 0.112 * Math.cos(angle), z + 0.112 * Math.sin(angle)));
     }
+    wrap.push(new THREE.Vector3(x + 0.06, level - 0.25, z));
+    wrap.push(new THREE.Vector3(x + radius * 1.04, low + radius * 1.28, z));
+    wrap.push(new THREE.Vector3(x + radius * 0.94, stoneTie, z));
+    const rope = new THREE.Shape();
+    rope.absarc(0, 0, 0.017, 0, 2 * Math.PI);
+    const path = new THREE.CatmullRomCurve3(wrap);
+    part(new THREE.ExtrudeGeometry(rope, {
+      steps: 105, curveSegments: 4, bevelEnabled: false, extrudePath: path,
+    }), 'rope', 0, 0, 0);
     const band = part(new THREE.TorusGeometry(radius * 0.93, 0.022, 6, 22), 'rope', x, low + radius * 0.66, z);
     band.rotation.x = -Math.PI / 2;
     band.scale.set(1, 0.86, 1);
