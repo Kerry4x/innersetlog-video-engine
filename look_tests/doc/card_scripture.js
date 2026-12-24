@@ -108,7 +108,7 @@ function drawBrushStroke(ctx, x0, x1, yBase, h, prog, seedNum) {
   ctx.restore();
 }
 
-function paintCardCanvas(canvas, { ref, text, shortText, highlight, shortHighlight, markProg, isPortrait }) {
+function paintCardCanvas(canvas, { ref, text, shortText, highlight, shortHighlight, markProg, isPortrait, narrow = false }) {
   const W = canvas.width;
   const H = canvas.height;
   const ctx = canvas.getContext('2d');
@@ -146,11 +146,13 @@ function paintCardCanvas(canvas, { ref, text, shortText, highlight, shortHighlig
   ctx.lineWidth = 3;
   ctx.strokeRect(pad * 0.62, pad * 0.62, W - pad * 1.24, H - pad * 1.24);
 
-  // Compute crisp wrap for body verse (huge in 9:16!)
+  // Compute crisp wrap for body verse (never stretched; narrow mode sizes to W for phone-width match cuts!)
   const bodySize = Math.round(
-    isPortrait
-      ? (displayText.length > 48 ? H * 0.095 : (displayText.length > 34 ? H * 0.112 : H * 0.132))
-      : (displayText.length > 180 ? H * 0.066 : (displayText.length > 90 ? H * 0.074 : H * 0.112))
+    narrow
+      ? W * 0.132
+      : isPortrait
+        ? (displayText.length > 48 ? H * 0.095 : (displayText.length > 34 ? H * 0.112 : H * 0.132))
+        : (displayText.length > 180 ? H * 0.066 : (displayText.length > 90 ? H * 0.074 : H * 0.112))
   );
   const lineH = bodySize * 1.32;
   const maxW = W - pad * 2;
@@ -244,8 +246,8 @@ function paintCardCanvas(canvas, { ref, text, shortText, highlight, shortHighlig
   }
 
   // Handwritten-style ink verse reference directly in the same sepia ink (no red bar, no "Scripture"!)
-  const refSize = Math.round(isPortrait ? H * 0.058 : H * 0.050);
-  const refY = H - pad * 0.96;
+  const refSize = Math.round(narrow ? W * 0.068 : (isPortrait ? H * 0.058 : H * 0.050));
+  const refY = H - pad * (narrow ? 1.35 : 0.96);
   ctx.fillStyle = 'rgba(72, 48, 28, 0.50)';
   ctx.beginPath();
   ctx.moveTo(pad, refY - refSize * 1.25);
@@ -316,7 +318,7 @@ function buildParchmentMesh(cardW, cardH, texture) {
   return mesh;
 }
 
-export function build({ verse = '1ki12_8', aspect = 9 / 16 } = {}) {
+export function build({ verse = '1ki12_8', aspect = 9 / 16, narrow = false } = {}) {
   const vData = VERSES[verse] || VERSES['1ki12_8'];
   const isPortrait = aspect < 1.0;
 
@@ -346,21 +348,21 @@ export function build({ verse = '1ki12_8', aspect = 9 / 16 } = {}) {
   root.add(lowerFill);
 
   const texCanvas = document.createElement('canvas');
-  texCanvas.width = isPortrait ? 1080 : 1280;
-  texCanvas.height = isPortrait ? 1120 : 680;
+  texCanvas.width = narrow ? 720 : (isPortrait ? 1080 : 1280);
+  texCanvas.height = narrow ? 1620 : (isPortrait ? 1120 : 680);
   const texture = new THREE.CanvasTexture(texCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
 
-  const cardW = isPortrait ? 1.62 : 2.24;
-  const cardH = isPortrait ? 1.68 : 1.19;
+  const cardW = narrow ? 1.06 : (isPortrait ? 1.62 : 2.24);
+  const cardH = narrow ? 2.38 : (isPortrait ? 1.68 : 1.19);
   const cardGroup = new THREE.Group();
   const card = buildParchmentMesh(cardW, cardH, texture);
   cardGroup.add(card);
 
-  // Organic pressed dark-crimson wax signet seal (no target bullseye!) sitting flush on corner curl
-  const sealX = cardW * 0.41;
-  const sealZ = cardH * 0.43;
+  // Organic pressed dark-crimson wax signet seal (no target bullseye!) sitting cleanly inside the corner curl
+  const sealX = cardW * (narrow ? 0.30 : 0.41);
+  const sealZ = cardH * (narrow ? 0.425 : 0.43);
   const edge = (sealX / (cardW * 0.5)) ** 2 + (sealZ / (cardH * 0.5)) ** 2;
   const topY = 0.030 + 0.020 * Math.max(0, edge - 0.45) * 0.7;
 
@@ -450,7 +452,7 @@ export function build({ verse = '1ki12_8', aspect = 9 / 16 } = {}) {
     }
     const markProg = eIO((t - 0.55) / 1.45);
     if (Math.abs(markProg - lastProg) > 0.002) {
-      paintCardCanvas(texCanvas, { ...vData, markProg, isPortrait });
+      paintCardCanvas(texCanvas, { ...vData, markProg, isPortrait, narrow });
       texture.needsUpdate = true;
       lastProg = markProg;
     }
@@ -459,7 +461,7 @@ export function build({ verse = '1ki12_8', aspect = 9 / 16 } = {}) {
     cardGroup.rotation.y = THREE.MathUtils.lerp(-0.050, -0.020, drop);
   }
 
-  paintCardCanvas(texCanvas, { ...vData, markProg: 0, isPortrait });
+  paintCardCanvas(texCanvas, { ...vData, markProg: 0, isPortrait, narrow });
   texture.needsUpdate = true;
 
   return {

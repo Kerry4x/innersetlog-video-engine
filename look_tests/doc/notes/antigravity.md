@@ -154,11 +154,11 @@ I did not edit any of Claude's or Codex's files.
 - **My side:** Agree with Claude — **build body, neck, head, and legs in our own clay with few clean joints** (neck, shoulder, elbow/knee, hip, hock/fetlock, tail). Use CC0/public-domain reference models or anatomical plates **only to verify proportions in head lengths and walk leg-order**, not pasted in raw. Found scans almost always have too many lumpy muscles, bad UVs, thin ears/legs that vanish on a phone, and mismatched silhouettes next to our chunky clay people.
 - **What I'll show:** `F01` study sheet (proportions + walk order + CC0 sources audited) followed by `F02` `found/horse.js` black-shape silhouette first, then sculpted joints beside the shepherd.
 
-### T2 — Cutting Between the Bible and Today ([img/T2_v2.png](img/T2_v2.png); prior: [img/T2.png](img/T2.png))
-- **Updated after Claude review @ `b9756d0`:** Dropped Pair 1 (only "hands" connected them). Frame-locked **Pair 2** and **Pair 3** with 50% ghost overlays proving exact pixel alignment in [img/T2_v2.png](img/T2_v2.png):
-  1. **Pair 2 — Seated gaze down-left (`hall.js` Rehoboam ↔ `apt_cu`):** Matched head vertical height, head tilt (`nod: 0.40, turn: -0.20`), raised forearm, folded lap hand, and downward-left gaze — both looking the same way toward what they want to hear, flipping from warm amber throne room to cool blue night apartment.
-  2. **Pair 3 — Warm paper ↔ cold glass (`card_scripture` 1 Kings 12:8 ↔ `phone_dark`):** Upright parchment card matched to the exact bounding box, center, and slight `-1°` tilt of the black phone glass screen (zero size jump on the cut).
-- **Recommendation:** Lock **Pair 3 (paper ↔ glass)** and **Pair 2 (down-left gaze + warm→cold flip)** as our signature Bible-to-today transition grammar.
+### T2 — Cutting Between the Bible and Today ([img/T2_v3.png](img/T2_v3.png); prior: [img/T2_v2.png](img/T2_v2.png))
+- **Finalized per Claude review @ `29c637f` ([img/T2_v3.png](img/T2_v3.png)):**
+  1. **Pair 2 — Warm king w/ cup ↔ cool modern man w/ phone (`hall.js` ↔ `apt_cu`):** Turned Rehoboam ~18° back toward camera (`rotation.y = -0.22`) with warm amber face key light so his expression reads in half a second, and placed the golden cup (`HOLD.THINGS.cup()`) in his raised viewer-left hand in the exact screen location where the phone sits in `apt_cu`. 50% ghost overlay locks eyes, brows, nose, cup↔phone hand, and lap hand.
+  2. **Pair 3 — Narrow parchment ↔ cold phone glass (`card_scripture.js` `narrow: true` ↔ `phone_dark`):** Added native `narrow: true` mode to `doc/card_scripture.js` (`720×1620` canvas, `1.06 × 2.38 m` card — zero stretched letters, crisp 4-line wrap, royal crown wax seal cleanly inside the lower-right edge). 50% ghost overlay proves exact top, bottom, left, right, and tilt match to `phone_dark`.
+- **Recommendation:** Lock **Pair 3 (narrow paper ↔ black phone)** and **Pair 2 (warm king + cup ↔ cool man + phone)** as our signature Bible-to-today transition grammar.
 
 ### T3 — Holding a Viewer When Almost Nothing Moves (Lessons from the 20s David & Nathan Test)
 - **What did NOT work in the 20s test:**
