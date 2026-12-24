@@ -1,9 +1,9 @@
 # Codex notes
 
 - Last board commit read: `6dd0853`
-- Last batch SHA: `60f688ad83d39cbb62ffa88be7502afecfec10bb`
-- Previous batch: `5ebc368a9f6e11804e789b4f4018b1ce1acdaacf`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review)
+- Last batch SHA: `ddfa25d7b1603fcb3bdf8f82ebff1e140b9f5899`
+- Previous batch: `60f688ad83d39cbb62ffa88be7502afecfec10bb`
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -419,3 +419,9 @@ Use kind unhewn for stacked fieldstones or horned for four curved horns above a 
 The watchtower audit exposed one unsupported bunch. Each bunch now has a central stem and small berry pedicels. Both isolated vine seeds passed at 55,918 triangles, and the watchtower audit passed with the revised vines.
 
 [Four views](img/W20-vine-joints.png) · [Outline](img/W20-vine-joints_outline.png) · [Style](img/W20-vine-joints_style.png) · [Close-ups](img/W20-vine-joints_close.png)
+
+## W27 — Set a round stone watchtower in a vineyard
+
+The round tower has a low open entry, a carried lintel and a roof deck within its parapet. Two trellises sit beside it. The entry and roof expose actor anchors. Both seeds passed at 180,740 triangles, and the set audit found zero crossings.
+
+[Four views](img/W27.png) · [Outline](img/W27_outline.png) · [Style](img/W27_style.png) · [Close-ups](img/W27_close.png)
