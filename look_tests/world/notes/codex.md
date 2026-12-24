@@ -68,7 +68,7 @@ The hollow masonry ring supports paired timber posts and a windlass with a rope 
 
 ### W06 review revision
 
-The facade is one 4 cm bevelled plaster extrusion with real door and window openings. The roof parapet has a hand-shaped crest and thicker corners. Stone stays at the base and one flaked patch exposes mudbrick beside the stair. The stair is one closed plastered mass with approximately 20 cm risers and a shallow worn centre. I inspected the patch, parapet profile and stair landing; both house sizes passed the strengthened checker at 5,342 and 6,150 triangles. [Revised views](img/W06.png) · [Outline](img/W06_outline.png)
+The facade is one 4 cm bevelled plaster extrusion with real door and window openings. The roof parapet has a hand-shaped crest and thicker corners. Stone stays at the base and one flaked patch exposes mudbrick beside the stair. The stair is one closed plastered mass with approximately 20 cm risers and a shallow worn centre. I inspected the patch, parapet profile and stair landing; both house sizes passed the strengthened checker at 5,450 and 6,258 triangles. [Revised views](img/W06.png) · [Outline](img/W06_outline.png)
 
 **Lesson:** Millimetre-sized rounding and a material's metre-scale pattern need to survive long runs of plaster. Build the wall at finished size and project the surface in metres.
 
@@ -91,3 +91,5 @@ The ridge is 2.5 m high. Ten thick strips sag between the poles, with raised sea
 ### W07 style revision and W41
 
 The canopy has 96 small lobed clumps on wood-bearing sprays, with a cooler silver-green outer surface and dark interiors. Seeds vary the crown spread, twig angles and clump size. I cut twisted grooves and a hollow into the old trunk and checked the foliage gaps, crotches and roots next to the shepherd. Both seeds passed at 39,452 triangles. [Four views](img/W07.png) · [Outline](img/W07_outline.png) · [Style](img/W07_style.png)
+
+W06 beside the shepherd: I kept the parapet's outer plaster face continuous, thickened it inward at its corners, and brought plaster around the roof edge with the earth inset behind it. [Style](img/W06_style.png)

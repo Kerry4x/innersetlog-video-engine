@@ -5,7 +5,7 @@ import { mat, seeded } from './materials.js';
 export const SPEC = {
   name: 'flat-roofed town house',
   role: 'stands on',
-  size: [6.61, 3.28, 5.52],
+  size: [6.61, 3.30, 5.53],
   source: 'GUESS: domestic wall, roof, and stair layout for the Shechem set.',
   by: 'codex',
 };
@@ -109,7 +109,8 @@ export function build({ seed = 1, size = 'small' } = {}) {
   patch.closePath();
   put(plasterExtrusion(patch, 0.027, 0.009), 'mudbrick', 0, 0, front - 0.012);
 
-  block('earth', 0, 0, width, depth, roofY - 0.17, roofY);
+  block('plaster', 0, 0, width, depth, roofY - 0.17, roofY);
+  block('earth', 0, 0, width - 0.23, depth - 0.23, roofY - 0.015, roofY + 0.010, 0.010);
   for (let i = 0; i < Math.floor(width / 0.65); i++) {
     const x = -half + 0.42 + i * 0.65;
     const end = 0.20 + random() * 0.12;
@@ -120,8 +121,8 @@ export function build({ seed = 1, size = 'small' } = {}) {
   function parapet(length, x, z, angle) {
     const section = new THREE.Shape();
     const r = 0.034;
-    section.moveTo(-length / 2 + r, roofY + r);
-    section.lineTo(length / 2 - r, roofY + r);
+    section.moveTo(-length / 2 + r, roofY + r - 0.012);
+    section.lineTo(length / 2 - r, roofY + r - 0.012);
     for (let i = 12; i >= 0; i--) {
       const t = i / 12;
       const corner = Math.abs(2 * t - 1) ** 5;
@@ -134,7 +135,7 @@ export function build({ seed = 1, size = 'small' } = {}) {
       const dx = p.getX(i);
       const corner = Math.abs(2 * dx / length) ** 6;
       const d = p.getZ(i) - (0.125 - r);
-      p.setZ(i, d * (1 + 0.33 * corner));
+      p.setZ(i, d + Math.min(0, d) * 0.33 * corner);
     }
     geometry.rotateY(angle);
     geometry.computeVertexNormals();
@@ -143,8 +144,8 @@ export function build({ seed = 1, size = 'small' } = {}) {
 
   parapet(width - 0.06, 0, front - 0.15, 0);
   parapet(width - 0.06, 0, -front + 0.15, Math.PI);
-  parapet(depth - 0.36, -half + 0.15, 0, Math.PI / 2);
-  parapet(depth - 1.49, half - 0.15, 0.49, -Math.PI / 2);
+  parapet(depth - 0.36, -half + 0.15, 0, -Math.PI / 2);
+  parapet(depth - 1.49, half - 0.15, 0.49, Math.PI / 2);
 
   const count = Math.round(roofY / 0.20);
   const stairX = half + 0.48;
