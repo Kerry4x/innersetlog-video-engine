@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `0fe174e`
+- Last board commit read: `2ec33da`
 - Last batch SHA: `55f9e383c233d3d71642cf1bce356db7dfc1b0a8`
 - Previous batch: `a89fd6674b3bf69cda4a3617ad5e1ab93cb13b62`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
@@ -523,3 +523,22 @@ The planks seat in solid posts at the bow and stern. I inspected both ends from 
 The unhewn stack uses irregular, flat-sided fieldstones with chipped corners and a broad natural cap. Three logs use the campfire’s charred wood geometry. Both altar seeds passed, and I rechecked both campfire seeds after extracting the existing log builder.
 
 [Four views](img/W26-unhewn-fix.png) · [Outline](img/W26-unhewn-fix_outline.png) · [Style](img/W26-unhewn-fix_style.png) · [Close-ups](img/W26-unhewn-fix_close.png)
+
+
+## David, shot 22 — background study for review
+
+[Original and revised at 40 seconds](img/David-shot22.jpg)
+
+The throne back has rounded cedar moulding and a small palm relief. Recessed panelling sits below trowelled plaster. The hanging has a thick wool body, a weighted hem, and muted woven bands. I rendered both halves at second 40 on the existing full timeline, using its framing, performance, lighting, and focus.
+
+Both seeded piece checks passed at 54,208 triangles. The close-ups show the flagged palm relief branches joining the carved stem and the crest rail entering the stiles. The set audit found no crossings or floating parts. The comparison is the single review image for this study.
+
+To preview locally, open `throne.html?anim=full` and use the preview mount in the console after the page is ready.
+
+```js
+const { mountDavidBackground } = await import('./world/room_david.js');
+mountDavidBackground(window.__scene, window.__charRoots()[0].parent);
+window.drawFrame(40);
+```
+
+The previous queue is paused while this shot is reviewed.
