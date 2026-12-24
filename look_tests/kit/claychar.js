@@ -46,7 +46,7 @@ const HP_MORE = { round: [[0, 0], [0.115, 0.004], [0.19, 0.035], [0.228, 0.1], [
   square: [[0, 0], [0.15, 0.002], [0.208, 0.022], [0.226, 0.07], [0.23, 0.17], [0.23, 0.3], [0.228, 0.41], [0.216, 0.5], [0.185, 0.565], [0.13, 0.605], [0.066, 0.625], [0, 0.629]] };
 for (const k in HP_MORE) HP_MORE[k] = smoothProfile(HP_MORE[k]);
 let HP = HP_BASE;
-const hr = y => { for (let i = 1; i < HP.length; i++) if (y <= HP[i][1]) { const [r0, y0] = HP[i - 1], [r1, y1] = HP[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0; };
+export const hr = y => { for (let i = 1; i < HP.length; i++) if (y <= HP[i][1]) { const [r0, y0] = HP[i - 1], [r1, y1] = HP[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0; };
 const lerp1 = (a, b, k) => a + (b - a) * k;
 /* face sculpt: a muzzle (the lower face comes forward, like a real jaw) and a chin, added to the skull's front.
    surf() includes it, so eyes, nose, mouth and beard sit on the sculpted surface. */

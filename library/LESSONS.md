@@ -186,3 +186,6 @@ Light: 11 lamps in one small room, most without a source, made wedges and triang
 
 ### L87 — The hand must say what he feels now (24 December, found by Antigravity in all 59 shots)
 Shot 56: David has just confessed and his fist is still clenched in rage, because one fist close-up was used four times (23, 28, 50, 56). **A reused shot is checked against the line spoken over it.** A movement runs eyes, head, body, and only then a hand; arms that pop out both at once (42, 52) look like a wind-up toy. Full list: `look_tests/doc/notes/hands_audit.md`.
+
+### L88 — A brainstorm is an open question, not an order (24 December)
+Kerry: we were under-using Antigravity. I had been handing over finished instructions, so it could only repeat my way of seeing. **Unsolved things go to the other one as a question, with what was tried, without my solution; three really different options come back; Kerry chooses.** Table: `look_tests/doc/THINK_TOGETHER.md`. After two failed attempts of my own at the same thing, it goes on that table.

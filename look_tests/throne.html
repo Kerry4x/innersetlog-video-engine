@@ -25,6 +25,7 @@ import { depthAwareDof } from './kit/dof.js';
 import { ridge, onEllipsoid } from './kit/ridge.js';
 import { installGate, H as GH } from './kit/gate.js';
 import { DAVID_LINES } from './kit/david_story.js';
+import { sculptRobe, sculptNape } from './kit/robe_sculpt.js';
 
 const W = 1080, H = 1920, SHOT = new URLSearchParams(location.search).get('shot') || 'ws';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -197,6 +198,7 @@ for (const [x, z, m] of [[-3.0, 0.2, cushionR], [-2.9, -0.45, clay('#2d4a6a')]])
 // ---------- the characters ----------
 const david = buildCharacter({ seated: true, tunic: '#5b3591', trim: '#d6a640', mantle: '#8b2c3a', sash: '#c99a32', hair: '#3a2416', browC: '#3a2416', bald: false, beard: '#3a2416', beardLen: +(new URLSearchParams(location.search).get('db') || -0.02), beardDepth: +(new URLSearchParams(location.search).get('dd') || 1.15), /* option A (Kerry, 2026-11-18): short and thick, ends at the collar, round in profile */ beardLocks: +(new URLSearchParams(location.search).get('dl') || 0), beardArc: 2.7, /* ends under the sideburns (a tip stuck out behind the jaw) */ crown: true, lidTop: 0.3 });
 throne.add(david.root); david.root.position.set(0, 0.5 - 0.55 + 0.03, 0.02); // seat top
+if (new URLSearchParams(location.search).has('body2')) { sculptRobe(david, { tunic: '#5b3591', sash: '#c99a32', press: throne.children.filter(o => o.isMesh && o.material === wood) }); sculptNape(david, { hair: '#3a2416', skin: '#c8784e' }); } /* L86, for approval: one-piece body */
 // David at ease: right forearm on the armrest, hand curled over the lion; left hand resting on his thigh
 david.setBody({ twist: -0.15 }); /* shoulders turn a little toward Nathan */ david.setArm('L', { fwd: -0.1, out: 0.38, bend: 1.75, wrist: -0.3, curl: 0.6 }); david.setArm('R', { fwd: -0.4, out: 0.52, bend: 1.9, wrist: -0.5, curl: 0.6 }); /* found by HANDSEARCH: fists resting on the wood of the armrests (not on top of the mane), 0 mm inside, gap 1-2 mm; one hand over the lion, the other further back along the armrest */
 david.setFace({ lid: 0.2, look: [-0.6, 0] }); david.setHead({ turn: -0.8, tilt: 0.05 });
@@ -592,7 +594,7 @@ window.PREP = (t = 0) => { if (window.POSE) window.POSE(t); applyCam(camAt(t) ||
 window.CH = { david, nathan }; /* test hook: set faces from Playwright (blink regression, G13) */
 window.drawFrame = (t = 0) => {
   if (window.POSE) window.POSE(t); applyCam(camAt(t) || { name: SHOT, t0: -1, k: 0 }); /* stills use the same shot setup as the edit */
-  david.solve(); nathan.solve();
+  david.solve(); nathan.solve(); if (david.updateRobe) david.updateRobe();
   composer.render(); o.drawImage(renderer.domElement, 0, 0, RW, RH);
   const g = o.createRadialGradient(RW / 2, RH / 2, RH * 0.3, RW / 2, RH / 2, RH * 0.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)'); o.fillStyle = g; o.fillRect(0, 0, RW, RH);
   return out.toDataURL('image/png');
