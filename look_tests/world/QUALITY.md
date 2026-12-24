@@ -17,6 +17,7 @@ A FAIL is never ready. Never switch a check off, raise a limit or hide a part to
 | Open pipes, missing backs | Closed shape, or the open end is inside another part | "look: not closed" lists them; check each one | Cap it, or push the end in |
 | A top, a side strip and an underside that look joined but have different points along the border (Codex, W03) | All three use the same border points | "look: not closed" with many open edges | Build the border once and reuse it |
 | Good alone, wrong in the shot | Right from the camera that will be used | Put it in the place and look through that camera in 9:16 | Size and place it for that view |
+| One small rounded box scaled into long walls or beams: corners and texture stretch, mud looks like planks (house, W06) | Bevels stay 1 to 5 cm in metres, texture keeps its size | Long parts with streaks or big soft corners | Build the shape at its real size, or use pieces of similar proportions |
 | Outline says something else (mountains = pebbles, gate = table) | A stranger names it from the black shape | `<name>_outline.png` | Change the big shape first, detail last |
 | Chequerboard of colours, damage sprinkled evenly | One main material around 80 %, change only where something happened | the "parts" line and the picture | Group it: one repair, one worn path |
 | Everything straight, equal, repeated | Small differences in size, angle and height, same `seed` same result | Look for rows that look copied | `seeded()` on size and turn, 3 to 8 % |

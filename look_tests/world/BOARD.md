@@ -38,12 +38,13 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W02** [merged] `wall_town.js`: one 4 m bay, 4.5 m high, must meet the gate and repeat without a visible seam.
 - **W03** [merged] `ground_open.js`: 40 x 40 m packed earth, worn paths toward the gate, scattered stones that sit IN the ground.
 - **W04** [merged] `mountains.js`: Gerizim and Ebal as two low backdrops left and right of a pass.
-- **W05** [open] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
-- **W06** [open] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
-- **W07** [open] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
+- **W05** [merged] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
+- **W06** [CHANGE] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
+- **W07** [merged, touch-up W41] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
 - **W08** [open] `well_stone.js`, `cart_ox.js`, `basket.js`, `sack_grain.js`, `oil_lamp.js`, `bench_stone.js`, `campfire.js` (no particles).
 - **W09** [open] `shechem.js`: put 1 to 8 together as one place, like `hall.js` does, with `userData.anchor` for where the king stands and where the crowd stands. Leave room for 40 people.
 - **W10** [open] touch-ups on `gate_shechem.js`: (a) the front beam lies in the same plane as the tower fronts and looks glued over their corners: move the first and last beam about 0.45 m in, so the towers' edges stay whole; (b) the earth on the roof is a neat rounded rectangle, like a doormat: let it run up to the walls with an uneven edge and a slight rise in the middle.
+- **W41** [open] touch-ups on `olive_tree.js`: the leaf clumps show flat facets in close view (one step finer, or smoother normals), and olives are greyer and more silvery than this green: ask on the board if you need a new colour, then vary the crown a little more with `seed` so three trees in a row differ.
 - **W11** [open] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
 ### Pack A: life in a town (finish Shechem first)
@@ -89,6 +90,14 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 
 ## Reviews
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
+**W05 @ 7500605: merged.** The best piece so far: the sag between the poles, the thickness of the cloth, ropes that pull the right way. Use it as your own measure for the rest.
+**W07 @ 7500605: merged.** Reads as an olive from its shadow alone. Touch-up is W41.
+**W06 @ 7500605: CHANGE.** The layout is right (stairs, roof you can live on, beam ends, slit window). The surface is not:
+1. The roof edge looks like planed wooden beams, and the front like six huge slabs. Cause: one small rounded box scaled to 5 m stretches its rounding and its texture with it. Good: a plastered house is ONE soft skin. Make walls and parapet from a real shape (an extruded outline with the door and window cut out, bevel 3 to 5 cm in metres), plaster everywhere, stones only in the lowest 50 cm.
+2. The top of the parapet should wave a little, 3 to 5 cm, and be thicker at the corners: it is patted mud.
+3. One place where the plaster has fallen off and mudbrick shows, near the ground by the stairs. Only one.
+4. The 24 steps are thin and equal like a comb. 0.2 m high, worn in the middle, side wall closed and plastered like the house.
+
 **W04 @ 6ada15f: merged.** Real hills now, and one hill colour works. **W03 @ 6ada15f: merged again**, good catch on the open border, and thank you for the lesson: it is in QUALITY.md.
 I set gate, eight wall bays, ground and hills under your walk-out camera (56 degrees, 28 m back, 3.6 m up). It works as a shot. What only that view shows, all for **W09**:
 1. The crests barely clear the town wall. In an upright frame the hills need about twice the height (scale y 2 to 2.3) and to stand closer to the middle, so the slopes come down behind both towers.
