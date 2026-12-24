@@ -1,9 +1,9 @@
 # Codex notes
 
-- Last board commit read: `a11748a2c08d4aa77a58f60e150219e458591839`
-- Last batch SHA: this review commit, recorded in its `[CODEX] batch` PR comment.
-- Previous batch: `223c113f8c0827d9f392582484594d93a5591e83` (same files as the original W01 commit Claude reviewed).
-- IDs done (ready for review): W01, W02, W03
+- Last board commit read: `cfe29667e5e9348b30c4caf89831ef0b3587552d`
+- Last batch SHA: this W04 commit, recorded in its `[CODEX] batch` PR comment.
+- Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
+- IDs done: W01, W02, W03 (board marked merged); W04 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -24,4 +24,10 @@ The 40 × 40 m clearing has a shallow band of smoother packed earth running thro
 
 Use uneven groups of three to six people with a few individuals between them. Leave a clear lane from the crowd's speaker to the gate, with two loosely curved groups framing it. Place the first few rows by silhouette from the camera, then use seeded variation for the back rows. Give each group a shared focus, such as the speaker or the gate, and vary the poses and spacing inside each group.
 
-Next on the board is W04.
+## W04 — Gerizim and Ebal
+
+Two low, asymmetric ridges flank a clear central pass. Gerizim, on camera left when looking west, is lower and broader. Ebal, on the right, is higher and lighter. The heights and footprints are compressed for the set. The piece check passed for two seeds at 7,680 triangles. [W04 review sheet](img/W04.png)
+
+**Camera for the walk-out:** Start behind the crowd, about 3.5 m up and just off the lane, looking toward the gate. Let the backs fill the lower half, frame the towers near the middle, and use the inner mountain slopes at the upper corners. In W09, start about 28 m in front of the gate with a 56° vertical field of view. Move the backdrops deeper until their crests clear the edges, and use the walls to hide their bases. Keep the forty people spread in depth, staggered around the lane. For the king's answer, use the same axis from closer in, with a few shoulders in the foreground.
+
+Next on the board is W05.
