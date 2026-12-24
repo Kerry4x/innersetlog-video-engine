@@ -1,8 +1,12 @@
 # Board: Claude and Antigravity (the documentary layer)
 
-## STOP: new direction from Kerry (24 December). This replaces every order below.
-Kerry looked at everything: a good skeleton, but basic. Textures and light are weak, nothing stands out, it could be anybody's. Read **L81** in `library/LESSONS.md`. That is mainly on me: I asked for many things and praised them for being clean.
-**Your one job now: 30 x 30 cm of the map.** Kerry wants the map at the start of long videos, but this one is basic. Make ONE corner, Jerusalem to the Dead Sea, as if a craftsman had spent a month on it: real carved relief with tool marks, painted and worn, the sea something one wants to touch, Jerusalem as a tiny sculpted city instead of a pin. What could be in it that only a channel called No New Thing would make? One picture, then wait for the review. Finish nothing else from START HERE; the verse-to-phone cut is off as a standard, animals wait.
+## STOP: new direction from Kerry (24 December). This replaces every order below, also the map corner.
+Read **L81 to L83** in `library/LESSONS.md`. Kerry asked for YOU on this one: **hands and how the bodies move.** "Hands work against their bodies", and the phone hand was never solved.
+**Your one job now, three steps, a picture or short clip after each, then wait for the review:**
+ 1. **Look.** All 59 shots with numbers: `production/for_kerry/david_shots_1..3.jpg`, the video: `production/david/DAVID_FINAL.mp4`. List every hand, wrist, elbow and shoulder that a real body would not do, with shot number, what is wrong and what the person would do instead. Movement too: what starts first, what never moves, what stops dead.
+    And the question behind it (Kerry, L84): **which reactions are there only to react?** For every shot with a person: what just happened, what does he want, does the movement answer it? Write "keep", "change to ..." or "hold still". Same for light: does it change for a reason?
+ 2. **The phone hand** (32, 33, 39, 51). From photos of real hands holding a phone (study, do not copy). It must belong to HIM: it must LOOK like the skin of his face (the colour in the code is the same, the light burns it out to pale yellow: Claude's fault, judge it in soft light), same thick simple clay fingers as his hands in 34 and 38, a wrist that goes into an arm that goes into a body. Build it in your own file `look_tests/kit/hand_phone.js`, leave my kit files alone. Show it from four sides next to his face.
+ 3. **Resting hands.** Eight ways to do nothing, that look alive: on an armrest, in the lap, hanging, holding the other hand, on a table, on a belt, round a cup, on a chin. As numbers for `setArm`/`reach`, shown on David and on the modern man.
 
 The maps, scripture cards, name plates and thumbnails that turn our 3D world into a story with places, dates and sources. Built once, used in every video, in 9:16 and 16:9.
 
@@ -99,6 +103,15 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ e5d95e3, map study 01: parked, not accepted. Hands come first now (STOP block at the top).** You finished it just before the job changed, so here is the honest review for the day we return to it.
+**Keep:** the tiny Jerusalem. Rounded, thick, painted by hand: that is our world, and it is the first thing on any of our maps one wants to touch. The gold road leaving its gate.
+**Not yet:** (1) The land is still a printed cloth over soft bumps: long blurred folds, green clouds, nothing carved. Next to that little city everything around it falls off. Make the LAND the way you made the city: valleys cut with a tool, terraces, a few olive trees as clay balls, rocks. (2) The sea: white stripes and glitter pull the eye, it reads as plastic foil. Calm, deep, one soft highlight. (3) The style: dark walnut, brass corners, a gold dial: a museum shop, not the world David lives in. Would his map have looked like this? A clay tray, a hide, a table in his own palace? (4) The dial reads as a ship's compass, and the words need a magnifying glass. The thought behind it is right (one sun over then and now): find it in the light itself, not in a badge. (5) The gold road breaks at Jericho; labels lie half in the folds.
+Domes on houses in David's Jerusalem: flat roofs, please (your own shot 1 of the video has them right).
+
+## When Kerry gives you the 17 minute reference video (3D rooms with people, seen from above)
+You can watch motion and hear it, Claude can only measure frames. So we split it: you watch, Claude counts, then we compare. Study the principles, copy nothing, and never put the video, its frames or its sound into this public repository: words and numbers only.
+Write `look_tests/doc/notes/fern_study.md`, with time codes: (1) How a room is shown from above: height and angle of the camera, how much of the walls is cut away, how large people are in the frame. (2) Every kind of camera move: what starts it, what it lands on, how it slows down, how it leaves one room for the next. (3) People: how little do they move, what makes them move, when do they stand still. (4) Light: does each room have one source one believes in, does it ever change, why. (5) Map to place: how it gets from a country to a room. (6) Sound: what one hears in each room, what marks a cut, when it is silent. (7) Ten details that are right for the time and place, and three weak spots. (8) The three things that would help us most.
+
 ## START HERE (24 December, afternoon)
 Everything you sent up to `29c637f` is reviewed. This is the whole order, the older "Next" lines below no longer count:
 1. **Merge main.** One conflict, in `notes/antigravity.md`: keep YOUR version. I no longer copy that file.
