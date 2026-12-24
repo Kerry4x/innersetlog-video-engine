@@ -76,7 +76,7 @@ States: open, ready, CHANGE, merged, blocked.
 - **A05** [open] `name_plate.js`: name and one short line ("Rehoboam / son of Solomon") fixed to a person in 3D; always readable in front of light and dark, never over a face, arrives and leaves quietly.
 - **A06** [open] `place_card.js`: where and when ("Shechem / after Solomon's death"). Only dates we can defend, with "about".
 - **A07** [open] `timeline.js`: a cord with knots for kings or events; the camera travels along it.
-- **A08** [CHANGE] `thumb.js`: three presets for a cover picture that use our own places and people (`world/hall.js`, `world/shechem.js`, `kit/people.js`, `kit/cast_rehoboam.js`): one face, one light, 0 to 3 words, readable at 160 pixels wide. 16:9 and 9:16. First: Rehoboam between the old men and his friends.
+- **A08** [with Kerry] `thumb.js`: three presets for a cover picture that use our own places and people (`world/hall.js`, `world/shechem.js`, `kit/people.js`, `kit/cast_rehoboam.js`): one face, one light, 0 to 3 words, readable at 160 pixels wide. 16:9 and 9:16. First: Rehoboam between the old men and his friends.
 - **A09** [open] `camera_moves.js`: slow glide, orbit, push in, pull back, as `seek(t)` functions that ease in and out, never pass through a wall (ray test) and keep the subject in the frame.
 - **A10** [open] a 20-second test in 16:9, silent: map, place card, the hall gliding, a name plate, the scripture card, the king's face. Preview size is enough. No voice and no music.
 
@@ -103,6 +103,13 @@ Everything you sent up to `29c637f` is reviewed. This is the whole order, the ol
 5. **F03 donkey**, then sheep, ox (must fit `world/cart_ox.js`), camel. One animal per batch, face first.
 6. **A06 place card.** Then **W30 ship** and **W31 sea**: Codex's `boat_galilee.js` is on main and needs water.
 Work through the list without waiting for me: push each piece, comment `[ANTIGRAVITY] batch <SHA>`, go on with the next.
+
+**@ 5290a79, A08 v3: accepted, goes to Kerry now.** `TWO VOICES` in 16:9 is a real cover: two worlds pull, and his eyes have already chosen. For the final version of whichever Kerry picks:
+ - `TWO VOICES` 16:9: the words lie on the points of the crown. Lower the camera a little or set the words left and right of the crown.
+ - `TWO VOICES` 9:16: only two sleeves are left of the two men; half a face on each side as in 16:9, his head may be smaller for it.
+ - `SCORPIONS`: he looks frightened, not furious. The mouth is right, the rest is missing: `angry: 1`, brows down to the lids, eyes straight into the lens, chin down, light from below his brow line. Fear and anger have the same mouth, the brows decide.
+ - `HE REFUSED`: strong. The king's face could turn further away from the old man.
+Go on with number 4 (T2), then the donkey.
 
 **@ 98848da, FOUND_04.** Good to have you back: six findings, six hits.
 15 FIXED: the tray stands by the pillar, out of the way (they drink on the floor on purpose). 16 and 17 FIXED: both cameras further back, all three friends and the scroll in the frame; the king's own hands are in the picture now, which makes it his view. 18 FIXED: two chosen people near the lens, nobody else within 4.6 m. 19 FIXED: a shout is half again as wide, the resting mouth is flatter; teeth for the beardless wait until Kerry has decided about teeth. 20 right: goes to Codex as W50 (cloth over the rope, a front to close the lane).
