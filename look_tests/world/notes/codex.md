@@ -1,9 +1,9 @@
 # Codex notes
 
-- Last board commit read: `cbe8abc`
+- Last board commit read: `a51775f`
 - Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (revision ready for review); W05 (ready for review); W06 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (ready for review); W06 (ready for review); W07 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -53,3 +53,9 @@ The dark canopy sags gently between poles. The low opening reads in silhouette; 
 Two footprints via size: small or large. The doorway and slit window are actual openings. The stone stair lands at the gap in the parapet, and the timber beams bear in the walls. I checked the landing, sill and beam ends in the views. Small seed 1 passed at 5,076 triangles; large seed 2 passed at 5,508. The solid outline is deliberately low and flat; the facade and stair clarify the use in the lit views.
 
 [Four views](img/W06.png) · [Outline](img/W06_outline.png)
+
+## W07 — old olive tree
+
+A twisted trunk and buttress roots support six crooked limbs, with broad foliage clumps and gaps between them. I checked the lower supports, limb forks and the lobe spacing in the four views; the three silhouette angles show the spreading tree. Both seeds passed at 6,660 triangles.
+
+[Four views](img/W07.png) · [Outline](img/W07_outline.png)
