@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+import { charredLog } from './campfire.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mat, seeded } from './materials.js';
 
@@ -23,18 +25,31 @@ export function build({ seed = 1, kind = 'unhewn' } = {}) {
     const field = mat('fieldstone');
     const dark = mat('limestone_dark');
     function rough(w, h, d, x, y, z, material, cap = false) {
-      const form = new RoundedBoxGeometry(w, h, d, 2, 0.049);
-      const p = form.attributes.position;
       const phase = random() * Math.PI * 2;
-      for (let i = 0; i < p.count; i++) {
-        const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
-        const chip = Math.sin(px * 14 + pz * 16 + phase) * Math.cos(py * 18 + phase);
-        const side = Math.pow(Math.abs(px / (w / 2)), 2);
-        const v = cap && py > 0.07 ? py : py + (py > 0 ? 0.020 * chip : 0);
-        const split = Math.sin(phase) * (0.061 * pz / d + 0.045 * py / h);
-        p.setXYZ(i, px + 0.047 * chip * side + split, v, pz + 0.032 * chip - split * 0.64);
+      const corners = [];
+      const layers = [[-0.50, 0.72], [-0.25, 1.0], [0.22, 0.95], [0.50, cap ? 0.75 : 0.65]];
+      for (const [row, [height, span]] of layers.entries()) {
+        for (let i = 0; i < 10; i++) {
+          // Flatten several opposing faces while breaking the perimeter.
+          const a = i * Math.PI / 5 + 0.109 * row;
+          const x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.65;
+          const z = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.65;
+          const split = 1 + 0.087 * Math.sin(i * 2.8 + phase) + 0.057 * Math.cos(row + i * 4.3);
+          const bevel = 0.045 * Math.sin(a * 3 + phase) * (cap && row === 3 ? 0.19 : 1);
+          corners.push(new THREE.Vector3(0.57 * w * x * span * split,
+            h * (height + bevel), 0.58 * d * z * span * split));
+        }
       }
-      form.computeVertexNormals();
+      const form = new ConvexGeometry(corners);
+      const p = form.attributes.position;
+      const uv = [];
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        uv.push(0.5 + x * 0.96 + z * 0.41, 0.5 + y * 1.7 + z * 0.69);
+      }
+      form.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      form.computeBoundingBox();
+      if (y === 0.17) form.translate(0, -form.boundingBox.min.y - y, 0);
       const stone = new THREE.Mesh(form, material);
       stone.position.set(x, y, z);
       altar.add(stone);
@@ -66,12 +81,9 @@ export function build({ seed = 1, kind = 'unhewn' } = {}) {
       ash.setMatrixAt(i, dummy.matrix);
     }
     altar.add(ash);
-    for (const [x, z, yaw, length] of [[-0.19, 0.071, -0.13, 0.48], [0.044, 0.031, 0.21, 0.379], [0.24, -0.077, 0.36, 0.42]]) {
-      const wood = block(0.111, 0.11, length, 0.028, mat('cedar_dark'));
-      wood.position.set(x, 0.939, z);
-      wood.rotation.y = yaw;
-      altar.add(wood);
-    }
+    altar.add(charredLog([-0.23, 0.934, 0.24], [-0.17, 0.934, -0.18], 0.052));
+    altar.add(charredLog([0.06, 0.927, 0.21], [0.025, 0.927, -0.143], 0.049));
+    altar.add(charredLog([0.17, 0.932, 0.12], [0.29, 0.932, -0.21], 0.050));
   } else if (kind === 'horned') {
     const count = 3;
     for (let row = 0; row < 3; row++) {

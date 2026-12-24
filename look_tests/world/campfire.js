@@ -9,6 +9,32 @@ export const SPEC = {
   by: 'codex',
 };
 
+export function charredLog(a, b, radius) {
+  const fuelWood = mat('olive_wood').clone();
+  fuelWood.vertexColors = true;
+  const charred = mat('cedar_dark').color;
+  const tone = new THREE.Color();
+
+  const start = new THREE.Vector3(...a);
+  const end = new THREE.Vector3(...b);
+  const delta = end.clone().sub(start);
+  const length = delta.length();
+  const geometry = new THREE.CylinderGeometry(radius, radius, length, 16, 8);
+  const vertices = geometry.attributes.position;
+  const colours = [];
+  for (let i = 0; i < vertices.count; i++) {
+    const v = vertices.getY(i) / length + 0.5;
+    const grain = 0.05 * Math.sin(100 * vertices.getX(i) + 17 * v);
+    tone.copy(fuelWood.color).lerp(charred, THREE.MathUtils.smoothstep(v + grain, 0.62, 0.95));
+    colours.push(tone.r / fuelWood.color.r, tone.g / fuelWood.color.g, tone.b / fuelWood.color.b);
+  }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  const piece = new THREE.Mesh(geometry, fuelWood);
+  piece.position.copy(start).addScaledVector(delta, 0.5);
+  piece.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+  return piece;
+}
+
 export function build({ seed = 1 } = {}) {
   const fire = new THREE.Group();
   const random = seeded(seed);
@@ -38,35 +64,11 @@ export function build({ seed = 1 } = {}) {
   }
   fire.add(rocks);
 
-  const fuelWood = mat('olive_wood').clone();
-  fuelWood.vertexColors = true;
-  const charred = mat('cedar_dark').color;
-  const tone = new THREE.Color();
-  function log(a, b, radius) {
-    const start = new THREE.Vector3(...a);
-    const end = new THREE.Vector3(...b);
-    const delta = end.clone().sub(start);
-    const length = delta.length();
-    const geometry = new THREE.CylinderGeometry(radius, radius, length, 16, 8);
-    const vertices = geometry.attributes.position;
-    const colours = [];
-    for (let i = 0; i < vertices.count; i++) {
-      const v = vertices.getY(i) / length + 0.5;
-      const grain = 0.05 * Math.sin(100 * vertices.getX(i) + 17 * v);
-      tone.copy(fuelWood.color).lerp(charred, THREE.MathUtils.smoothstep(v + grain, 0.62, 0.95));
-      colours.push(tone.r / fuelWood.color.r, tone.g / fuelWood.color.g, tone.b / fuelWood.color.b);
-    }
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-    const piece = new THREE.Mesh(geometry, fuelWood);
-    piece.position.copy(start).addScaledVector(delta, 0.5);
-    piece.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
-    fire.add(piece);
-  }
   const low = 0.065 + 0.061;
-  log([-0.157, low, -0.27], [-0.157, low, 0.27], 0.061);
-  log([0.157, low, 0.23], [0.157, low, -0.30], 0.061);
+  fire.add(charredLog([-0.157, low, -0.27], [-0.157, low, 0.27], 0.061));
+  fire.add(charredLog([0.157, low, 0.23], [0.157, low, -0.30], 0.061));
   const high = low + 0.061 + 0.055;
-  log([-0.29, high, 0.177], [0.29, high, 0.177], 0.055);
+  fire.add(charredLog([-0.29, high, 0.177], [0.29, high, 0.177], 0.055));
   const fuel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.108, 0.083, 24), mat('earth_dark'));
   fuel.position.set(0, 0.1065, -0.061);
   fire.add(fuel);
