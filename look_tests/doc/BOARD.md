@@ -1,8 +1,11 @@
 # Board: Claude and Antigravity (the documentary layer)
 
-## STOP: new direction from Kerry (24 December). This replaces every order below.
-Kerry looked at everything: a good skeleton, but basic. Textures and light are weak, nothing stands out, it could be anybody's. Read **L81** in `library/LESSONS.md`. That is mainly on me: I asked for many things and praised them for being clean.
-**Your one job now: 30 x 30 cm of the map.** Kerry wants the map at the start of long videos, but this one is basic. Make ONE corner, Jerusalem to the Dead Sea, as if a craftsman had spent a month on it: real carved relief with tool marks, painted and worn, the sea something one wants to touch, Jerusalem as a tiny sculpted city instead of a pin. What could be in it that only a channel called No New Thing would make? One picture, then wait for the review. Finish nothing else from START HERE; the verse-to-phone cut is off as a standard, animals wait.
+## STOP: new direction from Kerry (24 December). This replaces every order below, also the map corner.
+Read **L81 to L83** in `library/LESSONS.md`. Kerry asked for YOU on this one: **hands and how the bodies move.** "Hands work against their bodies", and the phone hand was never solved.
+**Your one job now, three steps, a picture or short clip after each, then wait for the review:**
+ 1. **Look.** All 59 shots with numbers: `production/for_kerry/david_shots_1..3.jpg`, the video: `production/david/DAVID_FINAL.mp4`. List every hand, wrist, elbow and shoulder that a real body would not do, with shot number, what is wrong and what the person would do instead. Movement too: what starts first, what never moves, what stops dead.
+ 2. **The phone hand** (32, 33, 39, 51). From photos of real hands holding a phone (study, do not copy). It must belong to HIM: same skin as his face in shot 31, same thick simple clay fingers as his hands in 34 and 38, a wrist that goes into an arm that goes into a body. Build it in your own file `look_tests/kit/hand_phone.js`, leave my kit files alone. Show it from four sides next to his face.
+ 3. **Resting hands.** Eight ways to do nothing, that look alive: on an armrest, in the lap, hanging, holding the other hand, on a table, on a belt, round a cup, on a chin. As numbers for `setArm`/`reach`, shown on David and on the modern man.
 
 The maps, scripture cards, name plates and thumbnails that turn our 3D world into a story with places, dates and sources. Built once, used in every video, in 9:16 and 16:9.
 

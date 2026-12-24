@@ -166,3 +166,8 @@ Tested, not guessed: the new king put into David's shot, with David's light and 
 2. **The character.** The new king is David with other dials: same nose, same lids, same crown. Black hair and beard swallow their own shape, the beard leaves a gap at the jaw, the blue does not say "king" the way the purple does.
 3. **How he was made.** David went through round after round of Kerry's notes. Fourteen new men were made in one night and judged by me.
 **So: one character at a time, designed as a person (what do you know about him from his outline alone?), in his own light, with Kerry's notes, until he is better than David. Only then the next one.**
+
+### L83 — Kerry, 24 December: same world, same love for everything in it
+Not a new style: options like "handmade / story wall / shadow" were NOT what was asked (withdrawn). Meant is what the viewer sees in the end: **good characters in front of a cheap set.** Backgrounds get the same care as faces: rounded modelling, layers, something to discover, and light.
+**Light:** never solved in the David video: nice in some shots, annoying in others. Wanted: a balance, so that EVERY shot looks nice. My reading of all 59 shots (`production/for_kerry/david_shots_1..3.jpg`), Kerry's own list goes over it: works 5, 20, 24, 30, 38; room sinks into black 2, 26, 46, 53, 59; face half black before nothing 41, 42, 43, 52; burnt out 35, 45, 51.
+**Hands:** they work against the bodies; the phone hand was never solved, Kerry let it pass to get the video done. Seen now: the hand (32, 33, 39) is far paler than the man's own face (31), and looks like a glove around a phone. When Kerry lets something pass, write it down as OPEN, not as approved.

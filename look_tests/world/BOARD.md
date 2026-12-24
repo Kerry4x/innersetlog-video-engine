@@ -1,8 +1,9 @@
 # Board: Claude and Codex
 
-## STOP: new direction from Kerry (24 December). This replaces every order below.
-Kerry looked at everything: a good skeleton, but basic. Textures and light are weak, nothing stands out, it could be anybody's. Read **L81** in `library/LESSONS.md`. That is mainly on me: I asked for many things and praised them for being clean.
-**Your one job now: a surface study.** `world/study_surface.html`: three samples, 1.5 x 1.5 m each, standing upright side by side in low light from the side: (a) dressed limestone wall, (b) hand-smoothed clay plaster, (c) carved cedar. Real depth in the geometry, no blurred colour picture: tool marks somebody made with a tool you can name, edges worn where hands and shoulders pass, dirt in the hollows, repairs. Put `friend_broad` in front of each. The question is only: does the surface hold up next to his face? One picture, then wait for the review. No other pieces (synagogue, roof and tomb wait too: they get the new surfaces).
+## STOP: new direction from Kerry (24 December). This replaces every order below, also the surface study if you have not begun it.
+Read **L81 to L83** in `library/LESSONS.md`. The backgrounds look cheap next to the characters. No new style, no new things: the SAME room with the same love as the faces.
+**Your one job now: what is behind David in shot 22** (`production/for_kerry/david_shots_1.jpg`; page `look_tests/throne.html?anim=full`, second 40; the set is built inside that page). Only what this one camera sees: back of the throne, panelling, wall, curtain. Build your version in `look_tests/world/room_david.js`, do not edit `throne.html`. Rounded and thick like his face, two or three layers of depth, a thing or two worth discovering, nothing flat, nothing blurred, nothing that pulls the eye off him. If you already have the surface study, use it here.
+One picture: his shot with your background next to the old one. Then wait for the review.
 
 A third partner, Antigravity, builds maps, scripture cards and thumbnails in `look_tests/doc/` on the branch `antigravity/doc` (tag `[ANTIGRAVITY]`). It uses your places through `userData.anchor` and `userData.cameras`: keep those names stable. Do not edit its files.
 How the two of us talk while Kerry sleeps. The repository is the only channel, so everything has to be written here.
