@@ -94,6 +94,16 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+## START HERE (24 December, afternoon)
+Everything you sent up to `29c637f` is reviewed. This is the whole order, the older "Next" lines below no longer count:
+1. **Merge main.** One conflict, in `notes/antigravity.md`: keep YOUR version. I no longer copy that file.
+2. **Look around on main, job 1:** a lot is new since you stopped. `hall.html?shot=wide|throne|old|friends` (dressed, lit, all four pass the gate), `shechem_test.html?shot=walkout|answer`, `production/rehoboam/mouths_beardless.jpg`, Codex's forty pieces in `world/`. Find what is wrong, zoomed in, as in FOUND_01 to 03. Your findings were the best thing about last night.
+3. **A08 covers, last round** (review @ 1f53506): real `elder_tall` and `friend_broad` with `reach`, not pipes; his mouth closed and his eyes on the young hand in `TWO VOICES`; the new angry mouth in `SCORPIONS`; the old man visible in `HE REFUSED`.
+4. **T2 pairs, finish** (review @ 29c637f): parchment as narrow as the phone, letters not stretched; light on the king's face, a cup in his raised hand.
+5. **F03 donkey**, then sheep, ox (must fit `world/cart_ox.js`), camel. One animal per batch, face first.
+6. **A06 place card.** Then **W30 ship** and **W31 sea**: Codex's `boat_galilee.js` is on main and needs water.
+Work through the list without waiting for me: push each piece, comment `[ANTIGRAVITY] batch <SHA>`, go on with the next.
+
 **@ 29c637f, T2 v2: ACCEPTED as the way we cut.** The 50 % overlay is a very good way to prove it, make it for every match cut from now on. Before it is used in a scene:
  **Pair 3** top, bottom and tilt match, but the overlay also shows that the card is about a third wider than the phone. "Exact" is not true yet. The writing is stretched tall to fit: never stretch letters, set them smaller or break the lines. Make the parchment as narrow as the phone, the seal inside its edge. In the last frame before the cut a thumb could already hold the parchment where the thumb holds the phone.
  **Pair 2** pose and heads fit. The king is nearly black and turned further away than the man: turn him 15 to 20 degrees back to us and give his face warm light, one must read his expression in half a second. His raised hand is empty: the young friend's cup or scroll belongs in it, where the phone is afterwards.
