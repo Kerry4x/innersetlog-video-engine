@@ -25,7 +25,7 @@ import { depthAwareDof } from './kit/dof.js';
 import { ridge, onEllipsoid } from './kit/ridge.js';
 import { installGate, H as GH } from './kit/gate.js';
 import { DAVID_LINES } from './kit/david_story.js';
-import { sculptRobe, sculptHair } from './kit/robe_sculpt.js';
+import { sculptRobe, sculptHair, sculptSideburns } from './kit/robe_sculpt.js';
 import { throneChair, stoneFloor, thickRug } from './kit/throne_set.js';
 import { mountDavidBackground } from './world/room_david.js'; /* wall, panelling and wool hanging: Codex */
 
@@ -206,7 +206,8 @@ if (BODY2) { sculptRobe(david, { tunic: '#5b3591', sash: '#c99a32', skin: '#c878
 // David at ease: right forearm on the armrest, hand curled over the lion; left hand resting on his thigh
 david.setBody({ twist: -0.15 }); /* shoulders turn a little toward Nathan */ david.setArm('L', { fwd: -0.1, out: 0.38, bend: 1.75, wrist: -0.3, curl: 0.6 }); david.setArm('R', { fwd: -0.4, out: 0.52, bend: 1.9, wrist: -0.5, curl: 0.6 }); /* found by HANDSEARCH: fists resting on the wood of the armrests (not on top of the mane), 0 mm inside, gap 1-2 mm; one hand over the lion, the other further back along the armrest */
 david.setFace({ lid: 0.2, look: [-0.6, 0] }); david.setHead({ turn: -0.8, tilt: 0.05 });
-const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: +(new URLSearchParams(location.search).get('nb') || 0.12), beardDepth: +(new URLSearchParams(location.search).get('nd') || 0.85), beardLocks: +(new URLSearchParams(location.search).get('nl') || 0), beardArc: +(new URLSearchParams(location.search).get('na') || 2.7), beardSoft: true, /* ends under the sideburns: a white tip stuck out behind the neck */ lidTop: 0.36 });
+const nathan = buildCharacter({ ...(BODY2 ? { sideburnZ: 1, earArc: 2 } : {}) /* sculptSideburns makes them */, tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: +(new URLSearchParams(location.search).get('nb') || 0.12), beardDepth: +(new URLSearchParams(location.search).get('nd') || 0.85), beardLocks: +(new URLSearchParams(location.search).get('nl') || 0), beardArc: +(new URLSearchParams(location.search).get('na') || 2.7), beardSoft: true, /* ends under the sideburns: a white tip stuck out behind the neck */ lidTop: 0.36 });
+if (BODY2) sculptSideburns(nathan, { hair: '#ece7dc' });
 if (BODY2) sculptRobe(nathan, { tunic: '#d9c7a3', sash: '#8a6a44', skin: '#c8784e', trim: '#a8865a', standing: true });
 scene.add(nathan.root); nathan.root.position.set(-0.55, 0, -0.8); nathan.root.rotation.y = 1.45; /* beside the dais, level with the king: the two face each other across the frame, so the front camera sees both faces (checked by GAZE) */
 nathan.setArm('R', { fwd: 0.8, out: 0.3, bend: 1.0, curl: 0.1, twist: -0.4 }); nathan.setArm('L', { fwd: 0.45, out: 0.14, bend: 1.15, curl: 0.5 });
