@@ -2,9 +2,9 @@
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 /* TURNAROUND (L67): every character is looked at from all sides, with every expression, BEFORE it goes into a scene. turnaround.html?who=nathan|david   rows = expressions, columns = front, 3/4, side, 3/4 back */
-import * as THREE from 'three'; import { buildCharacter } from './kit/claychar.js'; import { CAST } from './kit/cast_robed.js';
+import * as THREE from 'three'; import { buildCharacter } from './kit/claychar.js'; import { buildPerson, pose } from './kit/people.js'; import * as HOLD from './kit/hold.js'; const { CAST } = await import(`./kit/cast_${new URLSearchParams(location.search).get('cast') || 'robed'}.js`);
 const Q = new URLSearchParams(location.search), who = Q.get('who') || 'nathan', S = +(Q.get('s') || 460), scene = new THREE.Scene(); scene.background = new THREE.Color('#b9a88c');
-const ch = buildCharacter(CAST[who]); scene.add(ch.root); ch.root.updateMatrixWorld(true);
+const crowd = Q.has('cast'), ch = crowd ? pose(buildPerson({ ...CAST[who], tall: 1 }), CAST[who], HOLD) : buildCharacter(CAST[who]); scene.add(ch.root); ch.root.updateMatrixWorld(true);
 scene.add(new THREE.HemisphereLight('#fff2de', '#6b5a48', 1.1)); const k = new THREE.DirectionalLight('#fff0d8', 2.6); k.position.set(1.6, 3.2, 3); k.castShadow = true; k.shadow.mapSize.set(4096, 4096); Object.assign(k.shadow.camera, { left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 0.5, far: 8 }); k.shadow.normalBias = 0.002; k.shadow.bias = -0.0004; k.target.position.set(0, 1.6, 0); scene.add(k, k.target);
 const EX = [['rest', { lid: 0.1 }], ['brows up', { raise: 1, lid: -0.1 }], ['angry', { angry: 1, lid: 0.2 }], ['sad, half shut', { sad: 1, lid: 0.45, look: [0, -0.5] }], ['mid blink', { blink: 0.5 }], ['shut', { blink: 1 }]], YA = [0, 40, 65, 90, 130];
 const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rn.setSize(S, S, false); rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap; rn.toneMapping = THREE.ACESFilmicToneMapping; const cam = new THREE.PerspectiveCamera(22, 1, 0.1, 20), out = document.getElementById('out'); out.width = S * YA.length; out.height = S * EX.length; const g = out.getContext('2d');

@@ -211,7 +211,10 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     R.setMouth(0, 0); }
   R.jaw = new THREE.Group(); R.jaw.position.set(0, 0.2, 0); g.add(R.jaw); // pivot near the ears
 
-  if (bald) {
+  if (bald === 'fringe') { /* a wreath of hair round the back, one piece lying on the skull from temple to temple: thick in the middle, thinning out to nothing at every edge (the two bald men had a roll like a sausage behind the head) */
+    const NA = 120, NY = 26, P = [], I = [], A0 = 1.18, y0 = 0.17, y1 = 0.475; for (let i = 0; i <= NA; i++) { const u = i / NA, a = A0 + (2 * Math.PI - 2 * A0) * u, side = Math.sin(Math.PI * u) ** 0.35; for (let j = 0; j <= NY; j++) { const v = j / NY, lo = 0.3 - (0.3 - y0) * sm01((Math.abs(u - 0.5) < 0.5 ? 1 - Math.abs(u - 0.5) * 2 : 0) / 0.45), y = lo + (y1 - lo) * v, t = Math.sin(Math.PI * v) ** 0.55 * side, wave = 0.0055 * Math.sin(a * 21 + v * 5 + 1.6 * Math.sin(a * 6)) + 0.004 * Math.sin(a * 9 - v * 3), r = hr(y) - 0.008 + t * (0.04 + wave); P.push(Math.sin(a) * r, y, Math.cos(a) * r * SZ); } }
+    for (let i = 0; i < NA; i++) for (let j = 0; j < NY; j++) { const q = i * (NY + 1) + j, w = q + NY + 1; I.push(q, w, q + 1, w, w + 1, q + 1); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const f = M(G, clay(hair, { side: THREE.DoubleSide }), g); f.userData.hair = true;
+  } else if (bald) {
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const t = M(grooves(new THREE.SphereGeometry(0.06, 28, 20), 0.004, 10), hm, g); t.scale.set(0.55, 0.75, 1.3); const y = 0.43 - i * 0.045; t.position.set(hr(y) * 0.98 * s, y, -0.04 - i * 0.03); t.rotation.set(0.2, 0.5 * s, 0.25 * s); }
     const back = M(arcTube(0.215, 0.05, 16, 48, Math.PI * 0.9), hm, g); back.rotation.set(Math.PI / 2, 0, Math.PI * 1.05); back.position.y = 0.37; back.scale.z = 1.5;
   } else {
