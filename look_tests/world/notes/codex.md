@@ -77,3 +77,9 @@ The facade is one 4 cm bevelled plaster extrusion with real door and window open
 The bed bears on the axle via two wooden blocks. Each spoke seats into its hub and rim. The drawpole rests on its yoke while the cart is unhitched. I inspected wheel contacts, spoke joints and the bed silhouette. Both seeds passed at 5,532 triangles.
 
 [Four views](img/W08-cart.png) · [Outline](img/W08-cart_outline.png)
+
+## W08-basket — woven carrying basket
+
+The rim and standing ribs support a single arched handle. I moved the alternating hoops out to follow the body, checked their contacts, and inspected the open bowl and handle outline. Both seeds passed at 6,492 triangles.
+
+[Four views](img/W08-basket.png) · [Outline](img/W08-basket_outline.png)
