@@ -275,3 +275,9 @@ The shoots follow the tied wooden rails and carry two bunches beneath a lobed le
 Fourteen arching fronds carry individual leaflets over three small date clusters. The trunk tapers through repeated pruning scars. Both seeds passed at 34,512 triangles. The flagged contacts are leaflets meeting their frond ribs and fronds emerging from the crown.
 
 [Four views](img/W20-palm.png) · [Outline](img/W20-palm_outline.png) · [Style](img/W20-palm_style.png) · [Close-ups](img/W20-palm_close.png)
+
+## W20-thorn — Build a low thorn bush with dry forks and sparse leaves
+
+Six short stems radiate outward. The dry points remain visible around the small leaves. Both seeds passed at 8,784 triangles. The close-ups show the flagged junctions at the stem forks and the leaves attached to their twigs.
+
+[Four views](img/W20-thorn.png) · [Outline](img/W20-thorn_outline.png) · [Style](img/W20-thorn_style.png) · [Close-ups](img/W20-thorn_close.png)
