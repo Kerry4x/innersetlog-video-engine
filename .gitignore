@@ -24,3 +24,4 @@ production/david/*/.lock
 production/david/*/redo/
 production/david/.lock
 production/david/*/redo_v3
+look_tests/cache/
