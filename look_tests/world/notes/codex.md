@@ -3,7 +3,7 @@
 - Last board commit read: `3b94984`
 - Last batch SHA: this W11 batch, recorded in its PR comment.
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review); W09 (ready for review); W10 (ready for review); W11 (ready for review); W12 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review); W09 (ready for review); W10 (ready for review); W11 (ready for review); W12 (ready for review); W13 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -153,3 +153,9 @@ I checked 100 seeds across counts 0, 1, 2, 3, 7, 16, and 40 for count, determini
 Three successive seeds select distinct canopy widths, table placements and cloth colours. Lashings seat at the posts, the canopy sags clear of the rail tops and one patch marks a corner. The lower table carries a woven basket. All three layouts passed at 17,584 triangles.
 
 [Four views](img/W12.png) · [Outline](img/W12_outline.png) · [Style](img/W12_style.png)
+
+## W13 — sooted domed bread oven
+
+A thick, closed clay shell surrounds a real arched mouth and a low hearth. Soot darkens the lip and the dome just above it, with smooth, lightly uneven clay behind. I checked the opening from the front and above; the silhouette shows the dome and footing, and the lit view shows the use. Both seeds passed at 7,616 triangles.
+
+[Four views](img/W13.png) · [Outline](img/W13_outline.png) · [Style](img/W13_style.png)
