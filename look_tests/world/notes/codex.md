@@ -195,3 +195,9 @@ The lashings circle the cross beam, hug both stones, and end at the tied joints.
 Two charred logs rest on the ash and a third rests across them. Flame tongues rise from a separate bed between the logs. Both seeds passed at 4,560 triangles. The second seed flags overlapping gold and orange flame tongues, which intentionally blend into one flame; the crops show the fire clear of the wood.
 
 [Four views](img/W44-fire.png) · [Outline](img/W44-fire_outline.png) · [Style](img/W44-fire_style.png) · [Close-ups](img/W44-fire_close.png)
+
+## W44-basket — Seat the basket ribs below the handle
+
+The two ribs under the handle now end below its seat, and all the remaining ribs reach the rim. I inspected the revised handle and rim in both seeds. Both passed at 6,492 triangles with no protrusions.
+
+[Four views](img/W44-basket.png) · [Outline](img/W44-basket_outline.png) · [Style](img/W44-basket_style.png) · [Close-ups](img/W44-basket_close.png)
