@@ -34,7 +34,17 @@ function elevation(x, z) {
   return grade + (1 - wear * 0.75) * relief - 0.030 * wear;
 }
 
-export function build({ seed = 1 } = {}) {
+export function build({ seed = 1, pads = [], levelBorder = false } = {}) {
+  function surfaceY(x, z) {
+    let fixed = levelBorder
+      ? 1 - THREE.MathUtils.smoothstep(edge - Math.max(Math.abs(x), Math.abs(z)), 0, 2)
+      : 0;
+    for (const pad of pads) {
+      const distance = Math.max(Math.abs(x - pad.x) - pad.halfX, Math.abs(z - pad.z) - pad.halfZ);
+      fixed = Math.max(fixed, 1 - THREE.MathUtils.smoothstep(distance, 0, 0.65));
+    }
+    return THREE.MathUtils.lerp(elevation(x, z), grade, fixed);
+  }
   const ground = new THREE.Group();
   const random = seeded(seed);
   const surface = new THREE.PlaneGeometry(2 * edge, 2 * edge, sections, sections);
@@ -48,9 +58,13 @@ export function build({ seed = 1 } = {}) {
   for (let i = 0; i < vertices.count; i++) {
     const x = vertices.getX(i);
     const z = vertices.getZ(i);
-    vertices.setY(i, elevation(x, z));
+    vertices.setY(i, surfaceY(x, z));
     const variation = 0.11 * (1 + Math.sin(0.70 * x + 0.38 * z) * Math.cos(0.88 * z));
-    const blend = (0.44 + variation) * (1 - 0.85 * pathWear(x, z));
+    const original = (0.44 + variation) * (1 - 0.85 * pathWear(x, z));
+    const edgeWeight = levelBorder
+      ? 1 - THREE.MathUtils.smoothstep(edge - Math.max(Math.abs(x), Math.abs(z)), 0, 2.2)
+      : 0;
+    const blend = THREE.MathUtils.lerp(original, 0.50, edgeWeight);
     colour.copy(earth.color).lerp(dark, blend);
     vertexColours.push(colour.r / earth.color.r, colour.g / earth.color.g, colour.b / earth.color.b);
   }
@@ -77,8 +91,14 @@ export function build({ seed = 1 } = {}) {
     positions.push(vertices.getX(point), 0, vertices.getZ(point));
     uv.push(uv[point * 2], uv[point * 2 + 1]);
     vertexColours.push(...vertexColours.slice(point * 3, point * 3 + 3));
-    const t = rim[next];
-    triangles.push(bottom, a, b, a, point, t, a, t, b);
+    const topA = bottom + 1 + rim.length + i;
+    const topB = bottom + 1 + rim.length + next;
+    triangles.push(bottom, a, b, a, topA, topB, a, topB, b);
+  });
+  rim.forEach(point => {
+    positions.push(vertices.getX(point), vertices.getY(point), vertices.getZ(point));
+    uv.push(uv[point * 2], uv[point * 2 + 1]);
+    vertexColours.push(...vertexColours.slice(point * 3, point * 3 + 3));
   });
 
   const geometry = new THREE.BufferGeometry();
@@ -99,8 +119,10 @@ export function build({ seed = 1 } = {}) {
     const x = (random() - 0.5) * 39;
     const z = (random() - 0.5) * 39;
     if (pathWear(x, z) > 0.24 || (Math.abs(x) < 5.2 && Math.abs(z) < 3.6)) continue;
+    if (pads.some(pad => Math.abs(x - pad.x) < pad.halfX + 0.18
+      && Math.abs(z - pad.z) < pad.halfZ + 0.18)) continue;
     const radius = 0.035 + random() * 0.11;
-    transform.position.set(x, elevation(x, z) - 0.012, z);
+    transform.position.set(x, surfaceY(x, z) - 0.012, z);
     transform.scale.set(radius, radius * 0.46, radius * (0.56 + random() * 0.40));
     transform.rotation.y = random() * Math.PI;
     transform.updateMatrix();
