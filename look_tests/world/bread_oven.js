@@ -120,10 +120,33 @@ export function build({ seed = 1 } = {}) {
   const board = new THREE.Mesh(new RoundedBoxGeometry(0.60, 0.04, 0.46, 1, 0.015), mat('olive_wood'));
   board.position.set(0.82, 0.02, 1.07);
   oven.add(board);
-  for (const [x, z] of [[0.65, 0.98], [0.91, 0.98], [0.79, 1.20]]) {
-    const bread = new THREE.Mesh(new THREE.CylinderGeometry(0.107, 0.112, 0.027, 16), mat('ochre'));
-    bread.rotation.y = random() * Math.PI;
-    bread.position.set(x, 0.0535, z);
+  const dough = mat('ochre').clone();
+  dough.vertexColors = true;
+  const crumb = new THREE.Color(1.13, 1.08, 1.0);
+  const crust = new THREE.Color(0.65, 0.59, 0.43);
+  const colour = new THREE.Color();
+  const loaves = [[0.65, 0.98], [0.91, 0.98], [0.79, 1.20]];
+  for (const [index, [x, z]] of loaves.entries()) {
+    const geometry = new THREE.SphereGeometry(1, 30, 16);
+    const p = geometry.attributes.position;
+    const colors = [];
+    const phase = random() * Math.PI * 2;
+    for (let i = 0; i < p.count; i++) {
+      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
+      const a = Math.atan2(px, pz);
+      const rise = 0.022 + 0.010 * Math.sin(a * 3 + phase) ** 2;
+      const uneven = 1 + 0.095 * Math.sin(a * 5 + phase) + 0.044 * Math.cos(a * 8);
+      const torn = index === 2 ? Math.min(px, 0.45 + 0.062 * Math.sin(pz * 37)) : px;
+      p.setXYZ(i, torn * uneven * 0.112, Math.max(0, (py + 0.68) * rise), pz * uneven * 0.095);
+      const scorch = THREE.MathUtils.smoothstep(Math.sin(px * 16 + pz * 3) * Math.cos(pz * 13 + phase), 0.49, 0.91);
+      colour.copy(crumb).lerp(crust, scorch * (py > 0 ? 0.84 : 0.34));
+      colors.push(colour.r, colour.g, colour.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const bread = new THREE.Mesh(geometry, dough);
+    bread.rotation.y = phase;
+    bread.position.set(x, 0.04, z);
     oven.add(bread);
   }
   return oven;

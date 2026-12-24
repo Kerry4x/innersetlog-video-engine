@@ -16,7 +16,15 @@ export function build({ seed = 1 } = {}) {
   ash.position.y = 0.0325;
   fire.add(ash);
 
-  const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat('fieldstone'), 11);
+  const rock = new THREE.SphereGeometry(1, 18, 12);
+  const rough = rock.attributes.position;
+  for (let i = 0; i < rough.count; i++) {
+    const x = rough.getX(i), y = rough.getY(i), z = rough.getZ(i);
+    const soften = 1 + 0.07 * Math.cos(x * 4 + z * 3) * (1 - Math.abs(y));
+    rough.setXYZ(i, x * soften, y, z * soften);
+  }
+  rock.computeVertexNormals();
+  const rocks = new THREE.InstancedMesh(rock, mat('fieldstone'), 11);
   const dummy = new THREE.Object3D();
   for (let i = 0; i < rocks.count; i++) {
     const angle = i * 2 * Math.PI / rocks.count + 0.07 * random();
@@ -71,13 +79,13 @@ export function build({ seed = 1 } = {}) {
     material.emissive.copy(material.color);
     material.emissiveIntensity = light;
   }
-  // Nine curved solid tongues share a deep, overlapping base in the fuel.
-  for (let i = 0; i < 9; i++) {
-    const inner = i >= 6;
+  // Seven solid tongues share a bed of fuel.
+  for (let i = 0; i < 7; i++) {
+    const inner = i >= 5;
     const angle = i * 2.399;
-    const distance = inner ? 0.03 : 0.067;
+    const distance = inner ? 0.025 : 0.056;
     const height = inner ? 0.34 + 0.07 * random() : 0.20 + 0.13 * random();
-    const width = inner ? 0.042 : 0.050;
+    const width = inner ? 0.057 : 0.058;
     const profile = [[0, 0], [0.80, 0.006], [1.0, 0.17], [0.99, 0.30], [0.81, 0.52],
       [0.62, 0.72], [0.39, 0.89], [0.22, 0.97], [0, 1]];
     const geometry = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x * width, y * height)), 18);
@@ -86,7 +94,7 @@ export function build({ seed = 1 } = {}) {
       const v = positions.getY(j) / height;
       const drift = -0.115 * v + 0.036 * Math.sin(2 * Math.PI * v + angle) * v;
       positions.setXYZ(j, positions.getX(j) + drift, positions.getY(j),
-        positions.getZ(j) * 0.71 + 0.026 * Math.sin(v * 5 + angle) * v);
+        positions.getZ(j) * 0.93 + 0.026 * Math.sin(v * 5 + angle) * v);
     }
     geometry.computeVertexNormals();
     const tongue = new THREE.Mesh(geometry, inner ? gold : orange);
