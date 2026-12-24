@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `bc761d1`
+- Last board commit read: `6dd0853`
 - Last batch SHA: `5ebc368a9f6e11804e789b4f4018b1ce1acdaacf`
 - Previous batch: `9fad17908b49a4b9b96bd89c4ad641a5f557bad1`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review)
@@ -365,3 +365,9 @@ Sheaves, a trodden straw ring and a grain mound with a wooden fork now dress the
 The trunk leans in a seeded direction, with a slight reverse bend low down. The fronds and date clusters follow the moved crown. Both seeds passed at 34,512 triangles. As before, the close-up flags leaflets meeting frond ribs and those ribs emerging from the crown.
 
 [Four views](img/W49-palm.png) · [Outline](img/W49-palm_outline.png) · [Style](img/W49-palm_style.png) · [Close-ups](img/W49-palm_close.png)
+
+## W49-stall-fix — Keep the rear rail below the sagging canopy
+
+The rail follows the pitch of the supported cloth and the sag starts beyond the full depth of the rail. I checked the roof from above in all three layouts. Each seed passed. I also measured 882 points per layout, with the top cloth surface at least 40 mm above the rail throughout.
+
+[Four views](img/W49-stall-fix.png) · [Outline](img/W49-stall-fix_outline.png) · [Style](img/W49-stall-fix_style.png) · [Close-ups](img/W49-stall-fix_close.png)

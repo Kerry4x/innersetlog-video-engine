@@ -35,7 +35,9 @@ export function build({ seed = 1 } = {}) {
     const across = 2 * x / width;
     const length = 2 * z / depth;
     const railDistance = Math.abs(z) - (depth / 2 - 0.14);
-    const free = 1 - Math.exp(-railDistance * railDistance / 0.004);
+    // Keep the full width of the rail under taut cloth; the free span
+    // starts beyond the wood and the next row of cloth vertices.
+    const free = THREE.MathUtils.smoothstep(Math.abs(railDistance), 0.111, 0.36);
     return 2.27 - 0.19 * length + free * (
       -0.164 * (1 - across * across) * (1 - 0.45 * length * length)
       + 0.023 * Math.sin(11 * across) * length * length);
@@ -75,7 +77,8 @@ export function build({ seed = 1 } = {}) {
     }), hemCloth));
     const z = side * (depth / 2 - 0.14);
     const edgeY = canopyY(width / 2 - 0.14, z) - 0.077;
-    block(width - 0.08, 0.073, 0.118, 0, edgeY, z, 'olive_wood');
+    const rail = block(width - 0.08, 0.073, 0.118, 0, edgeY + 0.017, z, 'olive_wood');
+    rail.rotation.x = Math.atan(0.38 / depth);
     for (const x of [-width / 2 + 0.14, width / 2 - 0.14]) {
       const top = canopyY(x, z) - 0.036;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.077, top, 12), mat('olive_wood'));
