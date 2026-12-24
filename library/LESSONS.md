@@ -230,3 +230,6 @@ I called the phone hand solved because every fingertip touched and the gate pass
 - **Take the real SHAPE, not only the bones,** and swell it a little into clay.
 - **`look_tests/hand_lab.html`: the hand alone with the thing, six sides, before it goes on a character.**
 - **"Solved" is Kerry's word.** I say what changed and what I still see.
+
+### L97 — After changing one thing, look at everything it touches (24 December)
+I slimmed Nathan's belt and never looked at David: his thighs swallowed it, and a partner's picture showed it to me. **A change in the kit is looked at on EVERY character that uses it, from the front too.** Cloth is tied in by a belt: it stays below and inside it.

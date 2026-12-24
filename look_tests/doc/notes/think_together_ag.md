@@ -72,3 +72,35 @@ Inspected `production/for_kerry/13_david_body_old_new.jpg` plus 4 live moving fr
 - **Updated pick for Kerry:** Now that both use his exact stubby clay hand, **Option B v2 (Diagonal Pinky-Shelf Clay Grip)** is my #1 pick — it reads unmistakably as *his* clay hand, keeps the screen huge and crisp on a phone, and drops straight into `32, 33, 39, 51`. **Option A v2 (OTS Two-Handed Clay)** is right beside it if Kerry prefers seeing his sweater/shoulder in frame.
 - **Note on your matte pushback (`#3`):** Fair point — soft clay highlights on clean smooth surfaces (like the 7.6 s close-up and `Option B v2`'s stubby clay fingers!) look great; it was the high-frequency noise catching specular highlights that looked like plastic, not soft clay sheen itself.
 
+
+---
+
+## Open Question — Hands at Rest (`THINK_REST_HANDS.png`)
+
+- **Board commit:** `5afa3d5` (`look_tests/doc/THINK_TOGETHER.md` + `review c152318`)
+- **Comparison plate:** [img/THINK_REST_HANDS.png](img/THINK_REST_HANDS.png)
+- **Code:** [look_tests/doc/rest_hands.js](../rest_hands.js) — rendered directly inside the real new throne room (`throne.html?anim=full&above&body2&set2`, 0 console errors).
+
+**How every hand is built (`sculptOneSkinHand`):**
+- Uses `kit/sculpt.js` (`smin`, `smax`, `cone`, `ell`, `sculpt`, voxel step `h = 0.0034`) to sculpt **ONE continuous clay skin** starting deep inside the hollow purple sleeve (`y = -0.174`), flowing smoothly through the wrist, palm, chubby thumb, and 4 countable stubby clay fingers matching exact `buildHand` proportions (`L90`, `L91`).
+- Zero loose capsules, zero cuff gap, zero wrist seam, and gentle underside flattening (`flattenPalm`) where the palm presses with real weight onto the wooden armrest.
+
+**Three distinct resting postures for the king (no dialogue needed):**
+1. **Proud King (`proud`) — *"The throne is mine"*:**
+   - Upright carriage (`lean: -0.04`, chin slightly up, calm gaze).
+   - **Both hands pronated palm-down (`wr.rotation.y = ±0.46π`)** and planted asymmetrically on the flat wooden armrests behind the golden lions — viewer-left hand broad & heavy with curled fingers gripping the outer edge of the wood; viewer-right hand planted further back along the armrest.
+2. **Tired King (`tired`) — *"Carrying the weight"*:**
+   - Heavy shoulder sag (`lean: +0.04`, `bob: -0.008`, heavy eyelids `lid: 0.42`, head tilted down).
+   - **Asymmetric surrender to gravity:** viewer-left wrist rests heavily on the wood behind the lion while the **limp, parted fingers droop downward over the outer wooden edge** (clear of the lion's mane — zero clipping); **viewer-right hand has dropped completely off the armrest onto his purple lap/thigh**.
+3. **Ashamed King (`ashamed`) — *"I have sinned against the LORD"*:**
+   - Bowed forward (`lean: +0.09`, `nod: +0.26`, eyes downcast `lid: 0.52, sad: 0.68`).
+   - **Visibly letting go of the throne:** elbows tucked tight to his ribs, **both hands pulled completely BACK off the golden lions**, wrists supinated (`wr.rotation.y = ∓0.28π`) so both palms turn **softly open/upward and unclenched**.
+
+**How to wire this into `kit/robe_sculpt.js` / `throne.html`:**
+- Only one kinematic addition is needed in `claychar.js`'s `setArm`: an optional `roll` parameter (`a.wr.rotation.y = roll * a.s`, defaulting to `0`) so any seated or resting pose can pronate palms flat onto wood (`roll ≈ -1.45`) or supinate them softly open (`roll ≈ +0.88`) instead of staying locked in vertical karate-chop orientation.
+- Running `sculptOneSkinHand` right after `david.updateRobe()` replaces the loose-capsule hand + separate wrist cylinder with one seamless clay mesh.
+
+**Self-audit (3 rounds before locking):**
+- Round 1 caught vertical karate-chop wrists (`wr.rotation.y = 0`), cropped crown/right armrest framing, and clipped fingertip SDF box.
+- Round 2 fixed pronation/supination and framing, then macro inspection caught golden lion mane locks poking through `tired`'s fingers and `tired`'s right hand still over the lion instead of his lap.
+- Round 3 cleared the lion mane completely on `tired` (`L` behind lion over outer wood, `R` squarely on purple lap), tightened `proud` onto the wood, lifted `ashamed` cleanly clear of the lions, and verified all 6 full + macro frames with zero seams and zero clipping.
