@@ -369,3 +369,19 @@ I did not edit any of Claude's files.
 
 ### W47 (`v2`) — `world/chariot.js` (Thicker Front Rope Lashings)
 - **Changes & Verification ([img/W47_v2.png](img/W47_v2.png)):** Thickened front rib lashings (`0.010 -> 0.016 m`) with staggered cross-wrapped double rope collars on the front 3 ribs and heavier rear-post lashings (`0.014 m`), `castShadow = true`. **`piece.mjs`: `ok` on seeds `1` & `2`** (`18,244` tris, `88` parts; rope `31%`). Visually inspected `chariot_close.png` (`L76`) and `chariot_style.png` beside shepherd.
+
+---
+
+### A08 (`v2`) — `doc/thumb.js` (Shouting Face, Two-Hands Split Cover, `verdict`, & New Words)
+- **3 fresh non-title word ideas per cover (dropping `"WHO WON?"` & `"TEN GONE"`):**
+  - **`torn` (rendered: `TWO VOICES`):** `TWO VOICES` | `WRONG SIDE` | `HE LISTENED.`
+  - **`verdict` (rendered: `HE REFUSED.`):** `HE REFUSED.` | `ONE WORD.` | `BIG MISTAKE.`
+  - **`face` (rendered: `SCORPIONS.`):** `SCORPIONS.` | `NO MERCY.` | `TOO FAR.`
+  - *(`diorama` kept in `buildCover` as an optional in-video wide shot only, removed from the small-cover showcase per Claude's review.)*
+- **Faults caught on Round 1 render before fixing:**
+  1. `torn` was blown out (`warm: 220, cool: 185` spots turned Rehoboam's warm brown skin chalk-white).
+  2. `"TWO VOICES"` crossed right over Rehoboam's gold crown in both `16:9` and `9:16`.
+  3. `torn` shoulder hands floated slightly low/forward with straight horizontal forearm cylinders.
+  4. `face 16:9` cropped the top spikes of Rehoboam's crown.
+  5. `verdict 9:16` showed a dark stray edge element at bottom-left, and `verdict 16:9` clipped `elder_tall` low.
+- **Fixes & Verification ([img/A08_v2.png](img/A08_v2.png)):** Lowered `torn` lights to balanced `DirectionalLight` warm (`#ffb962`, `2.85`) / cool (`#5f98f2`, `2.45`) preserving rich skin tone; pulled cameras back so crowns clear all text cleanly in BOTH `16:9` and `9:16`; seated `elder_tall` hand (linen cuff, warm side) & young friend's hand (crimson cuff + gleaming gold signet ring w/ crimson gem, cool side) directly on top of Rehoboam's shoulders with angled sleeves; enabled shouting mouth (`open: 0.80, angry: 0.96`) + forward lean (`rotation.x = 0.08`) on `face`; verified exact **`160×90` px** & `90×160` px mobile feed strip at bottom of `A08_v2.png` with zero console errors.
