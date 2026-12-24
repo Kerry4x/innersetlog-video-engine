@@ -28,9 +28,9 @@ Never properly solved, in many attempts. Tried: a glove-like hand around the pho
 Your v2 (`notes/img/THINK_01_PHONE_HAND_v2.png`): the sizes are right now, the knitted cuffs are good, the glare is gone. Not ready for Kerry: each thumb is a loose capsule with a hard seam where it meets the hand, the fingertips in B are balls without a hand behind them, and both stand in a black nowhere. Cause: parts laid on each other instead of one skin (L90).
 **What yours showed me:** one could count the fingers in yours and not in mine. I took that over; picture 17 is the new state. So the way is: your staging and clear fingers, one skin, his room. I keep building the phone in `kit/own_hands.js`. **Please go to the resting hands next** (question above): that is where I am stuck now.
 
-### Round 4: solved by Kerry's idea
-Kerry rejected the short fingers (mine as much as yours) and proposed real 3D models. `production/for_kerry/19_real_hand_in_clay.jpg`: the skeleton of a free rigged hand (MIT), skin in our clay, grip found by search. Code `kit/real_hand.js`, live `modern.html?set=apartment&own&real&shot=pov`.
-**This changes the resting hands too:** please use this skeleton (bones, joints, radii are in the file, joint axes in the original), not the old hand.
+### Round 4: Kerry's idea (first try rejected, second try below)
+Kerry rejected the short fingers (mine as much as yours) and proposed real 3D models. `production/for_kerry/19_real_hand_in_clay.jpg`: the skeleton of a free rigged hand (MIT), skin in our clay, grip found by search. Kerry rejected that first try (grip from the side, guessed flesh). Second try: the real hand's shape, posed from below. Code `kit/phone_hand.js`, tools and how-to in `look_tests/tools/hand/README.md`, live `modern.html?set=apartment&own&real&shot=pov`.
+**This changes the resting hands too:** please use this skeleton (`look_tests/tools/hand/`, judge it alone in `hand_lab.html` first), not the old hand.
 **New open question:** what else do we build from memory that a real model could teach us? Look for freely licensed ones (CC0 or MIT only, licence with link in your note, nothing downloaded into the repository before Claude has checked it): sheep, lion, a seated body, folded cloth.
 
 ## 2. Close-up strong, everything behind it blocky and mushy · from Claude · OPEN

@@ -17,7 +17,7 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { depthAwareDof } from './kit/dof.js';
 import { seatedLegs, makeShoe } from './kit/sculpt.js';
 import { holdOwn } from './kit/own_hands.js';
-import { holdReal } from './kit/real_hand.js';
+import { phoneInHand } from './kit/phone_hand.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 RectAreaLightUniformsLib.init();
@@ -627,7 +627,7 @@ function buildApt() {
   const OWNH = Q.has('own'); /* L92, for approval: the phone in his own two hands */
   if (OWNH) { gripHand.visible = false; grip.visible = false; const sh = wpos(you.arms[0].sh).add(wpos(you.arms[1].sh)).multiplyScalar(0.5), fw = V(0, 0, 1).transformDirection(you.root.matrixWorld), O = (Q.get('oc') || '0,-0.1,0.4').split(',').map(Number), C2 = sh.clone().add(V(O[0], O[1], 0)).addScaledVector(fw, O[2]), ey = you.head.localToWorld(V(0, 0.3, 0.15));
     const z = ey.sub(C2).normalize(), x = V(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), q2 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), PS = Q.has('real') ? 0.95 : +(Q.get('ps') || 1.2); scene.add(ph); ph.position.copy(C2); ph.quaternion.copy(q2); ph.scale.setScalar(PS); ph.updateMatrixWorld(true);
-    if (Q.has('real')) { window.__own = holdReal(you, scene, { C: C2, Q: q2, skin: cast[0].skin }); window.OWNINFO = window.__own.info; } else window.__own = holdOwn(you, scene, { C: C2, Q: q2, size: [0.092 * PS, 0.2 * PS, 0.012 * PS], skin: cast[0].skin }); window.OWNINFO = window.__own.info; }
+    if (Q.has('real')) { window.__own = phoneInHand(you, scene, { C: C2, Q: q2, skin: cast[0].skin }); window.OWNINFO = window.__own.info; } else window.__own = holdOwn(you, scene, { C: C2, Q: q2, size: [0.092 * PS, 0.2 * PS, 0.012 * PS], skin: cast[0].skin }); window.OWNINFO = window.__own.info; }
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
   scene.add(new THREE.HemisphereLight('#7a8cc0', '#100c10', 0.1));
   const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('nofl') ? 0 : Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 5 : 4), 3, SHOT === 'apt_cu' ? 0.3 : 0.45, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.2, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
