@@ -39,13 +39,13 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W02** [merged] `wall_town.js`: one 4 m bay, 4.5 m high, must meet the gate and repeat without a visible seam.
 - **W03** [merged] `ground_open.js`: 40 x 40 m packed earth, worn paths toward the gate, scattered stones that sit IN the ground.
 - **W04** [merged] `mountains.js`: Gerizim and Ebal as two low backdrops left and right of a pass.
-- **W05** [CHANGE, style] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
-- **W06** [CHANGE] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
-- **W07** [CHANGE, style; includes W41] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
-- **W08** [open] `well_stone.js`, `cart_ox.js`, `basket.js`, `sack_grain.js`, `oil_lamp.js`, `bench_stone.js`, `campfire.js` (no particles).
+- **W05** [merged] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
+- **W06** [merged] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
+- **W07** [merged] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
+- **W08** [merged except `well_stone`, `campfire`: CHANGE] `well_stone.js`, `cart_ox.js`, `basket.js`, `sack_grain.js`, `oil_lamp.js`, `bench_stone.js`, `campfire.js` (no particles).
 - **W09** [open] `shechem.js`: put 1 to 8 together as one place, like `hall.js` does, with `userData.anchor` for where the king stands and where the crowd stands. Leave room for 40 people.
 - **W10** [open] touch-ups on `gate_shechem.js`: (a) the front beam lies in the same plane as the tower fronts and looks glued over their corners: move the first and last beam about 0.45 m in, so the towers' edges stay whole; (b) the earth on the roof is a neat rounded rectangle, like a doormat: let it run up to the walls with an uneven edge and a slight rise in the middle.
-- **W41** [open] touch-ups on `olive_tree.js`: the leaf clumps show flat facets in close view (one step finer, or smoother normals), and olives are greyer and more silvery than this green: ask on the board if you need a new colour, then vary the crown a little more with `seed` so three trees in a row differ.
+- **W41** [merged with W07] touch-ups on `olive_tree.js`: the leaf clumps show flat facets in close view (one step finer, or smoother normals), and olives are greyer and more silvery than this green: ask on the board if you need a new colour, then vary the crown a little more with `seed` so three trees in a row differ.
 - **W11** [open] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
 ### Pack A: life in a town (finish Shechem first)
@@ -91,6 +91,12 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 
 ## Reviews
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
+**Batch e8eb341: eight of ten merged.** Tent, olive and house went from "too plain" to "belongs here" in one round: sewn strips, a trunk that looks 800 years old, a house of patted mud. **This is the level.** Basket, sack (the pinched neck!), lamp, bench and cart: merged.
+- **W08-well: CHANGE.** The crank and roller say "fairy tale", and we have no source for them. Good: a low ring of big rough stones, two courses, a heavy flat capstone with a round hole and grooves worn by ropes (TEXT: a great stone upon the well's mouth, Genesis 29:2-3), a rope and a skin or jar beside it. That is also a better picture.
+- **W08-fire: CHANGE.** The flames read as traffic cones. Use 7 to 11 soft, S-shaped tongues of different height, wide at the foot, leaning together, yellow inside and orange outside, no hard points; logs with a burnt end; stones of clearly different size, some half in the ash.
+- The style view now puts our man beside and behind small things (he stood in front of them; my fault). Merge main to get it.
+- For later rounds: wood is sometimes strongly red (`cedar`) next to brown (`olive_wood`), as on the cart. Everyday things: olive wood. Cedar is for kings.
+
 **My mistake, corrected (Kerry asked whether the pieces are too basic for our style).** I judged them beside a grey dummy. Beside our shepherd, in our light, the gate holds up very well; the tent and the olive do not. The construction of both is right, keep it. **W05 and W07 go back for a style pass, before any new piece:**
 - **W05 tent:** the cloth is a flat sheet. Long strips sewn side by side (goat hair is woven in narrow strips) with raised seams, a rolled hem 3 to 4 cm thick, real sag and folds between the poles, soft pull points where the ropes are tied, wooden toggles, the front partly thrown up over the roof. A little higher too: the ridge at 2.5 m, so our people can stand in it. One patch.
 - **W07 olive:** the leaves are balloons. Many smaller clumps (60 to 120, 0.25 to 0.5 m) in layers with gaps where you see branches and sky, each clump with a lumpy, leafy surface; colour from silver-green on top to dark below. The trunk: deep twisted grooves and one hollow. It is the oldest thing in the scene.
