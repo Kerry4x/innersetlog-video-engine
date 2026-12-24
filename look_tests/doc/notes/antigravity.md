@@ -424,3 +424,15 @@ I did not edit any of Claude's or Codex's files.
   4. `face 16:9` cropped the top spikes of Rehoboam's crown.
   5. `verdict 9:16` showed a dark stray edge element at bottom-left, and `verdict 16:9` clipped `elder_tall` low.
 - **Fixes & Verification ([img/A08_v2.png](img/A08_v2.png)):** Lowered `torn` lights to balanced `DirectionalLight` warm (`#ffb962`, `2.85`) / cool (`#5f98f2`, `2.45`) preserving rich skin tone; pulled cameras back so crowns clear all text cleanly in BOTH `16:9` and `9:16`; seated `elder_tall` hand (linen cuff, warm side) & young friend's hand (crimson cuff + gleaming gold signet ring w/ crimson gem, cool side) directly on top of Rehoboam's shoulders with angled sleeves; enabled shouting mouth (`open: 0.80, angry: 0.96`) + forward lean (`rotation.x = 0.08`) on `face`; verified exact **`160×90` px** & `90×160` px mobile feed strip at bottom of `A08_v2.png` with zero console errors.
+
+---
+
+### A08 (`v3` — final round) — `doc/thumb.js`
+- **Pre-build note:** *Understood:* Delete custom pipe-arm cylinders completely and place real `elder_tall` & `friend_broad` reaching onto Rehoboam's shoulders via `HOLD.reach`; close Rehoboam's mouth and aim his eyes toward the young hand in `torn`; render `face` with Claude's newly merged angry bearded mouth and move the key light so the staircase throne shadow falls off-frame; keep `elder_tall`'s eyes clearly visible looking up at Rehoboam in BOTH `verdict 16:9` and `9:16`.
+- **Faults caught on Round 1 render before fixing:**
+  1. `"HE REFUSED."` overlapped `elder_tall`'s forehead/eyes in both `verdict 16:9` and `9:16`.
+  2. `elder_tall` blocked the warm key light in `verdict 9:16`, casting Rehoboam's face into deep shadow.
+  3. `torn 16:9` camera was slightly wide, showing too much of the flanking bodies.
+  4. `verdict 16:9` title still grazed `elder_tall`'s top brow after Round 2.
+  5. Small diagonal wall shadow corner behind `"SCORPIONS."` in `face 16:9`.
+- **Fixes & Verification ([img/A08_v3.png](img/A08_v3.png)):** Placed real `elder_tall` & `friend_broad` (with gold signet ring attached directly to `friend_broad`'s left hand mesh) via `HOLD.reach`; closed Rehoboam's mouth (`open: 0`, tense, `look: [0.48, -0.06]`) on `torn`; raised `face` key light (`y = kingHeadY + 2.8`) clearing the staircase shadow out of frame cleanly with Claude's new angry bearded mouth; lowered `elder_tall` in `verdict` (`ey = A.seat[1] - 0.96` in 16:9, `-0.84` in 9:16) with upturned eyes & scroll clearly below `"HE REFUSED."` and warm/cool lighting on both faces. Verified `16:9`, `9:16`, and exact **`160×90` px** mobile strip — zero console errors.
