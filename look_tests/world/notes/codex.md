@@ -347,3 +347,9 @@ The kind option selects spear, bow, quiver, sling, sword, round_shield, or long_
 The twisted trunk widens into roots and curves into tapered limbs. The leaf masses now overlap into one broad canopy, with individual rounded five-lobed leaves and hanging fruit. I reworked the canopy after inspecting the first render so the distinct leaves read along the edge and on top. Both final seeds passed at 58,744 triangles with no protrusions.
 
 [Four views](img/W20-fig-change.png) · [Outline](img/W20-fig-change_outline.png) · [Style](img/W20-fig-change_style.png) · [Close-ups](img/W20-fig-change_close.png)
+
+## W49-sheep — Lay a continuous thorn crown on mixed dry stone
+
+The cap now carries interlaced brush instead of isolated twigs. Smaller wedges break up the larger stone courses, with the entrance kept clear. Both seeds passed at 57,780 triangles.
+
+[Four views](img/W49-sheep.png) · [Outline](img/W49-sheep_outline.png) · [Style](img/W49-sheep_style.png) · [Close-ups](img/W49-sheep_close.png)
