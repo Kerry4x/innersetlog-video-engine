@@ -18,7 +18,7 @@ export const VERSES = {
   '1ki12_8': {
     ref: '1 Kings 12:8 · KJV',
     text: 'But he forsook the counsel of the old men, which they had given him, and consulted with the young men that were grown up with him, and which stood before him:',
-    shortText: '…but he forsook the counsel of the old men…',
+    shortText: 'But he forsook the counsel of the old men…',
     highlight: 'forsook the counsel of the old men',
     shortHighlight: 'forsook the counsel of the old men',
     accent: '#8b2c3a',
@@ -358,24 +358,72 @@ export function build({ verse = '1ki12_8', aspect = 9 / 16 } = {}) {
   const card = buildParchmentMesh(cardW, cardH, texture);
   cardGroup.add(card);
 
-  // Embossed crimson & gold signet wax seal sitting flush on top of the corner curl
+  // Organic pressed dark-crimson wax signet seal (no target bullseye!) sitting flush on corner curl
   const sealX = cardW * 0.41;
   const sealZ = cardH * 0.43;
   const edge = (sealX / (cardW * 0.5)) ** 2 + (sealZ / (cardH * 0.5)) ** 2;
   const topY = 0.030 + 0.020 * Math.max(0, edge - 0.45) * 0.7;
-  const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.105, 0.028, 22), mat('crimson'));
-  seal.position.set(sealX, topY + 0.014, sealZ);
+
+  const waxMat = mat('crimson').clone();
+  waxMat.color.set('#80212f');
+  waxMat.roughness = 0.42;
+  waxMat.metalness = 0.04;
+  const waxDarkMat = waxMat.clone();
+  waxDarkMat.color.set('#380a10');
+  waxDarkMat.roughness = 0.65;
+
+  // Slightly irregular hand-poured wax pool
+  const sealShape = new THREE.Shape();
+  const sealRng = seeded(1208);
+  const segs = 32;
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    const r = 0.104 + 0.011 * Math.sin(a * 3 + 0.4) + 0.008 * Math.cos(a * 5 - 0.7) + (sealRng() - 0.5) * 0.004;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (i === 0) sealShape.moveTo(px, py); else sealShape.lineTo(px, py);
+  }
+  const sealGeo = new THREE.ExtrudeGeometry(sealShape, {
+    depth: 0.020, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 3,
+  });
+  sealGeo.rotateX(-Math.PI / 2);
+  const seal = new THREE.Mesh(sealGeo, waxMat);
+  seal.position.set(sealX, topY + 0.002, sealZ);
   seal.castShadow = seal.receiveShadow = true;
   cardGroup.add(seal);
 
-  const sealRim = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.011, 8, 22), mat('crimson'));
-  sealRim.rotation.x = Math.PI / 2;
-  sealRim.position.set(sealX, topY + 0.029, sealZ);
-  cardGroup.add(sealRim);
+  // Subtle recessed stamp face + uneven outer ridge sitting cleanly on top of wax disc (topY + 0.028)
+  const recess = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.076, 0.004, 24), waxDarkMat);
+  recess.position.set(sealX, topY + 0.0285, sealZ);
+  recess.receiveShadow = true;
+  cardGroup.add(recess);
 
-  const sealStamp = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.008, 16), mat('gold'));
-  sealStamp.position.set(sealX, topY + 0.028, sealZ);
-  cardGroup.add(sealStamp);
+  // Pressed royal signet mark: crisp 3-point crown in raised crimson-wax relief
+  const crownMat = waxMat.clone();
+  crownMat.color.set('#9c3240');
+  crownMat.roughness = 0.36;
+  const crownShape = new THREE.Shape();
+  crownShape.moveTo(-0.046, -0.022);
+  crownShape.lineTo(0.046, -0.022);
+  crownShape.lineTo(0.050, 0.024);
+  crownShape.lineTo(0.023, 0.002);
+  crownShape.lineTo(0.0, 0.038);
+  crownShape.lineTo(-0.023, 0.002);
+  crownShape.lineTo(-0.050, 0.024);
+  crownShape.closePath();
+  const crownGeo = new THREE.ExtrudeGeometry(crownShape, {
+    depth: 0.008, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0018, bevelSegments: 2,
+  });
+  crownGeo.rotateX(-Math.PI / 2);
+  const crownSeal = new THREE.Mesh(crownGeo, crownMat);
+  crownSeal.position.set(sealX, topY + 0.030, sealZ + 0.004);
+  crownSeal.castShadow = crownSeal.receiveShadow = true;
+  cardGroup.add(crownSeal);
+
+  const baseBar = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.009, 0.012), crownMat);
+  baseBar.position.set(sealX, topY + 0.034, sealZ + 0.036);
+  baseBar.castShadow = true;
+  cardGroup.add(baseBar);
 
   cardGroup.position.y = 0.012;
   cardGroup.rotation.y = -0.024;

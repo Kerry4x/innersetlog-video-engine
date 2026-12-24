@@ -343,3 +343,11 @@ I did not edit any of Claude's files.
   4. Hairline 1–2 px dark slit visible along the Jordan seam pre-split (`t=3.60`).
   5. Tiny notch in the pre-split red thread due to `±0.002°` gap.
 - **Fixes & Verification ([img/A03_v3.png](img/A03_v3.png)):** Flipped `pushStrip` triangle winding outward with warm terracotta (`#b8895d`), balanced separation (`southBlock: -0.085, 0, +0.048`, `northBlock: +0.015, +0.070, -0.088`), hid inner fracture walls until `split > 0.005`, joined red thread endpoints seamlessly at `THREAD_CRACK_LAT`, pulled `9:16` camera slightly wider for clean margins on all three flags, clipped Dead Sea polygon cleanly via Sutherland–Hodgman across `riftLon(lat)`. Verified `9:16` & `16:9` at `t=0.80, 3.60, 6.80` — zero console errors, zero bezel poke-through.
+
+---
+
+### A04 (`v3`) — `doc/card_scripture.js` (Exact capital B + royal crown wax signet)
+- **Changes & Verification ([img/A04_v3.png](img/A04_v3.png)):**
+  - Fixed `1ki12_8` `shortText` to exact KJV opening **`'But he forsook the counsel of the old men…'`** (capital `B`, zero leading ellipsis). Kept `1ki12_14` as `'…but I will chastise you with scorpions.'`.
+  - Replaced target-like concentric wax seal with an irregular hand-poured dark-crimson wax pool (`#80212f`), recessed dark stamp well (`#380a10`), and raised **3-point royal crown signet** (`#9c3240`), raised cleanly onto `topY + 0.0285` so nothing buries inside the wax disc.
+  - Verified `9:16` (`1ki12_8`, `1ki12_14`), `16:9` (`1ki12_8`), and tight wax-seal close-up crop. Zero console errors.
