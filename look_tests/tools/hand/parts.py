@@ -1,7 +1,7 @@
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-"""L98 (Kerry): the real shape, but in clear parts, as David's first hand had: every finger segment is its own soft form, a pressed crease at every joint, knuckles, the ball of the thumb set off from the palm."""
+"""L99 (Kerry): depth by FORM, never by lines. One broad, shallow waist at the main bend of each finger, soft knuckles, fuller tips. No rings at every joint, no line between thumb and palm."""
 import json,base64; from hm import *; from export import weld,loop
-def build(q,INF=.0031,levels=2,crease=.0030,swell=.0011,box=None):
+def build(q,INF=.0031,levels=2,waist=.0013,swell=.0007,box=None):
     X,A,R0=pose(q); Rj=dict(pose.R); k=np.round(V*1e5).astype(int); _,u=np.unique(k,axis=0,return_index=True)
     x,t=weld(np.hstack([X,WD]),T)
     for _ in range(levels): x,t=loop(x,t)
@@ -15,12 +15,10 @@ def build(q,INF=.0031,levels=2,crease=.0030,swell=.0011,box=None):
         c=CH[f]; P=[A[k] for k in c]; ids=[NM.index(k) for k in c]; own=W[:,ids].sum(1); fing=np.clip((W[:,ids[1:]].sum(1)-.35)/.3,0,1); dr=[(P[i+1]-P[i])/np.linalg.norm(P[i+1]-P[i]) for i in range(len(P)-1)]
         for i in range(1,len(P)-1):                       # a crease in the plane that halves each joint
             b=dr[i-1]+dr[i]; b/=np.linalg.norm(b); d=(x-P[i])@b; near=np.linalg.norm(x-P[i],axis=1)<(.030 if i==1 else .019); up=R0@(Rj[c[i]]@ROT[c[i]][:,1]); side=(x-P[i])@up/np.maximum(np.linalg.norm(x-P[i],axis=1),1e-6)
-            if i==1 and f!='thumb': disp-=near*own.clip(0,1)*crease*.75*g(d-.012*HS,.0026)*np.clip(.55-side,0,1); disp+=near*own.clip(0,1)*.0024*g(d,.0085)*np.clip(side-.35,0,1)*1.4      # base of the finger from the palm side; a knuckle on the back
-            else: disp-=near*fing*crease*g(d,.0021); 
+            if i==1 and f!='thumb': disp+=near*own.clip(0,1)*.0017*g(d,.0095)*np.clip(side-.3,0,1)*1.4      # a soft knuckle on the back of the hand
+            elif i==(1 if f=='thumb' else 2): disp-=near*fing*waist*(.7 if f=='thumb' else 1)*g(d,.0062)   # the one main bend: a broad waist, three times wider than it is deep, no line
             if i>=1:
-                L=np.linalg.norm(P[i+1]-P[i]); s=(x-P[i])@dr[i]/L; on=(s>0)&(s<1)&(np.linalg.norm(x-P[i]-np.outer(s*L,dr[i]),axis=1)<.017); disp+=on*fing*swell*np.sin(np.pi*np.clip(s,0,1))
-    # the ball of the thumb: a pressed line where it meets the palm
-    a,b=A['thumb-metacarpal'],A['thumb-phalanx-proximal']; ti=[NM.index(k) for k in CH['thumb']]; w=W[:,ti].sum(1); disp-=.0022*g(w-.42,.10)*(w>.12)
+                L=np.linalg.norm(P[i+1]-P[i]); s=(x-P[i])@dr[i]/L; on=(s>0)&(s<1)&(np.linalg.norm(x-P[i]-np.outer(s*L,dr[i]),axis=1)<.017); disp+=on*fing*swell*np.sin(np.pi*np.clip(s,0,1))**2
     x=x+N*disp[:,None]
     # calm the grid once, without closing the creases
     if box is not None:
