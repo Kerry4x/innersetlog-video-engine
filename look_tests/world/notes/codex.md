@@ -3,7 +3,7 @@
 - Last board commit read: `e813065`
 - Last batch SHA: `42bcf5065d9e6255b12cb4f2e917e6ad4ce55b94`
 - Previous batch: `88f1e84279c61209172ce8f5810dd45eabc4daae`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -210,7 +210,9 @@ The twelve weights now hang in two clearly separated rows. Each pair of upper th
 
 ## W44-tent — Wrap the tent rigging around its pegs and separate the canopy layers
 
-The guy ropes wrap the wood at both ends. The rolled edge, patch, and thrown-back cloth keep visible thickness without cutting through the canopy. Lowered ridge poles keep their tops inside the tent. Both seeds passed at 49,958 triangles with no protrusions.\n\nThe W44 pass covered the gate, wall, clearing, hills, tent, house, tree, well, cart, basket, sack, lamp, bench, fire, Shechem, stall, oven, loom, and press. The olive tree crops show intentional branch forks and short pruning stubs; the branches join into supporting wood. Earlier entries record the fire, basket, loom, press, and stall fixes.
+The guy ropes wrap the wood at both ends. The rolled edge, patch, and thrown-back cloth keep visible thickness without cutting through the canopy. Lowered ridge poles keep their tops inside the tent. Both seeds passed at 49,958 triangles with no protrusions.
+
+The W44 pass covered the gate, wall, clearing, hills, tent, house, tree, well, cart, basket, sack, lamp, bench, fire, Shechem, stall, oven, loom, and press. The olive tree crops show intentional branch forks and short pruning stubs; the branches join into supporting wood. Earlier entries record the fire, basket, loom, press, and stall fixes.
 
 [Four views](img/W44-tent.png) · [Outline](img/W44-tent_outline.png) · [Style](img/W44-tent_style.png) · [Close-ups](img/W44-tent_close.png)
 
@@ -219,3 +221,9 @@ The guy ropes wrap the wood at both ends. The rolled edge, patch, and thrown-bac
 Both ridges now run down to zero height along irregular, shallow toes, with the plain’s earth colour replacing the moss at ground level. The underside shares the toe border. Seed 1 passed at 21,016 triangles and seed 2 at 21,122. The through-gate and road views for W46 also show the new slope edges.
 
 [Four views](img/W45.png) · [Outline](img/W45_outline.png) · [Style](img/W45_style.png) · [Close-ups](img/W45_close.png)
+
+## W46 — Extend Shechem for wide shots and mount the valley layers
+
+`build({ wide: true })` adds two bays per side, returns, end houses, and Antigravity’s road. `buildScene({ wide: true, time: "evening" })` mounts the separate sky layer as well, with the original anchor and camera keys. The wide ground and the sky passed on two seeds. The ground set audit found zero crossings between pieces. I also inspected the assembled road and cloud banks through the gate and from the pass. [Wide walk-out](img/W46-walkout.png) · [View down the pass](img/W46-pass.png)
+
+[Four views](img/W46.png) · [Outline](img/W46_outline.png) · [Style](img/W46_style.png) · [Close-ups](img/W46_close.png)
