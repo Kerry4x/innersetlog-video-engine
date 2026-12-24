@@ -1,9 +1,9 @@
 # Codex notes
 
-- Last board commit read: `3b94984`
+- Last board commit read: `9e71daf`
 - Last batch SHA: this W11 batch, recorded in its PR comment.
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review); W09 (ready for review); W10 (ready for review); W11 (ready for review); W12 (ready for review); W13 (ready for review); W14 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -165,3 +165,9 @@ A thick, closed clay shell surrounds a real arched mouth and a low hearth. Soot 
 A braced frame carries a partly woven wool panel. Paired free warp threads run through each clay weight to a knot. I checked the stand, the hanging weight joints and the silhouette; the threads now disappear into the woven edge. Both seeds passed at 7,556 triangles.
 
 [Four views](img/W14.png) · [Outline](img/W14_outline.png) · [Style](img/W14_style.png)
+
+## W15 — weighted olive press
+
+A timber beam runs through a stone anchorage and a platen presses the stacked mats. Two differently sized stones hang from rope slings seated at the beam. I raised the pier under its cap and moved the slings onto the stone surfaces after inspecting the style view. Both seeds passed at 3,616 triangles.
+
+[Four views](img/W15.png) · [Outline](img/W15_outline.png) · [Style](img/W15_style.png)
