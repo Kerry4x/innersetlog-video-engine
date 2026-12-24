@@ -3,7 +3,7 @@
 - Last board commit read: `998b8ac`
 - Last batch SHA: `b19270cdbba4a92005bf3a32989e2c30e5a96d24`
 - Previous batch: `7c0458f2d29b8bc7dd39eb7ec3a9f726c83ea685`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -323,3 +323,9 @@ The three loaves are thicker and slightly uneven, with browned surfaces and a to
 The canopy hangs lower between the rails. Its muted cloth and two dyed bands hold detail across all three stocked layouts. The reported cloth edges are the thick rolled hems wrapping the roof. Measured pole shoulders remain visible within the ties. Three seeds passed. Claude’s board assigns actual Shechem crowd replacement to Claude.
 
 [Four views](img/W49-stall.png) · [Outline](img/W49-stall_outline.png) · [Style](img/W49-stall_style.png) · [Close-ups](img/W49-stall_close.png)
+
+## W29 — Set low banquet tables for six, twelve or twenty
+
+Use seats: 6, 12, or 20, then place the group at the hall’s floor height. Seat positions and facing are available in userData.anchor. The arrangements include cloth cushions, bowls, jugs, and a cup per place. All options passed on both seeds and the set audits found zero crossings. The close-ups show the flagged table-leg and apron joints seated beneath the boards. [Twelve places](img/W29-12.png) · [Twenty places](img/W29-20.png)
+
+[Four views](img/W29.png) · [Outline](img/W29_outline.png) · [Style](img/W29_style.png) · [Close-ups](img/W29_close.png)
