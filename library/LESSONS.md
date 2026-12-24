@@ -153,3 +153,54 @@ A check can also be wrong: brows "11 cm inside the hair" was nothing (counting c
 ### L80 — Dots on hats and veils were hair (2026-12-24)
 Single dark or light pixels on cloth: hair under it seen through hairline cracks. Proven by hiding the hair (the dots went). `hideHair` in `kit/people.js` takes away hair that a cloth or hat covers; strands beside the face stay. **What nobody can see should not be there.** Compare front views afterwards: the first version also cut the mother's long hair off at the jaw.
 Also in `kit/crowd.js`: baked people keep the normals of the full character, turned-over triangles are turned back, hair is 7 mm thicker, the shoulder no longer shows a hard line. They are saved per person in `look_tests/cache/` (not in git, renewed by itself when a kit file changes): Shechem's `answer` shot loads in about 20 s instead of 113 s.
+
+### L81 — Kerry, 24 December: clean is not the same as good, and good is not the same as ours
+Kerry's words, in short: the texture of everything built is basic, nothing stands out; the characters are solid but could be better, the background behind them is much worse; lighting is not there; what we have is a foundation, a skeleton; now our own taste has to come in, **so that it is not what anybody gets by opening an AI and asking**.
+What went wrong: we built sixty things and judged each one by "does it pass, is it clean, is it right". Nobody asked "would you recognise this as ours from one frame?" Walls were one small blurred picture stretched over flat boards behind sculpted people.
+**From now on:** (1) one shot at a time, as good as we can make it, before anything is multiplied. (2) Surfaces are sculpted, not coloured: real depth, tool marks, worn edges, dirt in the hollows, at the level of the faces. (3) Light is designed for the shot: one idea, a dark side, a reason. (4) The question for every still: what is in it that only we would have made? (5) I do not call a picture great because it is better than the one before.
+Decided by Kerry the same day: **no drawn-on mouth and teeth on beards** (off in the kit). **The verse-to-phone cut is not our standard**: not the best, would get annoying; at most once where it means something. **Map: yes at the start of long videos, but not this one**: basic, has to become much better. Covers: not decided. Script: Kerry is collecting more first.
+
+### L82 — Kerry: David looked nicer than the new characters (24 December)
+Tested, not guessed: the new king put into David's shot, with David's light and lens (`production/for_kerry/9_david_vs_new.jpg`). Much of the loss is gone at once, but not all of it. So it is both:
+1. **Light and camera.** David had a light made for his face, blur behind him and a close frame. The new men got one light for a whole room, everything sharp, and stood small in it.
+2. **The character.** The new king is David with other dials: same nose, same lids, same crown. Black hair and beard swallow their own shape, the beard leaves a gap at the jaw, the blue does not say "king" the way the purple does.
+3. **How he was made.** David went through round after round of Kerry's notes. Fourteen new men were made in one night and judged by me.
+**So: one character at a time, designed as a person (what do you know about him from his outline alone?), in his own light, with Kerry's notes, until he is better than David. Only then the next one.**
+
+### L83 — Kerry, 24 December: same world, same love for everything in it
+Not a new style: options like "handmade / story wall / shadow" were NOT what was asked (withdrawn). Meant is what the viewer sees in the end: **good characters in front of a cheap set.** Backgrounds get the same care as faces: rounded modelling, layers, something to discover, and light.
+**Light:** never solved in the David video: nice in some shots, annoying in others. Wanted: a balance, so that EVERY shot looks nice. My reading of all 59 shots (`production/for_kerry/david_shots_1..3.jpg`), Kerry's own list goes over it: works 5, 20, 24, 30, 38; room sinks into black 2, 26, 46, 53, 59; face half black before nothing 41, 42, 43, 52; burnt out 35, 45, 51.
+**Hands:** they work against the bodies; the phone hand was never solved, Kerry let it pass to get the video done. Seen now: the hand (32, 33, 39) looks far paler than the man's own face (31). Checked later: same colour in the code, burnt out by the light. It also looks like a glove around a phone. When Kerry lets something pass, write it down as OPEN, not as approved.
+
+### L84 — Kerry, 24 December: light and movement must be MEANT
+The David frames were good, the close-ups of his face very nice. What was wrong is over time: light changed without a reason, people "reacted just to react". The coffee shop: bright day outside the window, dark inside, light different in every shot.
+Cause, found in `modern.html`: the bright window lights nothing; each shot got its own lamps, and then extra lamps (`KICK`) so that a face would pass the light check. Even his skin changes from shot to shot (31 against 36).
+**Rules:** (1) One place, one time of day, one plan of light, drawn before the first shot: where does it come from, what does it hit. All shots there use the same plan; a shot may move the camera, not the sun. (2) A light that changes does so because something in the story changes, and one can say what. (3) Every movement answers something: who said or did what, what does he want now. If nobody can say it, he keeps still. Stillness is allowed. (4) A measured check never justifies a lamp nobody would believe.
+
+### L85 — Kerry: learn the technique, not the mood (24 December)
+From the reference I took over its darkness and its stillness, and told a partner so before Kerry had seen it. As the look of a whole video, both are the other channel's taste. Ours: warm, colourful, lively; people react and talk, driven by the script. A dark scene is welcome where the story calls for it (I first noted this as "no black", which was too strict). **Before a finding from a reference becomes a rule for us, ask: is this technique, or is it his taste? Taste goes to Kerry first.**
+
+### L86 — David is built for one camera; the room is lit for one camera (24 December)
+Kerry: backgrounds far weaker than the characters, and the characters too blocky from other angles. Seen from above and from the side (`throne.html?anim=full&above`, `production/for_kerry/12_david_other_angles.jpg`): ball shoulders pushed onto tube arms, a barrel for a chest, hair cut like a helmet with a bare neck under it, one stiff sideburn strip, a see-through ear ring, robe lap in patches. **A character counts as finished only when front, side, back and above are all good; body, shoulder and sleeve are one sculpted piece.**
+Light: 11 lamps in one small room, most without a source, made wedges and triangles; a see-through sunbeam shape drew hard edges over the king. One sun, the sky and two oil lamps are enough, and calmer. (Two renders of the same page differ slightly by themselves: compare old with old before blaming a change.)
+
+### L87 — The hand must say what he feels now (24 December, found by Antigravity in all 59 shots)
+Shot 56: David has just confessed and his fist is still clenched in rage, because one fist close-up was used four times (23, 28, 50, 56). **A reused shot is checked against the line spoken over it.** A movement runs eyes, head, body, and only then a hand; arms that pop out both at once (42, 52) look like a wind-up toy. Full list: `look_tests/doc/notes/hands_audit.md`.
+
+### L88 — A brainstorm is an open question, not an order (24 December)
+Kerry: we were under-using Antigravity. I had been handing over finished instructions, so it could only repeat my way of seeing. **Unsolved things go to the other one as a question, with what was tried, without my solution; three really different options come back; Kerry chooses.** Table: `look_tests/doc/THINK_TOGETHER.md`. After two failed attempts of my own at the same thing, it goes on that table.
+
+### L89 — The close-up is the measure: clean thick shapes and a light that rolls over them (24 December)
+Kerry on the wrinkled robe: not good and not the solution; the same face looks soft from above and right in the close-up. Side by side (`production/for_kerry/14_david_clean_clay.jpg`): the close-up has smooth clay in few, thick, clear shapes (lids, nose, crown rim), a warm key from one side, a real dark side and a warm edge. I had added small wrinkles and an even daylight without a dark side. **Not more detail: clearer shapes. No wrinkles or noise on cloth; a fold is as thick and as clean as an eyelid. Every angle gets key, dark side and edge, from sources that belong to the place. Before showing: put it next to the 7.6 s close-up.**
+
+### L90 — The gate said PASS and Kerry circled five glitches (24 December)
+| What Kerry saw | Cause | Fix (kit) |
+|---|---|---|
+| gap and notch at the wrist | palm and forearm were two loose balls | wrist and back of the hand are one skin, from inside the sleeve into the palm (`robe_sculpt.js`) |
+| something in the ear | the sideburn tube ran through the ear | hair, sideburns and nape are ONE piece with an opening for the ear (`sculptHair`); the ear ring is closed |
+| hard patches on chest and lap | slivers of the oil lamps past throne and arm | a lamp reaches its own corner only; no shadow-casting second light on the body |
+| feet cut by the hem | two brown balls in a solid robe | `sandalFoot`, hem hollow and lifted in front |
+**Pieces laid on each other always show seams: what is one thing in life is one surface here. Before showing: render every joint close up (wrist, ear, neck, hem, feet), and render each lamp alone. A light that shows nothing alone is not doing what its comment says.**
+
+### L91 — First ask whether the camera is the problem (24 December, from Antigravity)
+Nine versions of the phone hand kept the same framing: an arm rising from the bottom edge, which reads as a puppet whatever the fingers look like. **After a second failed attempt at a shape, change the staging: another place for the camera, something in the foreground, the hand resting on something.** Also: no spine stands like a cylinder (lean with anger, sink with shame), arms are never mirrored. And from Kerry: code-made hands fail by getting long fingers: **measure fingers against the same person's hand in another shot; if they do not reach, change the grip, not the finger.**
