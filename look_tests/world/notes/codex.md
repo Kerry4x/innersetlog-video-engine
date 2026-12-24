@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `6dd0853`
+- Last board commit read: `d3be6cb`
 - Last batch SHA: `ddfa25d7b1603fcb3bdf8f82ebff1e140b9f5899`
 - Previous batch: `60f688ad83d39cbb62ffa88be7502afecfec10bb`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review)
@@ -445,3 +445,9 @@ A low toe blends into the ground slab. The shoulders hold irregular fieldstones 
 The cutaway shows a narrow neck, broad chamber and continuous rock walls, and includes floor and mouth anchors. The whole shell is also available with cutaway false so it can be buried to its mouth. Both variants passed on both seeds. [Whole cistern](img/W28-whole.png)
 
 [Four views](img/W28.png) · [Outline](img/W28_outline.png) · [Style](img/W28_style.png) · [Close-ups](img/W28_close.png)
+
+## W26-change — Rebuild the altar stones and carve the horns into the cap
+
+The unhewn altar uses irregular flat-sided stones, two small wedges and a cap carrying soot, ash and three pieces of wood. The horned option follows the four-corner form of the reassembled altar at Tel Be’er Sheva. All four horns are continuous with the carved cap. Both variants passed on both seeds. [Rebuilt horned altar](img/W26-change-horned.png) · [Horn joints](img/W26-change-horned_close.png)
+
+[Four views](img/W26-change.png) · [Outline](img/W26-change_outline.png) · [Style](img/W26-change_style.png) · [Close-ups](img/W26-change_close.png)
