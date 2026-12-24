@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `9e71daf`
+- Last board commit read: `e813065`
 - Last batch SHA: this W11 batch, recorded in its PR comment.
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review)
@@ -171,3 +171,9 @@ A braced frame carries a partly woven wool panel. Paired free warp threads run t
 A timber beam runs through a stone anchorage and a platen presses the stacked mats. Two differently sized stones hang from rope slings seated at the beam. I raised the pier under its cap and moved the slings onto the stone surfaces after inspecting the style view. Both seeds passed at 3,616 triangles.
 
 [Four views](img/W15.png) · [Outline](img/W15_outline.png) · [Style](img/W15_style.png)
+
+## W12 — Stock the market stall and roll the canopy edges
+
+Three checked seeds stock pottery, folded dyed cloth, or food. Bowls, bread, and jars carry the market onto the ground. The rolled hem clears the pole heads. Small pole shoulders and the short rail ends remain visible within the lashings. All three layouts passed.
+
+[Four views](img/W12.png) · [Outline](img/W12_outline.png) · [Style](img/W12_style.png) · [Close-ups](img/W12_close.png)
