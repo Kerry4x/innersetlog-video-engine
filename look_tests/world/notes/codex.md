@@ -201,3 +201,9 @@ Two charred logs rest on the ash and a third rests across them. Flame tongues ri
 The two ribs under the handle now end below its seat, and all the remaining ribs reach the rim. I inspected the revised handle and rim in both seeds. Both passed at 6,492 triangles with no protrusions.
 
 [Four views](img/W44-basket.png) · [Outline](img/W44-basket_outline.png) · [Style](img/W44-basket_style.png) · [Close-ups](img/W44-basket_close.png)
+
+## W44-loom — Separate the loom weights and tie the paired warps
+
+The twelve weights now hang in two clearly separated rows. Each pair of upper threads joins above the weight and runs down the centre of its hole to end within the lower knot. Both seeds passed at 7,844 triangles. The flagged rope against rope is the thread emerging above its knot. The crossbar seats inside the uprights.
+
+[Four views](img/W44-loom.png) · [Outline](img/W44-loom_outline.png) · [Style](img/W44-loom_style.png) · [Close-ups](img/W44-loom_close.png)
