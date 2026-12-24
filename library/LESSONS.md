@@ -135,3 +135,17 @@ First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 
 ### L75 — Two loose balls instead of feet; one nose for everybody (Kerry, 2026-12-24)
 "Characters with robes just get two floating balls under it that's not even attached to anything." They were in every robed shot of the David video. **Every person has legs that go up into the clothes, ankles, and feet in sandals:** `kit/feet.js` (`sandalFoot`), used by `kit/people.js` for standing and seated people; robes end above the ankle. David and Nathan get them at the next re-render. **A crowd needs different noses, not only different hats:** `noseTip`, `noseBridge`, `noseDrop`, `noseWide`. Test: cover hair, hat and clothes. Can you still tell them apart?
 Kept for later: the stone cutter's build is the start for Samson.
+
+### L76 — Parts sharing space inside one piece (Kerry, 2026-12-24)
+"I did notice that Codex had some things going into each other the wrong ways." The overlap check skipped everything inside one object, and the reviews were made from too far away. Now `piece.mjs` finds every end that comes out on the other side ("POKES OUT") and draws `<name>_close.png`, close views of those places and of the whole piece. **No review without the close views.** The checks: a joint goes into one side and stops; loose things touch and never share space; rope goes round, not into.
+
+### L77 — Bearded men spoke without a mouth (found by Antigravity, 2026-12-24)
+The beard covered the opening; only the jaw slid down. Checked with the old kit: David's mouth was completely hidden at every opening, Nathan's showed a small dark spot from 0.6 up. That is how the posted video looks, and nobody saw it, because we looked at eyes. **For every speaking character: `turnaround.html?...&talk` (closed, 0.25, 0.6, 1, smile, sad) before a scene, and look at the mouth from the camera of the shot.** Now a mouth lies on the beard and follows it (`beardMouth`). Someone who did not build a thing sees it better: keep the extra pair of eyes.
+
+### L78 — A still can look right while people stand inside pillars (2026-12-24)
+The first pictures of the new hall were judged by eye only. The gate then found: a friend 16 cm inside a pillar, elders cut off by the frame, the king's hands sunk into the armrests. **Every new page gets `stillGate(...)` (`kit/still_gate.js`, one call at the end) on the day it is made, not before approval.** Moving people where the gate wanted them also made the better picture: pillars left and right as a frame, two groups, the king in the middle.
+Also: beardless people of the Bible still had the old bent-tube mouth with two ends like fangs. They now share the one-piece mouth of the modern cast. An improvement to one part of the cast must be checked on ALL of the cast.
+
+### L79 — The number is not the picture (2026-12-24)
+To satisfy one row (a face too dark in the wide hall) I raised a lamp four times. The gate was happier and the room was dead: flat light, a burnt-out white beard. The right answer was to turn the man's face to the light. **After every change made for the gate, look at the picture next to the one before. If it got worse, the change is wrong, whatever the row says.**
+A check can also be wrong: brows "11 cm inside the hair" was nothing (counting crossings through an open sheet, and brow backs under the skin). Prove a false alarm by measuring, correct the check, then show that it still catches the real thing (`hall.html?...&hairtest` pulls all hair into the brows).

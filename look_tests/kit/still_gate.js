@@ -1,0 +1,12 @@
+// kit/still_gate.js: the gate (kit/gate.js) for look-test pages with people from kit/people.js. One call at the end of a page, nothing in the picture changes.
+//   stillGate({ name, camera, W, H, people: [{ name, R, floorY, seated, frame: 'full'|'head'|null }], world: [objects], allow: [...], gaze: [{ who, at: () => V3 }] })
+import * as THREE from 'three'; import { installGate, H as GH } from './gate.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export function stillGate({ name, camera, W, H, people, world = [], allow = [], gaze = [], shot = name }) {
+  const C = people.map(p => { const R = p.R; R.root.name = p.name; return { name: p.name, root: R.root, ch: R, visible: () => true, boxes: { full: () => GH.visibleBox(R.root), head: () => GH.visibleBox(R.head), hands: () => GH.visibleBox(R.arms.map(a => a.hand.g)) }, parts: { full: [R.root], head: [R.head], hands: R.arms.map(a => a.hand.g) }, faceCentres: () => GH.claycharFaceCentres(R), face: () => GH.claycharFace(R) }; });
+  const joints = people.flatMap(({ name: n, R }) => [{ id: `${n}: head on neck`, max: 0.03, unit: 'm', measure: () => { const k = GH.claycharNeck(R); return k ? R.head.getWorldPosition(V()).distanceTo(k.getWorldPosition(V())) : null; } }, ...R.arms.map((a, k) => ({ id: `${n}: hand on wrist ${k ? 'R' : 'L'}`, max: 0.02, unit: 'm', measure: () => a.hand.g.getWorldPosition(V()).distanceTo(a.wr.getWorldPosition(V())) }))]);
+  const contacts = people.filter(p => !p.seated).map(p => ({ id: `${p.name} stands on the ground`, max: 0.012, why: 'lowest point of the whole figure', measure: () => GH.gapY(p.R.root, p.floorY) }));
+  const by = Object.fromEntries(people.map(p => [p.name, p.R]));
+  window.SCENE = () => ({ name, kind: '3d', W, H, duration: 0, camera, shots: [{ t0: 0, t1: 0.001, name: shot, frame: people.filter(p => p.frame).map(p => ({ c: p.name, part: p.frame })) }], characters: C, joints, contacts,
+    g1: { chars: C.map(c => c.root), world, floorY: Math.min(...people.map(p => p.floorY)), tol: 0.008, allow }, gaze: gaze.map(({ who, at }) => ({ id: who, eyes: by[who].eyes.map(e => e.aim), head: () => by[who].head.getWorldPosition(V()), target: at, skip: () => false })), allowances: allow.map(a => ({ check: 'G1', id: `${a.part} -> ${a.into}`, why: a.why })) });
+  window.__charRoots = () => C.map(c => c.root); window.EYECHARS = () => people.map(p => p.R); installGate(); }

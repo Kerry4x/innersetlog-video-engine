@@ -1,0 +1,57 @@
+<!doctype html><html><body style="margin:0;background:#120d0a;overflow:hidden"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildCover, SPEC } from './thumb.js';
+
+const Q = new URLSearchParams(location.search);
+const preset = Q.get('preset') || 'torn';
+const aspectStr = Q.get('aspect') || '16:9';
+const aspect = aspectStr === '9:16' ? 9 / 16 : 16 / 9;
+const SS = +(Q.get('ss') || 1);
+const W = Math.round((aspectStr === '9:16' ? 1080 : 1280) * SS);
+const H = Math.round((aspectStr === '9:16' ? 1920 : 720) * SS);
+
+const scene = new THREE.Scene();
+const inst = buildCover(scene, preset, aspect);
+
+const cam = new THREE.PerspectiveCamera(inst.camera.fov, W / H, 0.08, 80);
+cam.position.set(...inst.camera.pos);
+cam.lookAt(...inst.camera.tgt);
+
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false);
+rn.shadowMap.enabled = true;
+rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+rn.toneMappingExposure = 1.02;
+
+const cp = new EffectComposer(rn, new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }));
+cp.setSize(W, H);
+cp.addPass(new RenderPass(scene, cam));
+if (!Q.has('noao')) {
+  const ao = new GTAOPass(scene, cam, W, H);
+  ao.updateGtaoMaterial({ radius: 0.35, samples: 12 });
+  cp.addPass(ao);
+}
+cp.addPass(new OutputPass());
+
+const out = document.getElementById('out');
+out.width = W; out.height = H;
+const ctx = out.getContext('2d');
+
+window.seek = () => {};
+window.drawFrame = () => {
+  cp.render();
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(rn.domElement, 0, 0, W, H);
+  inst.drawOverlay(ctx, W, H, cam);
+  return out.toDataURL('image/png');
+};
+window.SPEC = SPEC;
+window.READY = true;
+</script></body></html>
