@@ -71,3 +71,9 @@ The hollow masonry ring supports paired timber posts and a windlass with a rope 
 The facade is one 4 cm bevelled plaster extrusion with real door and window openings. The roof parapet has a hand-shaped crest and thicker corners. Stone stays at the base and one flaked patch exposes mudbrick beside the stair. The stair is one closed plastered mass with approximately 20 cm risers and a shallow worn centre. I inspected the patch, parapet profile and stair landing; both house sizes passed the strengthened checker at 5,342 and 6,150 triangles. [Revised views](img/W06.png) · [Outline](img/W06_outline.png)
 
 **Lesson:** Millimetre-sized rounding and a material's metre-scale pattern need to survive long runs of plaster. Build the wall at finished size and project the surface in metres.
+
+## W08-cart — unhitched ox cart
+
+The bed bears on the axle via two wooden blocks. Each spoke seats into its hub and rim. The drawpole rests on its yoke while the cart is unhitched. I inspected wheel contacts, spoke joints and the bed silhouette. Both seeds passed at 5,532 triangles.
+
+[Four views](img/W08-cart.png) · [Outline](img/W08-cart_outline.png)
