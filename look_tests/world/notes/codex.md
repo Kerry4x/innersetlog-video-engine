@@ -551,3 +551,11 @@ The previous queue is paused while this shot is reviewed.
 One continuous cedar cornice ties the pilasters together. A rounded, layered arch and two broad scrolls pick out Nathan’s entrance, so the rest of the upper wall can stay quiet. Cedar and Tyrian carpenters come from 2 Samuel 5:11. The carvings are a design proposal inspired by regional Iron Age architecture.
 
 The wide render uses the existing `above&body2&set2` room and its lights, with the cast posed at second 40. `mountDavidUpper(scene)` mounts the proposal for review. Both piece runs passed at 20,576 triangles, and the set audit passed. The flagged ends are the pilaster tops seated into the cornice. Nine rays through the opening confirmed the proposed surround clears the passage.
+
+## David’s room — wool runner and limestone step proposal
+
+[Wide view](img/David-floor-wide.jpg)
+
+A madder-coloured wool runner has a raised pile, three indigo lozenges worked into that surface, a rounded binding and short tied ends. The dressed-limestone tread has a broad rounded nose carried by three fitted riser blocks. The tread is still 20 cm high, so the seated pose still meets it. There is a small gap between the rug fringe and the step.
+
+The wide view uses the existing room and cedar doorway. Mount the study with `mountDavidFloor(scene)` from `room_david_floor.js`. Both seeded checks passed at 44,624 triangles, and the set audit found no crossings or floating parts.
