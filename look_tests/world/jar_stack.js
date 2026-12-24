@@ -11,6 +11,24 @@ export const SPEC = {
   by: 'codex',
 };
 
+export function buildClosedJar({ h, clay = 'terracotta' }) {
+  const pot = jar({ h });
+  for (const part of pot.children) {
+    const geometry = part.geometry;
+    if (geometry.type === 'TubeGeometry') {
+      const segments = geometry.parameters.radialSegments;
+      const end = geometry.parameters.tubularSegments * (segments + 1);
+      const indices = Array.from(geometry.index.array);
+      for (let i = 1; i < segments - 1; i++) {
+        indices.push(0, i, i + 1, end, end + i + 1, end + i);
+      }
+      geometry.setIndex(indices);
+    }
+    part.material = mat(clay);
+  }
+  return pot;
+}
+
 // Project the moving surface onto the support along the chosen axis.
 // Seat against the first contact while leaving the visible surfaces whole.
 function seatAgainst(moving, support, direction) {
@@ -56,23 +74,10 @@ export function build({ seed = 1 } = {}) {
   }
 
   function vessel(h, x, z, pitch, roll, clay) {
-    const pot = jar({ h });
+    const pot = buildClosedJar({ h, clay });
     pot.rotation.set(pitch, 0.1 + random() * 0.28, roll);
     pot.updateMatrix();
-    for (const part of pot.children) {
-      const geometry = part.geometry;
-      if (geometry.type === 'TubeGeometry') {
-        const segments = geometry.parameters.radialSegments;
-        const end = geometry.parameters.tubularSegments * (segments + 1);
-        const indices = Array.from(geometry.index.array);
-        for (let i = 1; i < segments - 1; i++) {
-          indices.push(0, i, i + 1, end, end + i + 1, end + i);
-        }
-        geometry.setIndex(indices);
-      }
-      geometry.applyMatrix4(pot.matrix);
-      part.material = mat(clay);
-    }
+    for (const part of pot.children) part.geometry.applyMatrix4(pot.matrix);
     pot.rotation.set(0, 0, 0);
     const box = new THREE.Box3().setFromObject(pot, true);
     pot.position.set(x, -box.min.y, z);
