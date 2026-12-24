@@ -214,3 +214,9 @@ Kerry said code-made phone hands fail by long fingers and a changed style. Minut
 
 ### L93 — Measure before saying "close", and stripes come from the outline (24 December)
 Twice I told Kerry that toes were "very close" to something; both times the foot was inside it (3 cm, 7 cm). **A distance is measured or not mentioned.** The flat bands across chest and robe came from an outline that eased in and out at every point; body outlines now use `flow()` in `kit/robe_sculpt.js`, one curve through all points. New standing feet hang in a carrier at the old foot's place, so walks and scenes keep working.
+
+### L94 — Real anatomy inside, our clay outside (24 December, Kerry's idea)
+Kerry on the two-handed phone: three rows of short thick fingers on each side, not even separated. Their idea: look for real 3D models. Right. A free rigged hand (MIT) gave the true bone lengths, joints and thickness; a search found the grip (joint limits, nothing crossing, tips on the edge); the skin is one clay surface, 1.3 times thicker than life, with nails: `kit/real_hand.js`.
+- **For everything the eye knows well (hands, feet, animals, how a body sits): measure a real model first, then shape it in clay.** Take proportions and joints, never the foreign surface: that would change the style.
+- Every outside source: licence checked, note kept in `library/`, named in the file.
+- L92's rule "as short as his normal hand" was the wrong measure: the normal hand itself is too stubby. It gets this skeleton too.
