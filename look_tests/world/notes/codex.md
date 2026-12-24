@@ -481,3 +481,9 @@ Magdala is the locality reference for the perimeter benches and the open gatheri
 The Mark 2:1–4 scene has a central court, shaded rooms, external stairs and an opening over the rear room. The roofOpen option closes the opening with a matching panel. Both roof options passed on both seeds and both set audits. [Opening from above](img/W38-opening.png) · [Courtyard](img/W38-courtyard.png)
 
 [Four views](img/W38.png) · [Outline](img/W38_outline.png) · [Style](img/W38_style.png) · [Close-ups](img/W38_close.png)
+
+## W39-well — Build a stone rim over a deep shaft for Jacob’s well
+
+John 4:6 and 4:11 supply the well and its depth. The mouth, water and placement height are anchored. The rope crosses the rim and hangs into the dark shaft. Both seeds passed at 15,910 triangles, and the set audit found zero crossings. [View into the well](img/W39-well-mouth.png)
+
+[Four views](img/W39-well.png) · [Outline](img/W39-well_outline.png) · [Style](img/W39-well_style.png) · [Close-ups](img/W39-well_close.png)
