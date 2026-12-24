@@ -128,3 +128,6 @@ First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 
 
 ### L73 — A hook that could mean the wrong person (Kerry, 2026-12-24)
 "A king sentenced a man to death and never asked his name" meant the man in Nathan's story, but David also sent Uriah to his death, and knew him well. **Read the first line again after knowing the whole story: it must still be true and point at one person only.** Also name the people who were wronged: Uriah was one of David's mighty men (2 Sam 23:39), not just "her husband".
+
+### L74 — A new story in the old skeleton (Kerry, 2026-12-24)
+"I feel like that script is the same as our last one so we aren't actually experimenting with different structures." Both went: big statement, story in order, "We still do this", lesson. **Before writing, list the shape of the last three scripts in one line each and pick another shape that this story asks for.** The change to today must not need an announcement. Shapes used: David = story, then today. Rehoboam = today and the Bible side by side, step for step. Save the draft that was rejected and say why.

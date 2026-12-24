@@ -1,0 +1,18 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* LINEUP: a cast side by side. lineup.html?cast=rehoboam &who=a,b  &yaw=0..360 (turn everyone)  &shadow (black shapes: can you still tell them apart?)  &face (heads only) */
+import * as THREE from 'three'; import { buildPerson } from './kit/people.js'; const Q = new URLSearchParams(location.search);
+const { CAST } = await import(`./kit/cast_${Q.get('cast') || 'rehoboam'}.js`), who = Q.get('who') ? Q.get('who').split(',') : Object.keys(CAST), per = +(Q.get('per') || 7), rows = Math.ceil(who.length / per), W = +(Q.get('w') || 330), face = Q.has('face'), H = face ? W : Math.round(W * 1.75), sh = Q.has('shadow');
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rn.setSize(W, H, false); rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap; rn.toneMapping = THREE.ACESFilmicToneMapping;
+const out = document.getElementById('out'); out.width = W * per; out.height = H * rows; const P = {}; window.CH = {};
+function stand(c) { const R = buildPerson(c); R.setArm('L', c.pose.L); R.setArm('R', c.pose.R); R.setFace({ look: [0, 0], ...c.face }); R.setHead(c.head || {}); if (R.solve) R.solve(); R.root.updateMatrixWorld(true);
+  if (R.staff) { const h = R.arms[1].wr.localToWorld(new THREE.Vector3(0, -0.07, 0)); R.root.worldToLocal(h); R.staff.position.set(h.x, 0, h.z + 0.005); } return R; }
+for (const n of who) { const sc = new THREE.Scene(); sc.background = new THREE.Color(sh ? '#e8dcc4' : '#c9b592'); const R = stand(CAST[n]); R.root.rotation.y = +(Q.get('yaw') || 0) * Math.PI / 180; sc.add(R.root); CH[n] = R;
+  const f = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: '#b39b74', roughness: 1 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; if (!sh) sc.add(f);
+  const k = new THREE.DirectionalLight('#fff0d8', 2.7); k.position.set(1.8, 3.4, 3); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.normalBias = 0.02; Object.assign(k.shadow.camera, { left: -1.2, right: 1.2, top: 2.2, bottom: -1, near: 0.1, far: 10 }); sc.add(k, new THREE.HemisphereLight('#fff2de', '#6b5a48', 1.1));
+  if (sh) { const b = new THREE.MeshBasicMaterial({ color: '#17120e' }); R.root.traverse(o => { if (o.isMesh) o.material = b; }); } P[n] = sc; }
+const cam = new THREE.PerspectiveCamera(22, W / H, 0.1, 50);
+window.drawFrame = () => { const o = out.getContext('2d'); who.forEach((n, i) => { const R = CH[n]; if (face) { const h = R.head.localToWorld(new THREE.Vector3(0, 0.27, 0)); cam.position.set(h.x, h.y + 0.05, h.z + 2.35 * (R.root.scale.x)); cam.lookAt(h); } else { cam.position.set(0, 1.25, 6.1); cam.lookAt(0, 1.0, 0); } rn.render(P[n], cam); o.drawImage(rn.domElement, (i % per) * W, Math.floor(i / per) * H); if (!Q.has('nolabel')) { o.font = `600 ${W * 0.055}px sans-serif`; o.fillStyle = '#2a1e14'; o.textAlign = 'center'; o.fillText(CAST[n].label, (i % per + 0.5) * W, Math.floor(i / per) * H + H - W * 0.05); } }); return out.toDataURL('image/png'); };
+window.seek = () => {}; window.__charRoots = () => who.map(n => CH[n].root); window.READY = true;
+</script></body></html>

@@ -39,6 +39,12 @@ const HP_RAW = [[0, 0], [0.11, 0.008], [0.19, 0.05], [0.228, 0.13], [0.238, 0.24
 const smoothProfile = pts => { const c = new THREE.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), false, 'centripetal'); return c.getSpacedPoints(64).map(v => [Math.max(0, v.x), v.y]); }; /* a smooth curve, not a dozen straight segments (they showed as facets) */
 const HP_BASE = smoothProfile(HP_RAW); /* L66: a dozen straight segments gave the bald head a polygon outline */
 const HP_EGG = smoothProfile([[0, 0], [0.1, 0.006], [0.168, 0.04], [0.203, 0.11], [0.221, 0.2], [0.23, 0.3], [0.229, 0.4], [0.213, 0.5], [0.178, 0.565], [0.125, 0.605], [0.064, 0.624], [0, 0.629]]); /* fuller, rounder jaw than the first egg */
+/* more head shapes (2026-12-24, crowd casting): same height and same crown line (y 0.47 and up), so hats, hair and eyes still fit */
+const HP_MORE = { round: [[0, 0], [0.115, 0.004], [0.19, 0.035], [0.228, 0.1], [0.243, 0.18], [0.244, 0.28], [0.236, 0.39], [0.217, 0.49], [0.18, 0.56], [0.126, 0.603], [0.064, 0.624], [0, 0.629]],
+  pear: [[0, 0], [0.13, 0.004], [0.212, 0.036], [0.25, 0.1], [0.255, 0.17], [0.24, 0.27], [0.218, 0.38], [0.203, 0.49], [0.17, 0.56], [0.12, 0.603], [0.062, 0.624], [0, 0.629]],
+  narrow: [[0, 0], [0.07, 0.005], [0.122, 0.036], [0.158, 0.1], [0.182, 0.19], [0.2, 0.3], [0.209, 0.4], [0.204, 0.49], [0.172, 0.56], [0.122, 0.603], [0.062, 0.624], [0, 0.629]],
+  square: [[0, 0], [0.15, 0.002], [0.208, 0.022], [0.226, 0.07], [0.23, 0.17], [0.23, 0.3], [0.228, 0.41], [0.216, 0.5], [0.185, 0.565], [0.13, 0.605], [0.066, 0.625], [0, 0.629]] };
+for (const k in HP_MORE) HP_MORE[k] = smoothProfile(HP_MORE[k]);
 let HP = HP_BASE;
 const hr = y => { for (let i = 1; i < HP.length; i++) if (y <= HP[i][1]) { const [r0, y0] = HP[i - 1], [r1, y1] = HP[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0; };
 const lerp1 = (a, b, k) => a + (b - a) * k;
@@ -98,7 +104,7 @@ function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
 
 const shutCoverK = 0.7;
 function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, beardSoft = false, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, noseFade = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
-  HP = headShape === 'egg' ? HP_EGG : HP_BASE; /* every feature is placed on hr(): they all follow the shape */
+  HP = headShape === 'egg' ? HP_EGG : HP_MORE[headShape] || HP_BASE; /* every feature is placed on hr(): they all follow the shape */
   const g = new THREE.Group(), sk = lidStyle === 'flat' ? clay(skin, { bumpScale: 0.3 }) /* fingerprints this strong read as ripples beside the mouth in close-ups */ : clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
   const skullG = lathe(HP, 128);
   FACE = { muzzle, chin, s: sculpt };
