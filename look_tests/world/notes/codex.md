@@ -371,3 +371,9 @@ The trunk leans in a seeded direction, with a slight reverse bend low down. The 
 The rail follows the pitch of the supported cloth and the sag starts beyond the full depth of the rail. I checked the roof from above in all three layouts. Each seed passed. I also measured 882 points per layout, with the top cloth surface at least 40 mm above the rail throughout.
 
 [Four views](img/W49-stall-fix.png) · [Outline](img/W49-stall-fix_outline.png) · [Style](img/W49-stall-fix_style.png) · [Close-ups](img/W49-stall-fix_close.png)
+
+## W49-bread-fix — Keep the loaves round, thick and lightly toasted
+
+Three thumb-thick flatbreads have low, smooth crowns and soft toasted spots. Only the third has a torn edge. Both seeds passed at 9,660 triangles.
+
+[Four views](img/W49-bread-fix.png) · [Outline](img/W49-bread-fix_outline.png) · [Style](img/W49-bread-fix_style.png) · [Close-ups](img/W49-bread-fix_close.png)

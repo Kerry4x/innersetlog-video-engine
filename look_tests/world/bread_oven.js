@@ -122,24 +122,27 @@ export function build({ seed = 1 } = {}) {
   oven.add(board);
   const dough = mat('ochre').clone();
   dough.vertexColors = true;
-  const crumb = new THREE.Color(1.13, 1.08, 1.0);
-  const crust = new THREE.Color(0.65, 0.59, 0.43);
+  const crumb = new THREE.Color(1.13, 1.05, 0.89);
+  const crust = new THREE.Color(0.78, 0.66, 0.55);
   const colour = new THREE.Color();
   const loaves = [[0.65, 0.98], [0.91, 0.98], [0.79, 1.20]];
   for (const [index, [x, z]] of loaves.entries()) {
-    const geometry = new THREE.SphereGeometry(1, 30, 16);
+    const profile = [[0, 0], [0.85, 0], [0.98, 0.006], [1, 0.014], [0.96, 0.022],
+      [0.84, 0.029], [0.63, 0.034], [0.37, 0.036], [0, 0.035]];
+    const geometry = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 44);
     const p = geometry.attributes.position;
     const colors = [];
     const phase = random() * Math.PI * 2;
     for (let i = 0; i < p.count; i++) {
-      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
-      const a = Math.atan2(px, pz);
-      const rise = 0.022 + 0.010 * Math.sin(a * 3 + phase) ** 2;
-      const uneven = 1 + 0.095 * Math.sin(a * 5 + phase) + 0.044 * Math.cos(a * 8);
-      const torn = index === 2 ? Math.min(px, 0.45 + 0.062 * Math.sin(pz * 37)) : px;
-      p.setXYZ(i, torn * uneven * 0.112, Math.max(0, (py + 0.68) * rise), pz * uneven * 0.095);
-      const scorch = THREE.MathUtils.smoothstep(Math.sin(px * 16 + pz * 3) * Math.cos(pz * 13 + phase), 0.49, 0.91);
-      colour.copy(crumb).lerp(crust, scorch * (py > 0 ? 0.84 : 0.34));
+      const px = p.getX(i), y = p.getY(i), pz = p.getZ(i);
+      const angle = Math.atan2(px, pz);
+      const rim = 1 + 0.048 * Math.sin(angle * 3 + phase) + 0.031 * Math.cos(angle * 5);
+      const torn = index === 2 ? Math.min(px, 0.60 + 0.044 * Math.sin(pz * 17)) : px;
+      const rise = 1 + 0.044 * Math.cos(pz * 3.1 + px * 3.7 + phase);
+      p.setXYZ(i, torn * rim * 0.117, y * rise, pz * rim * 0.103);
+      const spotA = Math.exp(-5.1 * ((px - 0.38 * Math.cos(phase)) ** 2 + (pz - 0.34) ** 2));
+      const spotB = Math.exp(-8.0 * ((px + 0.48) ** 2 + (pz + 0.22) ** 2));
+      colour.copy(crumb).lerp(crust, Math.min(0.95, 0.15 + 0.64 * spotA + 0.34 * spotB));
       colors.push(colour.r, colour.g, colour.b);
     }
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
