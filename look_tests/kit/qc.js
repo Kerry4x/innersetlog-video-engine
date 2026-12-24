@@ -66,7 +66,7 @@ export function qcSelf({ groups, pairs, tol = 0.006, max = 260 }) {
   const issues = [], allowed = [];
   const run = (A, B, nameA, nameB, p) => { const zones = (p.zones || []).map(z => ({ c: typeof z.c === 'function' ? z.c() : z.c, r: z.r, why: z.why }));
     for (const { m, box } of A) { const pts = samples(m, max); for (const { m: t, box: tb } of B) { if (m === t || !box.intersectsBox(tb)) continue; let n = 0, worst = 0, at = null, zn = 0, zworst = 0, zwhy = '';
-        for (const P of pts) { if (!tb.containsPoint(P)) continue; const d = inside(P, t); if (d <= (p.tol ?? tol)) continue; const z = zones.find(z => z.c.distanceTo(P) < z.r);
+        for (const P of pts) { if (!tb.containsPoint(P)) continue; const d = inside(P, t); if (d <= (p.tol ?? tol) || (p.hidden && p.hidden(P, t))) continue; const z = zones.find(z => z.c.distanceTo(P) < z.r);
           if (z) { zn++; if (d > zworst) { zworst = d; zwhy = z.why || 'joint overlap'; } continue; } n++; if (d > worst) { worst = d; at = P.toArray(); } }
         if (n) issues.push({ part: `${nameA}:${label(m)}`, into: `${nameB}:${label(t)}`, points: n, depth: +worst.toFixed(3), at, self: true, why: p.why });
         else if (zn) allowed.push({ part: `${nameA}:${label(m)}`, into: `${nameB}:${label(t)}`, points: zn, depth: +zworst.toFixed(3), why: zwhy }); } } };

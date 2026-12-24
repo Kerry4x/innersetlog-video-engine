@@ -145,3 +145,7 @@ The beard covered the opening; only the jaw slid down. Checked with the old kit:
 ### L78 — A still can look right while people stand inside pillars (2026-12-24)
 The first pictures of the new hall were judged by eye only. The gate then found: a friend 16 cm inside a pillar, elders cut off by the frame, the king's hands sunk into the armrests. **Every new page gets `stillGate(...)` (`kit/still_gate.js`, one call at the end) on the day it is made, not before approval.** Moving people where the gate wanted them also made the better picture: pillars left and right as a frame, two groups, the king in the middle.
 Also: beardless people of the Bible still had the old bent-tube mouth with two ends like fangs. They now share the one-piece mouth of the modern cast. An improvement to one part of the cast must be checked on ALL of the cast.
+
+### L79 — The number is not the picture (2026-12-24)
+To satisfy one row (a face too dark in the wide hall) I raised a lamp four times. The gate was happier and the room was dead: flat light, a burnt-out white beard. The right answer was to turn the man's face to the light. **After every change made for the gate, look at the picture next to the one before. If it got worse, the change is wrong, whatever the row says.**
+A check can also be wrong: brows "11 cm inside the hair" was nothing (counting crossings through an open sheet, and brow backs under the skin). Prove a false alarm by measuring, correct the check, then show that it still catches the real thing (`hall.html?...&hairtest` pulls all hair into the brows).
