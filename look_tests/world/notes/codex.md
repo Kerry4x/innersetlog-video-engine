@@ -311,3 +311,9 @@ The ring uses rounded stones with varied sizes. Seven thicker tongues rise betwe
 The base now sits flush around its edge. Scattered grains sit in the worn hollow, a thin flour patch follows the grinding surface, and a small bowl sits beside the quern. Both seeds passed at 6,236 triangles.
 
 [Four views](img/W49-mill.png) · [Outline](img/W49-mill_outline.png) · [Style](img/W49-mill_style.png) · [Close-ups](img/W49-mill_close.png)
+
+## W49-oven — Shape thick flatbreads with toasted spots and a torn edge
+
+The three loaves are thicker and slightly uneven, with browned surfaces and a torn edge on one. Both seeds passed at 10,248 triangles.
+
+[Four views](img/W49-oven.png) · [Outline](img/W49-oven_outline.png) · [Style](img/W49-oven_style.png) · [Close-ups](img/W49-oven_close.png)
