@@ -87,22 +87,24 @@ function makeWheel(axleMat, woodMat, tyreMat, hubMat) {
  * Note: rotateX(Math.PI / 2) maps XY shape (+Y -> +Z world, extrude depth -> -Y world) with
  * outward normals intact (never use negative scale!).
  */
-function makeCabBody(floorY, wallMat, woodMat, bronzeMat, trimMat) {
+function makeCabBody(floorY, hideMat, woodMat, bronzeMat, trimMat, ropeMat) {
   const g = new THREE.Group();
   g.name = 'Chariot cab';
 
   const innerR = 0.53;
-  const wallThick = 0.064;
+  const wallThick = 0.040; // thinner stretched hide panel so bent-wood frame stands proud!
   const outerR = innerR + wallThick;
   const straightBack = 0.34;
+  const wallH = 0.84;
 
   // Solid D-shaped floor platform (+Y arc -> +Z front bow, -straightBack -> -Z open back!)
+  const floorOuter = innerR + 0.064;
   const floorShape = new THREE.Shape();
-  floorShape.moveTo(-outerR, -straightBack);
-  floorShape.lineTo(outerR, -straightBack);
-  floorShape.lineTo(outerR, 0);
-  floorShape.absarc(0, 0, outerR, 0, Math.PI, false);
-  floorShape.lineTo(-outerR, -straightBack);
+  floorShape.moveTo(-floorOuter, -straightBack);
+  floorShape.lineTo(floorOuter, -straightBack);
+  floorShape.lineTo(floorOuter, 0);
+  floorShape.absarc(0, 0, floorOuter, 0, Math.PI, false);
+  floorShape.lineTo(-floorOuter, -straightBack);
 
   const floorGeo = new THREE.ExtrudeGeometry(floorShape, {
     depth: 0.062,
@@ -120,8 +122,7 @@ function makeCabBody(floorY, wallMat, woodMat, bronzeMat, trimMat) {
   floorMesh.castShadow = floorMesh.receiveShadow = true;
   g.add(floorMesh);
 
-  // Curved leather/terracotta breastwork wall (open at rear -Z, solid curved bow at front +Z!)
-  const wallH = 0.84;
+  // W47: Stretched weathered rawhide wall panels (recessed slightly inside bent-wood ribs & rails!)
   const wallShape = new THREE.Shape();
   wallShape.moveTo(-outerR, -straightBack);
   wallShape.lineTo(-outerR, 0);
@@ -134,48 +135,73 @@ function makeCabBody(floorY, wallMat, woodMat, bronzeMat, trimMat) {
   wallShape.closePath();
 
   const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
-    depth: wallH,
+    depth: wallH - 0.04,
     bevelEnabled: true,
-    bevelThickness: 0.012,
-    bevelSize: 0.010,
+    bevelThickness: 0.008,
+    bevelSize: 0.006,
     bevelSegments: 2,
     curveSegments: 28,
   });
   wallGeo.rotateX(Math.PI / 2);
   wallGeo.computeVertexNormals();
-  const wallMesh = new THREE.Mesh(wallGeo, wallMat);
-  wallMesh.position.y = floorY + 0.058 + wallH;
-  wallMesh.name = 'Cab breastwork';
+  const wallMesh = new THREE.Mesh(wallGeo, hideMat);
+  wallMesh.position.y = floorY + 0.072 + (wallH - 0.04);
+  wallMesh.name = 'Stretched hide panels';
   wallMesh.castShadow = wallMesh.receiveShadow = true;
   g.add(wallMesh);
 
-  // Rounded cedar top handrail rim (capped ends) following the curved bow (+Z) back to rear posts (-Z)
-  const midR = (innerR + outerR) * 0.5;
-  const rimPts = [new THREE.Vector3(-midR, 0, -straightBack), new THREE.Vector3(-midR, 0, 0)];
-  for (let i = 1; i < 16; i++) {
-    const a = Math.PI - (i / 16) * Math.PI;
-    rimPts.push(new THREE.Vector3(Math.cos(a) * midR, 0, Math.sin(a) * midR));
-  }
-  rimPts.push(new THREE.Vector3(midR, 0, 0), new THREE.Vector3(midR, 0, -straightBack));
-  const rimTube = makeCappedTube(new THREE.CatmullRomCurve3(rimPts), 36, 0.040, 10, woodMat);
+  // Bent-wood bottom sill & top handrail rim proud of the rawhide panels
+  const midR = innerR + 0.022;
+  const makeArchPts = rad => {
+    const pts = [new THREE.Vector3(-rad, 0, -straightBack), new THREE.Vector3(-rad, 0, 0)];
+    for (let i = 1; i < 16; i++) {
+      const a = Math.PI - (i / 16) * Math.PI;
+      pts.push(new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad));
+    }
+    pts.push(new THREE.Vector3(rad, 0, 0), new THREE.Vector3(rad, 0, -straightBack));
+    return pts;
+  };
+  const sillTube = makeCappedTube(new THREE.CatmullRomCurve3(makeArchPts(midR + 0.018)), 34, 0.030, 8, woodMat);
+  sillTube.position.y = floorY + 0.088;
+  sillTube.name = 'Bottom wood sill';
+  g.add(sillTube);
+
+  const rimTube = makeCappedTube(new THREE.CatmullRomCurve3(makeArchPts(midR)), 36, 0.042, 10, woodMat);
   rimTube.position.y = floorY + 0.064 + wallH;
-  rimTube.name = 'Top handrail';
+  rimTube.name = 'Top bent-wood handrail';
   g.add(rimTube);
 
-  // Lower crimson/gold decorative trim band hugging the outer front curved bow (+Z)
-  const bandR = outerR + 0.008;
-  const bandPts = [new THREE.Vector3(-bandR, 0, -straightBack + 0.02), new THREE.Vector3(-bandR, 0, 0)];
-  for (let i = 1; i < 16; i++) {
-    const a = Math.PI - (i / 16) * Math.PI;
-    bandPts.push(new THREE.Vector3(Math.cos(a) * bandR, 0, Math.sin(a) * bandR));
-  }
-  bandPts.push(new THREE.Vector3(bandR, 0, 0), new THREE.Vector3(bandR, 0, -straightBack + 0.02));
-  const bandTube = makeCappedTube(new THREE.CatmullRomCurve3(bandPts), 32, 0.022, 8, trimMat);
+  // Mid-height royal crimson/gold trim strap hugging the stretched hide outside
+  const bandPts = makeArchPts(outerR + 0.008);
+  const bandTube = makeCappedTube(new THREE.CatmullRomCurve3(bandPts), 32, 0.016, 8, trimMat);
   bandTube.position.y = floorY + 0.064 + wallH * 0.56;
   bandTube.name = 'Royal trim band';
   g.add(bandTube);
 
-  // Rear corner posts capping the open back ends cleanly
+  // W47: Five visible vertical bent-wood frame ribs standing proud outside the hide + visible rope lashings!
+  const ribAngles = [0.22, 0.62, 1.0, 1.38, 1.78].map(u => u * Math.PI * 0.5);
+  const ribR = outerR + 0.012;
+  for (let i = 0; i < ribAngles.length; i++) {
+    const a = ribAngles[i];
+    const rx = Math.cos(a) * ribR;
+    const rz = Math.sin(a) * ribR;
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.025, wallH - 0.02, 10), i === 2 ? bronzeMat : woodMat);
+    rib.position.set(rx, floorY + 0.07 + wallH * 0.5, rz);
+    rib.name = `Frame rib ${i + 1}`;
+    rib.castShadow = rib.receiveShadow = true;
+    g.add(rib);
+
+    // Visible rope lashing wraps securing each rib to top handrail and bottom sill
+    for (const ly of [floorY + 0.062 + wallH, floorY + 0.095]) {
+      const lash = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.010, 7, 12), ropeMat);
+      lash.position.set(rx, ly, rz);
+      lash.rotation.x = Math.PI / 2;
+      lash.name = `Rib lashing ${i + 1}`;
+      g.add(lash);
+    }
+  }
+
+  // Rear corner posts capping the open back ends cleanly + top/bottom lashing collars
   for (const s of [-1, 1]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, wallH + 0.08, 12), woodMat);
     post.position.set(s * midR, floorY + 0.05 + wallH * 0.5, -straightBack);
@@ -187,13 +213,14 @@ function makeCabBody(floorY, wallMat, woodMat, bronzeMat, trimMat) {
     finial.position.set(s * midR, floorY + 0.09 + wallH, -straightBack);
     finial.name = `Rear finial ${s < 0 ? 'L' : 'R'}`;
     g.add(finial);
-  }
 
-  // Front vertical bronze rib on the curved bow (+Z)
-  const bowRib = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, wallH + 0.02, 12), bronzeMat);
-  bowRib.position.set(0, floorY + 0.06 + wallH * 0.5, outerR - 0.004);
-  bowRib.name = 'Front bow rib';
-  g.add(bowRib);
+    for (const ly of [floorY + 0.14, floorY + wallH - 0.02]) {
+      const pLash = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.010, 7, 14), ropeMat);
+      pLash.rotation.x = Math.PI / 2;
+      pLash.position.set(s * midR, ly, -straightBack);
+      g.add(pLash);
+    }
+  }
 
   return g;
 }
@@ -246,9 +273,11 @@ export function build({ seed = 1, rich = false } = {}) {
 
   const woodMat = mat('cedar').clone(); woodMat.name = 'cedar';
   const darkWoodMat = mat('cedar_dark').clone(); darkWoodMat.name = 'cedar_dark';
-  // Warm terracotta leather cab pops nicely next to bay horses and evening limestone
-  const wallMat = mat(rich ? 'royal_purple' : 'terracotta').clone(); wallMat.name = rich ? 'royal_purple' : 'terracotta';
-  wallMat.roughness = 0.88;
+  // W47: Weathered stretched rawhide panels (clearly distinct from bent cedar wood frame!)
+  const hideMat = mat(rich ? 'royal_purple' : 'wool_cream').clone();
+  if (!rich) hideMat.color.set('#c8ae82');
+  hideMat.roughness = 0.88;
+  hideMat.name = rich ? 'royal_purple' : 'wool_cream';
   const trimMat = mat(rich ? 'gold' : 'crimson');
   const bronzeMat = mat('bronze');
   const ropeMat = mat('rope');
@@ -280,7 +309,7 @@ export function build({ seed = 1, rich = false } = {}) {
   rightWheel.name = 'Right wheel';
   g.add(rightWheel);
 
-  g.add(makeCabBody(floorY, wallMat, woodMat, bronzeMat, trimMat));
+  g.add(makeCabBody(floorY, hideMat, woodMat, bronzeMat, trimMat, ropeMat));
 
   // Curved draught pole rising cleanly to top of horse withers/neck base (~1.50 m)
   const hitchY = 1.50;
@@ -296,13 +325,13 @@ export function build({ seed = 1, rich = false } = {}) {
   pole.name = 'Draught pole';
   g.add(pole);
 
-  // Curved rope/leather brace tying front bow rib cleanly to draught pole
+  // W47: Brace strap starts strictly OUTSIDE the bronze front bow rib (z = 0.635, no 6.6 cm shared space!)
   const braceCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, floorY + 0.84, 0.605),
-    new THREE.Vector3(0, 1.20, 1.12),
+    new THREE.Vector3(0, floorY + 0.90, 0.640),
+    new THREE.Vector3(0, 1.18, 1.16),
     new THREE.Vector3(0, 1.18, 1.66),
   ]);
-  const brace = makeCappedTube(braceCurve, 14, 0.016, 8, ropeMat);
+  const brace = makeCappedTube(braceCurve, 14, 0.015, 8, ropeMat);
   brace.name = 'Pole brace strap';
   g.add(brace);
 

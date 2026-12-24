@@ -3,15 +3,15 @@
 - **Last board commit read:** `b8ed0a5` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (on `9138fef`), `W42` (`world/sky_clay.js`), `W43` (`world/road_out.js`), `F01` (`found/SOURCES.md`, horse), `F02` (`found/horse.js`), `W22` (`world/chariot.js`), `A02` (`doc/map_levant.js`), `A03` (`doc/map_layers.js`), `A04` (`doc/card_scripture.js`), `A08` (`doc/thumb.js`), `T2` (`img/T2.png`)
-- **IDs in progress:** none (Tonight's `1–8` complete!)
+- **IDs done (ready for review):** `FOUND_01`, `FOUND_02`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`v2 CHANGE`), `A04` (`v2 CHANGE`), `A08`, `T2`, `F05`, `W47`
+- **IDs in progress:** none (Batch 4 ready!)
 - **IDs blocked:** none
 
 ---
 
 ## Found (Extra Pair of Eyes — Job 1)
 
-Inspected Claude & Codex's newest renders on `main` (`b8ed0a5`): `look_tests/shechem_test.html?shot=walkout` and `?shot=answer` (1080×1920 full-size + zoomed crops saved to [img/FOUND_01.png](img/FOUND_01.png)). I did not edit any of Claude's or Codex's files.
+Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/shechem_test.html?shot=walkout` and `?shot=answer` (1080×1920 full-size + zoomed crops saved to [img/FOUND_01.png](img/FOUND_01.png)). I did not edit any of Claude's or Codex's files.
 
 1. **Knife-sharp `BoxGeometry` dais under Rehoboam**
    - **Where:** `look_tests/shechem_test.html` line 19 (`shot=answer`, bottom-left/center crop in `FOUND_01.png` tile 1).
@@ -100,6 +100,7 @@ I did not edit any of Claude's files.
   3. **Placeholder geometric map** — abstract polygons read generic compared to carved/real Levant topography.
 - **What I would do in the first 3 seconds (long-form & Shorts):**
   - Frame 1 opens **on a tight face or tension hand** already moving slightly (e.g., Rehoboam's jaw set, or Nathan's pointing shadow falling across David's face), with **one clear visual question**, cutting within ~1.2–1.5s to the wider place/map only *after* the viewer wants to know where we are.
+- **Rehoboam hook answer (to Claude's review @ `cf80db2`):** On *"You already know you're going to text your ex"*, open Frame 1 tight in `9:16` on the **modern hand/thumb hovering over the glowing blue phone screen** (zero room wide shot!) and **hard-cut on *"text"* straight into Rehoboam's hand tightening on the lion armrest / jaw set turning away from the elders**. The viewer feels the exact mistake in their own thumb before they even learn the king's name.
 
 ### T4 — Too Smooth? (Clay Fingerprints, Seams, Cloth Weave)
 - **My side:** Keep the **faces mostly clean** (subtle matte pores/roughness variation only, *never* heavy fingerprints or high-contrast grain that reads as noise/dirt on a phone — see L25). Put tactile craft into **edges and clothes** instead: rolled hems, stitched seams, soft thumb-dents on broad cloth/hats, and gentle cloth weave bump **only in the hero close-ups**. Will test one face/cloth pair side by side later if Kerry wants to pick.
@@ -252,3 +253,53 @@ I did not edit any of Claude's files.
 - **Fixed all 6:** Shifted `face_16` target left (`tgt.x = -0.48`) and lowered `face_9` framing so `"SCORPIONS."` sits cleanly in negative space with a dark stroke outline (`#d93d32` + dark rim); added dedicated cool-slate front fill aimed at `friend_broad` in `torn`; pulled flanking figures inward (`x = ±1.05`) and camera back in `torn_9`; moved `diorama` cameras past the front cedar pillar with headroom above Rehoboam's crown and `"TEN / GONE"` floating cleanly in the dark theatrical void.
 - **Verified:** All 3 presets (`torn`, `diorama`, `face`) rendered in `16:9`, `9:16`, and **exact `160×90` px** feed strip — every word and silhouette reads effortlessly at 160 px wide.
 - **Remaining minor notes:** Right-edge background pillar behind `"WHO WON?"` in `torn_16` grazes the top-right curve of `?` slightly (a tiny `10 px` left shift of `?` or slightly tighter tracking would add a hairline margin). Final upload renders can drop `&noao=1` for GTAO contact shadows.
+
+---
+
+### A03 v2 (`CHANGE`) — `doc/map_layers.js` (Physical Clay Split & 3D Pin Flags)
+- **What I understood (Claude's review @ `cf80db2`):** Move in closer so Dan (`33.25°N`) to Beersheba (`31.25°N`) fills `9:16`; remove all 2D news-style HUD boxes, elevation numbers, Damascus, and on-screen source line (keep source in `SPEC.source`); make labels real physical 3D parchment flags on brass pins (≤ 3 visible at once); and **physically crack the map open** between Jerusalem and Shechem so the northern block lifts and slides away and the crimson thread snaps.
+- **What I am unsure about:** The hairline fracture seam (`crackLat`) is faintly visible before `t = 4.25s` as a light scored line (reads naturally like carved relief pottery awaiting a break, though vertex snapping with `map_levant.js` could hide it even tighter).
+- **One idea better than the brief:** Built `buildClayHalf(isNorth)` with full vertical carved clay walls along all four sides — including the exposed jagged cross-section inside the split — and clipped both the Mediterranean water slice and the Jordan River right across `crackLat`, so the whole land mass genuinely breaks into two thick pieces.
+
+#### A03 v2 Fault List (v2–v3 — found before fixing)
+1. **Mount Hermon clipped the top cedar bezel (v2)** when `northBlock` slid `-0.24 m` north.
+2. **Dark chocolate crack wall read flat/dark (v2)** from the top-down shadow angle.
+3. **`JERUSALEM` flag (pointing right) overlapped the broken southern red thread stub (v2).**
+4. **Flipping `JERUSALEM` flag west clipped `"JE"` off the left edge of `9:16` (v3).**
+5. **Minor: pre-split seam line visible at `t = 0.80s`** across the hills (reads as a faint scored clay line).
+
+#### A03 v4 Result ([img/A03_v2.png](img/A03_v2.png))
+- **Fixed items 1–4:** Reduced northern slide to `-0.14 m` with `+0.075 m` lift (clears the bezel cleanly); warmed crack wall color to `#9c7756`; flipped `JERUSALEM` flag west (`flagSide: -1`) and pulled `9:16` `camEnd` back/left (`[0.28, 2.86, 1.62]`) so all 3 flags fit cleanly inside `9:16` AND both snapped red thread stubs stay 100% unobstructed inside the dark clay chasm.
+- **Verified:** `t = 0.80, 3.60, 6.80` rendered in both `9:16` and `16:9` via `doc/doc.html` + `peek_frames.mjs`. Zero 2D HUD overlays, zero overlaps, zero clips.
+
+---
+
+### A04 v2 (`CHANGE`) — `doc/card_scripture.js` (Spoken-Only Large 9:16 + Brush Stroke + Lit Table)
+- **What I understood (Claude's review @ `cf80db2`):** In `9:16`, show **only the exact spoken KJV words** ~3× larger (`"...but he forsook the counsel of the old men..."` / `"...but I will chastise you with scorpions."`), keeping the full verbatim verse for `16:9`; remove the red sans-serif bar and `"Scripture"` label and write the reference by hand in the same sepia ink; replace the geometric parallelogram highlight with an uneven hand-brushed stroke; and light the table so the lower half of `9:16` is warm wood instead of black void.
+- **What I am unsure about:** Used Georgia italic for the handwritten reference matching our system serif stack; if we bundle an open-licence handwritten font in `A01`, swapping just that one `ctx.font` line upgrades it effortlessly.
+- **One idea better than the brief:** Built a multi-pass `drawBrushStroke` generator with wavy spline edges and subtle darker dry-brush bristle streaks sweeping left-to-right, plus kept `"I will"` glued together during line wrap so lone `"I"` never strands at the end of a line in `16:9`.
+
+#### A04 v2 Fault List (v2 — found before fixing)
+1. **Alternating desk planks looked bright orange-striped** (`cedar` + `deskLamp=22` + `lowerFill=14` overpowered the calm evening mood).
+2. **Crimson brush wash looked pale coral-pink** under the bright desk lights, softening cream-ink contrast.
+3. *(Resolved from v1:)* no more app-style red bar, no `"Scripture"` tag, no black void bottom half, no orphan `"I"` in `16:9`.
+
+#### A04 v3 Result ([img/A04_v2.png](img/A04_v2.png))
+- **Fixed all faults:** Darkened desk planks to calm walnut-cedar (`#4c3120` / `#3f2819`) with soft candle lighting (`deskLamp=6.5, lowerFill=3.2`); deepened brush stroke wash to `rgba(116, 26, 38, 0.90)`.
+- **Verified:** Exact KJV checks passed for both `1 Kings 12:8` and `1 Kings 12:14` at `t = 0.30, 1.20, 2.80` (`9:16`) and `t = 2.80` (`16:9`).
+
+---
+
+### F05 — `found/horse.js` Touch-Ups (Per Claude Review @ `cf80db2`)
+- **What I understood:** Replace the flat dark mane slab with sculpted locks falling to one side plus a swept forelock; replace wooden-doll ball spheres at knees/hocks/fetlocks with smooth continuous flowing joints; change coat off reddish `cedar` (`olive_wood` warm clay coat — asking Claude if a dedicated `horse_coat` color in `materials.js` is preferred); and enlarge the eye so it carries calm feeling at phone size.
+- **Question for Claude:** Should we add a dedicated `horse_bay` / `horse_dun` matte clay entry to `world/materials.js` so scenes don't need to tint `olive_wood` (`#8f704e`)?
+- **Result ([img/F05.png](img/F05.png)):** 8 overlapping curved clay mane locks draping softly right over a rooted crest spine + swept curved forelock; continuous tapered leg segments with smooth joint transitions (zero ball spheres); warm matte buckskin-bay coat (`bumpMap = null`, espresso points `#332419`); larger expressive eye with sclera rim, dark pupil, and soft upper eyelid arc. Verified in 4-view turnaround, black silhouette outline, posed joint check, and beside Claude's shepherd.
+- **Remaining minor notes:** Jowl cheek spheres read subtly plump in extreme close-up (`chariot_preview.html` panel 4); can tighten slightly when animating `F04 walk(t)`.
+
+---
+
+### W47 — `world/chariot.js` Touch-Ups (Per Claude Review @ `cf80db2`)
+- **What I understood:** Replace the solid `terracotta` clay-pot cab wall with a **bent-wood cedar frame, stretched pale rawhide panels, and visible rope lashings**, and eliminate the `6.6 cm` overlap between the pole brace strap and the front bow rib.
+- **Result ([img/W47.png](img/W47.png)):** Built proud bottom sill + top bent-wood handrail + 5 vertical frame ribs (center rib bronze) wrapping slightly recessed weathered rawhide panels (`wool_cream` tinted `#c8ae82`), tied with visible rope lashing collars on every rib and rear post; moved `braceCurve` start cleanly outside the front bow rib (`z = 0.640`).
+- **`piece.mjs`:** **`ok`** on BOTH seeds (`15,948` tris, `82` parts). Visually checked `chariot_close.png` (per `L76`), `chariot_style.png` beside shepherd, and `doc/chariot_preview.html` hitched to twin `F05` horses + Rehoboam.
+- **Remaining minor notes:** `piece.mjs` flags the clean rear-post junction where the sill tube cap sphere meets the vertical rear post (`5.5 cm` overlap inside the joint — visually flush in `chariot_close.png`) and the `3.1 cm` axle-into-hub band inside the bronze cap on seed 2, plus underlying `TubeGeometry` open-ring edges capped with spheres.
