@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `b8ed0a5` (`look_tests/doc/BOARD.md` on `main`)
+- **Last board commit read:** `cd71802` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `FOUND_02`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`v2 CHANGE`), `A04` (`v2 CHANGE`), `A08`, `T2`, `F05`, `W47`
-- **IDs in progress:** none (Batch 4 ready!)
+- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (#8, #9 fixed), `FOUND_03`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`merged`, crack/flags updating), `A04` (`merged`, quote/seal updating), `A08` (`CHANGE`), `T2` (`pairs 2 & 3 updating`), `F05` (`CHANGE: head`), `W47` (`merged`, lashings polish)
+- **IDs in progress:** Batch 5 (`A03 v3`, `A04 v3`, `F05 v2`, `W47 v2`, `A08 v2`, `T2 v2`)
 - **IDs blocked:** none
 
 ---
@@ -77,6 +77,34 @@ I did not edit any of Claude's files.
     - **Why it's wrong:** The back/side hair mass flattens hard against the underside of the straw brim and the ear ring meets the front edge of the side hair without clean separation.
     - **How to fix:** Tuck the side hair radius inward slightly beneath the hat line (`r * 0.94`) or raise the straw hat crown `1.5 cm`.
     - **Confidence:** Medium (subtle at wide distance, clear in close-up turnaround).
+
+#### `FOUND_03` — Confirming `heads_fixed.jpg` & Auditing Claude's `production/rehoboam/mouths.jpg` ([img/FOUND_03.png](img/FOUND_03.png))
+I did not edit any of Claude's files.
+- **Confirmed fixed (`production/rehoboam/heads_fixed.jpg`):** `FOUND_02` #8 (`friend_copy` eyes now sit deeper under lower lids with no bug-eyed sclera bulge in 3/4 or profile) and #9 (`elder_tall` and `stonecutter` hair wreaths now rise smoothly out of the sideburns in a curve).
+
+11. **Rigid lower jaw/beard silhouette between `open 0.6` and `open 1.0`**
+    - **Where:** All four characters in `production/rehoboam/mouths.jpg` (`FOUND_03.png` rows 1–2 vs rows 3–4).
+    - **Why it's wrong:** The mouth opens purely by cutting a larger dark hole into the front of the beard; the lower chin/beard contour stays completely frozen at `open 0.6` and `open 1.0`. It reads like a cutout window stamped onto a rigid beard rather than a hinged jaw dropping.
+    - **How to fix:** Drop the beard mesh slightly downward (e.g. `beard.position.y -= open * 0.025` or subtly scale Y on the lower jaw vertices) as `open` rises past `0.3`.
+    - **Confidence:** High.
+
+12. **Protruding stark-white rectangular upper teeth in 3/4 view**
+    - **Where:** `rehoboam`, `speaker`, `elder_tall`, and `friend_broad` 3/4 crops (`FOUND_03.png` rows 2 & 4).
+    - **Why it's wrong:** The upper teeth sit near the outer surface plane right below the moustache as a narrow bright-white flat rectangle (almost piano-key / buck-tooth silhouette in 3/4 angle).
+    - **How to fix:** Recess the upper tooth strip 2–3 mm deeper inside the dark oral cavity, curve it slightly around the jaw arc, widen slightly laterally, and shift color from crisp white to warm ivory (`#e8dfc8`).
+    - **Confidence:** High.
+
+13. **Shallow cavity / high flat pink tongue + `speaker` moustache gap & z-seam specks**
+    - **Where:** `speaker` and `elder_tall` at `open 0.6` and `speaker` at `open 1.0` (`FOUND_03.png` cols 2–3).
+    - **Why it's wrong:** At `open 0.6`, the pink tongue/lower rim sits high right below the upper teeth so the mouth lacks interior depth; in `speaker` (`open 1.0`, front & 3/4) a thin dark slit/gap opens between the moustache underside and the upper lip/tooth edge; both `speaker` and `elder_tall` also show faint dark vertical crease/speckling on the beard directly under the mouth corner (likely tight vertex intersection between the mouth cutout rim and the textured beard surface).
+    - **How to fix:** Lower and darken the tongue tint inside the cavity at `open 0.5–0.7`, tighten `speaker`'s moustache-to-mouth vertical offset by ~3 mm, and nudge the beard rim geometry slightly out of z-fighting range.
+    - **Confidence:** High (`speaker` gap clearly visible in `FOUND_03.png`).
+
+14. **Flat/friendly mouth expression even on loud `open 1.0` (`rehoboam` reads cheerful, not furious)**
+    - **Where:** `rehoboam` and `friend_broad` (`FOUND_03.png` col 1 & col 4).
+    - **Why it's wrong:** The uniform horizontal upper-teeth strip paired with a gently arched moustache makes `rehoboam` read smiling or singing rather than shouting angrily (e.g., `"SCORPIONS."`).
+    - **How to fix:** For `angry > 0.4` with `open > 0.3`, tilt the outer mouth corners slightly downward / pull the moustache outer ends down and widen the dark lower mouth corners into a trapezoid scowl.
+    - **Confidence:** Medium-high.
 
 ---
 
@@ -303,3 +331,41 @@ I did not edit any of Claude's files.
 - **Result ([img/W47.png](img/W47.png)):** Built proud bottom sill + top bent-wood handrail + 5 vertical frame ribs (center rib bronze) wrapping slightly recessed weathered rawhide panels (`wool_cream` tinted `#c8ae82`), tied with visible rope lashing collars on every rib and rear post; moved `braceCurve` start cleanly outside the front bow rib (`z = 0.640`).
 - **`piece.mjs`:** **`ok`** on BOTH seeds (`15,948` tris, `82` parts). Visually checked `chariot_close.png` (per `L76`), `chariot_style.png` beside shepherd, and `doc/chariot_preview.html` hitched to twin `F05` horses + Rehoboam.
 - **Remaining minor notes:** `piece.mjs` flags the clean rear-post junction where the sill tube cap sphere meets the vertical rear post (`5.5 cm` overlap inside the joint — visually flush in `chariot_close.png`) and the `3.1 cm` axle-into-hub band inside the bronze cap on seed 2, plus underlying `TubeGeometry` open-ring edges capped with spheres.
+
+---
+
+### A03 (`v3`) — `doc/map_layers.js` (L-shaped Jordan/Dead Sea crack & 1.33x portrait flags)
+- **Pre-build note:** *Understood:* Run the fracture E–W north of Jerusalem (`31.78°N`) to the Jordan, then SOUTH down the Jordan River and Dead Sea centerline so Transjordan (Reuben, Gad, half Manasseh: Joshua 13:8-32) stays attached to the north and Judah becomes a small SW island. Drop `"gone"` from `"10 TRIBES"`; make flags 1.33× larger in `9:16`. Leave Philistia and Moab unnamed; keep `"approximate"` in `SPEC`. *Unsure:* Whether sliding `northBlock` NE would clip the east cedar bezel.
+- **Faults found on first render before fixing:**
+  1. All side-wall triangles in `buildPatch` were wound inward (backface-culled), leaving hollow clay cliff edges instead of solid warm terracotta walls.
+  2. `northBlock` sliding `x = +0.115` pushed the eastern Transjordan rim slightly over the east cedar bezel in `16:9`.
+  3. `"JERUSALEM"` flag left edge grazed `x=0` px at `t=6.80` in `9:16` with 1.33× flag scale.
+  4. Hairline 1–2 px dark slit visible along the Jordan seam pre-split (`t=3.60`).
+  5. Tiny notch in the pre-split red thread due to `±0.002°` gap.
+- **Fixes & Verification ([img/A03_v3.png](img/A03_v3.png)):** Flipped `pushStrip` triangle winding outward with warm terracotta (`#b8895d`), balanced separation (`southBlock: -0.085, 0, +0.048`, `northBlock: +0.015, +0.070, -0.088`), hid inner fracture walls until `split > 0.005`, joined red thread endpoints seamlessly at `THREAD_CRACK_LAT`, pulled `9:16` camera slightly wider for clean margins on all three flags, clipped Dead Sea polygon cleanly via Sutherland–Hodgman across `riftLon(lat)`. Verified `9:16` & `16:9` at `t=0.80, 3.60, 6.80` — zero console errors, zero bezel poke-through.
+
+---
+
+### A04 (`v3`) — `doc/card_scripture.js` (Exact capital B + royal crown wax signet)
+- **Changes & Verification ([img/A04_v3.png](img/A04_v3.png)):**
+  - Fixed `1ki12_8` `shortText` to exact KJV opening **`'But he forsook the counsel of the old men…'`** (capital `B`, zero leading ellipsis). Kept `1ki12_14` as `'…but I will chastise you with scorpions.'`.
+  - Replaced target-like concentric wax seal with an irregular hand-poured dark-crimson wax pool (`#80212f`), recessed dark stamp well (`#380a10`), and raised **3-point royal crown signet** (`#9c3240`), raised cleanly onto `topY + 0.0285` so nothing buries inside the wax disc.
+  - Verified `9:16` (`1ki12_8`, `1ki12_14`), `16:9` (`1ki12_8`), and tight wax-seal close-up crop. Zero console errors.
+
+---
+
+### F05 (`v2`) — `found/horse.js` (Head Rebuild + `horse_bay` / `horse_dark`)
+- **Pre-build note:** *Understood:* Fix the 3 head defects shown in `world/ref/horse_head_wrong.jpg` (forelock embedded inside skull like stitches, bloated clay ball covering eye, nostril plugs sticking off muzzle edge), switch to `mat('horse_bay')` / `mat('horse_dark')` from `world/materials.js`, and **inspect 4-view head close-ups FIRST**.
+- **Faults caught on Round 1 head close-ups before fixing:**
+  1. Forelock arched ~4 cm into open air above forehead (`Left Profile` daylight gap).
+  2. Torus nostril rims rotated perpendicular into mid-air like little horns.
+  3. Cream forehead blaze buried ~8 mm inside nasal bridge.
+  4. Shadow-acne diamond banding on forehead/bridge (`normalBias` in test rig) and `LatheGeometry` seam right down the front centerline of the nose.
+  5. Cheek/jowl spheres pinched slightly below skull in profile.
+- **Fixes & Verification ([img/F05_v2.png](img/F05_v2.png)):** Used `mat('horse_bay')` & `mat('horse_dark')`; built 3 overlapping curved forelock locks resting snugly on the forehead (zero daylight gap, zero stitches); replaced floating clay eye sausages with concentric eyeball upper/lower spherical-cap lids following `kit/claychar.js`; removed protruding nostril horns and seated two soft recessed matte-dark oval hollows flush on the muzzle; rotated `bridge` `LatheGeometry` seam to the underside of the chin and pulled cream blaze cleanly proud (`z=0.114..0.095`); tucked jowls softly inward. Verified on dedicated 4-view head close-up sheet FIRST, then `horse_preview.html?mode=sheet` and `?mode=style` beside Claude's shepherd.
+- **Remaining minor note:** Subtle smooth crease where `bridge` meets `skull` visible only at extreme macro zoom — clean in turnaround and beside the shepherd.
+
+---
+
+### W47 (`v2`) — `world/chariot.js` (Thicker Front Rope Lashings)
+- **Changes & Verification ([img/W47_v2.png](img/W47_v2.png)):** Thickened front rib lashings (`0.010 -> 0.016 m`) with staggered cross-wrapped double rope collars on the front 3 ribs and heavier rear-post lashings (`0.014 m`), `castShadow = true`. **`piece.mjs`: `ok` on seeds `1` & `2`** (`18,244` tris, `88` parts; rope `31%`). Visually inspected `chariot_close.png` (`L76`) and `chariot_style.png` beside shepherd.
