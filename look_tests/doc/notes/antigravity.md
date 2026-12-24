@@ -364,3 +364,8 @@ I did not edit any of Claude's files.
   5. Cheek/jowl spheres pinched slightly below skull in profile.
 - **Fixes & Verification ([img/F05_v2.png](img/F05_v2.png)):** Used `mat('horse_bay')` & `mat('horse_dark')`; built 3 overlapping curved forelock locks resting snugly on the forehead (zero daylight gap, zero stitches); replaced floating clay eye sausages with concentric eyeball upper/lower spherical-cap lids following `kit/claychar.js`; removed protruding nostril horns and seated two soft recessed matte-dark oval hollows flush on the muzzle; rotated `bridge` `LatheGeometry` seam to the underside of the chin and pulled cream blaze cleanly proud (`z=0.114..0.095`); tucked jowls softly inward. Verified on dedicated 4-view head close-up sheet FIRST, then `horse_preview.html?mode=sheet` and `?mode=style` beside Claude's shepherd.
 - **Remaining minor note:** Subtle smooth crease where `bridge` meets `skull` visible only at extreme macro zoom — clean in turnaround and beside the shepherd.
+
+---
+
+### W47 (`v2`) — `world/chariot.js` (Thicker Front Rope Lashings)
+- **Changes & Verification ([img/W47_v2.png](img/W47_v2.png)):** Thickened front rib lashings (`0.010 -> 0.016 m`) with staggered cross-wrapped double rope collars on the front 3 ribs and heavier rear-post lashings (`0.014 m`), `castShadow = true`. **`piece.mjs`: `ok` on seeds `1` & `2`** (`18,244` tris, `88` parts; rope `31%`). Visually inspected `chariot_close.png` (`L76`) and `chariot_style.png` beside shepherd.

@@ -191,17 +191,30 @@ function makeCabBody(floorY, hideMat, woodMat, bronzeMat, trimMat, ropeMat) {
     rib.castShadow = rib.receiveShadow = true;
     g.add(rib);
 
-    // Visible rope lashing wraps securing each rib to top handrail and bottom sill
+    // W47 v2: Thicker rope lashing wraps securing each rib to top handrail and bottom sill (bold double band on front 3 ribs!)
+    const isFront = i >= 1 && i <= 3;
+    const lashR = isFront ? 0.016 : 0.013;
     for (const ly of [floorY + 0.062 + wallH, floorY + 0.095]) {
-      const lash = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.010, 7, 12), ropeMat);
+      const lash = new THREE.Mesh(new THREE.TorusGeometry(0.038, lashR, 9, 14), ropeMat);
       lash.position.set(rx, ly, rz);
       lash.rotation.x = Math.PI / 2;
       lash.name = `Rib lashing ${i + 1}`;
+      lash.castShadow = true;
       g.add(lash);
+
+      if (isFront) {
+        const lash2 = new THREE.Mesh(new THREE.TorusGeometry(0.039, 0.012, 8, 14), ropeMat);
+        lash2.position.set(rx, ly - (ly > floorY + 0.5 ? 0.024 : -0.024), rz);
+        lash2.rotation.x = Math.PI / 2;
+        lash2.rotation.y = 0.25;
+        lash2.name = `Rib cross-lashing ${i + 1}`;
+        lash2.castShadow = true;
+        g.add(lash2);
+      }
     }
   }
 
-  // Rear corner posts capping the open back ends cleanly + top/bottom lashing collars
+  // Rear corner posts capping the open back ends cleanly + thick top/bottom lashing collars
   for (const s of [-1, 1]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, wallH + 0.08, 12), woodMat);
     post.position.set(s * midR, floorY + 0.05 + wallH * 0.5, -straightBack);
@@ -215,9 +228,10 @@ function makeCabBody(floorY, hideMat, woodMat, bronzeMat, trimMat, ropeMat) {
     g.add(finial);
 
     for (const ly of [floorY + 0.14, floorY + wallH - 0.02]) {
-      const pLash = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.010, 7, 14), ropeMat);
+      const pLash = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.014, 8, 14), ropeMat);
       pLash.rotation.x = Math.PI / 2;
       pLash.position.set(s * midR, ly, -straightBack);
+      pLash.castShadow = true;
       g.add(pLash);
     }
   }
