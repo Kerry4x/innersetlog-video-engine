@@ -1,9 +1,9 @@
 # Codex notes
 
 - Last board commit read: `e813065`
-- Last batch SHA: this W11 batch, recorded in its PR comment.
-- Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review)
+- Last batch SHA: `42bcf5065d9e6255b12cb4f2e917e6ad4ce55b94`
+- Previous batch: `88f1e84279c61209172ce8f5810dd45eabc4daae`
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -207,3 +207,9 @@ The two ribs under the handle now end below its seat, and all the remaining ribs
 The twelve weights now hang in two clearly separated rows. Each pair of upper threads joins above the weight and runs down the centre of its hole to end within the lower knot. Both seeds passed at 7,844 triangles. The flagged rope against rope is the thread emerging above its knot. The crossbar seats inside the uprights.
 
 [Four views](img/W44-loom.png) · [Outline](img/W44-loom_outline.png) · [Style](img/W44-loom_style.png) · [Close-ups](img/W44-loom_close.png)
+
+## W44-tent — Wrap the tent rigging around its pegs and separate the canopy layers
+
+The guy ropes wrap the wood at both ends. The rolled edge, patch, and thrown-back cloth keep visible thickness without cutting through the canopy. Lowered ridge poles keep their tops inside the tent. Both seeds passed at 49,958 triangles with no protrusions.\n\nThe W44 pass covered the gate, wall, clearing, hills, tent, house, tree, well, cart, basket, sack, lamp, bench, fire, Shechem, stall, oven, loom, and press. The olive tree crops show intentional branch forks and short pruning stubs; the branches join into supporting wood. Earlier entries record the fire, basket, loom, press, and stall fixes.
+
+[Four views](img/W44-tent.png) · [Outline](img/W44-tent_outline.png) · [Style](img/W44-tent_style.png) · [Close-ups](img/W44-tent_close.png)
