@@ -34,7 +34,13 @@ function elevation(x, z) {
   return grade + (1 - wear * 0.75) * relief - 0.030 * wear;
 }
 
-export function build({ seed = 1, pads = [], levelBorder = false } = {}) {
+export function build({ seed = 1, pads = [], levelBorder = false, replacementRoad } = {}) {
+  function roadBlend(x, z) {
+    if (!replacementRoad || z > -3.5) return 0;
+    return 1 - THREE.MathUtils.smoothstep(
+      Math.abs(x - replacementRoad.centre(z)) - replacementRoad.halfWidth(z), 0.1, 1.4);
+  }
+
   function surfaceY(x, z) {
     let fixed = levelBorder
       ? 1 - THREE.MathUtils.smoothstep(edge - Math.max(Math.abs(x), Math.abs(z)), 0, 2)
@@ -43,7 +49,10 @@ export function build({ seed = 1, pads = [], levelBorder = false } = {}) {
       const distance = Math.max(Math.abs(x - pad.x) - pad.halfX, Math.abs(z - pad.z) - pad.halfZ);
       fixed = Math.max(fixed, 1 - THREE.MathUtils.smoothstep(distance, 0, 0.65));
     }
-    return THREE.MathUtils.lerp(elevation(x, z), grade, fixed);
+    const base = replacementRoad && z < -3.5
+      ? grade + 0.014 * Math.sin(x * 0.45) * Math.cos(z * 0.39) + 0.012 * Math.cos(x * 0.82 + z * 0.27)
+      : elevation(x, z);
+    return THREE.MathUtils.lerp(base, grade, Math.max(fixed, roadBlend(x, z)));
   }
   const ground = new THREE.Group();
   const random = seeded(seed);
@@ -60,7 +69,8 @@ export function build({ seed = 1, pads = [], levelBorder = false } = {}) {
     const z = vertices.getZ(i);
     vertices.setY(i, surfaceY(x, z));
     const variation = 0.11 * (1 + Math.sin(0.70 * x + 0.38 * z) * Math.cos(0.88 * z));
-    const original = (0.44 + variation) * (1 - 0.85 * pathWear(x, z));
+    const wear = replacementRoad && z < -3.5 ? 0 : pathWear(x, z);
+    const original = (0.44 + variation) * (1 - 0.85 * wear);
     const edgeWeight = levelBorder
       ? 1 - THREE.MathUtils.smoothstep(edge - Math.max(Math.abs(x), Math.abs(z)), 0, 2.2)
       : 0;
@@ -118,7 +128,8 @@ export function build({ seed = 1, pads = [], levelBorder = false } = {}) {
   for (let i = 0; i < 210; i++) {
     const x = (random() - 0.5) * 39;
     const z = (random() - 0.5) * 39;
-    if (pathWear(x, z) > 0.24 || (Math.abs(x) < 5.2 && Math.abs(z) < 3.6)) continue;
+    const wear = replacementRoad && z < -3.5 ? roadBlend(x, z) : pathWear(x, z);
+    if (wear > 0.24 || (Math.abs(x) < 5.2 && Math.abs(z) < 3.6)) continue;
     if (pads.some(pad => Math.abs(x - pad.x) < pad.halfX + 0.18
       && Math.abs(z - pad.z) < pad.halfZ + 0.18)) continue;
     const radius = 0.035 + random() * 0.11;

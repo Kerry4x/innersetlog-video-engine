@@ -8,7 +8,7 @@
 // Writes DIR/gate_report.json (per check: pass/fail, worst value, frames and objects involved), DIR/evidence.jpg (contact sheet of the sampled frames,
 // failing frames outlined red and labelled, plus 4x zoom crops at every failure location) and DIR/crops/*.jpg. Exit code 0 = all pass, 1 = any fail.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+import { saveCrowd } from './tools/save_crowd.mjs'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
 /* ---------------- args ---------------- */
@@ -28,7 +28,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); let pageErrors = [];
 page.on('pageerror', e => { pageErrors.push(e.message); console.log('PAGE ERROR', e.message); });
 const t00 = Date.now(), log = (...a) => console.log(`[${((Date.now() - t00) / 1000).toFixed(0)}s]`, ...a);
-await page.goto(`http://127.0.0.1:${server.address().port}/${pageFile}?${q}`, { timeout: 0, waitUntil: 'commit' }); await page.waitForFunction(() => window.READY, null, { timeout: 1800000 });
+await page.goto(`http://127.0.0.1:${server.address().port}/${pageFile}?${q}`, { timeout: 0, waitUntil: 'commit' }); await page.waitForFunction(() => window.READY, null, { timeout: 1800000 }); await saveCrowd(page, ROOT);
 if (!(await page.evaluate(() => !!window.GATE && !!window.SCENE && !!window.seek))) { console.error(`${pageFile} does not expose window.SCENE / window.seek / window.GATE (see library/PRODUCTION_LOOP.md "Scene API")`); process.exit(2); }
 const meta = await page.evaluate(() => window.GATE.meta()); log(`loaded ${meta.name} (${meta.kind}), ${meta.shots.length} shots, duration ${meta.duration}s`);
 

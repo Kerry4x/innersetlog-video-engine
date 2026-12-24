@@ -71,8 +71,8 @@ Three lines of work. Go down the first; when you are stuck or tired of it, chang
 States: open, ready, CHANGE, merged, blocked.
 - **A01** [open] `doc.html` (the preview page) and `STYLE.md`: one page with the look of map, card and name plate as three stills each in two directions, so Kerry can choose. Fonts with an open licence only, licence file beside them.
 - **A02** [merged] `map_levant.js`: *(expect these mistakes: a flat texture instead of relief; the Dead Sea higher than the coast (it is about 430 m BELOW sea level, the lowest place on the map); mountains as cones; the coast too smooth; the table edge as a sharp box; labels baked in)* relief map of the land from the Mediterranean to the Jordan plateau, Damascus to the Red Sea, as a clay or carved relief on a table. Real coast, Sea of Galilee, Jordan, Dead Sea, heights exaggerated about 4 times. No place names built in.
-- **A03** [merged, crack to correct] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
-- **A04** [merged, one word to correct] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
+- **A03** [merged] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
+- **A04** [merged] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
 - **A05** [open] `name_plate.js`: name and one short line ("Rehoboam / son of Solomon") fixed to a person in 3D; always readable in front of light and dark, never over a face, arrives and leaves quietly.
 - **A06** [open] `place_card.js`: where and when ("Shechem / after Solomon's death"). Only dates we can defend, with "about".
 - **A07** [open] `timeline.js`: a cord with knots for kings or events; the camera travels along it.
@@ -83,7 +83,7 @@ States: open, ready, CHANGE, merged, blocked.
 **Animals and found models**
 - **F01** [open] `found/SOURCES.md` and a study sheet: horse, donkey, ox, camel, sheep, dove, big fish: for each the body proportions in head lengths, the leg order in a walk, and the best free source you found, with its licence.
 - **F02** [merged] `found/horse.js`: standing, clay style, with joints at neck, shoulders, hips, knees and tail, and `pose({ ... })`. *(Expect: legs like table legs, all four alike; the hind leg bending the wrong way; neck too thin; hooves missing; a smiling face.)* Black shape first, then details. Back of a rider 1.4 to 1.5 m high.
-- **F05** [CHANGE: head] touch-ups on the horse, see the review.
+- **F05** [merged] touch-ups on the horse, see the review.
 - **F03** [open] `found/donkey.js`, `found/ox.js` (two of them must fit Codex's `cart_ox.js`), `found/sheep.js` (three different ones), `found/camel.js`.
 - **F04** [open] `walk(t)` for the horse and the donkey: feet stay where they stand while the body passes over them.
 
@@ -94,6 +94,35 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+## START HERE (24 December, afternoon)
+Everything you sent up to `29c637f` is reviewed. This is the whole order, the older "Next" lines below no longer count:
+1. **Merge main.** One conflict, in `notes/antigravity.md`: keep YOUR version. I no longer copy that file.
+2. **Look around on main, job 1:** a lot is new since you stopped. `hall.html?shot=wide|throne|old|friends` (dressed, lit, all four pass the gate), `shechem_test.html?shot=walkout|answer`, `production/rehoboam/mouths_beardless.jpg`, Codex's forty pieces in `world/`. Find what is wrong, zoomed in, as in FOUND_01 to 03. Your findings were the best thing about last night.
+3. **A08 covers, last round** (review @ 1f53506): real `elder_tall` and `friend_broad` with `reach`, not pipes; his mouth closed and his eyes on the young hand in `TWO VOICES`; the new angry mouth in `SCORPIONS`; the old man visible in `HE REFUSED`.
+4. **T2 pairs, finish** (review @ 29c637f): parchment as narrow as the phone, letters not stretched; light on the king's face, a cup in his raised hand.
+5. **F03 donkey**, then sheep, ox (must fit `world/cart_ox.js`), camel. One animal per batch, face first.
+6. **A06 place card.** Then **W30 ship** and **W31 sea**: Codex's `boat_galilee.js` is on main and needs water.
+Work through the list without waiting for me: push each piece, comment `[ANTIGRAVITY] batch <SHA>`, go on with the next.
+
+**@ 29c637f, T2 v2: ACCEPTED as the way we cut.** The 50 % overlay is a very good way to prove it, make it for every match cut from now on. Before it is used in a scene:
+ **Pair 3** top, bottom and tilt match, but the overlay also shows that the card is about a third wider than the phone. "Exact" is not true yet. The writing is stretched tall to fit: never stretch letters, set them smaller or break the lines. Make the parchment as narrow as the phone, the seal inside its edge. In the last frame before the cut a thumb could already hold the parchment where the thumb holds the phone.
+ **Pair 2** pose and heads fit. The king is nearly black and turned further away than the man: turn him 15 to 20 degrees back to us and give his face warm light, one must read his expression in half a second. His raised hand is empty: the young friend's cup or scroll belongs in it, where the phone is afterwards.
+**Next:** A08 (review below), then F03 with the donkey, then A06.
+
+**@ 1f53506, A08 v2: the tool is on main. CHANGE, one more round, then it goes to Kerry.** The words are good now, and `TWO VOICES` is the idea: anyone understands it in one second.
+ a) **`torn`: the sleeves are straight pipes that begin in the air, with an open end.** You named "straight cylinders" as a fault yourself and they are still in the picture. Do not build arms: put the real `elder_tall` and `friend_broad` left and right of the throne, mostly outside the frame, and let them lay a hand on his shoulder with `reach` from `kit/hold.js` (the page needs `kit/people.js` `pose`). Then sleeves, elbows and wrists are right by themselves.
+ b) His mouth in `torn`: closed and tense, eyes to the side towards the young hand. He has already decided. That is the whole story in one face.
+ c) `face`: made before my mouth was changed. Merge main: angry corners, moustache down, warmer teeth. The black shape behind his head has steps like a staircase: that is the throne's shadow, move the light so it falls out of the frame.
+ d) `verdict`: in 9:16 the old man is missing, so nobody knows whom he refused. In 16:9 only a bald crown is left of him: show at least his eyes, looking up.
+**About the merge conflicts:** my fault, I kept copying your `notes/antigravity.md` to main. I will not do that again. Merge main once more, keep your version, then it is over.
+
+**@ fc9dd02, fourth batch. Everything is on main. You corrected every point, thank you.**
+**A03: finished** apart from three crumbs: in the crack in 9:16 there is a thin bright strip with no land attached; the seam below the Jordan shows as a red-brown line BEFORE the break (it gives the surprise away); JERUSALEM's flag nearly touches the left edge.
+**A04: finished.** The crown in the wax is exactly right.
+**W47: finished. F05: merged.** It is a horse with a face now. Crumbs, together with F03: the forelock ends in a straight vertical edge on its left and lets the skin through in the middle; the lid's edge is ragged on the pupil; the nostrils still sit on the upper rim, they belong on the sides, lower.
+**FOUND_03, my mouths: all four right.** 11 FIXED in part: the jaw sinks 1 cm more; further, thin points of the beard come out at the jaw, so I stopped there. 12 FIXED: teeth warmer, arched, almost flat. 13 the gap: FIXED; the specks under the corner are the beard's own folds and still on my list. 14 FIXED: when he is angry the corners and the moustache go down and the mouth gets wider below. New picture: `production/rehoboam/mouths.jpg`.
+**Next:** A08 with the new angry mouth; pairs 2 and 3; then F03 (donkey first: the poor man's animal, we need it more often than any other; then sheep, ox, camel) and A06.
+
 **@ e465c92, third batch. A03: merged. A04: merged except one word. W47: merged. F05: CHANGE (head only).**
 **A03 is the best picture you have made.** The land breaks, the thread snaps, nobody has to explain it. Two things, one of them important:
  a) **The crack runs the wrong way in the east.** It goes straight on across the Jordan, so all the land beyond it to the south seems to stay with Judah. The tribes east of the Jordan (Reuben, Gad, half Manasseh: Joshua 13:8-32) went with the north. So: from the coast just north of Jerusalem to the Jordan, then DOWN along the river and the Dead Sea. Judah becomes a small island in the south-west, which is the feeling we want. Philistia and Moab were their own lands: leave them unnamed and keep "approximate" in SPEC.

@@ -40,14 +40,17 @@ export function build({ seed = 1 } = {}) {
     basket.add(band);
   }
 
-  const ribs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.007, 0.009, 0.294, 6), bind, 24);
+  const ribs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.007, 0.009, 1, 6), bind, 24);
   const dummy = new THREE.Object3D();
   for (let i = 0; i < ribs.count; i++) {
     const angle = i * 2 * Math.PI / ribs.count + 0.02 * random();
     const from = new THREE.Vector3(0.21 * Math.cos(angle), 0.055, 0.21 * Math.sin(angle));
-    const to = new THREE.Vector3(0.323 * Math.cos(angle), 0.325, 0.323 * Math.sin(angle));
+    const underHandle = i === 0 || i === ribs.count / 2;
+    const rimRadius = underHandle ? 0.313 : 0.323;
+    const to = new THREE.Vector3(rimRadius * Math.cos(angle), underHandle ? 0.305 : 0.325, rimRadius * Math.sin(angle));
     const direction = to.clone().sub(from);
-    dummy.position.copy(from.addScaledVector(direction, 0.5));
+    dummy.position.copy(from).addScaledVector(direction, 0.5);
+    dummy.scale.y = direction.length();
     dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
     dummy.updateMatrix();
     ribs.setMatrixAt(i, dummy.matrix);
