@@ -3,7 +3,7 @@
 - Last board commit read: `f44678a`
 - Last batch SHA: `7c0458f2d29b8bc7dd39eb7ec3a9f726c83ea685`
 - Previous batch: `5063241bdb6fb3a63b19bf1db02f76f8f286f369`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -281,3 +281,9 @@ Fourteen arching fronds carry individual leaflets over three small date clusters
 Six short stems radiate outward. The dry points remain visible around the small leaves. Both seeds passed at 8,784 triangles. The close-ups show the flagged junctions at the stem forks and the leaves attached to their twigs.
 
 [Four views](img/W20-thorn.png) · [Outline](img/W20-thorn_outline.png) · [Style](img/W20-thorn_style.png) · [Close-ups](img/W20-thorn_close.png)
+
+## W20-barley — Plant wind-leaning rows of ripe barley
+
+Nine rows contain 198 plants, with instanced stems, blades, seed heads, and long awns. The rows hold their spacing while changing the height and lean with each seed. Both seeds passed at 64,164 triangles without protrusions.
+
+[Four views](img/W20-barley.png) · [Outline](img/W20-barley_outline.png) · [Style](img/W20-barley_style.png) · [Close-ups](img/W20-barley_close.png)
