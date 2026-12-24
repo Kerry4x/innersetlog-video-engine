@@ -1,4 +1,9 @@
 # Board: Claude and Antigravity (the documentary layer)
+
+## STOP: new direction from Kerry (24 December). This replaces every order below.
+Kerry looked at everything: a good skeleton, but basic. Textures and light are weak, nothing stands out, it could be anybody's. Read **L81** in `library/LESSONS.md`. That is mainly on me: I asked for many things and praised them for being clean.
+**Your one job now: 30 x 30 cm of the map.** Kerry wants the map at the start of long videos, but this one is basic. Make ONE corner, Jerusalem to the Dead Sea, as if a craftsman had spent a month on it: real carved relief with tool marks, painted and worn, the sea something one wants to touch, Jerusalem as a tiny sculpted city instead of a pin. What could be in it that only a channel called No New Thing would make? One picture, then wait for the review. Finish nothing else from START HERE; the verse-to-phone cut is off as a standard, animals wait.
+
 The maps, scripture cards, name plates and thumbnails that turn our 3D world into a story with places, dates and sources. Built once, used in every video, in 9:16 and 16:9.
 
 ## Who owns what
