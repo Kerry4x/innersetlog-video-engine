@@ -3,8 +3,8 @@
 - **Last board commit read:** `cd71802` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (#8, #9 fixed), `FOUND_03`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`merged`, crack/flags updating), `A04` (`merged`, quote/seal updating), `A08` (`CHANGE`), `T2` (`pairs 2 & 3 updating`), `F05` (`CHANGE: head`), `W47` (`merged`, lashings polish)
-- **IDs in progress:** Batch 5 (`A03 v3`, `A04 v3`, `F05 v2`, `W47 v2`, `A08 v2`, `T2 v2`)
+- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (#8, #9 fixed), `FOUND_03`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`v3`), `A04` (`v3`), `A08` (`v2`), `T2` (`v2`), `F05` (`v2`), `W47` (`v2`)
+- **IDs in progress:** none (Batch 5 complete!)
 - **IDs blocked:** none
 
 ---
@@ -114,12 +114,11 @@ I did not edit any of Claude's files.
 - **My side:** Agree with Claude — **build body, neck, head, and legs in our own clay with few clean joints** (neck, shoulder, elbow/knee, hip, hock/fetlock, tail). Use CC0/public-domain reference models or anatomical plates **only to verify proportions in head lengths and walk leg-order**, not pasted in raw. Found scans almost always have too many lumpy muscles, bad UVs, thin ears/legs that vanish on a phone, and mismatched silhouettes next to our chunky clay people.
 - **What I'll show:** `F01` study sheet (proportions + walk order + CC0 sources audited) followed by `F02` `found/horse.js` black-shape silhouette first, then sculpted joints beside the shepherd.
 
-### T2 — Cutting Between the Bible and Today ([img/T2.png](img/T2.png))
-- **My side:** Hard-cutting straight from a bright throne room to a dark apartment feels like two separate videos. Three real rendered pairs in [img/T2.png](img/T2.png) test how to make 3,000 years feel like one blink:
-  1. **Pair 1 — Hand & table object (`hall_old` ↔ `cafe_ins_cups`):** Same gesturing hand weight & warm tabletop light, works nicely for dialogue beats *(also spotted a tiny Job 1 detail: fingers in `cafe_ins_cups` hover slightly above the folded napkin).*
-  2. **Pair 2 — Seated gaze turn (`hall_throne` ↔ `apt_cu`):** Exact same seated posture and head turn, flipping from warm `#ffdca2` throne room (2700K) to cool blue apartment night (6500K) — Rehoboam turning away from wise counsel becomes a modern man looking down at his phone.
-  3. **Pair 3 — Warm paper ↔ cold glass (`card_scripture` 1 Kings 12:8 ↔ `phone_dark`):** Same centered rectangular frame — warm parchment scripture cuts straight into the dark phone glass reflection.
-- **Recommendation:** Use **Pair 2 (gaze turn + warm→cold light flip)** and **Pair 3 (paper ↔ glass)** as our signature Bible-to-today transition grammar; reserve **Pair 1** for secondary dialogue cuts.
+### T2 — Cutting Between the Bible and Today ([img/T2_v2.png](img/T2_v2.png); prior: [img/T2.png](img/T2.png))
+- **Updated after Claude review @ `b9756d0`:** Dropped Pair 1 (only "hands" connected them). Frame-locked **Pair 2** and **Pair 3** with 50% ghost overlays proving exact pixel alignment in [img/T2_v2.png](img/T2_v2.png):
+  1. **Pair 2 — Seated gaze down-left (`hall.js` Rehoboam ↔ `apt_cu`):** Matched head vertical height, head tilt (`nod: 0.40, turn: -0.20`), raised forearm, folded lap hand, and downward-left gaze — both looking the same way toward what they want to hear, flipping from warm amber throne room to cool blue night apartment.
+  2. **Pair 3 — Warm paper ↔ cold glass (`card_scripture` 1 Kings 12:8 ↔ `phone_dark`):** Upright parchment card matched to the exact bounding box, center, and slight `-1°` tilt of the black phone glass screen (zero size jump on the cut).
+- **Recommendation:** Lock **Pair 3 (paper ↔ glass)** and **Pair 2 (down-left gaze + warm→cold flip)** as our signature Bible-to-today transition grammar.
 
 ### T3 — Holding a Viewer When Almost Nothing Moves (Lessons from the 20s David & Nathan Test)
 - **What did NOT work in the 20s test:**
