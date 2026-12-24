@@ -1,356 +1,446 @@
+// A03 (CHANGE): Physical carved clay Levant map that cracks apart between Jerusalem and Shechem!
+// - Zero 2D HUD overlays, zero elevation labels, zero Damascus, zero on-screen source line.
+// - Labels are physical 3D parchment flags mounted on brass pins (<= 3 visible at once).
+// - Camera pushes in from wider Levant to Dan–Beersheba so the split fills 9:16 cleanly.
+// - Northern clay block (Israel) lifts and slides away; the red thread physically snaps across the crack.
 import * as THREE from 'three';
 import { mat } from '../world/materials.js';
-import { build as buildLevant } from './map_levant.js';
+import { LEVANT_DEM } from './data/levant_dem.js';
+import { LEVANT_WATER } from './data/levant_water.js';
+import { build as buildLevant, project, sampleElevationM, elevToY } from './map_levant.js';
 
 export const SPEC = {
-  name: 'Levant story map layers (Jerusalem to Shechem, Ten Tribes)',
-  source: 'TEXT: 1 Kings 12:1, 16-20 (KJV). Real terrain from AWS Terrarium DEM + Natural Earth 10m. Kingdom borders are approximate (GUESS), drawn soft and dashed.',
+  name: 'Levant story map — physical split & 3D pin flags (1 Kings 12:19-20)',
+  source: 'TEXT: 1 Kings 12:1, 16-20 (KJV). TERRAIN: AWS Open Data Terrain Tiles (Terrarium, SRTM/GMTED/ETOPO) + Natural Earth 10m rivers & lakes (public domain). Fault line between Jerusalem and Shechem is schematic/approximate (symbolic split of the ten tribes, not a geological fault).',
   by: 'antigravity',
 };
 
-// Brass/wax push-pins ONLY on land cities (never inside lakes/seas!)
-const CITIES = [
-  { id: 'jerusalem', label: 'JERUSALEM', sub: 'House of David', lat: 31.7767, lon: 35.2345, color: '#d6a640', showAt: 0.35, dx: 20, dy: 28 },
-  { id: 'shechem', label: 'SHECHEM', sub: 'All Israel met', lat: 32.2139, lon: 35.2819, color: '#8b2c3a', showAt: 1.05, dx: 22, dy: -22 },
-  { id: 'damascus', label: 'DAMASCUS', sub: '', lat: 33.5138, lon: 36.2765, color: '#a88c5c', showAt: 0.2, subtle: true, dx: 0, dy: -16 },
-];
+const MAP_W = 2.64;
+const MAP_H = 4.89;
+const SEA_LOCAL_Y = 0.145;
+const EFF_EXAG = 4.4;
+const BASE_Y = 0.04; // bottom of carved clay slab walls inside the cedar frame
 
-// Quiet water labels painted over the water with zero pins
-const WATER_LABELS = [
-  { id: 'dead_sea', label: 'Dead Sea', sub: '415 m below sea', lat: 31.42, lon: 35.56 },
-  { id: 'galilee', label: 'Sea of Galilee', sub: '212 m below sea', lat: 32.98, lon: 35.88 },
-];
-
-// Approximate Iron Age borders (explicitly GUESS — kept on land, drawn soft/translucent with dashed outline!)
-const ISRAEL_NORTH_GUESS = [
-  [33.10, 35.34], [33.18, 35.58], [32.78, 35.60], [32.45, 35.55],
-  [32.10, 35.52], [31.90, 35.36], [31.88, 35.14], [31.92, 34.92],
-  [32.18, 34.96], [32.55, 35.06], [32.84, 35.18],
-];
-
-const JUDAH_SOUTH_GUESS = [
-  [31.88, 35.14], [31.90, 35.36], [31.82, 35.48], [31.46, 35.40],
-  [31.20, 35.32], [31.12, 35.02], [31.20, 34.76], [31.48, 34.72],
-  [31.76, 34.86],
-];
+// Organic fracture line running strictly between Jerusalem (31.78 N) and Shechem (32.21 N)
+const crackLat = lon => 31.95 + 0.052 * Math.sin((lon - 34.85) * 3.8) + 0.022 * Math.cos((lon - 35.15) * 8.2);
+const THREAD_CRACK_LON = 35.24;
+const THREAD_CRACK_LAT = crackLat(THREAD_CRACK_LON);
 
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const eIO = t => { t = clamp01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 const eOut = t => { t = clamp01(t); return 1 - Math.pow(1 - t, 3); };
 
-function makePin(colorHex, isHero) {
+function terrainColor(elev, lon, baseCol, out) {
+  const cSeaBed = new THREE.Color('#4a6e75');
+  const cRift = new THREE.Color('#9c7b57');
+  const cCoast = new THREE.Color('#cfb990');
+  const cHill = new THREE.Color('#b69e6d');
+  const cHigh = new THREE.Color('#94865c');
+  const cPeak = new THREE.Color('#e2dac8');
+  const cEast = new THREE.Color('#c4a476');
+  if (elev < -5 && lon < 35.1) out.copy(cSeaBed);
+  else if (elev < -5) out.copy(cRift).lerp(cCoast, THREE.MathUtils.smoothstep(elev, -420, -10));
+  else if (elev < 280) out.copy(cCoast).lerp(cHill, THREE.MathUtils.smoothstep(elev, 0, 280));
+  else if (elev < 820) out.copy(cHill).lerp(cHigh, THREE.MathUtils.smoothstep(elev, 280, 820));
+  else out.copy(cHigh).lerp(cPeak, THREE.MathUtils.smoothstep(elev, 900, 2450));
+  if (elev > 150 && lon > 35.75) out.lerp(cEast, THREE.MathUtils.smoothstep(lon, 35.75, 36.5) * 0.42);
+  return [out.r / baseCol.r, out.g / baseCol.g, out.b / baseCol.b];
+}
+
+// Mediterranean east-bound curve matching A02 (stays inland of shore, zero Arava flood)
+function medCoastLimit(lat) {
+  const pts = [
+    [29.35, 34.35], [30.80, 34.35], [31.25, 34.48], [31.55, 34.62],
+    [31.85, 34.82], [32.15, 34.96], [32.55, 35.06], [32.85, 35.19],
+    [33.18, 35.34], [33.50, 35.50], [33.75, 35.64],
+  ];
+  for (let k = 0; k < pts.length - 1; k++) {
+    if (lat >= pts[k][0] && lat <= pts[k + 1][0]) {
+      const t = (lat - pts[k][0]) / (pts[k + 1][0] - pts[k][0]);
+      return THREE.MathUtils.lerp(pts[k][1], pts[k + 1][1], t);
+    }
+  }
+  return 35.64;
+}
+
+/**
+ * Builds one solid watertight carved clay half of the Levant relief map (either north of the fault or south),
+ * complete with vertical carved clay walls along all 4 edges including the exposed fracture cliff!
+ */
+function buildClayHalf(isNorth, terrainMat, clayWallMat) {
+  const grp = new THREE.Group();
+  grp.name = isNorth ? 'Northern clay block (Israel)' : 'Southern clay block (Judah)';
+  const { nx, lonMin, lonMax, latMin, latMax } = LEVANT_DEM;
+  const rows = 54;
+  const cols = nx;
+  const baseCol = terrainMat.color;
+  const tmpC = new THREE.Color();
+
+  const positions = [];
+  const uvs = [];
+  const colors = [];
+  const indices = [];
+
+  for (let j = 0; j < rows; j++) {
+    const v = j / (rows - 1);
+    for (let i = 0; i < cols; i++) {
+      const u = i / (cols - 1);
+      const lon = THREE.MathUtils.lerp(lonMin, lonMax, u);
+      const cLat = crackLat(lon);
+      // North slab goes from latMax (j=0) down to crackLat(lon) (j=rows-1)
+      // South slab goes from crackLat(lon) (j=0) down to latMin (j=rows-1)
+      const lat = isNorth
+        ? THREE.MathUtils.lerp(latMax, cLat, v)
+        : THREE.MathUtils.lerp(cLat, latMin, v);
+      const elev = sampleElevationM(lat, lon);
+      const { x, z } = project(lat, lon);
+      const y = elevToY(elev, EFF_EXAG);
+      positions.push(x, y, z);
+      uvs.push(u * 2, ((latMax - lat) / (latMax - latMin)) * 3);
+      const rgb = terrainColor(elev, lon, baseCol, tmpC);
+      colors.push(rgb[0], rgb[1], rgb[2]);
+
+      if (j < rows - 1 && i < cols - 1) {
+        const a = j * cols + i;
+        indices.push(a, a + cols, a + 1, a + 1, a + cols, a + cols + 1);
+      }
+    }
+  }
+
+  const topGeo = new THREE.BufferGeometry();
+  topGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  topGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  topGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  topGeo.setIndex(indices);
+  topGeo.computeVertexNormals();
+  const topMesh = new THREE.Mesh(topGeo, terrainMat);
+  topMesh.castShadow = true;
+  topMesh.receiveShadow = true;
+  grp.add(topMesh);
+
+  // Solid side walls around the full perimeter (gives real clay block thickness inside the crack!)
+  const rim = [];
+  for (let i = 0; i < cols - 1; i++) rim.push(i);
+  for (let j = 0; j < rows - 1; j++) rim.push(j * cols + (cols - 1));
+  for (let i = cols - 1; i > 0; i--) rim.push((rows - 1) * cols + i);
+  for (let j = rows - 1; j > 0; j--) rim.push(j * cols);
+
+  const wPos = [];
+  const wIdx = [];
+  for (let k = 0; k < rim.length; k++) {
+    const a = rim[k];
+    const b = rim[(k + 1) % rim.length];
+    const ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+    const bx = positions[b * 3], by = positions[b * 3 + 1], bz = positions[b * 3 + 2];
+    const base = wPos.length / 3;
+    wPos.push(ax, ay, az, bx, by, bz, ax, BASE_Y, az, bx, BASE_Y, bz);
+    wIdx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+  }
+  const wallGeo = new THREE.BufferGeometry();
+  wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(wPos, 3));
+  wallGeo.setIndex(wIdx);
+  wallGeo.computeVertexNormals();
+  const wallMesh = new THREE.Mesh(wallGeo, clayWallMat);
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+  grp.add(wallMesh);
+
+  // Add the clipped Mediterranean Sea slice belonging to this block
+  const seaMat = mat('water').clone();
+  seaMat.color.set('#386370');
+  seaMat.roughness = 0.78;
+  seaMat.metalness = 0.0;
+  const latHi = isNorth ? latMax : crackLat(LEVANT_DEM.lonMin);
+  const latLo = isNorth ? crackLat(LEVANT_DEM.lonMin) : 31.10;
+  const shape = new THREE.Shape();
+  const nw = project(latHi, LEVANT_DEM.lonMin);
+  shape.moveTo(nw.x, -nw.z);
+  if (!isNorth) {
+    // Follow crack along top edge of southern sea slice
+    for (let s = 1; s <= 16; s++) {
+      const lon = THREE.MathUtils.lerp(LEVANT_DEM.lonMin, medCoastLimit(crackLat(LEVANT_DEM.lonMin)), s / 16);
+      const p = project(crackLat(lon), lon);
+      shape.lineTo(p.x, -p.z);
+    }
+  } else {
+    const ne = project(latHi, medCoastLimit(latHi));
+    shape.lineTo(ne.x, -ne.z);
+  }
+  for (let s = 0; s <= 24; s++) {
+    const lat = THREE.MathUtils.lerp(latHi, latLo, s / 24);
+    const p = project(lat, medCoastLimit(lat));
+    shape.lineTo(p.x, -p.z);
+  }
+  if (isNorth) {
+    for (let s = 16; s >= 0; s--) {
+      const lon = THREE.MathUtils.lerp(LEVANT_DEM.lonMin, medCoastLimit(crackLat(LEVANT_DEM.lonMin)), s / 16);
+      const p = project(crackLat(lon), lon);
+      shape.lineTo(p.x, -p.z);
+    }
+  } else {
+    const sw = project(latLo, LEVANT_DEM.lonMin);
+    shape.lineTo(sw.x, -sw.z);
+  }
+  shape.closePath();
+  const mGeo = new THREE.ShapeGeometry(shape, 4);
+  mGeo.rotateX(-Math.PI / 2);
+  const medMesh = new THREE.Mesh(mGeo, seaMat);
+  medMesh.position.y = SEA_LOCAL_Y + 0.002;
+  grp.add(medMesh);
+
+  // Subtle colored wash along land inside each block so the two halves read distinct even from afar
+  const lakeMat = mat('water').clone();
+  lakeMat.color.set('#376d7e');
+  lakeMat.roughness = 0.72;
+  lakeMat.metalness = 0.0;
+  for (const lk of LEVANT_WATER.lakes) {
+    const isDead = /dead/i.test(lk.name);
+    const isGal = /galilee/i.test(lk.name);
+    if (isNorth && isDead) continue;
+    if (!isNorth && isGal) continue;
+    const elevM = isDead ? -415 : (isGal ? -212 : 0);
+    const s2 = new THREE.Shape();
+    lk.pts.forEach(([la, lo], idx) => {
+      const p = project(la, lo);
+      if (idx === 0) s2.moveTo(p.x, -p.z); else s2.lineTo(p.x, -p.z);
+    });
+    s2.closePath();
+    const lg = new THREE.ShapeGeometry(s2, 4);
+    lg.rotateX(-Math.PI / 2);
+    const lm = new THREE.Mesh(lg, lakeMat);
+    lm.position.y = elevToY(elevM, EFF_EXAG) + 0.006;
+    grp.add(lm);
+  }
+
+  // Jordan River segments clipped cleanly to north/south blocks (skip lake centerline connectors!)
+  const rivMat = mat('water').clone();
+  rivMat.color.set('#447c8e');
+  rivMat.roughness = 0.75;
+  rivMat.metalness = 0.0;
+  for (const rv of LEVANT_WATER.rivers) {
+    if (!rv.pts || rv.pts.length < 2) continue;
+    const midLat = rv.pts[Math.floor(rv.pts.length / 2)][0];
+    if (midLat > 32.715 && midLat < 32.905) continue;
+    if (midLat > 31.31 && midLat < 31.77) continue;
+    const filtered = rv.pts.filter(([la, lo]) => isNorth ? la >= crackLat(lo) : la <= crackLat(lo));
+    if (filtered.length < 2) continue;
+    const cPts = filtered.map(([la, lo]) => {
+      const p = project(la, lo);
+      return new THREE.Vector3(p.x, elevToY(sampleElevationM(la, lo), EFF_EXAG) + 0.011, p.z);
+    });
+    const curve = new THREE.CatmullRomCurve3(cPts);
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, filtered.length * 2), 0.009, 6, false), rivMat));
+  }
+
+  return grp;
+}
+
+/**
+ * Physical 3D parchment pennant flag mounted on a brass pin — casts real shadow onto the clay relief!
+ */
+function buildPinFlag({ title, sub = '', pinColor = '#d6a640', flagSide = 1, flagTint = '#efe3c6', inkColor = '#2b1e14', tall = 0.28 }) {
   const g = new THREE.Group();
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.004, isHero ? 0.14 : 0.09, 10), mat('bronze'));
-  stem.position.y = isHero ? 0.07 : 0.045;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.005, tall, 10), mat('bronze'));
+  stem.position.y = tall * 0.5;
   stem.castShadow = true;
   g.add(stem);
 
-  const headMat = mat('ivory').clone();
-  headMat.color.set(colorHex);
-  headMat.roughness = 0.42;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(isHero ? 0.044 : 0.026, 16, 12), headMat);
-  head.position.y = isHero ? 0.155 : 0.095;
-  head.castShadow = true;
-  g.add(head);
-
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(isHero ? 0.064 : 0.036, 0.008, 8, 20), mat('gold'));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.008, 8, 20), mat('gold'));
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.012;
   g.add(ring);
 
+  const knobMat = mat('ivory').clone();
+  knobMat.color.set(pinColor);
+  knobMat.roughness = 0.45;
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), knobMat);
+  knob.position.y = tall + 0.014;
+  knob.castShadow = true;
+  g.add(knob);
+
+  // Hand-inked parchment pennant texture
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 176;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = flagTint;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  // Subtle deckled ink border rule
+  ctx.strokeStyle = 'rgba(72, 48, 28, 0.35)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+  // Colored accent stripe along pole edge
+  ctx.fillStyle = pinColor;
+  ctx.fillRect(flagSide > 0 ? 0 : cv.width - 18, 0, 18, cv.height);
+
+  ctx.fillStyle = inkColor;
+  ctx.textAlign = 'center';
+  ctx.font = `700 ${sub ? 58 : 72}px Georgia, serif`;
+  ctx.fillText(title, cv.width * 0.5 + (flagSide > 0 ? 8 : -8), sub ? 88 : 112);
+  if (sub) {
+    ctx.fillStyle = 'rgba(72, 48, 28, 0.78)';
+    ctx.font = 'italic 600 34px Georgia, serif';
+    ctx.fillText(sub, cv.width * 0.5 + (flagSide > 0 ? 8 : -8), 138);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+
+  const fw = 0.44, fh = 0.15, ft = 0.014;
+  const flagGeo = new THREE.BoxGeometry(fw, fh, ft);
+  const edgeMat = mat('wool_cream').clone();
+  edgeMat.color.set('#c4ab80');
+  const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.90, metalness: 0.0 });
+  const flag = new THREE.Mesh(flagGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
+  flag.position.set(flagSide * (fw * 0.5 + 0.008), tall - fh * 0.48, 0);
+  flag.castShadow = flag.receiveShadow = true;
+  g.add(flag);
+
   return g;
 }
 
-function makeRegionOverlay(latLonPts, colorHex, helpers, opacityMax) {
-  const { project, surfaceY } = helpers;
-  const grp = new THREE.Group();
-
-  const borderPts = latLonPts.map(([la, lo]) => {
-    const p = project(la, lo);
-    return new THREE.Vector3(p.x, surfaceY(la, lo) + 0.020, p.z);
-  });
-  borderPts.push(borderPts[0].clone());
-  const curve = new THREE.CatmullRomCurve3(borderPts, true);
-  const len = curve.getLength();
-  const dashes = Math.max(18, Math.floor(len / 0.10));
-
-  const dashMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0, depthWrite: false });
-  for (let i = 0; i < dashes; i += 2) {
-    const t0 = i / dashes;
-    const t1 = Math.min(1, (i + 1.05) / dashes);
-    const sub = new THREE.CatmullRomCurve3([curve.getPoint(t0), curve.getPoint((t0 + t1) / 2), curve.getPoint(t1)]);
-    const seg = new THREE.Mesh(new THREE.TubeGeometry(sub, 4, 0.013, 6, false), dashMat);
-    grp.add(seg);
-  }
-
-  const shape = new THREE.Shape();
-  latLonPts.forEach(([la, lo], i) => {
-    const p = project(la, lo);
-    if (i === 0) shape.moveTo(p.x, -p.z);
-    else shape.lineTo(p.x, -p.z);
-  });
-  shape.closePath();
-  const fillGeo = new THREE.ShapeGeometry(shape, 6);
-  fillGeo.rotateX(-Math.PI / 2);
-  const fp = fillGeo.attributes.position;
-  for (let i = 0; i < fp.count; i++) {
-    const vx = fp.getX(i), vz = fp.getZ(i);
-    const lon = 34.0 + (vx / helpers.MAP_W + 0.5) * (36.8 - 34.0);
-    const lat = 33.75 - (vz / helpers.MAP_H + 0.5) * (33.75 - 29.35);
-    fp.setY(i, surfaceY(lat, lon) + 0.017);
-  }
-  fillGeo.computeVertexNormals();
-  const fillMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  grp.add(new THREE.Mesh(fillGeo, fillMat));
-
-  return {
-    group: grp,
-    setAlpha(a) {
-      dashMat.opacity = clamp01(a) * 0.95;
-      fillMat.opacity = clamp01(a) * opacityMax;
-      grp.visible = a > 0.01;
-    },
-  };
-}
-
-export function build({ aspect = 9 / 16, exaggeration = 4.0 } = {}) {
-  const base = buildLevant({ aspect, exaggeration });
+export function build({ aspect = 9 / 16 } = {}) {
+  // Reuse A02's cedar table frame cleanly, hide its single-piece terrain & water inside the frame
+  const base = buildLevant({ aspect, exaggeration: EFF_EXAG });
   const root = base.group;
-  const H = base.helpers;
+  const shiftY = base.helpers.seaLevelY - SEA_LOCAL_Y;
 
-  const pins = CITIES.map(pl => {
-    const p = H.project(pl.lat, pl.lon);
-    const y = H.surfaceY(pl.lat, pl.lon);
-    const isHero = !pl.subtle;
-    const pin = makePin(pl.color, isHero);
-    pin.position.set(p.x, y, p.z);
-    pin.name = `Pin ${pl.label}`;
-    root.add(pin);
-    return { ...pl, mesh: pin, worldAnchor: new THREE.Vector3(p.x, y + (isHero ? 0.22 : 0.14), p.z) };
-  });
+  for (const ch of root.children) {
+    if (ch.name === 'Map table frame') continue;
+    ch.visible = false;
+  }
 
-  const routeLatLon = [
-    [31.7767, 35.2345], // Jerusalem
-    [31.928, 35.222],   // Bethel
-    [32.055, 35.290],   // Shiloh
-    [32.2139, 35.2819], // Shechem
-  ];
-  const routePts = routeLatLon.map(([la, lo]) => {
-    const p = H.project(la, lo);
-    return new THREE.Vector3(p.x, H.surfaceY(la, lo) + 0.028, p.z);
-  });
-  const routeCurve = new THREE.CatmullRomCurve3(routePts);
-  const fullGeo = new THREE.TubeGeometry(routeCurve, 48, 0.019, 8, false);
+  // Dark carved slate chasm floor underneath the split slabs so opening crack looks deep!
+  const chasmMat = new THREE.MeshStandardMaterial({ color: '#14100d', roughness: 0.98 });
+  const chasm = new THREE.Mesh(new THREE.PlaneGeometry(MAP_W + 0.04, MAP_H + 0.04), chasmMat);
+  chasm.rotation.x = -Math.PI / 2;
+  chasm.position.y = shiftY + 0.036;
+  root.add(chasm);
+
+  const terrainMat = mat('limestone').clone();
+  terrainMat.vertexColors = true;
+  terrainMat.roughness = 0.92;
+  terrainMat.bumpScale = 0.18;
+  terrainMat.name = 'limestone';
+
+  const clayWallMat = mat('terracotta').clone();
+  clayWallMat.color.set('#9c7756');
+  clayWallMat.roughness = 0.94;
+  clayWallMat.name = 'terracotta';
+
+  const southBlock = buildClayHalf(false, terrainMat, clayWallMat);
+  const northBlock = buildClayHalf(true, terrainMat, clayWallMat);
+  southBlock.position.y = shiftY;
+  northBlock.position.y = shiftY;
+  root.add(southBlock, northBlock);
+
+  // Pin 1: JERUSALEM (flag points west/left so both snapped crimson thread ends show cleanly in the chasm!)
+  const jP = project(31.7767, 35.2345);
+  const jY = elevToY(sampleElevationM(31.7767, 35.2345), EFF_EXAG);
+  const flagJer = buildPinFlag({ title: 'JERUSALEM', sub: 'Judah', pinColor: '#d6a640', flagSide: -1, flagTint: '#f2e6cc', tall: 0.30 });
+  flagJer.position.set(jP.x, jY, jP.z);
+  flagJer.rotation.y = 0.22;
+  southBlock.add(flagJer);
+
+  // Pin 2: SHECHEM (moves with northBlock!)
+  const sP = project(32.2139, 35.2819);
+  const sY = elevToY(sampleElevationM(32.2139, 35.2819), EFF_EXAG);
+  const flagShe = buildPinFlag({ title: 'SHECHEM', sub: 'All Israel', pinColor: '#8b2c3a', flagSide: -1, flagTint: '#f2e6cc', tall: 0.30 });
+  flagShe.position.set(sP.x, sY, sP.z);
+  flagShe.rotation.y = 0.22;
+  northBlock.add(flagShe);
+
+  // Pin 3: "10 TRIBES" pennant appears only once the land cracks apart (<= 3 flags total!)
+  const iP = project(32.68, 35.34);
+  const iY = elevToY(sampleElevationM(32.68, 35.34), EFF_EXAG);
+  const flagTen = buildPinFlag({ title: '10 TRIBES', sub: 'gone', pinColor: '#2c538c', flagSide: 1, flagTint: '#e6ecf2', inkColor: '#1d2d45', tall: 0.28 });
+  flagTen.position.set(iP.x, iY, iP.z);
+  flagTen.rotation.y = 0.22;
+  northBlock.add(flagTen);
+
+  // Red woven thread split right at the fault line so breaking the map SNAPS the thread physically!
   const threadMat = mat('crimson').clone();
-  threadMat.emissive = new THREE.Color('#3d0a12');
-  threadMat.emissiveIntensity = 0.30;
-  const routeMesh = new THREE.Mesh(fullGeo, threadMat);
-  routeMesh.name = 'Route thread Jerusalem to Shechem';
-  root.add(routeMesh);
+  threadMat.emissive = new THREE.Color('#3b0a12');
+  threadMat.emissiveIntensity = 0.28;
 
-  const north = makeRegionOverlay(ISRAEL_NORTH_GUESS, '#2c538c', H, 0.42);
-  const south = makeRegionOverlay(JUDAH_SOUTH_GUESS, '#a83344', H, 0.36);
-  root.add(north.group, south.group);
+  const southPts = [
+    [31.7767, 35.2345],
+    [31.865, 35.232],
+    [THREAD_CRACK_LAT - 0.002, THREAD_CRACK_LON],
+  ].map(([la, lo]) => {
+    const p = project(la, lo);
+    return new THREE.Vector3(p.x, elevToY(sampleElevationM(la, lo), EFF_EXAG) + 0.024, p.z);
+  });
+  const southGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(southPts), 24, 0.017, 8, false);
+  const southThread = new THREE.Mesh(southGeo, threadMat);
+  southBlock.add(southThread);
 
-  // Region badges spaced cleanly over open ground/sea on both 9:16 & 16:9!
-  const regions = [
-    { label: 'ISRAEL', sub: '10 tribes · approx.', lat: 32.78, lon: 34.72, color: '#e6eef9', bg: 'rgba(44,83,140,0.94)', showAt: 4.5 },
-    { label: 'JUDAH', sub: 'house of David · approx.', lat: 31.32, lon: 34.86, color: '#fff3d6', bg: 'rgba(139,44,58,0.94)', showAt: 4.5 },
-  ];
-  const sourceLine = 'SRTM / NATURAL EARTH (PUBLIC DOMAIN) · BORDERS: APPROX. (GUESS) · 1 KINGS 12:19-20';
+  const northPts = [
+    [THREAD_CRACK_LAT + 0.002, THREAD_CRACK_LON],
+    [32.085, 35.268],
+    [32.2139, 35.2819],
+  ].map(([la, lo]) => {
+    const p = project(la, lo);
+    return new THREE.Vector3(p.x, elevToY(sampleElevationM(la, lo), EFF_EXAG) + 0.024, p.z);
+  });
+  const northGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(northPts), 24, 0.017, 8, false);
+  const northThread = new THREE.Mesh(northGeo, threadMat);
+  northBlock.add(northThread);
 
+  // Camera: Dan (z=-1.89) to Beersheba (z=+0.33), center around z=-0.65!
+  // Moves in purposefully while the red thread runs so the split fills the middle of 9:16!
   const isWide = aspect > 1.2;
-  const camStart = isWide ? { pos: [2.25, 2.85, 3.05], tgt: [0.05, 0.16, 0.05] } : { pos: [1.30, 4.35, 4.35], tgt: [0.02, 0.16, -0.02] };
-  const camEnd = isWide ? { pos: [1.35, 2.35, 2.35], tgt: [0.05, 0.18, -0.18] } : { pos: [0.95, 3.70, 3.65], tgt: [0.02, 0.18, -0.12] };
+  const camStart = isWide
+    ? { pos: [1.35, 2.35, 1.55], tgt: [0.02, 0.18, -0.58] }
+    : { pos: [0.85, 3.05, 1.95], tgt: [0.02, 0.18, -0.58] };
+  const camEnd = isWide
+    ? { pos: [0.75, 1.85, 0.92], tgt: [-0.04, 0.22, -0.66] }
+    : { pos: [0.28, 2.86, 1.62], tgt: [-0.14, 0.22, -0.62] };
 
   function seek(t, cam) {
     t = Math.max(0, Math.min(8.0, t));
-    const u = eIO(t / 8.0);
+    const moveU = eIO(t / 7.2);
     if (cam) {
       cam.position.set(
-        THREE.MathUtils.lerp(camStart.pos[0], camEnd.pos[0], u),
-        THREE.MathUtils.lerp(camStart.pos[1], camEnd.pos[1], u),
-        THREE.MathUtils.lerp(camStart.pos[2], camEnd.pos[2], u)
+        THREE.MathUtils.lerp(camStart.pos[0], camEnd.pos[0], moveU),
+        THREE.MathUtils.lerp(camStart.pos[1], camEnd.pos[1], moveU),
+        THREE.MathUtils.lerp(camStart.pos[2], camEnd.pos[2], moveU)
       );
       cam.lookAt(
-        THREE.MathUtils.lerp(camStart.tgt[0], camEnd.tgt[0], u),
-        THREE.MathUtils.lerp(camStart.tgt[1], camEnd.tgt[1], u),
-        THREE.MathUtils.lerp(camStart.tgt[2], camEnd.tgt[2], u)
+        THREE.MathUtils.lerp(camStart.tgt[0], camEnd.tgt[0], moveU),
+        THREE.MathUtils.lerp(camStart.tgt[1], camEnd.tgt[1], moveU),
+        THREE.MathUtils.lerp(camStart.tgt[2], camEnd.tgt[2], moveU)
       );
     }
 
-    for (const pl of pins) {
-      const a = eOut((t - pl.showAt) / 0.45);
-      pl.mesh.scale.setScalar(Math.max(0.001, a));
-      pl.mesh.visible = a > 0.02;
-    }
+    // Flags pop up cleanly onto the clay relief (<= 3 at once)
+    const jA = eOut((t - 0.15) / 0.45);
+    flagJer.scale.setScalar(Math.max(0.001, jA));
+    flagJer.visible = jA > 0.02;
 
-    const rProg = eIO((t - 1.8) / 2.4);
-    const totalIdx = fullGeo.index.count;
-    fullGeo.setDrawRange(0, Math.floor((totalIdx * rProg) / 3) * 3);
-    routeMesh.visible = rProg > 0.01;
+    const sA = eOut((t - 0.95) / 0.45);
+    flagShe.scale.setScalar(Math.max(0.001, sA));
+    flagShe.visible = sA > 0.02;
 
-    const splitA = eIO((t - 4.4) / 1.4);
-    north.setAlpha(splitA);
-    south.setAlpha(splitA);
-  }
+    const tenA = eOut((t - 4.75) / 0.50);
+    flagTen.scale.setScalar(Math.max(0.001, tenA));
+    flagTen.visible = tenA > 0.02;
 
-  function drawOverlay(ctx, W, H2, cam, t) {
-    const v = new THREE.Vector3();
-    const minDim = Math.min(W, H2);
-    const isPortrait = H2 > W;
-    const padX = W * 0.045;
-    const topSafe = isPortrait ? H2 * 0.13 : H2 * 0.06;
-    const botSafe = isPortrait ? H2 * 0.23 : H2 * 0.09;
-    const fontBig = Math.round(isPortrait ? H2 * 0.025 : H2 * 0.036);
-    const fontSmall = Math.round(isPortrait ? H2 * 0.0165 : H2 * 0.023);
-    const clampBoxX = (bx, bw) => THREE.MathUtils.clamp(bx, padX, W - padX - bw);
-    const clampBoxY = (by, bh) => THREE.MathUtils.clamp(by, topSafe, H2 - botSafe - bh);
+    // Red thread draws Jerusalem -> crack -> Shechem (t = 1.6..3.8s)
+    const rSouth = eIO((t - 1.6) / 1.1);
+    const rNorth = eIO((t - 2.65) / 1.15);
+    southGeo.setDrawRange(0, Math.floor((southGeo.index.count * rSouth) / 3) * 3);
+    southThread.visible = rSouth > 0.01;
+    northGeo.setDrawRange(0, Math.floor((northGeo.index.count * rNorth) / 3) * 3);
+    northThread.visible = rNorth > 0.01;
 
-    // Header badge strictly below top 12% in 9:16
-    const headA = eOut((t - 0.1) / 0.5);
-    if (headA > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = headA;
-      ctx.font = `700 ${fontBig}px Georgia, serif`;
-      const tW1 = ctx.measureText('1 KINGS 12').width;
-      ctx.font = `600 ${fontSmall}px system-ui, sans-serif`;
-      const tW2 = ctx.measureText('JERUSALEM TO SHECHEM').width;
-      const bw = Math.max(tW1, tW2) + 46;
-      const bh = fontBig * 2.55;
-      ctx.fillStyle = 'rgba(20, 16, 13, 0.86)';
-      ctx.fillRect(padX, topSafe, bw, bh);
-      ctx.fillStyle = '#8b2c3a';
-      ctx.fillRect(padX, topSafe, 6, bh);
-      ctx.fillStyle = '#efe3c6';
-      ctx.font = `700 ${fontBig}px Georgia, serif`;
-      ctx.fillText('1 KINGS 12', padX + 20, topSafe + fontBig * 1.15);
-      ctx.fillStyle = '#d6a640';
-      ctx.font = `600 ${fontSmall}px system-ui, sans-serif`;
-      ctx.fillText(t < 4.5 ? 'JERUSALEM TO SHECHEM' : 'THE KINGDOM SPLITS', padX + 20, topSafe + fontBig * 2.02);
-      ctx.restore();
-    }
-
-    // Quiet italic water labels (no pins inside water bodies!)
-    const waterA = eOut((t - 0.25) / 0.5);
-    if (waterA > 0.02) {
-      for (const wl of WATER_LABELS) {
-        const wp = H.project(wl.lat, wl.lon);
-        v.set(wp.x, H.surfaceY(wl.lat, wl.lon) + 0.02, wp.z).project(cam);
-        if (v.z > 1) continue;
-        const sx = (v.x * 0.5 + 0.5) * W;
-        const sy = (-v.y * 0.5 + 0.5) * H2;
-        if (sy > H2 - botSafe || sx < 10 || sx > W - 10) continue;
-        ctx.save();
-        ctx.globalAlpha = waterA * 0.90;
-        ctx.font = `italic 600 ${Math.round(fontSmall * 0.92)}px Georgia, serif`;
-        const w1 = ctx.measureText(wl.label).width;
-        ctx.font = `500 ${Math.round(fontSmall * 0.72)}px system-ui, sans-serif`;
-        const w2 = ctx.measureText(wl.sub).width;
-        const bw = Math.max(w1, w2) + 16;
-        const bh = fontSmall * 1.95;
-        const bx = clampBoxX(sx - 4, bw);
-        const by = clampBoxY(sy - fontSmall * 0.85, bh);
-        ctx.fillStyle = 'rgba(15, 22, 26, 0.66)';
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.font = `italic 600 ${Math.round(fontSmall * 0.92)}px Georgia, serif`;
-        ctx.fillStyle = '#c8e4eb';
-        ctx.fillText(wl.label, bx + 8, by + fontSmall * 0.85);
-        ctx.font = `500 ${Math.round(fontSmall * 0.72)}px system-ui, sans-serif`;
-        ctx.fillStyle = '#a4c2cb';
-        ctx.fillText(wl.sub, bx + 8, by + fontSmall * 1.65);
-        ctx.restore();
-      }
-    }
-
-    // City pin labels with exact measured box width & safe-zone clamping!
-    for (const pl of pins) {
-      const a = eOut((t - pl.showAt - 0.1) / 0.4);
-      if (a < 0.04) continue;
-      v.copy(pl.worldAnchor).project(cam);
-      if (v.z > 1) continue;
-      const sx = (v.x * 0.5 + 0.5) * W;
-      const sy = (-v.y * 0.5 + 0.5) * H2;
-      if (sx < 10 || sx > W - 10 || sy < topSafe * 0.6 || sy > H2 - botSafe * 0.85) continue;
-
-      const tFont = pl.subtle ? `700 ${Math.round(fontSmall * 0.92)}px system-ui, sans-serif` : `700 ${Math.round(fontBig * 0.82)}px system-ui, sans-serif`;
-      const sFont = `500 ${Math.round(fontSmall * 0.74)}px system-ui, sans-serif`;
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.font = tFont;
-      const w1 = ctx.measureText(pl.label).width;
-      ctx.font = sFont;
-      const w2 = pl.sub ? ctx.measureText(pl.sub).width : 0;
-      const bw = Math.max(w1, w2) + 22;
-      const bh = fontSmall * (pl.sub ? 2.25 : 1.42);
-      const px = clampBoxX(pl.subtle ? sx - bw * 0.5 : sx + pl.dx, bw);
-      const pyTop = clampBoxY(sy + pl.dy - fontSmall * 0.95, bh);
-
-      // Short crisp leader line connecting pin to card
-      if (!pl.subtle) {
-        ctx.strokeStyle = pl.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(px, pyTop + bh * 0.5);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = pl.subtle ? 'rgba(20, 17, 14, 0.72)' : 'rgba(20, 17, 14, 0.92)';
-      ctx.fillRect(px, pyTop, bw, bh);
-      ctx.fillStyle = pl.color;
-      ctx.fillRect(px, pyTop, 4, bh);
-      ctx.font = tFont;
-      ctx.fillStyle = '#efe6d2';
-      ctx.fillText(pl.label, px + 11, pyTop + fontSmall * 0.98);
-      if (pl.sub) {
-        ctx.font = sFont;
-        ctx.fillStyle = '#d6c6a8';
-        ctx.fillText(pl.sub, px + 11, pyTop + fontSmall * 1.92);
-      }
-      ctx.restore();
-    }
-
-    // Region badges clamped cleanly inside phone-safe margins (never clipped!)
-    for (const rg of regions) {
-      const a = eIO((t - rg.showAt) / 0.8);
-      if (a < 0.04) continue;
-      const wp = H.project(rg.lat, rg.lon);
-      v.set(wp.x, H.surfaceY(rg.lat, rg.lon) + 0.12, wp.z).project(cam);
-      const sx = (v.x * 0.5 + 0.5) * W;
-      const sy = (-v.y * 0.5 + 0.5) * H2;
-      const f1 = `700 ${Math.round(fontBig * 0.96)}px Georgia, serif`;
-      const f2 = `500 ${Math.round(fontSmall * 0.76)}px system-ui, sans-serif`;
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.font = f1;
-      const w1 = ctx.measureText(rg.label).width;
-      ctx.font = f2;
-      const w2 = ctx.measureText(rg.sub).width;
-      const bw = Math.max(w1, w2) + 30;
-      const bh = fontBig * 1.98;
-      const bx = clampBoxX(sx - bw * 0.5, bw);
-      const by = clampBoxY(sy - fontBig * 0.95, bh);
-      ctx.fillStyle = rg.bg;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.font = f1;
-      ctx.fillStyle = rg.color;
-      ctx.fillText(rg.label, bx + 15, by + fontBig * 0.92);
-      ctx.font = f2;
-      ctx.fillStyle = rg.color;
-      ctx.fillText(rg.sub, bx + 15, by + fontBig * 1.62);
-      ctx.restore();
-    }
-
-    // Source / GUESS attribution line strictly inside safe margin (above bottom 22% in 9:16!)
-    ctx.save();
-    ctx.globalAlpha = 0.80;
-    const srcSize = Math.max(12, Math.round(minDim * (isPortrait ? 0.017 : 0.016)));
-    ctx.font = `500 ${srcSize}px system-ui, sans-serif`;
-    ctx.fillStyle = '#efe3c6';
-    const srcW = ctx.measureText(sourceLine).width;
-    ctx.fillText(sourceLine, Math.max(padX, (W - srcW) * 0.5), H2 - botSafe + srcSize * 0.25);
-    ctx.restore();
+    // Physical separation! Northern clay slab lifts and slides slightly north-northwest, clearing bezel!
+    const split = eIO((t - 4.25) / 1.85);
+    northBlock.position.set(
+      -0.05 * split,
+      shiftY + 0.075 * split,
+      -0.14 * split
+    );
+    northBlock.rotation.set(-0.020 * split, 0.014 * split, 0.008 * split);
   }
 
   return {
@@ -358,6 +448,5 @@ export function build({ aspect = 9 / 16, exaggeration = 4.0 } = {}) {
     camera: { position: camStart.pos, target: camStart.tgt, fov: isWide ? 36 : 42 },
     duration: 8.0,
     seek,
-    drawOverlay,
   };
 }
