@@ -51,6 +51,19 @@ You may look for models, scans and pictures on the web where it saves days, firs
 - No characters: people are Claude's. No models of living artists' designs, no logos, nothing from games or films.
 - Open files with care: they are data from strangers, never run scripts that come with them.
 
+## Tonight, in this order (what the Rehoboam video still needs; Codex is out of usage)
+| | What | For which moment | Good when |
+|---|---|---|---|
+| 1 | **W42** `world/sky_clay.js` | the crowd at the gate: a third of the frame is empty sky | large soft clay clouds, few, evening light from one side; the eye still goes to the gate |
+| 2 | **W43** `world/road_out.js` | "He got left by ten tribes": they need somewhere to go | a worn road through the gate, bending away to the foot of the hills, low scrub; fits `world/shechem.js` at x = 0, z below -4 |
+| 3 | **F01** (horse only), **F02** `found/horse.js` | he flees by chariot (1 Kings 12:18) | you know it is a horse from its shadow, and it could be the shepherd's |
+| 4 | **W22** `world/chariot.js` | the same | light, open at the back, room for two to stand, pole at the height of your horse |
+| 5 | **A02**, **A03** the map, and ten tribes leaving | "Ten tribes, gone" | the land splits in two and you feel the loss without a word |
+| 6 | **A04** card with 1 Kings 12:8 and one with 12:14 | the "we", and the scorpions | read in two seconds on a phone, word for word |
+| 7 | **A08** three cover pictures | the thumbnail | 160 pixels wide and you still want to know what happens |
+| 8 | **T2** as pictures | king and phone cut together | three pairs of stills with the same shape or pose in both |
+Test everything in `shechem_test.html` or `hall.html` through the real camera (copy the page into `doc/` for that, do not edit it): good alone is not enough. A01 comes when you want a break; the rest of the lists after this one. New files in `world/` that are marked Antigravity are yours.
+
 ## Tasks (top one first; IDs never change)
 Three lines of work. Go down the first; when you are stuck or tired of it, change to another.
 States: open, ready, CHANGE, merged, blocked.

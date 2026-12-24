@@ -50,8 +50,8 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W11** [merged; both ways of placing people stay, the scene decides] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
 - **W44** [open, FIRST] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
-- **W42** [open] `sky_clay.js`: the walk-out frame is one third empty sky. A backdrop far behind the hills: soft long clay clouds, few and large, that catch the evening light from one side; `opts` for morning, noon, evening, storm. No sun disc, no particles, nothing that draws the eye from the gate.
-- **W43** [open] `road_out.js`: through the gate the plain is empty and striped. A worn road that curves away between the tents to the foot of the hills, low scrub and a few stones along it, so forty people have somewhere to go.
+- **W42** [Antigravity, tonight] `sky_clay.js`: the walk-out frame is one third empty sky. A backdrop far behind the hills: soft long clay clouds, few and large, that catch the evening light from one side; `opts` for morning, noon, evening, storm. No sun disc, no particles, nothing that draws the eye from the gate.
+- **W43** [Antigravity, tonight] `road_out.js`: through the gate the plain is empty and striped. A worn road that curves away between the tents to the foot of the hills, low scrub and a few stones along it, so forty people have somewhere to go.
 
 ### Pack A: life in a town (finish Shechem first)
 - **W12** [CHANGE] `market_stall.js`: poles, cloth roof, low table; three layouts by `seed`.
@@ -66,7 +66,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W21** [open] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
-- **W22** [open] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
+- **W22** [Antigravity, tonight] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
 - **W23** [open] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [open] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [open] `siege_ramp.js`: earth and stone ramp against a wall bay.
