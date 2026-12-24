@@ -1,8 +1,8 @@
 # Codex notes
 
 - Last board commit read: `f44678a`
-- Last batch SHA: `5063241bdb6fb3a63b19bf1db02f76f8f286f369`
-- Previous batch: `42bcf5065d9e6255b12cb4f2e917e6ad4ce55b94`
+- Last batch SHA: `7c0458f2d29b8bc7dd39eb7ec3a9f726c83ea685`
+- Previous batch: `5063241bdb6fb3a63b19bf1db02f76f8f286f369`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review)
 - IDs blocked: none
 
@@ -269,3 +269,9 @@ Seven limbs carry an irregular crown with lobed leaves and figs beneath it. Both
 The shoots follow the tied wooden rails and carry two bunches beneath a lobed leaf canopy. Both seeds passed at 21,280 triangles. The short rail ends remain visible beyond the lashings. Other warnings are at shoots through foliage and stems under the ties.
 
 [Four views](img/W20-vine.png) · [Outline](img/W20-vine_outline.png) · [Style](img/W20-vine_style.png) · [Close-ups](img/W20-vine_close.png)
+
+## W20-palm — Build a date palm with a ribbed trunk and arching fronds
+
+Fourteen arching fronds carry individual leaflets over three small date clusters. The trunk tapers through repeated pruning scars. Both seeds passed at 34,512 triangles. The flagged contacts are leaflets meeting their frond ribs and fronds emerging from the crown.
+
+[Four views](img/W20-palm.png) · [Outline](img/W20-palm_outline.png) · [Style](img/W20-palm_style.png) · [Close-ups](img/W20-palm_close.png)
