@@ -59,3 +59,9 @@ Two footprints via size: small or large. The doorway and slit window are actual 
 A twisted trunk and buttress roots support six crooked limbs, with broad foliage clumps and gaps between them. I checked the lower supports, limb forks and the lobe spacing in the four views; the three silhouette angles show the spreading tree. Both seeds passed at 6,660 triangles.
 
 [Four views](img/W07.png) · [Outline](img/W07_outline.png)
+
+## W08-well — stone well
+
+The hollow masonry ring supports paired timber posts and a windlass with a rope leading into the well. I checked the winding handle, rim contact and rope seating; the segmented stone ring stays below the prop budget. Both seeds passed at 7,280 triangles.
+
+[Four views](img/W08-well.png) · [Outline](img/W08-well_outline.png)
