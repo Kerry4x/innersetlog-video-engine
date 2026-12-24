@@ -99,3 +99,9 @@ W06 beside the shepherd: I kept the parapet's outer plaster face continuous, thi
 The broad heel bears the weight, with a pinched folded neck, two turns of cord, and a knot. I checked the foot, tie contact and gather silhouette. Both seeds passed at 1,976 triangles.
 
 [Four views](img/W08-sack.png) · [Outline](img/W08-sack_outline.png) · [Style](img/W08-sack_style.png)
+
+## W08-lamp — pinched clay oil lamp
+
+The reservoir has a closed foot and a wick seated in a pinched spout. I checked the bowl, spout and wick in the four views. It reads as a lamp in the overhead and close views; at figure scale its outline is very small and the shepherd obscures part of the style crop. Both seeds passed at 1,232 triangles.
+
+[Four views](img/W08-lamp.png) · [Outline](img/W08-lamp_outline.png) · [Style](img/W08-lamp_style.png)
