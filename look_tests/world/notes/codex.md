@@ -93,3 +93,9 @@ The ridge is 2.5 m high. Ten thick strips sag between the poles, with raised sea
 The canopy has 96 small lobed clumps on wood-bearing sprays, with a cooler silver-green outer surface and dark interiors. Seeds vary the crown spread, twig angles and clump size. I cut twisted grooves and a hollow into the old trunk and checked the foliage gaps, crotches and roots next to the shepherd. Both seeds passed at 39,452 triangles. [Four views](img/W07.png) · [Outline](img/W07_outline.png) · [Style](img/W07_style.png)
 
 W06 beside the shepherd: I kept the parapet's outer plaster face continuous, thickened it inward at its corners, and brought plaster around the roof edge with the earth inset behind it. [Style](img/W06_style.png)
+
+## W08-sack — tied grain sack
+
+The broad heel bears the weight, with a pinched folded neck, two turns of cord, and a knot. I checked the foot, tie contact and gather silhouette. Both seeds passed at 1,976 triangles.
+
+[Four views](img/W08-sack.png) · [Outline](img/W08-sack_outline.png) · [Style](img/W08-sack_style.png)
