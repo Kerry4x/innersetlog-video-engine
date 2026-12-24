@@ -499,3 +499,9 @@ Matthew 5:1 supplies the seated teacher and mountainside. The open slope exports
 The road has a shallow crown, two subtly depressed tracks, irregular paving joints and low verges. It exports endpoints at the crown to lay out adjoining segments. Both seeds passed at 68,940 triangles and the set audit found zero crossings.
 
 [Four views](img/W40-road.png) · [Outline](img/W40-road_outline.png) · [Style](img/W40-road_style.png) · [Close-ups](img/W40-road_close.png)
+
+## W40-tomb — Carve a tomb chamber and seat its rolling stone in a groove
+
+Matthew 27:60 gives the rock-cut tomb and rolled stone. The opening leads to a chamber with a ledge. The open option moves the stone along the groove from closed at 0 to fully open at 1. Both end positions passed on both seeds. The open set audit found zero crossings. [Entrance](img/W40-tomb-door.png) · [Closed stone](img/W40-tomb-closed.png)
+
+[Four views](img/W40-tomb.png) · [Outline](img/W40-tomb_outline.png) · [Style](img/W40-tomb_style.png) · [Close-ups](img/W40-tomb_close.png)
