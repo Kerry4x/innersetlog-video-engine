@@ -125,3 +125,6 @@ First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 
 ### L72 — Pupils poking through the eyelid; two arms on the same side (Kerry, 2026-12-24)
 **Eyes:** the open pupil bulges to 1.10 of the eyeball, the lid sits at 1.06, and it was only pressed flat when the lid was more than 30% shut, so a half-heavy lid with an upward look left black specks in the skin. Now the upper lid follows the gaze (at least 60% of the pupil in sight outside a blink) and the covered part is always flatter than the lid. Checks: gate G13 "pupil comes out through the upper lid" and "pupil hidden", and `tools/eye_scan.mjs` over every pose without rendering.
 **Paper figures seen from the side:** the far arm comes out from BEHIND the body (`far:`), the near arm lies in front (`near:`). Two jobs, two sides. A held thing lies between the body and the hand, with its own cut edge.
+
+### L73 — A hook that could mean the wrong person (Kerry, 2026-12-24)
+"A king sentenced a man to death and never asked his name" meant the man in Nathan's story, but David also sent Uriah to his death, and knew him well. **Read the first line again after knowing the whole story: it must still be true and point at one person only.** Also name the people who were wronged: Uriah was one of David's mighty men (2 Sam 23:39), not just "her husband".
