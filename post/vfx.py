@@ -34,3 +34,13 @@ def dark(im, amt, cy=.36):
     if amt <= .005: return im
     if cy not in _v: yy, xx = np.mgrid[0:H * K, 0:W * K] / K; d = np.hypot((xx - W / 2) / (W * .62), (yy - H * cy) / (H * .46)); _v[cy] = np.clip((d - .55) / .9, 0, 1) ** 1.3; _v[cy] = _v[cy].astype(np.float32)
     a = np.asarray(im, np.float32); return Image.fromarray((a * (1 - amt * _v[cy][..., None])).astype(np.uint8))
+class Title:
+    """the hook, on screen from the very first frame: lines = [(text, colour)], y = middle of the block (1080 units), same lettering and soft shadow as the captions"""
+    def __init__(s, lines, y, width=930, big=150):
+        from PIL import ImageDraw, ImageFont
+        ft = lambda z: ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts/LilitaOne.ttf'), z); Z = (W * K, H * K); a = Image.new('L', Z, 0); s.rgb = Image.new('RGB', Z, (12, 10, 14)); d, c = ImageDraw.Draw(a), ImageDraw.Draw(s.rgb); F = []
+        for t, _ in lines: z = big * K; F.append(ft(int(z * min(1, width * K / ft(z).getlength(t)))))
+        h = [f.size * 1.02 for f in F]; q = y * K - sum(h) / 2
+        for (t, col), f, e in zip(lines, F, h): d.text((Z[0] / 2, q + e / 2), t, font=f, fill=255, anchor='mm'); q += e; c.rectangle((0, q - e, Z[0], q), fill=col)
+        sh = a.resize((W // 2, H // 2)); far, near = (sh.filter(ImageFilter.GaussianBlur(r)).resize(Z, Image.BICUBIC) for r in (11, 3)); s.sh = Image.fromarray(np.clip(np.asarray(far, float) * 1.15 + np.asarray(near, float) * .35, 0, 215).astype(np.uint8)); s.a = a
+    def draw(s, im): im = im.copy(); im.paste((12, 10, 14), (0, 6 * K), s.sh); im.paste(s.rgb, (0, 0), s.a); return im

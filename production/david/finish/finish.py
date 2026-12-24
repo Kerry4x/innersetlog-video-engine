@@ -11,8 +11,15 @@ def zoom(t):
     if 48.8 <= t < 49.7: return 1.015
     if 51.25 <= t < 52.44: return 1.03 + .10 * ss((t - 51.74) / .16)                                                             # the push in lands with the blow
     return 1.0
+# The opening (2026-12-24): 42.5% of the first viewers swiped away from a wide shot of a building, so it now starts on a face and a question.
+HOOK = 28; TITLE = vfx.Title([('THE KING WHO', (255, 253, 247)), ('SENTENCED HIMSELF', (255, 175, 77))], 222)
+def opening(i):
+    if i < HOOK: return vfx.camera(Image.open(FR[909 + i]).convert('RGB'), 1.0 + .13 * ss((i + 1) / HOOK), 0, 0, .12)
+    return vfx.camera(Image.open(FR[i]).convert('RGB'), 1.25 + .12 * (i - HOOK) / (48 - HOOK), 0, 0, .78)
 def frame(i):
-    t = (i + .5) / 24; im = Image.open(FR[i]).convert('RGB'); z = zoom(t); dx, dy = vfx.shake(t, HITS); im = vfx.camera(im, z, dx, dy, .36) if z > 1 else im if im.width == 1080 * vfx.K else im.resize((1080 * vfx.K, 1920 * vfx.K), Image.LANCZOS, reducing_gap=2)
+    t = (i + .5) / 24
+    if i < 48: im = TITLE.draw(opening(i)); c = CAP.at(t); c and im.paste(c[0].convert('RGB'), (c[1], c[2]), c[0].getchannel('A')); return im
+    im = Image.open(FR[i]).convert('RGB'); z = zoom(t); dx, dy = vfx.shake(t, HITS); im = vfx.camera(im, z, dx, dy, .36) if z > 1 else im if im.width == 1080 * vfx.K else im.resize((1080 * vfx.K, 1920 * vfx.K), Image.LANCZOS, reducing_gap=2)
     im = vfx.dark(im, .85 * ss((t - 51.30) / .5) if 51.25 <= t < 52.40 else .28 if 94.06 <= t < 96.2 else 0)
     for w in WIPES: im = w.draw(im, i)
     c = CAP.at(t)

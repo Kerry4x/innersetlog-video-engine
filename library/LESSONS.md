@@ -115,3 +115,6 @@ Also: shadow scratches on round skin (nose) come from too small a normal bias; 0
 
 ### L69 — The approved video was exported too small (Kerry, 2026-12-24)
 Kerry posted it and saw the quality was lower than it should be. The frames are 2160x3840, but the final file was 1080p at 3 Mbps with no colour label. **Deliver two files, both labelled BT.709:** 4K for YouTube (`SCALE=2 CRF=15 finish.py`), and 1080p at high bitrate for TikTok, Instagram and Facebook, made from the 4K. Before sending, check size, bitrate and colour with ffprobe: 1080p at 8 Mbps or more, and never judge the export by how it looks here, because every app compresses it again.
+
+### L70 — The first two seconds were scenery (first real numbers, 2026-12-24)
+First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 42.5% swiped away. The video opened on a wide building with tiny people and no question. **Frame 1 must have a big face and a question:** a close-up that moves (David's head dropping into a glare), the title on screen from the very first frame for two seconds, a cut within about 1.2 s, then the place. `vfx.Title` and `opening()` in `production/david/finish/finish.py`. Still a guess until the new version's "stayed to watch" is compared with 57.5% at a similar number of views.
