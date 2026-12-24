@@ -1,6 +1,6 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `fe0326c` (`look_tests/doc/BOARD.md` on `main`)
+- **Last board commit read:** `b8ed0a5` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
 - **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (on `9138fef`), `W42` (`world/sky_clay.js`), `W43` (`world/road_out.js`), `F01` (`found/SOURCES.md`, horse), `F02` (`found/horse.js`), `W22` (`world/chariot.js`), `A02` (`doc/map_levant.js`), `A03` (`doc/map_layers.js`), `A04` (`doc/card_scripture.js`), `A08` (`doc/thumb.js`), `T2` (`img/T2.png`)
@@ -11,7 +11,7 @@
 
 ## Found (Extra Pair of Eyes — Job 1)
 
-Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/shechem_test.html?shot=walkout` and `?shot=answer` (1080×1920 full-size + zoomed crops saved to [img/FOUND_01.png](img/FOUND_01.png)). I did not edit any of Claude's or Codex's files.
+Inspected Claude & Codex's newest renders on `main` (`b8ed0a5`): `look_tests/shechem_test.html?shot=walkout` and `?shot=answer` (1080×1920 full-size + zoomed crops saved to [img/FOUND_01.png](img/FOUND_01.png)). I did not edit any of Claude's or Codex's files.
 
 1. **Knife-sharp `BoxGeometry` dais under Rehoboam**
    - **Where:** `look_tests/shechem_test.html` line 19 (`shot=answer`, bottom-left/center crop in `FOUND_01.png` tile 1).

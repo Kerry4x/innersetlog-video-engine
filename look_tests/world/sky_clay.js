@@ -3,7 +3,7 @@ import { mat, seeded } from './materials.js';
 
 export const SPEC = {
   name: 'Clay sky cloud backdrop',
-  role: 'stands on',
+  role: 'sky',
   size: [152, 46, 36],
   source: 'GUESS: soft layered handmade clay clouds behind Mount Gerizim and Mount Ebal for the Shechem walk-out and exterior shots; moods for morning, noon, evening and storm.',
   by: 'antigravity',
