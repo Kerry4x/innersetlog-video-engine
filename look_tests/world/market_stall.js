@@ -35,19 +35,33 @@ export function build({ seed = 1 } = {}) {
     const across = 2 * x / width;
     const length = 2 * z / depth;
     const railDistance = Math.abs(z) - (depth / 2 - 0.14);
-    const free = 1 - Math.exp(-railDistance * railDistance / 0.004);
+    // Keep the full width of the rail under taut cloth; the free span
+    // starts beyond the wood and the next row of cloth vertices.
+    const free = THREE.MathUtils.smoothstep(Math.abs(railDistance), 0.111, 0.36);
     return 2.27 - 0.19 * length + free * (
-      -0.085 * (1 - across * across) * (1 - 0.45 * length * length)
+      -0.164 * (1 - across * across) * (1 - 0.45 * length * length)
       + 0.023 * Math.sin(11 * across) * length * length);
   }
 
+  const mainCloth = mat(cloth).clone();
+  mainCloth.color.lerp(mat('rope').color, cloth === 'ochre' ? 0.19 : 0.44);
+  const hemCloth = mainCloth.clone();
+  hemCloth.color.lerp(mat('earth_dark').color, 0.17);
+  mainCloth.vertexColors = true;
   const fabric = new THREE.BoxGeometry(width, 0.035, depth, 46, 1, 24);
   const p = fabric.attributes.position;
+  const dye = [];
   for (let i = 0; i < p.count; i++) {
-    p.setY(i, p.getY(i) + canopyY(p.getX(i), p.getZ(i)));
+    const x = p.getX(i);
+    p.setY(i, p.getY(i) + canopyY(x, p.getZ(i)));
+    const edge = Math.abs(x / width);
+    const stripe = THREE.MathUtils.smoothstep(edge, 0.255, 0.280) *
+      (1 - THREE.MathUtils.smoothstep(edge, 0.311, 0.345));
+    dye.push(1 - 0.30 * stripe, 1 - 0.38 * stripe, 1 - 0.49 * stripe);
   }
+  fabric.setAttribute('color', new THREE.Float32BufferAttribute(dye, 3));
   fabric.computeVertexNormals();
-  stall.add(new THREE.Mesh(fabric, mat(cloth)));
+  stall.add(new THREE.Mesh(fabric, mainCloth));
 
   for (const side of [-1, 1]) {
     const lip = side * depth / 2;
@@ -60,10 +74,11 @@ export function build({ seed = 1 } = {}) {
     stall.add(new THREE.Mesh(new THREE.ExtrudeGeometry(hem, {
       steps: 60, curveSegments: 4, bevelEnabled: false,
       extrudePath: new THREE.CatmullRomCurve3(edgePoints),
-    }), mat(cloth)));
+    }), hemCloth));
     const z = side * (depth / 2 - 0.14);
     const edgeY = canopyY(width / 2 - 0.14, z) - 0.077;
-    block(width - 0.08, 0.073, 0.118, 0, edgeY, z, 'olive_wood');
+    const rail = block(width - 0.08, 0.073, 0.118, 0, edgeY + 0.017, z, 'olive_wood');
+    rail.rotation.x = Math.atan(0.38 / depth);
     for (const x of [-width / 2 + 0.14, width / 2 - 0.14]) {
       const top = canopyY(x, z) - 0.036;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.077, top, 12), mat('olive_wood'));

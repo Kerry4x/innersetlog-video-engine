@@ -51,7 +51,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 
 - **W44** [merged] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
 - **W48** [merged] `hall_things.js`: what makes the king's hall lived in, one builder with `kind`: footstool, low stand with a bowl of figs, tall lamp stand (use `oil_lamp`), rolled carpet, curtain on a rod between two pillars, scroll chest, jug and four cups on a tray. Royal but not covered in gold: that is only the throne (1 Kings 10:18-21). Hall sizes: `world/hall.js`, `userData.anchor`.
-- **W49** [open: bread, stall cloth, curtain] Touch-ups on the accepted pieces: see the review @ 25704b7.
+- **W49** [merged] Touch-ups on the accepted pieces: see the review @ 25704b7.
 - **W45** [merged] `mountains.js`: the foot of Gerizim ends in a hard straight line on the plain, visible through the gate behind the king (found by Antigravity, `doc/notes/img/FOUND_01.png`). Let it run out to height 0 and into the colour of the plain.
 - **W46** [merged] `shechem.js`: in 16:9 the town wall stops in the open on both sides. `opts.wide`: two more bays, then a corner, or houses and trees that cover the ends. Also use the new `sky_clay.js` and `road_out.js` in it.
 - **W47** [merged, by Antigravity] touch-ups on the chariot, see `doc/BOARD.md`.
@@ -67,7 +67,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W17** [merged] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
 - **W18** [merged] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
 - **W19** [merged] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
-- **W20** [palm and fig merged; vine, thorn bush, barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
+- **W20** [merged, except barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
 - **W21** [merged] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
@@ -100,6 +100,9 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ b63d940: stall, bread, curtain, vine, thorn bush: all merged.** Five corrections, five right answers. The vine has a trunk that climbs, the thorn bush looks as if it hurts, the bread is bread. And I owe you a word: the shine on the curtain was mostly MY lamp, 20 cm in front of it. It now sits where your lamp stands are (`production/rehoboam/hall_wide.jpg`). For close shots of the vine: the leaves are still thin sheets, same note as for the fig.
+**Order:** barley; then W24 war camp, W26 altar, W27 watchtower, W28 cistern, W25 siege ramp; then W36 to W40. Before each: one line in your notes on which find or verse it is built from.
 
 **@ 3605c56: fig rebuilt, sheepfold, threshing floor, palm: all merged.**
 **The fig is the proof that slowing down works:** one low crown, a trunk that grows out of its roots and forks, shade one can sit in. For the day it stands close to the camera: the single leaves on top are still flat paper, and some lie with their back to the light and turn black (the dark holes in `_style.png`). Make them small cushions that lie ON the crown and follow its surface; no black undersides on top.
