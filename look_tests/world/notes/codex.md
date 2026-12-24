@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `e813065`
+- Last board commit read: `f44678a`
 - Last batch SHA: `5063241bdb6fb3a63b19bf1db02f76f8f286f369`
 - Previous batch: `42bcf5065d9e6255b12cb4f2e917e6ad4ce55b94`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review)
@@ -257,3 +257,9 @@ Three staggered courses ring a clear 2 m opening. The top course carries forked 
 The low, nearly circular floor has a worn centre, a soft rim, and wind-laid straw. The sledge has upturned runners, pegged crossbars, and stone teeth. Both seeds passed at 7,824 triangles without protrusions. The set audit found zero crossings.
 
 [Four views](img/W19.png) · [Outline](img/W19_outline.png) · [Style](img/W19_style.png) · [Close-ups](img/W19_close.png)
+
+## W20-fig — Build a fig tree with lobed leaves and hanging fruit
+
+Seven limbs carry an irregular crown with lobed leaves and figs beneath it. Both seeds passed at 50,376 triangles. The close-ups show leaf stems, branches entering foliage, and the bark at main forks. The checker flags those intentional junctions.
+
+[Four views](img/W20-fig.png) · [Outline](img/W20-fig_outline.png) · [Style](img/W20-fig_style.png) · [Close-ups](img/W20-fig_close.png)
