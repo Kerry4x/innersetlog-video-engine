@@ -377,3 +377,9 @@ The rail follows the pitch of the supported cloth and the sag starts beyond the 
 Three thumb-thick flatbreads have low, smooth crowns and soft toasted spots. Only the third has a torn edge. Both seeds passed at 9,660 triangles.
 
 [Four views](img/W49-bread-fix.png) · [Outline](img/W49-bread-fix_outline.png) · [Style](img/W49-bread-fix_style.png) · [Close-ups](img/W49-bread-fix_close.png)
+
+## W49-curtain — Make the royal hall’s dyed wool matte
+
+The curtain keeps its existing dyed wool palette and folds, with roughness 0.96 and specular intensity 0.10. Both seeds passed at 8,336 triangles. The posts finish above the rod as intentional joinery.
+
+[Four views](img/W49-curtain.png) · [Outline](img/W49-curtain_outline.png) · [Style](img/W49-curtain_style.png) · [Close-ups](img/W49-curtain_close.png)

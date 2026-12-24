@@ -165,7 +165,19 @@ export function build({ kind = 'footstool', seed = 1, span = 2.6 } = {}) {
           p.getZ(i) + (0.060 + 0.052 * drape) * Math.sin(x * 27 + drape * 1.5));
       }
       fabric.computeVertexNormals();
-      const wool = new THREE.Mesh(fabric, mat('indigo', { repeat: [4, 5] }));
+      const dyedWool = mat('indigo', { repeat: [4, 5] });
+      const matte = new THREE.MeshPhysicalMaterial({
+        name: dyedWool.name,
+        color: dyedWool.color,
+        map: dyedWool.map,
+        bumpMap: dyedWool.bumpMap,
+        bumpScale: dyedWool.bumpScale,
+        roughness: 0.96,
+        metalness: 0,
+        sheen: 0,
+        specularIntensity: 0.10,
+      });
+      const wool = new THREE.Mesh(fabric, matte);
       wool.position.y = height - drop / 2 - 0.04;
       object.add(wool);
       for (let i = 0; i < 11; i++) {
