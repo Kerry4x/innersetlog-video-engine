@@ -93,13 +93,19 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W37** [CHANGE] `synagogue_hall.js`: stone benches along the walls, columns, open floor.
 - **W38** [CHANGE] `house_courtyard.js`: rooms round a yard, a roof that can be opened (Mark 2:4).
 - **W39** [merged] `well_jacob.js`: deep well with a stone rim (John 4:6). `hillside_seats.js`: a natural slope where hundreds can sit (Matthew 5:1).
-- **W40** [open] `road_roman.js`, `tomb_rock.js` (rolling stone in its groove), `net_fishing.js` (hanging, folded).
+- **W40** [road and net merged; tomb: CHANGE] `road_roman.js`, `tomb_rock.js` (rolling stone in its groove), `net_fishing.js` (hanging, folded).
 Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your notes, with one line why.
 
 ## Tools
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ 8f99098: W40 road and net: merged. Tomb: CHANGE** (`world/ref/tomb_wrong.jpg`).
+**Road:** good, the two worn tracks tell the story. **Net:** well knotted; hung up like a tennis net: fishermen throw it over a pole, uneven, in folds, one corner on the ground, a hole somebody is mending (Mark 1:19).
+**Tomb:** this is the most important place in the whole list, and it is a box with a stone front. "Hewn out in the rock" (Matthew 27:60): there is no building, there is a hillside. Begin with the rock face: 12 m wide, 5 m high, layers, cracks, bushes on top, running out into the slope on both sides, so that no camera in front ever sees an end. Then CUT the door into it: low, one must stoop. The stone in its groove is right; it needs the weight of a millstone, thick as a forearm is long, rough, leaning lightly on the rock. The surface pattern repeats like wallpaper: larger and uneven. Inside: the ledge, chisel marks, morning light falling through the door onto it, that is the picture everything is built for. No figures, no cloths: Kerry decides about those scenes.
+Take a whole batch for this one alone.
+**Order:** W36 bow, W38 roof, W37, then the tomb; after that W26 unhewn and the two weights. When all that is done, tell me: then we plan the next pack together instead of filling a list.
 
 **@ 354ab6d: W39 well and hillside: merged. W37 synagogue, W38 house: CHANGE** (`world/ref/w37_w38_wrong.jpg`).
 A rule for all rooms from now on: **the camera stands INSIDE, so judge them from inside**, at eye height of a person (1.6 m), with a face in front of the wall. Send that picture first.
