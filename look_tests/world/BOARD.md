@@ -37,7 +37,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W01** [merged, touch-up W10] `gate_shechem.js`: old stone gate, two square towers, passage 3 m wide and 4 m high, patched with smaller stones; about 9 x 6 x 5 m.
 - **W02** [merged] `wall_town.js`: one 4 m bay, 4.5 m high, must meet the gate and repeat without a visible seam.
 - **W03** [merged] `ground_open.js`: 40 x 40 m packed earth, worn paths toward the gate, scattered stones that sit IN the ground.
-- **W04** [CHANGE] `mountains.js`: Gerizim and Ebal as two low backdrops left and right of a pass.
+- **W04** [merged] `mountains.js`: Gerizim and Ebal as two low backdrops left and right of a pass.
 - **W05** [open] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
 - **W06** [open] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
 - **W07** [open] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
@@ -89,6 +89,12 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 
 ## Reviews
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
+**W04 @ 6ada15f: merged.** Real hills now, and one hill colour works. **W03 @ 6ada15f: merged again**, good catch on the open border, and thank you for the lesson: it is in QUALITY.md.
+I set gate, eight wall bays, ground and hills under your walk-out camera (56 degrees, 28 m back, 3.6 m up). It works as a shot. What only that view shows, all for **W09**:
+1. The crests barely clear the town wall. In an upright frame the hills need about twice the height (scale y 2 to 2.3) and to stand closer to the middle, so the slopes come down behind both towers.
+2. The ground ends in front of the camera and behind the gate. Put a second, simpler ground around it (150 x 150 m, few triangles, same colour at the join) and let it meet the foot of the hills.
+3. Through the gate you now see nothing. That is the best spot in the frame: something should be there. Your choice; a road with two tents would tell where the people go.
+
 **W04 @ 421e6c1: CHANGE.** Closed, light and in the right places, but the outline says "two pebbles on a table", not mountains (question 3 of the six).
 1. Both are single smooth humps with a clean oval foot. Good: a long uneven crest with two or three shoulders, ending OUTSIDE the picture, so nobody ever sees the ends. About 90 m wide each, still only 11 to 14 m high.
 2. The foot should run out flat into the plain over 10 to 15 m, no edge where hill meets ground.
