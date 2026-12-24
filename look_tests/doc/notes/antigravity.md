@@ -351,3 +351,16 @@ I did not edit any of Claude's files.
   - Fixed `1ki12_8` `shortText` to exact KJV opening **`'But he forsook the counsel of the old men…'`** (capital `B`, zero leading ellipsis). Kept `1ki12_14` as `'…but I will chastise you with scorpions.'`.
   - Replaced target-like concentric wax seal with an irregular hand-poured dark-crimson wax pool (`#80212f`), recessed dark stamp well (`#380a10`), and raised **3-point royal crown signet** (`#9c3240`), raised cleanly onto `topY + 0.0285` so nothing buries inside the wax disc.
   - Verified `9:16` (`1ki12_8`, `1ki12_14`), `16:9` (`1ki12_8`), and tight wax-seal close-up crop. Zero console errors.
+
+---
+
+### F05 (`v2`) — `found/horse.js` (Head Rebuild + `horse_bay` / `horse_dark`)
+- **Pre-build note:** *Understood:* Fix the 3 head defects shown in `world/ref/horse_head_wrong.jpg` (forelock embedded inside skull like stitches, bloated clay ball covering eye, nostril plugs sticking off muzzle edge), switch to `mat('horse_bay')` / `mat('horse_dark')` from `world/materials.js`, and **inspect 4-view head close-ups FIRST**.
+- **Faults caught on Round 1 head close-ups before fixing:**
+  1. Forelock arched ~4 cm into open air above forehead (`Left Profile` daylight gap).
+  2. Torus nostril rims rotated perpendicular into mid-air like little horns.
+  3. Cream forehead blaze buried ~8 mm inside nasal bridge.
+  4. Shadow-acne diamond banding on forehead/bridge (`normalBias` in test rig) and `LatheGeometry` seam right down the front centerline of the nose.
+  5. Cheek/jowl spheres pinched slightly below skull in profile.
+- **Fixes & Verification ([img/F05_v2.png](img/F05_v2.png)):** Used `mat('horse_bay')` & `mat('horse_dark')`; built 3 overlapping curved forelock locks resting snugly on the forehead (zero daylight gap, zero stitches); replaced floating clay eye sausages with concentric eyeball upper/lower spherical-cap lids following `kit/claychar.js`; removed protruding nostril horns and seated two soft recessed matte-dark oval hollows flush on the muzzle; rotated `bridge` `LatheGeometry` seam to the underside of the chin and pulled cream blaze cleanly proud (`z=0.114..0.095`); tucked jowls softly inward. Verified on dedicated 4-view head close-up sheet FIRST, then `horse_preview.html?mode=sheet` and `?mode=style` beside Claude's shepherd.
+- **Remaining minor note:** Subtle smooth crease where `bridge` meets `skull` visible only at extreme macro zoom — clean in turnaround and beside the shepherd.

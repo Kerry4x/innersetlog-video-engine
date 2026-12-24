@@ -231,82 +231,109 @@ function makeHead(coatMat, darkMat, blazeMat) {
   const head = new THREE.Group();
   head.name = 'Head group';
 
-  // Main skull + rounded cheek/jowl
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), coatMat);
-  skull.scale.set(0.118, 0.132, 0.162);
+  // Smooth high-segment skull + softly blended cheek/jowl
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), coatMat);
+  skull.scale.set(0.118, 0.130, 0.158);
   skull.position.set(0, 0.0, 0.03);
   skull.name = 'Skull';
   skull.castShadow = skull.receiveShadow = true;
   head.add(skull);
 
   for (const s of [-1, 1]) {
-    const jowl = new THREE.Mesh(new THREE.SphereGeometry(0.094, 14, 10), coatMat);
-    jowl.scale.set(0.68, 1.02, 0.94);
-    jowl.position.set(s * 0.056, -0.025, -0.02);
+    const jowl = new THREE.Mesh(new THREE.SphereGeometry(0.096, 22, 16), coatMat);
+    jowl.scale.set(0.72, 0.96, 1.00);
+    jowl.position.set(s * 0.048, -0.020, -0.008);
     jowl.castShadow = jowl.receiveShadow = true;
     head.add(jowl);
   }
 
-  // Tapered muzzle / nasal bridge rotating -0.92 rad around X so local -Y points FORWARD (+Z) and downward!
+  // Smooth high-segment tapered muzzle / nasal bridge seated high into skull so zero step ring shows
   const muzzleGroup = new THREE.Group();
-  muzzleGroup.position.set(0, 0.015, 0.075);
+  muzzleGroup.position.set(0, 0.030, 0.062);
   muzzleGroup.rotation.x = -0.92;
-  const bridge = makeSegment(0.36, 0.114, 0.078, { rMid: 0.096, bulgeX: 0.88, bulgeZ: 1.06, segR: 16, segH: 12, material: coatMat });
+  const bridge = makeSegment(0.38, 0.116, 0.075, { rMid: 0.093, bulgeX: 0.89, bulgeZ: 1.05, segR: 28, segH: 18, material: coatMat });
+  bridge.geometry.rotateY(Math.PI); // put LatheGeometry seam cleanly on underside of chin!
   bridge.name = 'Nasal bridge';
   muzzleGroup.add(bridge);
 
-  // Dark blunt nose/muzzle pad blended smoothly into bridge tip (no doorknob bulge)
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.074, 16, 12), darkMat);
-  nose.scale.set(0.90, 0.86, 1.04);
-  nose.position.set(0, -0.338, 0.002);
+  // Dark blunt nose/muzzle pad blended smoothly into bridge tip
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.076, 28, 20), darkMat);
+  nose.scale.set(0.90, 0.84, 1.02);
+  nose.position.set(0, -0.354, 0.004);
   nose.name = 'Muzzle';
   nose.castShadow = nose.receiveShadow = true;
   muzzleGroup.add(nose);
 
-  // Quiet subtle nostrils seated on the forward sides of the muzzle
+  // Soft dark recessed oval nostril hollows tangent to the dark muzzle surface (ZERO protruding horns!)
+  const nostrilHollowMat = darkMat.clone();
+  nostrilHollowMat.color.set('#120a07');
+  nostrilHollowMat.roughness = 0.99;
   for (const s of [-1, 1]) {
-    const nost = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), darkMat);
-    nost.scale.set(0.7, 1.0, 1.2);
-    nost.position.set(s * 0.049, -0.312, 0.044);
-    muzzleGroup.add(nost);
+    const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 12), nostrilHollowMat);
+    hollow.scale.set(0.68, 0.92, 0.28);
+    // Seated cleanly flush on front-outer curved cheeks of nose ellipsoid
+    hollow.position.set(s * 0.043, -0.342, 0.056);
+    hollow.rotation.set(0.18, s * 0.62, -s * 0.22);
+    hollow.name = s < 0 ? 'Nostril L' : 'Nostril R';
+    muzzleGroup.add(hollow);
   }
 
-  // Clean cream forehead/bridge blaze seated flush along upper-front bridge face
-  const blaze = new THREE.Mesh(new THREE.CapsuleGeometry(0.020, 0.16, 6, 10), blazeMat);
-  blaze.scale.set(0.95, 1.0, 0.34);
-  blaze.position.set(0, -0.15, 0.098);
-  blaze.rotation.x = -0.09;
+  // Soft tapered cream blaze hugging proudly along the outer front centerline of the nasal bridge
+  const blazeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -0.075, 0.114),
+    new THREE.Vector3(0, -0.175, 0.109),
+    new THREE.Vector3(0, -0.265, 0.095),
+  ]);
+  const blaze = makeClosedRibbon(blazeCurve, 14, 12, (u, i, n) => {
+    if (i === 0 || i === n) return { rx: 0.002, rz: 0.002 };
+    const w = THREE.MathUtils.lerp(0.026, 0.017, u) * Math.sin(u * Math.PI * 0.90 + 0.15);
+    return { rx: Math.max(0.003, w), rz: 0.008 };
+  }, blazeMat);
   blaze.name = 'Blaze';
   muzzleGroup.add(blaze);
 
   head.add(muzzleGroup);
 
-  // F05: Larger, expressive side-set clay eyes readable at phone size (sclera ring + calm dark pupil + soft upper lid!)
-  const eyeWhiteMat = mat('ivory').clone(); eyeWhiteMat.roughness = 0.35;
-  const pupilMat = mat('iron').clone(); pupilMat.color.set('#1a1412'); pupilMat.roughness = 0.25;
+  // Concentric eyeball + wraparound curved lids tucked snugly into the side of the skull
+  const eyeWhiteMat = mat('ivory').clone(); eyeWhiteMat.roughness = 0.34;
+  const pupilMat = mat('iron').clone(); pupilMat.color.set('#140f0d'); pupilMat.roughness = 0.22;
+  const lidMat = coatMat.clone();
   for (const s of [-1, 1]) {
     const eyeGrp = new THREE.Group();
-    eyeGrp.position.set(s * 0.094, 0.036, 0.084);
-    const brow = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), coatMat);
-    brow.scale.set(0.68, 0.56, 1.15);
-    brow.position.set(s * 0.002, 0.022, 0.0);
-    eyeGrp.add(brow);
-    // Warm upper eyelid lip giving calm character
-    const lid = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.040, 6, 10), coatMat);
-    lid.rotation.set(Math.PI * 0.5, 0, s * 0.12);
-    lid.rotation.y = Math.PI * 0.5 - s * 0.38;
-    lid.position.set(s * 0.022, 0.022, 0.010);
-    eyeGrp.add(lid);
-    // Slightly larger dark expressive eye with subtle warm ivory outer rim
-    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.033, 14, 12), eyeWhiteMat);
-    sclera.scale.set(0.68, 0.96, 0.96);
+    eyeGrp.name = s < 0 ? 'Eye L group' : 'Eye R group';
+    eyeGrp.position.set(s * 0.089, 0.028, 0.082);
+    eyeGrp.rotation.y = s * 1.02;
+
+    const eR = 0.030;
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(eR, 24, 18), eyeWhiteMat);
     sclera.name = s < 0 ? 'Eye L sclera' : 'Eye R sclera';
     eyeGrp.add(sclera);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 12), pupilMat);
-    pupil.scale.set(0.62, 0.96, 0.96);
-    pupil.position.set(s * 0.008, -0.001, 0.007);
+
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(eR * 0.72, 20, 16), pupilMat);
+    pupil.scale.z = 0.45;
+    pupil.position.set(s * -0.002, 0.0, eR * 0.70);
     pupil.name = s < 0 ? 'Eye L' : 'Eye R';
     eyeGrp.add(pupil);
+
+    // Concentric upper lid hugging eyeball surface cleanly
+    const upLid = new THREE.Mesh(
+      new THREE.SphereGeometry(eR * 1.08, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.45),
+      lidMat
+    );
+    upLid.rotation.x = -0.32;
+    upLid.castShadow = false;
+    upLid.name = s < 0 ? 'Eye L upper lid' : 'Eye R upper lid';
+    eyeGrp.add(upLid);
+
+    // Subtle concentric lower rim hugging eyeball surface
+    const lowLid = new THREE.Mesh(
+      new THREE.SphereGeometry(eR * 1.06, 22, 10, 0, Math.PI * 2, Math.PI * 0.78, Math.PI * 0.22),
+      lidMat
+    );
+    lowLid.rotation.x = 0.14;
+    lowLid.name = s < 0 ? 'Eye L lower lid' : 'Eye R lower lid';
+    eyeGrp.add(lowLid);
+
     head.add(eyeGrp);
   }
 
@@ -319,31 +346,38 @@ function makeHead(coatMat, darkMat, blazeMat) {
       new THREE.Vector2(0.018, 0.145),
       new THREE.Vector2(0.0001, 0.175),
     ];
-    const earGeo = new THREE.LatheGeometry(earPts, 12);
+    const earGeo = new THREE.LatheGeometry(earPts, 16);
     earGeo.scale(0.82, 1.0, 0.62);
     earGeo.computeVertexNormals();
     const ear = new THREE.Mesh(earGeo, coatMat);
-    ear.position.set(s * 0.068, 0.092, -0.01);
+    ear.position.set(s * 0.068, 0.094, -0.008);
     ear.rotation.set(0.18, s * 0.18, -s * 0.20);
     ear.name = s < 0 ? 'Ear L' : 'Ear R';
     ear.castShadow = ear.receiveShadow = true;
     head.add(ear);
   }
 
-  // F05: Swept clay forelock lock curving softly between the ears over the upper brow!
-  const foreCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.0, 0.118, 0.035),
-    new THREE.Vector3(0.014, 0.112, 0.105),
-    new THREE.Vector3(0.022, 0.068, 0.162),
-    new THREE.Vector3(0.016, 0.016, 0.188),
-  ]);
-  const forelock = makeClosedRibbon(foreCurve, 10, 10, (u, i, n) => {
-    if (i === 0 || i === n) return { rx: 0.003, rz: 0.003 };
-    const taper = Math.sin((1 - u * 0.72) * Math.PI * 0.75);
-    return { rx: 0.038 * taper, rz: 0.026 * taper };
-  }, darkMat);
-  forelock.name = 'Forelock';
-  head.add(forelock);
+  // Three overlapping curved clay forelock locks resting snugly ON the upper forehead (zero air gap, zero skull stitches!)
+  const foreSpecs = [
+    { x0: -0.016, x1: 0.006, x2: 0.030, x3: 0.044, r: 0.028, y1: 0.132, y2: 0.112, z2: 0.146, y3: 0.056, z3: 0.176 },
+    { x0: 0.002,  x1: 0.012, x2: 0.016, x3: 0.008, r: 0.032, y1: 0.136, y2: 0.116, z2: 0.152, y3: 0.044, z3: 0.182 },
+    { x0: 0.018,  x1: -0.004, x2: -0.026, x3: -0.040, r: 0.026, y1: 0.130, y2: 0.110, z2: 0.144, y3: 0.062, z3: 0.172 },
+  ];
+  foreSpecs.forEach((f, idx) => {
+    const fCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(f.x0, 0.118, 0.016),
+      new THREE.Vector3(f.x1, f.y1, 0.078),
+      new THREE.Vector3(f.x2, f.y2, f.z2),
+      new THREE.Vector3(f.x3, f.y3, f.z3),
+    ]);
+    const lock = makeClosedRibbon(fCurve, 12, 10, (u, i, n) => {
+      if (i === 0 || i === n) return { rx: 0.003, rz: 0.003 };
+      const taper = Math.sin((1 - u * 0.66) * Math.PI * 0.78);
+      return { rx: f.r * taper, rz: f.r * 0.72 * taper };
+    }, darkMat);
+    lock.name = `Forelock lock ${idx + 1}`;
+    head.add(lock);
+  });
 
   return head;
 }
@@ -467,23 +501,21 @@ function makeTail(darkMat) {
   return g;
 }
 
-export function build({ seed = 1, coat = 'olive_wood' } = {}) {
+export function build({ seed = 1, coat = 'horse_bay' } = {}) {
   const random = seeded(seed);
   const root = new THREE.Group();
   root.name = 'Clay horse';
 
-  // F05: Distinct matte clay horse coat (olive_wood warm dun-brown instead of reddish cedar furniture!)
+  // Use shared clay horse colours from world/materials.js (horse_bay / horse_dark)
   const coatMat = mat(coat).clone();
   coatMat.bumpMap = null;
-  coatMat.roughness = 0.88;
-  if (coat === 'olive_wood') coatMat.color.set('#8f704e'); // warm buckskin/bay clay distinct from cedar!
+  coatMat.roughness = 0.86;
   coatMat.name = coat;
 
-  const darkMat = mat('cedar_dark').clone();
+  const darkMat = mat('horse_dark').clone();
   darkMat.bumpMap = null;
-  darkMat.color.set('#332419'); // deep matte espresso-brown points, mane, tail, muzzle
   darkMat.roughness = 0.90;
-  darkMat.name = 'cedar_dark';
+  darkMat.name = 'horse_dark';
 
   const hoofMat = mat('iron');
   const blazeMat = mat('ivory');
