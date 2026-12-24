@@ -305,3 +305,9 @@ Branching gullies and intermittent pale ledges break up the slopes. I adjusted t
 The ring uses rounded stones with varied sizes. Seven thicker tongues rise between the logs, with volume visible from the side. Both seeds passed at 7,460 triangles.
 
 [Four views](img/W49-fire.png) · [Outline](img/W49-fire_outline.png) · [Style](img/W49-fire_style.png) · [Close-ups](img/W49-fire_close.png)
+
+## W49-mill — Seat the hand mill and dress it with grain and flour
+
+The base now sits flush around its edge. Scattered grains sit in the worn hollow, a thin flour patch follows the grinding surface, and a small bowl sits beside the quern. Both seeds passed at 6,236 triangles.
+
+[Four views](img/W49-mill.png) · [Outline](img/W49-mill_outline.png) · [Style](img/W49-mill_style.png) · [Close-ups](img/W49-mill_close.png)

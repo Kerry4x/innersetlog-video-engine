@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { mat, seeded } from './materials.js';
+import { bowl } from './hall_things.js';
 
 export const SPEC = {
   name: 'saddle hand mill',
   role: 'stands on',
-  size: [0.65, 0.23, 0.40],
+  size: [0.84, 0.23, 0.46],
   source: 'TEXT: the upper and lower millstones (Deuteronomy 24:6). GUESS: saddle quern shape and visible wear.',
   by: 'codex',
 };
@@ -57,8 +58,8 @@ export function build({ seed = 1 } = {}) {
   granite.vertexColors = true;
   const lower = stoneSurface([
     { radius: 0, point: () => [0, 0, 0, 0] },
-    { radius: 0.79, point: (x, z) => [0.318 * x, 0, 0.196 * z, 0] },
-    { radius: 0.96, point: (x, z) => [0.318 * x, 0.029, 0.196 * z, 0] },
+    { radius: 0.935, point: (x, z) => [0.318 * x, 0, 0.196 * z, 0] },
+    { radius: 0.973, point: (x, z) => [0.318 * x, 0.012, 0.196 * z, 0] },
     { radius: 1, point: (x, z) => [0.318 * x, 0.087, 0.196 * z, 0] },
     ...[0.91, 0.80, 0.69, 0.57, 0.45, 0.33, 0.21, 0.10, 0]
       .map(radius => ({ radius, point: grindingBed })),
@@ -92,5 +93,41 @@ export function build({ seed = 1 } = {}) {
   }
   upper.position.y = seat;
   mill.add(upper);
+
+  const grain = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6), mat('ochre'), 27);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < grain.count; i++) {
+    const angle = i * 2.399 + seam;
+    const distance = Math.sqrt(i / grain.count);
+    const x = -0.108 + 0.061 * distance * Math.cos(angle);
+    const z = 0.051 * distance * Math.sin(angle) + 0.004 * (random() - 0.5);
+    ray.set(new THREE.Vector3(x, 1, z), down);
+    const [hit] = ray.intersectObject(lower);
+    dummy.position.set(x, hit.point.y + 0.003, z);
+    dummy.scale.set(0.009, 0.005, 0.006);
+    dummy.rotation.y = 0.5 * random();
+    dummy.updateMatrix();
+    grain.setMatrixAt(i, dummy.matrix);
+  }
+  mill.add(grain);
+  const flourGeo = new THREE.SphereGeometry(1, 24, 10);
+  const powdered = flourGeo.attributes.position;
+  const flourTone = mat('wool_cream').clone();
+  flourTone.color.lerp(granite.color, 0.38);
+  for (let i = 0; i < powdered.count; i++) {
+    const ux = powdered.getX(i), uz = powdered.getZ(i);
+    const fray = 1 + 0.15 * Math.sin(Math.atan2(ux, uz) * 7 + seam);
+    const x = -0.222 + 0.053 * ux * fray;
+    const z = -0.060 + 0.032 * uz * fray;
+    ray.set(new THREE.Vector3(x, 1, z), down);
+    const [hit] = ray.intersectObject(lower);
+    powdered.setXYZ(i, x, hit.point.y + 0.0008 + 0.003 * powdered.getY(i), z);
+  }
+  flourGeo.computeVertexNormals();
+  mill.add(new THREE.Mesh(flourGeo, flourTone));
+  const smallBowl = bowl();
+  smallBowl.scale.setScalar(0.49);
+  smallBowl.position.set(-0.430, 0, 0.119);
+  mill.add(smallBowl);
   return mill;
 }
