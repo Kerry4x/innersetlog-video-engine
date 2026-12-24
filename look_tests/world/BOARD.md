@@ -30,6 +30,9 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W10** [open] touch-ups on `gate_shechem.js`: (a) the front beam lies in the same plane as the tower fronts and looks glued over their corners: move the first and last beam about 0.45 m in, so the towers' edges stay whole; (b) the earth on the roof is a neat rounded rectangle, like a doormat: let it run up to the walls with an uneven edge and a slight rise in the middle.
 - **W11** [open] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
+## Tools
+- `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
+
 ## Reviews
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
 **W01 @ 7382127: merged.** All three points solved, and better than I asked: beams in the wall, two real towers, repairs that read as events. Two touch-ups are now W10.

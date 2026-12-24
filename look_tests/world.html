@@ -15,5 +15,5 @@ const vH = Math.max(sz.y, 1.85); c.y = vH / 2; const R = Math.max(sz.x + 1.4, vH
 const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rn.setSize(S, S, false); rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap; rn.toneMapping = THREE.ACESFilmicToneMapping;
 const out = document.getElementById('out'); out.width = S * 4; out.height = S; const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 2000);
 window.drawFrame = () => { const o = out.getContext('2d'), D = R * 4.3; [[0.35, 0.25], [1.57, 0.12], [3.5, 0.25], [0.5, 1.1]].forEach(([a, e], i) => { cam.position.set(c.x + 0.3 + Math.sin(a) * Math.cos(e) * D, c.y + Math.sin(e) * D, c.z + Math.cos(a) * Math.cos(e) * D); cam.lookAt(c.x + 0.3, c.y, c.z); rn.render(scene, cam); o.drawImage(rn.domElement, i * S, 0); }); return out.toDataURL('image/png'); };
-window.seek = () => {}; window.READY = true;
+window.seek = () => {}; window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => [man]; window.READY = true;
 </script></body></html>
