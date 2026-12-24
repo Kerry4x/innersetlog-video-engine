@@ -1,7 +1,7 @@
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import sys,json,base64; from hm import *; from export import weld,loop
 from parts import build
-q=json.load(open(sys.argv[1]))['q']; hw,hh,z0=.0437,.095,.0057; x,t,A,R0,Rj,N=build(q,box=np.array([hw,hh,z0])); X,_,_=pose(q); nails={}
+J_=json.load(open(sys.argv[1])); q=J_['q']; hw,hh,z0=np.array(J_['phone'])/2; x,t,A,R0,Rj,N=build(q,box=np.array([hw,hh,z0])); X,_,_=pose(q); nails={}
 dom=np.array([NM[i] for i in WD.argmax(1)]); n0=nrm(X)
 for f_ in F:
     c=CH[f_]; a,b=A[c[-2]],A[c[-1]]; dr=(b-a)/np.linalg.norm(b-a); Rg=Rj[c[-2]]; up=R0@(Rg@ROT[c[-2]][:,1]); up-=dr*(up@dr); up/=np.linalg.norm(up)

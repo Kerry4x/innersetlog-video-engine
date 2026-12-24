@@ -46,4 +46,4 @@ def build(q,INF=.0031,levels=2,waist=.0013,swell=.0007,box=None):
         x[bad]=S_[bad]/C_[bad,None]
     return x,t,A,R0,Rj,normals(x)
 if __name__=='__main__':
-    q=json.load(open(sys.argv[1]))['q']; H=np.array([.0437,.095,.0057]); x,t,A,R0,Rj,N=build(q,box=H); json.dump(dict(p=np.round(x,5).ravel().tolist(),i=t.ravel().tolist()),open(sys.argv[2],'w')); print(len(x),len(t))
+    j=json.load(open(sys.argv[1])); q=j['q']; ph=j.get('phone',[.0874,.19,.0114]); H=np.array(ph)/2; x,t,A,R0,Rj,N=build(q,box=H); json.dump(dict(p=np.round(x,5).ravel().tolist(),i=t.ravel().tolist(),phone=ph),open(sys.argv[2],'w')); print(len(x),len(t))

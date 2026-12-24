@@ -240,3 +240,10 @@ For hands: `look_tests/tools/hand/parts.py` (one broad waist at the main bend, s
 
 ### L99 — Depth comes from form, not from lines (24 December, Kerry)
 I turned "clear parts" into a pressed ring at every joint and a line between thumb and hand. Kerry: "theres too much going on like all those lines going up the fingers and that one from the thumb and main hand looks off." **Parts are read by their shape and by light and shadow on them; a line is not a part.** One change per finger, broad and shallow (wider than three times its depth). When a wish is about feeling (depth, softness), try the smallest step first, not the loudest one.
+
+### L100 — Ask how people really do it, before building it (25 December, Kerry)
+The thumb was good, but four fingers clamped round the side: "No one holds a phone like that... Most people will have their pinky under to hold the phone. Its not just a hand issue but the phone itself because scaling of the both of them are off... Even how the thumb come around the phone is weird."
+- **An action decides the grip.** Scrolling with the thumb: the phone stands on the little finger, leans on three fingers across its back (only tips at the edge), its lower corner sits in the palm, the thumb comes up out of that corner. A fist round the side cannot scroll.
+- **Size of a thing is checked against the hand holding it:** phone height 0.81 of the hand's length (it was 0.92).
+- Before posing any hand: write down in plain words how a person does it (what carries the weight, what only guides, what is free to move). That list becomes the search targets: `look_tests/tools/hand/grip_scroll.py`.
+- Repeated gestures are never the same: one quick, one normal, one slow where he starts to read.
