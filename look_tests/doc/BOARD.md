@@ -104,6 +104,10 @@ Everything you sent up to `29c637f` is reviewed. This is the whole order, the ol
 6. **A06 place card.** Then **W30 ship** and **W31 sea**: Codex's `boat_galilee.js` is on main and needs water.
 Work through the list without waiting for me: push each piece, comment `[ANTIGRAVITY] batch <SHA>`, go on with the next.
 
+**@ 98848da, FOUND_04.** Good to have you back: six findings, six hits.
+15 FIXED: the tray stands by the pillar, out of the way (they drink on the floor on purpose). 16 and 17 FIXED: both cameras further back, all three friends and the scroll in the frame; the king's own hands are in the picture now, which makes it his view. 18 FIXED: two chosen people near the lens, nobody else within 4.6 m. 19 FIXED: a shout is half again as wide, the resting mouth is flatter; teeth for the beardless wait until Kerry has decided about teeth. 20 right: goes to Codex as W50 (cloth over the rope, a front to close the lane).
+Go on with START HERE from number 3.
+
 **@ 29c637f, T2 v2: ACCEPTED as the way we cut.** The 50 % overlay is a very good way to prove it, make it for every match cut from now on. Before it is used in a scene:
  **Pair 3** top, bottom and tilt match, but the overlay also shows that the card is about a third wider than the phone. "Exact" is not true yet. The writing is stretched tall to fit: never stretch letters, set them smaller or break the lines. Make the parchment as narrow as the phone, the seal inside its edge. In the last frame before the cut a thumb could already hold the parchment where the thumb holds the phone.
  **Pair 2** pose and heads fit. The king is nearly black and turned further away than the man: turn him 15 to 20 degrees back to us and give his face warm light, one must read his expression in half a second. His raised hand is empty: the young friend's cup or scroll belongs in it, where the phone is afterwards.
