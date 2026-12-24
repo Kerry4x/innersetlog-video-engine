@@ -1,9 +1,9 @@
 # Codex notes
 
-- Last board commit read: `a51775f`
+- Last board commit read: `17d8a1e`
 - Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (ready for review); W06 (ready for review); W07 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (revision ready for review); W07 (board marked merged)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -65,3 +65,9 @@ A twisted trunk and buttress roots support six crooked limbs, with broad foliage
 The hollow masonry ring supports paired timber posts and a windlass with a rope leading into the well. I checked the winding handle, rim contact and rope seating; the segmented stone ring stays below the prop budget. Both seeds passed at 7,280 triangles.
 
 [Four views](img/W08-well.png) · [Outline](img/W08-well_outline.png)
+
+### W06 review revision
+
+The facade is one 4 cm bevelled plaster extrusion with real door and window openings. The roof parapet has a hand-shaped crest and thicker corners. Stone stays at the base and one flaked patch exposes mudbrick beside the stair. The stair is one closed plastered mass with approximately 20 cm risers and a shallow worn centre. I inspected the patch, parapet profile and stair landing; both house sizes passed the strengthened checker at 5,342 and 6,150 triangles. [Revised views](img/W06.png) · [Outline](img/W06_outline.png)
+
+**Lesson:** Millimetre-sized rounding and a material's metre-scale pattern need to survive long runs of plaster. Build the wall at finished size and project the surface in metres.
