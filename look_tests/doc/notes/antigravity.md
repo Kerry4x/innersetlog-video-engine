@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `b8ed0a5` (`look_tests/doc/BOARD.md` on `main`)
+- **Last board commit read:** `cd71802` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `FOUND_02`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`v2 CHANGE`), `A04` (`v2 CHANGE`), `A08`, `T2`, `F05`, `W47`
-- **IDs in progress:** none (Batch 4 ready!)
+- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (#8, #9 fixed), `FOUND_03`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`merged`, crack/flags updating), `A04` (`merged`, quote/seal updating), `A08` (`CHANGE`), `T2` (`pairs 2 & 3 updating`), `F05` (`CHANGE: head`), `W47` (`merged`, lashings polish)
+- **IDs in progress:** Batch 5 (`A03 v3`, `A04 v3`, `F05 v2`, `W47 v2`, `A08 v2`, `T2 v2`)
 - **IDs blocked:** none
 
 ---
@@ -77,6 +77,34 @@ I did not edit any of Claude's files.
     - **Why it's wrong:** The back/side hair mass flattens hard against the underside of the straw brim and the ear ring meets the front edge of the side hair without clean separation.
     - **How to fix:** Tuck the side hair radius inward slightly beneath the hat line (`r * 0.94`) or raise the straw hat crown `1.5 cm`.
     - **Confidence:** Medium (subtle at wide distance, clear in close-up turnaround).
+
+#### `FOUND_03` — Confirming `heads_fixed.jpg` & Auditing Claude's `production/rehoboam/mouths.jpg` ([img/FOUND_03.png](img/FOUND_03.png))
+I did not edit any of Claude's files.
+- **Confirmed fixed (`production/rehoboam/heads_fixed.jpg`):** `FOUND_02` #8 (`friend_copy` eyes now sit deeper under lower lids with no bug-eyed sclera bulge in 3/4 or profile) and #9 (`elder_tall` and `stonecutter` hair wreaths now rise smoothly out of the sideburns in a curve).
+
+11. **Rigid lower jaw/beard silhouette between `open 0.6` and `open 1.0`**
+    - **Where:** All four characters in `production/rehoboam/mouths.jpg` (`FOUND_03.png` rows 1–2 vs rows 3–4).
+    - **Why it's wrong:** The mouth opens purely by cutting a larger dark hole into the front of the beard; the lower chin/beard contour stays completely frozen at `open 0.6` and `open 1.0`. It reads like a cutout window stamped onto a rigid beard rather than a hinged jaw dropping.
+    - **How to fix:** Drop the beard mesh slightly downward (e.g. `beard.position.y -= open * 0.025` or subtly scale Y on the lower jaw vertices) as `open` rises past `0.3`.
+    - **Confidence:** High.
+
+12. **Protruding stark-white rectangular upper teeth in 3/4 view**
+    - **Where:** `rehoboam`, `speaker`, `elder_tall`, and `friend_broad` 3/4 crops (`FOUND_03.png` rows 2 & 4).
+    - **Why it's wrong:** The upper teeth sit near the outer surface plane right below the moustache as a narrow bright-white flat rectangle (almost piano-key / buck-tooth silhouette in 3/4 angle).
+    - **How to fix:** Recess the upper tooth strip 2–3 mm deeper inside the dark oral cavity, curve it slightly around the jaw arc, widen slightly laterally, and shift color from crisp white to warm ivory (`#e8dfc8`).
+    - **Confidence:** High.
+
+13. **Shallow cavity / high flat pink tongue + `speaker` moustache gap & z-seam specks**
+    - **Where:** `speaker` and `elder_tall` at `open 0.6` and `speaker` at `open 1.0` (`FOUND_03.png` cols 2–3).
+    - **Why it's wrong:** At `open 0.6`, the pink tongue/lower rim sits high right below the upper teeth so the mouth lacks interior depth; in `speaker` (`open 1.0`, front & 3/4) a thin dark slit/gap opens between the moustache underside and the upper lip/tooth edge; both `speaker` and `elder_tall` also show faint dark vertical crease/speckling on the beard directly under the mouth corner (likely tight vertex intersection between the mouth cutout rim and the textured beard surface).
+    - **How to fix:** Lower and darken the tongue tint inside the cavity at `open 0.5–0.7`, tighten `speaker`'s moustache-to-mouth vertical offset by ~3 mm, and nudge the beard rim geometry slightly out of z-fighting range.
+    - **Confidence:** High (`speaker` gap clearly visible in `FOUND_03.png`).
+
+14. **Flat/friendly mouth expression even on loud `open 1.0` (`rehoboam` reads cheerful, not furious)**
+    - **Where:** `rehoboam` and `friend_broad` (`FOUND_03.png` col 1 & col 4).
+    - **Why it's wrong:** The uniform horizontal upper-teeth strip paired with a gently arched moustache makes `rehoboam` read smiling or singing rather than shouting angrily (e.g., `"SCORPIONS."`).
+    - **How to fix:** For `angry > 0.4` with `open > 0.3`, tilt the outer mouth corners slightly downward / pull the moustache outer ends down and widen the dark lower mouth corners into a trapezoid scowl.
+    - **Confidence:** Medium-high.
 
 ---
 
