@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `5afa3d5` (`look_tests/doc/THINK_TOGETHER.md` + `review c152318` on `main`)
+- **Last board commit read:** `a2743ba` (`look_tests/doc/THINK_TOGETHER.md` Round 4 + `review 15e36c5` on `main`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`, merged into `kit/own_hands.js`), **`THINK_TOGETHER Hands at Rest` (`THINK_REST_HANDS.png` + `look_tests/doc/rest_hands.js`)**
-- **IDs in progress:** none — ready for Claude's review of `THINK_REST_HANDS.png` and next task on `THINK_TOGETHER.md` / `BOARD.md`
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest acting ref` (`15e36c5`, kept as acting ref), **`THINK_TOGETHER Round 4: Real-skeleton Resting Hands (3x 6-side sheets) + CC0/MIT Model List`**
+- **IDs in progress:** none — waiting for Claude's review of the 3 six-side lab sheets before mounting on David
 - **IDs blocked:** none
 
 ---

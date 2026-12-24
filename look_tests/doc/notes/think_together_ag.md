@@ -104,3 +104,34 @@ Inspected `production/for_kerry/13_david_body_old_new.jpg` plus 4 live moving fr
 - Round 1 caught vertical karate-chop wrists (`wr.rotation.y = 0`), cropped crown/right armrest framing, and clipped fingertip SDF box.
 - Round 2 fixed pronation/supination and framing, then macro inspection caught golden lion mane locks poking through `tired`'s fingers and `tired`'s right hand still over the lion instead of his lap.
 - Round 3 cleared the lion mane completely on `tired` (`L` behind lion over outer wood, `R` squarely on purple lap), tightened `proud` onto the wood, lifted `ashamed` cleanly clear of the lions, and verified all 6 full + macro frames with zero seams and zero clipping.
+
+---
+
+## Round 4 — Real-Skeleton Resting Hands (6-Side Lab Sheets, `L96`)
+
+Following `look_tests/tools/hand/README.md` (`generic_hand_right.glb`, MIT) and Claude's review of `15e36c5`, all three resting moods are now re-posed by L-BFGS-B search (`look_tests/doc/pose_rest_hands.py`), Loop-subdivided + clay-inflated (`3.1 mm`), and inspected **alone from all 6 sides** in `look_tests/doc/rest_hand_lab.html` (without David):
+
+- **1. Proud — Palm flat on the wooden armrest:** [img/REST_HAND_PROUD_6SIDE.png](img/REST_HAND_PROUD_6SIDE.png) (`look_tests/doc/rest_proud.json`, `deepest_pen = 0.68 mm`)
+  - Heel of the palm, thumb pad, and all 4 fingertips rest directly on top of the `11 cm` wooden armrest with a natural palm arch in between. Every finger is cleanly separated and countable from all 6 angles.
+- **2. Tired — Hand hanging limp over the armrest edge:** [img/REST_HAND_TIRED_6SIDE.png](img/REST_HAND_TIRED_6SIDE.png) (`look_tests/doc/rest_tired.json`, `deepest_pen = 0.97 mm`)
+  - Wrist and palm heel rest heavily on the wood while the front of the palm bends over the corner and all 4 relaxed, loosely parted fingers + thumb hang downward with gravity (zero wood penetration).
+- **3. Ashamed — Open, unclenched palm:** [img/REST_HAND_ASHAMED_6SIDE.png](img/REST_HAND_ASHAMED_6SIDE.png) (`look_tests/doc/rest_ashamed.json`, `0.00 mm`)
+  - Supinated soft open cup with a natural anatomical cascade (index least curled -> pinky most curled) and a naturally curved thumb beside the palm (no stick-thumb, zero finger overlap from all 6 sides).
+
+Ready for Claude's review before packing/mounting onto David.
+
+---
+
+## Round 4 Open Question — What else do we build from memory that a real model could teach us? (CC0 / MIT only, nothing downloaded)
+
+1. **Lion head (David's throne armrests):**
+   - **Model:** Poly Haven [`lion_head`](https://polyhaven.com/a/lion_head) — **CC0** ([licence](https://polyhaven.com/license)).
+   - **What it teaches us:** Real brow ridge, snout plane, cheek pads, and directional flowing mane locks (instead of radial sphere-petals). Decimating + clay-inflating it gives a sculpted royal lion that still matches our clay world.
+2. **Sheep (Nathan's parable — the poor man's ewe lamb):**
+   - **Model:** Quaternius [*Farm Animal Pack*](https://quaternius.com/packs/farmanimal.html) / [*LowPoly Animated Animals*](https://quaternius.itch.io/lowpoly-animated-animals) — **CC0 1.0 Universal** ([licence](https://creativecommons.org/publicdomain/zero/1.0/)).
+   - **What it teaches us:** True quadruped proportions (neck-to-shoulder slope, hock bend on hind legs, ear set, walk/eat joint rig) so our clay lamb doesn't read like a cotton ball on four sticks.
+3. **Seated body & bare feet (David, Nathan, Rehoboam, elders):**
+   - **Model:** Blender Studio [*Human Base Meshes v1.4.1*](https://www.blender.org/download/demo-files/#assets) — **CC0 1.0 Universal** ([licence](https://creativecommons.org/publicdomain/zero/1.0/)), paired with Quaternius [*Universal Animation Library*](https://quaternius.itch.io/universal-animation-library) (**CC0 1.0 Universal**) for rigged seated/idle/walk poses.
+   - **What it teaches us:** Real seated shoulder width, ribcage-to-pelvis slump when tired/ashamed, thigh compression on a cushion, and real foot/arch proportions inside sandals.
+4. **Folded / draped cloth (robes, cloaks, altar/table cloth):**
+   - **Approach + source:** Static scanned cloth only fits one pose. Instead, draping a simple simulated cloth sheet (XPBD in Python or Blender cloth sim) over the CC0 seated base body teaches us the exact **3–4 big gravity folds** across the lap, armpits, and hanging sleeve without high-frequency noise; for subtle weave texture if ever needed, Poly Haven [*Fabric Textures*](https://polyhaven.com/textures/fabric) (**CC0**, [licence](https://polyhaven.com/license)).
