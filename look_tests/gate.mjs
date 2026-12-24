@@ -65,14 +65,14 @@ if (!opt['no-acting'] && meta.lines.length && meta.duration) { for (let i = 0; i
 
 /* ---------------- report ---------------- */
 const CHECKS = { G1: 'interpenetration', G2: 'attachment', G3: 'floating / contact', G4: 'scale', G5: 'framing', G6: 'face light', G7: 'empty / broken frames', G8: 'flicker in a shot', G9: 'gaze / aim', G9b: 'natural eyes (no rolled eyes)', G10: 'garments', G11: 'camera inside geometry', G12: 'acting per line (warn only)', G13: 'closed lids', G14: 'no particles / bright specks', G15: 'grip anatomy', G16: 'mouth (opening inside the lips)' };
-const summary = {}; let anyFail = false;
+const summary = {}; let anyFail = !frames.length || frames.some(f => f.error); /* L95: a moment that crashed or was cut off is a FAIL, never a pass */
 for (const id of Object.keys(CHECKS)) { const rows = all.filter(r => r.check === id), f = rows.filter(r => r.fail), hard = f.filter(r => !r.warn);
   if (!rows.length) { summary[id] = { name: CHECKS[id], status: 'n/a (no data declared)' }; continue; }
   const worst = [...rows].sort((a, b) => b.sev - a.sev)[0], status = hard.length ? 'FAIL' : f.length ? 'warn' : 'pass'; if (hard.length) anyFail = true;
   const byKey = {}; for (const r of f) (byKey[r.key] ||= { key: r.key, frames: [], worst: 0, unit: r.unit, limit: r.limit, note: r.note }).frames.push(r.t); for (const k of Object.values(byKey)) { const rs = f.filter(r => r.key === k.key); const w = rs.sort((a, b) => b.sev - a.sev)[0]; k.worst = w.value; k.worstAt = w.t; k.frames = [...new Set(k.frames)]; }
   summary[id] = { name: CHECKS[id], status, worst: { key: worst.key, value: worst.value, unit: worst.unit, limit: worst.limit, t: worst.t, shot: worst.shot }, checked: rows.length, failingRows: f.length, failingFrames: [...new Set(f.map(r => r.t))].length, failures: Object.values(byKey).sort((a, b) => b.frames.length - a.frames.length).slice(0, 40) }; }
 const allowances = [...(meta.allowances || []), ...[...new Map(frames.flatMap(f => f.allowed || []).map(a => [a.key, a])).values()]];
-const report = { page: pos[0], url: `${pageFile}?${q}`, kind: meta.kind, fps: FPS, ss: +q.get('ss'), samples: times.length, pass: !anyFail, seconds: Math.round((Date.now() - t00) / 1000), pageErrors, summary, allowances,
+const report = { page: pos[0], url: `${pageFile}?${q}`, kind: meta.kind, fps: FPS, ss: +q.get('ss'), samples: times.length, pass: !anyFail, ranFully: !frames.some(f => f.error), seconds: Math.round((Date.now() - t00) / 1000), pageErrors, summary, allowances,
   frames: frames.map(f => ({ t: f.t, shot: f.shot, ms: f.ms, error: f.error, fails: f.fails, stats: f.stats })) };
 fs.writeFileSync(path.join(OUT, 'gate_report.json'), JSON.stringify(report, null, 1));
 

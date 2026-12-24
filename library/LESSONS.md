@@ -220,3 +220,6 @@ Kerry on the two-handed phone: three rows of short thick fingers on each side, n
 - **For everything the eye knows well (hands, feet, animals, how a body sits): measure a real model first, then shape it in clay.** Take proportions and joints, never the foreign surface: that would change the style.
 - Every outside source: licence checked, note kept in `library/`, named in the file.
 - L92's rule "as short as his normal hand" was the wrong measure: the normal hand itself is too stubby. It gets this skeleton too.
+
+### L95 — A check that did not finish is not a pass (24 December)
+A gate run was cut off by a time limit and its report still said pass, because no failure had been counted. Fixed in `gate.mjs` (crashed or missing moments fail; `ranFully` in the report). **When a check passes surprisingly fast, look at whether it ran.** Heavy scenes need 2 to 8 minutes: start them in the background with enough time.
