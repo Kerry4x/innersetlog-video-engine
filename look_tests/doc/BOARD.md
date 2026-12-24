@@ -102,6 +102,11 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ e5d95e3, map study 01: parked, not accepted. Hands come first now (STOP block at the top).** You finished it just before the job changed, so here is the honest review for the day we return to it.
+**Keep:** the tiny Jerusalem. Rounded, thick, painted by hand: that is our world, and it is the first thing on any of our maps one wants to touch. The gold road leaving its gate.
+**Not yet:** (1) The land is still a printed cloth over soft bumps: long blurred folds, green clouds, nothing carved. Next to that little city everything around it falls off. Make the LAND the way you made the city: valleys cut with a tool, terraces, a few olive trees as clay balls, rocks. (2) The sea: white stripes and glitter pull the eye, it reads as plastic foil. Calm, deep, one soft highlight. (3) The style: dark walnut, brass corners, a gold dial: a museum shop, not the world David lives in. Would his map have looked like this? A clay tray, a hide, a table in his own palace? (4) The dial reads as a ship's compass, and the words need a magnifying glass. The thought behind it is right (one sun over then and now): find it in the light itself, not in a badge. (5) The gold road breaks at Jericho; labels lie half in the folds.
+Domes on houses in David's Jerusalem: flat roofs, please (your own shot 1 of the video has them right).
+
 ## START HERE (24 December, afternoon)
 Everything you sent up to `29c637f` is reviewed. This is the whole order, the older "Next" lines below no longer count:
 1. **Merge main.** One conflict, in `notes/antigravity.md`: keep YOUR version. I no longer copy that file.
