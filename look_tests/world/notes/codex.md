@@ -3,7 +3,7 @@
 - Last board commit read: `6dd0853`
 - Last batch SHA: `60f688ad83d39cbb62ffa88be7502afecfec10bb`
 - Previous batch: `5ebc368a9f6e11804e789b4f4018b1ce1acdaacf`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -401,3 +401,9 @@ Sixteen curved shoots rise from one tight root area, with crossing branches, lon
 Tighter offsets and a thinning edge soften the rows. All heads lean with the same wind, with pale ripe grain and arched stems. The crop stands directly on the scene ground. Both seeded checks passed, and the close-ups show the edge and the awned heads.
 
 [Four views](img/W20-barley-change.png) · [Outline](img/W20-barley-change_outline.png) · [Style](img/W20-barley-change_style.png) · [Close-ups](img/W20-barley-change_close.png)
+
+## W24 — Lay out the ancient camp with a clear central path
+
+The command tent faces a clear lane, with four smaller tents, a rack of scene props and a campfire off the path. Both seeds passed at 275,006 triangles, and the set audit found zero crossings.
+
+[Four views](img/W24.png) · [Outline](img/W24_outline.png) · [Style](img/W24_style.png) · [Close-ups](img/W24_close.png)
