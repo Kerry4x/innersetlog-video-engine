@@ -3,7 +3,7 @@
 - Last board commit read: `cbe8abc`
 - Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (revision ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (revision ready for review); W05 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -41,3 +41,9 @@ The two 90 m ridges now have uneven shoulders and gullies, each with a paler cre
 W01 and W02 passed for seeds 1 and 2 with no support or closure findings. W03 initially reported open edges at the top, side strip, and underside. They now share perimeter samples in one closed mesh; W03 passed for both seeds at 67,600 and 67,920 triangles. W04's recheck is above.
 
 **Lesson:** A ground surface, skirt and underside can look closed while their borders have incompatible subdivisions. Give all three the same boundary samples and verify the welded edge count.
+
+## W05 — goat-hair tent
+
+The dark canopy sags gently between poles. The low opening reads in silhouette; the ropes attach at the eaves and run to eight grounded pegs. I checked sag, layered hems and tie contacts in the four views. Both seeds passed at 2,732 triangles.
+
+[Four views](img/W05.png) · [Outline](img/W05_outline.png)
