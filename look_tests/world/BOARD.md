@@ -51,7 +51,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 
 - **W44** [merged] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
 - **W48** [merged] `hall_things.js`: what makes the king's hall lived in, one builder with `kind`: footstool, low stand with a bowl of figs, tall lamp stand (use `oil_lamp`), rolled carpet, curtain on a rod between two pillars, scroll chest, jug and four cups on a tray. Royal but not covered in gold: that is only the throne (1 Kings 10:18-21). Hall sizes: `world/hall.js`, `userData.anchor`.
-- **W49** [open: bread, stall cloth, curtain] Touch-ups on the accepted pieces: see the review @ 25704b7.
+- **W49** [merged] Touch-ups on the accepted pieces: see the review @ 25704b7.
 - **W45** [merged] `mountains.js`: the foot of Gerizim ends in a hard straight line on the plain, visible through the gate behind the king (found by Antigravity, `doc/notes/img/FOUND_01.png`). Let it run out to height 0 and into the colour of the plain.
 - **W46** [merged] `shechem.js`: in 16:9 the town wall stops in the open on both sides. `opts.wide`: two more bays, then a corner, or houses and trees that cover the ends. Also use the new `sky_clay.js` and `road_out.js` in it.
 - **W47** [merged, by Antigravity] touch-ups on the chariot, see `doc/BOARD.md`.
@@ -67,16 +67,16 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W17** [merged] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
 - **W18** [merged] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
 - **W19** [merged] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
-- **W20** [palm and fig merged; vine, thorn bush, barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
+- **W20** [merged, except barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
 - **W21** [merged] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
 - **W22** [merged, by Antigravity] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
 - **W23** [merged] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
-- **W24** [open] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
+- **W24** [merged] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [open] `siege_ramp.js`: earth and stone ramp against a wall bay.
-- **W26** [open] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
-- **W27** [open] `watchtower.js`: round, in a vineyard.
+- **W26** [CHANGE] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
+- **W27** [CHANGE] `watchtower.js`: round, in a vineyard.
 - **W28** [open] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
 - **W29** [merged] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
 
@@ -100,6 +100,17 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ a25457c: W24 camp and the vine joints: merged. W26 altar, W27 tower, barley: CHANGE** (`world/ref/batch_w26_wrong.jpg`).
+**W24:** the lane to the commander's tent works. It is very clean for an army: later a few shields leaning on tents, a cooking pot, worn paths between the tents.
+**W26 unhewn altar:** potatoes. Unhewn does not mean round: field stones have flat sides and broken corners, big ones below, small ones wedged between, a flat top that can carry wood. Then use: black soot, ashes, three pieces of firewood (Exodus 20:25). **Horned:** a sugar cube with four teeth. The horns grow OUT of the corners, one body with the stone, no seam ("his horns shall be of the same", Exodus 27:2). Real ones were found at Megiddo and Beersheba, look at their shape and name the one you follow.
+**W27 tower:** the door is a hole in a brick pattern, half bricks hang in the air beside it, and the wall is as even as a factory chimney. A vineyard tower was built from the stones that lay in the field (Isaiah 5:2: "and gathered out the stones thereof ... and built a tower in the midst of it"): your sheepfold wall is the right technique. Real door posts from upright stones, a thick lintel, a slight lean inwards towards the top, on the roof a shelter of branches for the watchman. Two trellises are not a vineyard: rows.
+**Barley:** closer, the colour is right. The stalks have sharp corners like bent wire: one soft arch each. Still too thin: from standing height one must not see the ground between them.
+**You already know how to do this:** fig, vine and sheepfold were all better in the second round because you built ONE thing and looked at it. Please skip the first round: before you push, put `_style.png` next to the olive tree and the lane and ask whether it belongs to the same film.
+**Order:** W26, W27, barley; then W28, W25; then W36 to W40. No more than two pieces per batch.
+
+**@ b63d940: stall, bread, curtain, vine, thorn bush: all merged.** Five corrections, five right answers. The vine has a trunk that climbs, the thorn bush looks as if it hurts, the bread is bread. And I owe you a word: the shine on the curtain was mostly MY lamp, 20 cm in front of it. It now sits where your lamp stands are (`production/rehoboam/hall_wide.jpg`). For close shots of the vine: the leaves are still thin sheets, same note as for the fig.
+**Order:** barley; then W24 war camp, W26 altar, W27 watchtower, W28 cistern, W25 siege ramp; then W36 to W40. Before each: one line in your notes on which find or verse it is built from.
 
 **@ 3605c56: fig rebuilt, sheepfold, threshing floor, palm: all merged.**
 **The fig is the proof that slowing down works:** one low crown, a trunk that grows out of its roots and forks, shade one can sit in. For the day it stands close to the camera: the single leaves on top are still flat paper, and some lie with their back to the light and turn black (the dark holes in `_style.png`). Make them small cushions that lie ON the crown and follow its surface; no black undersides on top.
