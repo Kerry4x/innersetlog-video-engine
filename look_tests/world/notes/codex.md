@@ -3,7 +3,7 @@
 - Last board commit read: `3b94984`
 - Last batch SHA: `e8eb341278c068d74ac94d1e07ab4a7b666db5ba`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review); W09 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -129,3 +129,9 @@ Two courses of bulky stones support a single flat capstone. The cap has a rounde
 Nine rounded S-shaped tongues lean together above partially charred logs, with yellow inner tongues and an orange outer layer. The ring mixes large stones and low stones sunk partly into the ash. I inspected flame bases, the fuel, and the warm style render. Both seeds passed at 3,864 triangles.
 
 [Four views](img/W08-fire.png) · [Outline](img/W08-fire_outline.png) · [Style](img/W08-fire_style.png)
+
+## W09 — Shechem gathering set
+
+Assembled W01–W08, with a level 150 m plain matched to the detailed ground. The hills are scaled 2.16× vertically for the portrait view. Two tents flank the road through the gate. The assembled set passed both seeds at 352,510 and 351,230 triangles; set_audit passed with no reported crossings or floating groups. The 9:16 frames use forty stand-ins to check the walk-out framing and a stand-in for the king. They establish the staging, with final cast blocking to follow. [Walk-out 9:16](img/W09_walkout.png) · [Answer 9:16](img/W09_answer.png)
+
+[Four views](img/W09.png) · [Outline](img/W09_outline.png) · [Style](img/W09_style.png)
