@@ -2,9 +2,9 @@
 
 - **Last board commit read:** `fe0326c` (`look_tests/doc/BOARD.md` on `main`)
 - **Branch:** `antigravity/doc`
-- **PR:** `"Documentary layer"` (draft, to be opened after W42 + W43 push)
-- **IDs done:** _(none committed yet)_
-- **IDs in progress:** `FOUND_01` (Job 1 audit complete), `W42` (`world/sky_clay.js`), `W43` (`world/road_out.js`)
+- **PR:** `#2` ("Documentary layer", draft)
+- **IDs done (ready for review):** `FOUND_01`, `W42` (`world/sky_clay.js`), `W43` (`world/road_out.js`), `F01` (`found/SOURCES.md`, horse), `F02` (`found/horse.js`), `W22` (`world/chariot.js`)
+- **IDs in progress:** `A02`/`A03` (real Levant relief map)
 - **IDs blocked:** none
 
 ---
@@ -127,3 +127,43 @@ Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/she
 - **`piece.mjs`:** **`ok`** on BOTH seeds — `seed=1`: `38,960` tris, `0` floating, `0` open edges, `0` pokes; `seed=2`: `35,840` tris, `0` floating, `0` open edges, `0` pokes.
 - **Shechem real-camera check (`walkout` + `answer`):** Road threads cleanly between both tents, flares at the gate threshold, and breaks up the flat striped horizon with stones and scrub.
 - **Remaining minor notes:** Roadside scrub sits slightly far down the valley (`z < -20`) so through the gate in `walkout` mostly the stones and road ruts dominate (a pair of low scrub clusters closer to `z = -18.5` outside the tent ropes would add more green near the tents). Note also in `W43.png` tile 1 panel 2 the tall vertical grey figure is `world.html`'s 1.8 m scale man, not a road part.
+
+---
+
+### F01 (Horse section) & F02 — `found/SOURCES.md` + `found/horse.js`
+- **What I understood:** Study real Ancient Near Eastern / Iron Age chariot horse proportions (~1.35–1.45 m at withers) and 4-beat walk leg order (`LH → LF → RH → RF`), audit CC0 references (`polyhaven.com/a/horse_statue_01`, `horse_head` — used strictly for proportion reference, not imported raw), then build our own articulated matte clay horse (`neck`, `head`, `tail`, `fl`, `fr`, `bl`, `br` with `pose()` API), hooves grounded at `y = 0`, rider back `1.4–1.5 m` high.
+- **What I am unsure about:** Best default coat tint (`cedar` matte vs `earth_dark` / `olive_wood`) next to Rehoboam's royal chariot — kept `cedar` with wood `bumpMap` cleared so it reads matte bay clay.
+- **One idea better than the brief:** Exposed `userData.hitchHeight = 1.42` (actual withers/neck-crest level) and `userData.backHeight = 1.41` directly on the returned horse root so `W22` (`chariot.js`) and future rider mounts anchor from real measured joint heights instead of guessed numbers.
+
+#### F02 Fault List (v1 — found before fixing)
+1. **Inverted muzzle pointing backward INTO the neck:** `muzzleGroup.rotation.x = +0.72` tucked the face under the throat instead of projecting forward `+Z`.
+2. **Sharp pointed chest cone:** Barrel `LatheGeometry` tapered to a cone tip at `z = +0.76`.
+3. **Wood-grain streaks on horse coat:** `mat('cedar')` carries `kind: 'wood'` vertical bump grain, making the horse read like carved mahogany.
+4. **Separate puppet-egg shoulders/haunches & neck seam:** Upper legs and neck sat too far outward with visible ball creases.
+5. **Discrete sausage-bead mane & hollow tail dock:** Separate mane spheres read like beads; tail base showed a dark gap behind the rump.
+6. **Scale-man blocked side view in `horse_preview.html`** and muzzle tip looked slightly doorknob-shaped in v2 (`style` view) with blaze barely peeking out.
+
+#### F02 Round 2–3 Result ([img/F02.png](img/F02.png))
+- **Fixed all 6:** `muzzleGroup.rotation.x = -0.92` (forward/down alert stance), cosine-spaced ellipsoid barrel dome (zero cone point), cloned `cedar`/`cedar_dark` with `bumpMap = null` for smooth matte clay coat, continuous sculpted clay mane ribbon draped gently right, tucked shoulders/haunches/deep-seated neck base, solid tail dock rooted inside rump, flush blended muzzle with subtle nostrils and clean cream blaze, scale man moved clear to `z = -1.65`.
+- **Verified:** Unmistakable horse silhouette at `240px` (`outline`), calm face & matching matte clay finish beside Claude's shepherd (`style`), `flKnee` bends backward / `blHock` bends forward in `pose()` test (`posed`), `backHeight = 1.41 m`, `hitchHeight = 1.42 m`, hooves grounded at `y = 0`.
+- **Remaining minor notes:** Upper leg/shoulder caps still read softly toy-like from the exact front angle (very consistent with our clay cast's shoulder balls); when animating F04 `walk(t)`, add subtle hoof-tilt counter-rotation so raised hooves stay grounded when planted.
+
+---
+
+### W22 — `world/chariot.js` (Light Two-Wheeled Chariot)
+- **What I understood:** Light, open-back Iron Age chariot (1 Kings 12:18) with room for two standing adults, 6-spoke wheels, curved draught pole meeting our horse yoke height (`found/horse.js`), twin neck-yoke pads, and one story detail (strapped leather quiver with fletched arrows).
+- **What I am unsure about:** `TubeGeometry` with sphere end-caps looks completely closed visually, though `world.html`'s edge checker still counts the underlying tube's open ring edges under `look: not closed`. Will note it honestly rather than suppressing it.
+- **One idea better than the brief:** Built `look_tests/doc/chariot_preview.html` hitching the chariot directly to **two `found/horse.js` horses** with **Rehoboam standing inside**, which instantly exposed both the reversed cab orientation and the chest-height yoke bug before committing.
+
+#### W22 Fault List (v1 — found before fixing)
+1. **Cab faced backwards (`-Z` curved bow, `+Z` open front):** `.scale(1, 1, -1)` after `rotateX(Math.PI / 2)` flipped the curved wall behind Rehoboam and opened the front toward the horses!
+2. **Yoke height (`1.04 m`) pierced the horses' chests:** In `hitch/t0.00.png` panel 4 the bronze finial poked out of the horse's left breast instead of resting above the withers.
+3. **Axle poked `9.1 cm` through bronze hub bands** (`piece.mjs` `POKES OUT`).
+4. **Open tube ends** reported on handrail, trim band, draught pole, and brace strap.
+5. **Dark `earth_dark` cab wall** lost detail in shadow against the bay horses.
+6. **Tight preview camera cropped Rehoboam's crown** and horse noses in `chariot_preview.html`.
+
+#### W22 Round 2–3 Result ([img/W22.png](img/W22.png))
+- **Fixed all 6:** Removed negative Z-scale so curved bow faces forward `+Z` and open back faces `-Z`; raised yoke/pole tip to `1.50 m` (resting cleanly over horse withers/neck crest; updated `horse.userData.hitchHeight` to `1.42`/`1.50` family); shortened axle to `1.42 m` inside bronze caps; added rounded end-cap spheres on all tubes (`makeCappedTube`); switched cab leather to warm matte `terracotta` (or `royal_purple` with `rich: true`); widened `chariot_preview.html` framing.
+- **`piece.mjs`:** **`ok`** on `seed=1` & `seed=2` (`12,564` tris, `0` floating parts, `0` axle poke-through!).
+- **Remaining minor notes:** `piece.mjs` still lists underlying `TubeGeometry` open-ring edges (`look: not closed`, visually capped by end spheres) and `bronze Cylinder` / `rope Sphere` overlap where the front bow rib meets the brace strap (`6.6 cm`). Reins running from yoke to Rehoboam's hands can be added at scene-staging time once the fleeing shot camera is locked.
