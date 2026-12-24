@@ -25,7 +25,9 @@ import { depthAwareDof } from './kit/dof.js';
 import { ridge, onEllipsoid } from './kit/ridge.js';
 import { installGate, H as GH } from './kit/gate.js';
 import { DAVID_LINES } from './kit/david_story.js';
-import { sculptRobe, sculptHair } from './kit/robe_sculpt.js';
+import { sculptRobe, sculptHair, sculptSideburns } from './kit/robe_sculpt.js';
+import { throneChair, stoneFloor, thickRug } from './kit/throne_set.js';
+import { mountDavidBackground } from './world/room_david.js'; /* wall, panelling and wool hanging: Codex */
 
 const W = 1080, H = 1920, SHOT = new URLSearchParams(location.search).get('shot') || 'ws';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -73,7 +75,7 @@ const cushionR = clay('#8b2c3a'), straw = clay('#c9a45a'), bread = clay('#c88a4a
 
 // ---------- the room: ~ 3.2 character-heights high (character ≈ 2.0) ----------
 const ROOM_W = 7, ROOM_D = 6, ROOM_H = 4.6, ABOVE = new URLSearchParams(location.search).has('above'); /* ?above: the room as a model seen from above, without ceiling and right wall. The finished video never uses it */
-{ const f = M(new THREE.PlaneGeometry(ROOM_W + 4, ROOM_D + 4), floorM); f.rotation.x = -Math.PI / 2; scene.add(f); }
+{ const f = M(new THREE.PlaneGeometry(ROOM_W + 4, ROOM_D + 4), floorM); f.rotation.x = -Math.PI / 2; scene.add(f); f.name = 'floorplane'; }
 const DOOR = { x: -1.45, w: 1.2, h: 2.25 }; /* arched doorway behind Nathan, out to a sunlit courtyard */
 const archPath = (p, x, w, h) => { p.moveTo(x - w / 2, 0); p.lineTo(x - w / 2, h); p.absarc(x, h, w / 2, Math.PI, 0, true); p.lineTo(x + w / 2, 0); };
 { const sh = new THREE.Shape(); sh.moveTo(-ROOM_W / 2, 0); sh.lineTo(ROOM_W / 2, 0); sh.lineTo(ROOM_W / 2, ROOM_H); sh.lineTo(-ROOM_W / 2, ROOM_H); sh.lineTo(-ROOM_W / 2, 0);
@@ -134,7 +136,7 @@ const dais = box(2.4, 0.2, 1.7, clay('#bfa27c'), 0.04); dais.position.set(1.0, 0
   r.fillStyle = '#2f4f6f'; for (let y = 70; y < 460; y += 70) { r.beginPath(); r.moveTo(128, y - 26); r.lineTo(160, y); r.lineTo(128, y + 26); r.lineTo(96, y); r.fill(); }
   for (let i = 0; i < 7000; i++) { r.fillStyle = `rgba(0,0,0,${rand() * .1})`; r.fillRect(rand() * 256, rand() * 512, 2, 1); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const rug = box(1.5, 0.025, 2.6, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color('#ffd0a0'), bumpMap: lumpBump, bumpScale: 1.2 }), 0.01); rug.position.set(0.7, 0.013, 0.8); rug.rotation.y = -0.12; scene.add(rug); }
+  const rug = box(1.5, 0.025, 2.6, new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color('#ffd0a0'), bumpMap: lumpBump, bumpScale: 1.2 }), 0.01); rug.position.set(0.7, 0.013, 0.8); rug.rotation.y = -0.12; scene.add(rug); rug.name = 'rug'; }
 
 // ---------- the throne: wood, lion armrests, cushions, footstool (seat top at 0.5 above the dais) ----------
 const lions = [], rests = []; const throne = new THREE.Group(); throne.position.set(1.0, 0.2, -1.4); throne.rotation.y = 0; /* square to the room like the dais and rug; David turns his head toward Nathan instead */ scene.add(throne);
@@ -196,6 +198,7 @@ for (const [x, z, h, m] of [[2.88, -1.93, 0.85, terra], [3.2, -1.48, 0.7, terraD
 for (const [x, z, m] of [[-3.0, 0.2, cushionR], [-2.9, -0.45, clay('#2d4a6a')]]) { const c = M(new THREE.SphereGeometry(0.32, 28, 18).scale(1, 0.35, 0.85), m); c.position.set(x, 0.11, z); c.rotation.y = rand(); scene.add(c); }
 
 // ---------- the characters ----------
+if (new URLSearchParams(location.search).has('set2')) { const cx = mountDavidBackground(scene, throne); cx.getObjectByName('Throne back').visible = false; cx.getObjectByName('Trowelled lime plaster').visible = false; { let c = null, e = null; cx.traverse(o => { if (o.isMesh && o.material.name !== 'x' && Math.abs(o.position.x + 0.25) < 1e-6) { if (Math.abs(o.position.y - 2.175) < 1e-3) c = o.material; if (Math.abs(o.position.y - 4.277) < 1e-3) e = o.material; } }); cedarPanel.color.copy(e.color).lerp(c.color, 0.25); cedarPanelL.color.copy(e.color); } /* one wall, one wood in the whole room */ throneChair(throne, { wood: '#7a4a2a', red: '#8b2c3a', gold: '#d6a640' }); stoneFloor(scene, scene.getObjectByName('floorplane'), { area: [-3.5, 3.6, -2.38, 3.8] }); thickRug(scene.getObjectByName('rug'), { gold: '#d6a640' }); }
 const BODY2 = new URLSearchParams(location.search).has('body2');
 const david = buildCharacter({ ...(BODY2 ? { sideburnZ: 1, earArc: 2 } : {}) /* none from the kit: sculptHair makes them (the round one ran through the ear) */, seated: true, tunic: '#5b3591', trim: '#d6a640', mantle: '#8b2c3a', sash: '#c99a32', hair: '#3a2416', browC: '#3a2416', bald: false, beard: '#3a2416', beardLen: +(new URLSearchParams(location.search).get('db') || -0.02), beardDepth: +(new URLSearchParams(location.search).get('dd') || 1.15), /* option A (Kerry, 2026-11-18): short and thick, ends at the collar, round in profile */ beardLocks: +(new URLSearchParams(location.search).get('dl') || 0), beardArc: 2.7, /* ends under the sideburns (a tip stuck out behind the jaw) */ crown: true, lidTop: 0.3 });
 throne.add(david.root); david.root.position.set(0, 0.5 - 0.55 + 0.03, 0.02); // seat top
@@ -203,7 +206,9 @@ if (BODY2) { sculptRobe(david, { tunic: '#5b3591', sash: '#c99a32', skin: '#c878
 // David at ease: right forearm on the armrest, hand curled over the lion; left hand resting on his thigh
 david.setBody({ twist: -0.15 }); /* shoulders turn a little toward Nathan */ david.setArm('L', { fwd: -0.1, out: 0.38, bend: 1.75, wrist: -0.3, curl: 0.6 }); david.setArm('R', { fwd: -0.4, out: 0.52, bend: 1.9, wrist: -0.5, curl: 0.6 }); /* found by HANDSEARCH: fists resting on the wood of the armrests (not on top of the mane), 0 mm inside, gap 1-2 mm; one hand over the lion, the other further back along the armrest */
 david.setFace({ lid: 0.2, look: [-0.6, 0] }); david.setHead({ turn: -0.8, tilt: 0.05 });
-const nathan = buildCharacter({ tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: +(new URLSearchParams(location.search).get('nb') || 0.12), beardDepth: +(new URLSearchParams(location.search).get('nd') || 0.85), beardLocks: +(new URLSearchParams(location.search).get('nl') || 0), beardArc: +(new URLSearchParams(location.search).get('na') || 2.7), beardSoft: true, /* ends under the sideburns: a white tip stuck out behind the neck */ lidTop: 0.36 });
+const nathan = buildCharacter({ ...(BODY2 ? { sideburnZ: 1, earArc: 2 } : {}) /* sculptSideburns makes them */, tunic: '#d9c7a3', trim: '#a8865a', mantle: '#7a5536', sash: '#8a6a44', hair: '#ece7dc', browC: '#ece7dc', bald: true, beard: '#ece7dc', beardLen: +(new URLSearchParams(location.search).get('nb') || 0.12), beardDepth: +(new URLSearchParams(location.search).get('nd') || 0.85), beardLocks: +(new URLSearchParams(location.search).get('nl') || 0), beardArc: +(new URLSearchParams(location.search).get('na') || 2.7), beardSoft: true, /* ends under the sideburns: a white tip stuck out behind the neck */ lidTop: 0.36 });
+if (BODY2) sculptSideburns(nathan, { hair: '#ece7dc' });
+if (BODY2) sculptRobe(nathan, { tunic: '#d9c7a3', sash: '#8a6a44', skin: '#c8784e', trim: '#a8865a', standing: true });
 scene.add(nathan.root); nathan.root.position.set(-0.55, 0, -0.8); nathan.root.rotation.y = 1.45; /* beside the dais, level with the king: the two face each other across the frame, so the front camera sees both faces (checked by GAZE) */
 nathan.setArm('R', { fwd: 0.8, out: 0.3, bend: 1.0, curl: 0.1, twist: -0.4 }); nathan.setArm('L', { fwd: 0.45, out: 0.14, bend: 1.15, curl: 0.5 });
 nathan.setFace({ lid: 0.1, look: [0.25, 0.1], open: 0.35 }); nathan.setHead({ turn: 0.3, nod: -0.04 });
@@ -505,7 +510,7 @@ if (ABOVE) { /* one light plan: daylight from the front left (the court side), s
   for (const l of [sun, fillN, key, rim, rimD, coolF]) scene.remove(l); for (const l of lamps) { l.distance = 1.35; l.intensity = 2; l.castShadow = false; } /* oil lamps warm their own corner only: slivers of them past the throne made hard patches on chest and lap */
   /* the light of the close-ups that work (7.6 s, 37.6 s): a warm key from the front left, little fill so every form has a dark side, a warm edge from a high window behind on the right */
   scene.add(new THREE.HemisphereLight('#ffe6c8', '#5a3a26', 0.42));
-  const day = new THREE.DirectionalLight('#fff0dc', 3.3); day.position.set(-5.4, 6.2, 5.4); day.target.position.set(0.4, 0.8, -1); day.castShadow = true; day.shadow.mapSize.set(4096, 4096); day.shadow.radius = 6; day.shadow.bias = -0.0004; day.shadow.normalBias = 0.02;
+  const day = new THREE.DirectionalLight('#fff0dc', 3.3); day.position.set(-5.4, 6.2, 5.4); day.target.position.set(0.4, 0.8, -1); day.castShadow = true; day.shadow.mapSize.set(4096, 4096); day.shadow.radius = 6; day.shadow.bias = -0.0004; day.shadow.normalBias = 0.035; left.castShadow = false; /* its shadow cut the wall and Nathan in two */
   const edge = new THREE.DirectionalLight('#ffc88a', 2.2); edge.position.set(6.5, 4.6, -1.9); /* from the open right side: at z -4.2 the back wall swallowed all of it */ edge.target.position.set(0.6, 1, -1); edge.castShadow = false; /* a soft edge only: its shadow of the arm made blotches on the lap */ edge.intensity = 1.3; edge.shadow.mapSize.set(2048, 2048); edge.shadow.radius = 5; edge.shadow.bias = -0.0004; edge.shadow.normalBias = 0.02; Object.assign(edge.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 20 }); scene.add(edge, edge.target);
   Object.assign(day.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 }); scene.add(day, day.target); }
 { const from = V(-1.45, 2.4, -2.35), to = V(0.3, 0, 0.5), len = from.distanceTo(to); /* sunlight through the doorway */
@@ -567,7 +572,7 @@ window.QC = () => { david.root.name = 'David'; nathan.root.name = 'Nathan'; thro
   /* a character's hands against its own robe (the main check skips a character's own parts): hands must not sink into the body */
   const self = []; for (const C of [david, nathan]) for (const a of C.arms) { const r = qc({ chars: [a.hand.g], world: [C.robe], pairs: false, tol: 0.008 }).issues; for (const h of r) self.push({ ...h, part: (C === david ? 'David' : 'Nathan') + ' hand', into: 'own robe' }); }
   const H = qc({ chars: [david.root, nathan.root], world: [scene], floorY: 0, floors: [{ y: 0.2, minX: -0.2, maxX: 2.2, minZ: -2.2, maxZ: -0.5 }], walls: [{ axis: 'z', at: -2.4, sign: -1, thick: 0.32, opening: { axis: 'x', min: DOOR.x - DOOR.w / 2, max: DOOR.x + DOOR.w / 2, ymax: DOOR.h + DOOR.w / 2 } }, { axis: 'x', at: -3.5, sign: -1 }, { axis: 'x', at: 3.5, sign: 1 }],
-      allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' },
+      allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:', into: '^throne:Extrude#8b2c3a$', max: 0.03, why: 'the new back cushion gives when he leans back' },
               { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }] }); H.issues.push(...self); H.issues.sort((a, b) => b.depth - a.depth);
   return { hits: H,
     handsOnRests: rests.map((r, i) => Math.min(gap(david.arms[i].hand.g, r), gap(david.arms[i].hand.g, lions[i]))), feetDavid: david.feet.map(f => +(new THREE.Box3().setFromObject(f).min.y - 0.2).toFixed(3)), feetNathan: nathan.feet.map(f => +new THREE.Box3().setFromObject(f).min.y.toFixed(3)) }; };
@@ -668,7 +673,7 @@ window.seek = (t) => { window.__gt = t; window.PREP(t); };
   const shots = E ? E.map(e => ({ t0: e[0], t1: e[1], name: `${e[2]}${e[3] && e[3].push ? ' push' : ''}`, frame: frameOf(e[2], e[0]) })) : [{ t0: 0, t1: window.DURATION || 0.001, name: SHOT, frame: frameOf(SHOT, -1) }];
   const sceneOpts = { chars: [david.root, nathan.root], world: [scene], floorY: 0, floors: [{ y: 0.2, minX: -0.2, maxX: 2.2, minZ: -2.2, maxZ: -0.5 }], tol: 0.006,
     walls: [{ axis: 'z', at: -2.4, sign: -1, thick: 0.32, opening: { axis: 'x', min: DOOR.x - DOOR.w / 2, max: DOOR.x + DOOR.w / 2, ymax: DOOR.h + DOOR.w / 2 } }, { axis: 'x', at: -3.5, sign: -1 }, { axis: 'x', at: 3.5, sign: 1 }],
-    allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }],
+    allow: [{ part: '^throne/David:', into: '^throne:Sphere#8b2c3a$', max: 0.06, why: 'seat and back cushions compress under the sitter' }, { part: '^throne/David:', into: '^throne:Extrude#8b2c3a$', max: 0.03, why: 'the new back cushion gives when he leans back' }, { part: '^throne/David:Lathe#8b2c3a$', into: '^throne:Box#6a4426$', max: 0.012, why: 'cloak pressed against the backrest' }],
     own: [david, nathan].flatMap((C, i) => C.arms.map((a, k) => ({ chars: [a.hand.g], world: [C.robe], tol: 0.008, label: `${i ? 'Nathan' : 'David'} hand ${k ? 'R' : 'L'} vs own robe` }))) };
   const resting = (i) => { const t = T(); if (!E) return true; return i === 0 ? (t < 45.4 || t >= 52.44) : (t < 46.48 || t >= 52.44); };
   const walking = () => E && T() > 0.3 && T() < 5.2;
