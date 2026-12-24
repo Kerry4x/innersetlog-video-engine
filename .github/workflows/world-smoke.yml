@@ -1,0 +1,48 @@
+name: World pieces smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the World pieces branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: codex/world
+          persist-credentials: false
+
+      - name: Fetch and verify the board
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git cat-file -e origin/main:look_tests/world/BOARD.md
+          git cat-file -e HEAD:look_tests/world/notes/codex.md
+          git log -1 --format='%h %s' origin/main
+          git log -1 --format='%h %s' HEAD
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+
+      - name: Install renderer dependencies
+        working-directory: look_tests
+        run: |
+          npm install --no-save --package-lock=false three@0.170.0 playwright@1.66.1
+          npx playwright install --with-deps chromium
+
+      - name: Render and check the mountains
+        run: node look_tests/tools/piece.mjs world-smoke-render mountains
+
+      - name: Upload the review render
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: world-smoke-render
+          path: world-smoke-render/mountains.png
+          if-no-files-found: error
