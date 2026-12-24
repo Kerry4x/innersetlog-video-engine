@@ -1,8 +1,8 @@
 # Codex notes
 
 - Last board commit read: `6dd0853`
-- Last batch SHA: `5ebc368a9f6e11804e789b4f4018b1ce1acdaacf`
-- Previous batch: `9fad17908b49a4b9b96bd89c4ad641a5f557bad1`
+- Last batch SHA: `60f688ad83d39cbb62ffa88be7502afecfec10bb`
+- Previous batch: `5ebc368a9f6e11804e789b4f4018b1ce1acdaacf`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review)
 - IDs blocked: none
 
@@ -389,3 +389,9 @@ The curtain keeps its existing dyed wool palette and folds, with roughness 0.96 
 One curved trunk climbs into a tapering cane. Small shoots, curled tendrils, thick rounded leaves and six differently sized bunches fill out the trellis. Both seeds passed. The close-ups show intentional shoots meeting foliage and short lashed rail ends.
 
 [Four views](img/W20-vine-change.png) · [Outline](img/W20-vine-change_outline.png) · [Style](img/W20-vine-change_style.png) · [Close-ups](img/W20-vine-change_close.png)
+
+## W20-thorn-change — Grow the thorn bush from a tangle of thin arched twigs
+
+Sixteen curved shoots rise from one tight root area, with crossing branches, longer tapered thorns and small clay leaves. Both seeds passed at 59,264 triangles. The rounder silhouette and dry tips are visible beside the shepherd.
+
+[Four views](img/W20-thorn-change.png) · [Outline](img/W20-thorn-change_outline.png) · [Style](img/W20-thorn-change_style.png) · [Close-ups](img/W20-thorn-change_close.png)
