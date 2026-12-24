@@ -3,7 +3,7 @@
 - Last board commit read: `8be8eab`
 - Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (style revision ready for review); W06 (revision ready for review); W07 (style revision and W41 ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (style revision ready for review); W06 (revision ready for review); W07 (style revision and W41 ready for review); W08 (all seven props ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -111,3 +111,9 @@ The reservoir has a closed foot and a wick seated in a pinched spout. I checked 
 The seat slab bears into both grounded supports and has one shallow worn centre. I checked leg seating, seat height and the bench silhouette. Both seeds passed at 1,188 triangles.
 
 [Four views](img/W08-bench.png) · [Outline](img/W08-bench_outline.png) · [Style](img/W08-bench_style.png)
+
+## W08-fire — stone-ring campfire
+
+A stone ring surrounds an ash bed, crossed logs and three solid flame shapes seated in the fuel. I checked the stone bases, fuel contacts and flame silhouette. Both seeds passed at 1,764 triangles.
+
+[Four views](img/W08-fire.png) · [Outline](img/W08-fire_outline.png) · [Style](img/W08-fire_style.png)
