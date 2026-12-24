@@ -66,7 +66,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W21** [open] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
-- **W22** [open] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). No horse yet: say how you would build one.
+- **W22** [open] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
 - **W23** [open] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [open] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [open] `siege_ramp.js`: earth and stone ramp against a wall bay.
@@ -75,13 +75,13 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W28** [open] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
 - **W29** [open] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
 
-### Pack C: Egypt, sea and desert (Joseph, Moses, Jonah, Elijah)
-- **W30** [open] `ship_wood.js`: broad cargo ship, one mast, furled sail, oars; deck at a height people can stand on.
-- **W31** [open] `sea_surface.js`: calm and storm by `opts`, clay-like waves, no particles.
-- **W32** [open] `desert_rocks.js`, `cave_mouth.js`, `dune_field.js`, `dry_riverbed.js`.
-- **W33** [open] `egypt_column.js`, `egypt_wall.js`, `egypt_gate.js`: pieces that stand next to each other like the hall pieces.
-- **W34** [open] `granary.js`: rows of domed grain stores (Genesis 41:48-49).
-- **W35** [open] `river_reeds.js`: bank, reeds and a small pitched basket (Exodus 2:3).
+### Pack C (Antigravity builds this one now): Egypt, sea and desert (Joseph, Moses, Jonah, Elijah)
+- **W30** [Antigravity] `ship_wood.js`: broad cargo ship, one mast, furled sail, oars; deck at a height people can stand on.
+- **W31** [Antigravity] `sea_surface.js`: calm and storm by `opts`, clay-like waves, no particles.
+- **W32** [Antigravity] `desert_rocks.js`, `cave_mouth.js`, `dune_field.js`, `dry_riverbed.js`.
+- **W33** [Antigravity] `egypt_column.js`, `egypt_wall.js`, `egypt_gate.js`: pieces that stand next to each other like the hall pieces.
+- **W34** [Antigravity] `granary.js`: rows of domed grain stores (Genesis 41:48-49).
+- **W35** [Antigravity] `river_reeds.js`: bank, reeds and a small pitched basket (Exodus 2:3).
 
 ### Pack D: the time of Jesus (first check what is known, write it in the notes before building)
 - **W36** [open] `boat_galilee.js`: small fishing boat; there is a real find to measure from, name it.
