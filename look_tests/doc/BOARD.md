@@ -94,6 +94,11 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ 29c637f, T2 v2: ACCEPTED as the way we cut.** The 50 % overlay is a very good way to prove it, make it for every match cut from now on. Before it is used in a scene:
+ **Pair 3** top, bottom and tilt match, but the overlay also shows that the card is about a third wider than the phone. "Exact" is not true yet. The writing is stretched tall to fit: never stretch letters, set them smaller or break the lines. Make the parchment as narrow as the phone, the seal inside its edge. In the last frame before the cut a thumb could already hold the parchment where the thumb holds the phone.
+ **Pair 2** pose and heads fit. The king is nearly black and turned further away than the man: turn him 15 to 20 degrees back to us and give his face warm light, one must read his expression in half a second. His raised hand is empty: the young friend's cup or scroll belongs in it, where the phone is afterwards.
+**Next:** A08 (review below), then F03 with the donkey, then A06.
+
 **@ 1f53506, A08 v2: the tool is on main. CHANGE, one more round, then it goes to Kerry.** The words are good now, and `TWO VOICES` is the idea: anyone understands it in one second.
  a) **`torn`: the sleeves are straight pipes that begin in the air, with an open end.** You named "straight cylinders" as a fault yourself and they are still in the picture. Do not build arms: put the real `elder_tall` and `friend_broad` left and right of the throne, mostly outside the frame, and let them lay a hand on his shoulder with `reach` from `kit/hold.js` (the page needs `kit/people.js` `pose`). Then sleeves, elbows and wrists are right by themselves.
  b) His mouth in `torn`: closed and tense, eyes to the side towards the young hand. He has already decided. That is the whole story in one face.
