@@ -5,7 +5,7 @@ import { mat, seeded } from './materials.js';
 export const SPEC = {
   name: 'domed clay bread oven',
   role: 'stands on',
-  size: [2.1, 1.43, 2.1],
+  size: [2.45, 1.1, 2.30],
   source: 'GUESS: a plastered clay cooking dome with a low, sooted mouth.',
   by: 'codex',
 };
@@ -14,7 +14,7 @@ export function build({ seed = 1 } = {}) {
   const oven = new THREE.Group();
   const random = seeded(seed);
   const rows = 30;
-  const columns = 58;
+  const columns = 50;
   const stride = columns + 1;
   const count = stride * (rows + 1);
   const mouthRows = 12;
@@ -41,11 +41,16 @@ export function build({ seed = 1 } = {}) {
         const ripple = 1 + (0.027 * Math.cos(theta * 3 + phase)
           + 0.016 * Math.cos(theta * 9 + t * 12)) * Math.cos(arc);
         const radius = (inner ? 0.83 : 1.01) * Math.cos(arc) * ripple;
-        const y = floor + (inner ? 1.04 : 1.25) * Math.sin(arc);
-        positions.push(radius * Math.sin(theta), y, radius * Math.cos(theta));
+        const y = floor + (inner ? 0.744 : 0.92) * Math.sin(arc);
+        const coils = (0.010 + 0.010 * Math.cos(theta * 2 + t * 11) ** 2)
+          * Math.cos(t * 2 * Math.PI * 8.3 + 0.29 * Math.sin(3 * theta));
+        const pats = 0.016 * Math.sin(theta * 10 + t * 3) * Math.sin(9 * t - 0.4);
+        const wallRadius = inner ? radius : radius * (1 + coils + pats);
+        positions.push(wallRadius * Math.sin(theta), y, wallRadius * Math.cos(theta));
         uv.push(u * 2.6, t);
         const front = Math.max(0, Math.cos(theta));
-        const scorch = Math.exp(-22 * (t - 0.43) ** 2) * front ** 24;
+        const lick = Math.exp(-14 * (t - 0.41) ** 2) * front ** (15 + 5 * Math.sin(theta * 31 + t * 12));
+        const scorch = lick * (0.82 + 0.18 * Math.sin(t * 18 + theta * 9));
         const dark = inner ? 0.83 : 0.88 * scorch;
         tone.copy(material.color).lerp(clay, 0.12 * Math.sin(theta * 4 + phase) ** 2).lerp(soot, dark);
         colours.push(tone.r / material.color.r, tone.g / material.color.g, tone.b / material.color.b);
@@ -97,5 +102,29 @@ export function build({ seed = 1 } = {}) {
   const sill = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.11, 0.40, 2, 0.026), mat('limestone_dark'));
   sill.position.set(0, 0.055, 0.86);
   oven.add(sill);
+  const ember = new THREE.IcosahedronGeometry(1, 1);
+  const coals = new THREE.InstancedMesh(ember, mat('terracotta'), 10);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < coals.count; i++) {
+    const x = (i % 5 - 2) * 0.105;
+    const z = 0.25 + (i >= 5 ? 0.12 : 0);
+    const h = 0.023 + 0.010 * random();
+    dummy.position.set(x, floor + 0.012 + h, z);
+    dummy.scale.set(0.045, h, 0.043);
+    dummy.rotation.y = random() * 3.14;
+    dummy.updateMatrix();
+    coals.setMatrixAt(i, dummy.matrix);
+  }
+  oven.add(coals);
+
+  const board = new THREE.Mesh(new RoundedBoxGeometry(0.60, 0.04, 0.46, 1, 0.015), mat('olive_wood'));
+  board.position.set(0.82, 0.02, 1.07);
+  oven.add(board);
+  for (const [x, z] of [[0.65, 0.98], [0.91, 0.98], [0.79, 1.20]]) {
+    const bread = new THREE.Mesh(new THREE.CylinderGeometry(0.107, 0.112, 0.027, 16), mat('ochre'));
+    bread.rotation.y = random() * Math.PI;
+    bread.position.set(x, 0.0535, z);
+    oven.add(bread);
+  }
   return oven;
 }

@@ -177,3 +177,9 @@ A timber beam runs through a stone anchorage and a platen presses the stacked ma
 Three checked seeds stock pottery, folded dyed cloth, or food. Bowls, bread, and jars carry the market onto the ground. The rolled hem clears the pole heads. Small pole shoulders and the short rail ends remain visible within the lashings. All three layouts passed.
 
 [Four views](img/W12.png) · [Outline](img/W12_outline.png) · [Style](img/W12_style.png) · [Close-ups](img/W12_close.png)
+
+## W13 — Shape the hand-built oven and add the working hearth
+
+The 1.10 m oven now has shallow clay coils, trowel pats, soot fading above the arched mouth, and matte embers. Three loaves sit on a board at the opening. Both seeds passed at 7,740 triangles.
+
+[Four views](img/W13.png) · [Outline](img/W13_outline.png) · [Style](img/W13_style.png) · [Close-ups](img/W13_close.png)
