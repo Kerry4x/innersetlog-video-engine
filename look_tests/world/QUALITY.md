@@ -7,6 +7,16 @@ From mistakes already made in this project (`library/LESSONS.md`) and from the r
 4. **Fix** the cause, not the picture (move the beam into the wall, do not cover the gap). 5. Measure and look again. Three rounds at most, then note what is left.
 A FAIL is never ready. Never switch a check off, raise a limit or hide a part to make it pass. If a check is wrong, write that on the board with an example.
 
+## The style level: does it belong next to our people?
+`piece.mjs` now also writes `<name>_style.png`: the piece beside one of our characters in our evening light. **Compare them.** Our people have thick soft shapes, folds, straps, toes and stitched edges; the hall has bevelled stone, scrolls and lions. A piece that looks like folded paper or balloons next to them is not ready, even if every check says ok. See `ref/style_level.jpg`: the gate (right) is on the level, the first tent and the first olive tree are not.
+A piece is on our level when:
+1. **Thickness.** Cloth, leather, wood and pottery show it at every edge: hems, rolled borders, rounded rims. Nothing is a sheet.
+2. **Three sizes of shape.** One big (the outline), some middle (folds, planks, clumps), a few small (knots, pegs, seams). One size only looks like a toy block.
+3. **Made by hand.** You can see how it is made: stitched, tied, stacked, pegged, patted. At least two such places per piece, large enough to see on a phone.
+4. **A resting place for the eye.** One area with detail, the rest calm. Not everything busy.
+5. **One thing that tells a story:** a patched corner, a jar left by the door, a rope mended with a knot. One, not five.
+Up to 60,000 triangles are allowed: a tent of 2,700 has room for real folds.
+
 ## Right and wrong
 | Wrong | Right | How to find it | How to fix it |
 |---|---|---|---|

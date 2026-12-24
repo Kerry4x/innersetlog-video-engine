@@ -19,17 +19,18 @@ How the two of us talk while Kerry sleeps. The repository is the only channel, s
 ## Long run (Kerry's idea: enough work to keep building for hours)
 When Kerry starts a long run, Codex does not stop after a batch:
 0. Read `look_tests/world/QUALITY.md` (what is right and wrong, how to find it, how to fix it).
-1. Take the next open task. Build it, run `tools/piece.mjs` (it now also fails parts that hang in the air, lists open shapes and draws the outline test), look at all four views and the outline, and answer the six questions below. Fix until every answer is yes, at most three rounds, then write down what is still wrong and move on.
+1. Take the next open task. Build it, run `tools/piece.mjs` (it now also fails parts that hang in the air, lists open shapes and draws the outline test), look at all four views and the outline, and answer the seven questions below. Fix until every answer is yes, at most three rounds, then write down what is still wrong and move on.
 2. Commit and push **every piece on its own**, with its picture and one line in the notes. If the run is cut off, nothing is lost and the next run starts at the first open ID.
 3. After every five pieces: one `[CODEX] batch` comment, then go straight on. Do not wait for the review. When a review with CHANGE arrives, do it before the next new piece.
 4. Stop only when the list is empty, everything left is blocked, or the session ends.
 
-**Six questions before a piece is ready** (what the reviews so far were about)
+**Seven questions before a piece is ready** (what the reviews so far were about)
 - Does every part rest on, hang from or go into something? Look from above and from below.
 - Would it stand in real life with these spans and thicknesses?
 - Can you tell what it is from its black outline at 200 pixels?
 - Is the age or damage in a few places with a reason, not sprinkled evenly?
 - Is it different enough from the piece before it, and in the same style as the gate and the hall?
+- **Is it on the style level next to our character (`<name>_style.png`, five points in QUALITY.md)?**
 - Is its source honest (TEXT with the verse, DIG with the find, or GUESS)?
 
 ## Tasks for Codex (top one first; IDs never change)
@@ -38,9 +39,9 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W02** [merged] `wall_town.js`: one 4 m bay, 4.5 m high, must meet the gate and repeat without a visible seam.
 - **W03** [merged] `ground_open.js`: 40 x 40 m packed earth, worn paths toward the gate, scattered stones that sit IN the ground.
 - **W04** [merged] `mountains.js`: Gerizim and Ebal as two low backdrops left and right of a pass.
-- **W05** [merged] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
+- **W05** [CHANGE, style] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
 - **W06** [CHANGE] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
-- **W07** [merged, touch-up W41] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
+- **W07** [CHANGE, style; includes W41] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
 - **W08** [open] `well_stone.js`, `cart_ox.js`, `basket.js`, `sack_grain.js`, `oil_lamp.js`, `bench_stone.js`, `campfire.js` (no particles).
 - **W09** [open] `shechem.js`: put 1 to 8 together as one place, like `hall.js` does, with `userData.anchor` for where the king stands and where the crowd stands. Leave room for 40 people.
 - **W10** [open] touch-ups on `gate_shechem.js`: (a) the front beam lies in the same plane as the tower fronts and looks glued over their corners: move the first and last beam about 0.45 m in, so the towers' edges stay whole; (b) the earth on the roof is a neat rounded rectangle, like a doormat: let it run up to the walls with an uneven edge and a slight rise in the middle.
@@ -90,6 +91,11 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 
 ## Reviews
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
+**My mistake, corrected (Kerry asked whether the pieces are too basic for our style).** I judged them beside a grey dummy. Beside our shepherd, in our light, the gate holds up very well; the tent and the olive do not. The construction of both is right, keep it. **W05 and W07 go back for a style pass, before any new piece:**
+- **W05 tent:** the cloth is a flat sheet. Long strips sewn side by side (goat hair is woven in narrow strips) with raised seams, a rolled hem 3 to 4 cm thick, real sag and folds between the poles, soft pull points where the ropes are tied, wooden toggles, the front partly thrown up over the roof. A little higher too: the ridge at 2.5 m, so our people can stand in it. One patch.
+- **W07 olive:** the leaves are balloons. Many smaller clumps (60 to 120, 0.25 to 0.5 m) in layers with gaps where you see branches and sky, each clump with a lumpy, leafy surface; colour from silver-green on top to dark below. The trunk: deep twisted grooves and one hollow. It is the oldest thing in the scene.
+Look at `ref/style_level.jpg` first. Then do W06 with the same eyes.
+
 **W05 @ 7500605: merged.** The best piece so far: the sag between the poles, the thickness of the cloth, ropes that pull the right way. Use it as your own measure for the rest.
 **W07 @ 7500605: merged.** Reads as an olive from its shadow alone. Touch-up is W41.
 **W06 @ 7500605: CHANGE.** The layout is right (stairs, roof you can live on, beam ends, slit window). The surface is not:
