@@ -537,13 +537,13 @@ const ao = new GTAOPass(scene, camera, RW, RH); ao.updateGtaoMaterial({ radius: 
 const bokeh = new BokehPass(scene, camera, { focus: camera.position.distanceTo(V(...S.focus)), aperture: S.ap, maxblur: S.ap * 2.5 }); { const z = renderer.getDrawingBufferSize(new THREE.Vector2()); depthAwareDof(bokeh, z.x * 0.67, z.y * 0.67); } /* L43 */ composer.addPass(bokeh);
 /* ---------- edited sequences: ?cut=1 plays window.EDIT, a list of [t0, t1, shot, move] (CLAY_CAMERA_SPEC: about 1.3 s shots, mostly locked,
    moves with a reason; a move is already going at the cut, eases out to a stop and holds; camera on 1s, characters on 2s) ---------- */
-const setupShot = (name) => { const B = { ...SHOTS[name] }; scene.updateMatrixWorld(true); const h = new THREE.Vector3();  B.maxblur = name === 'ws' ? 0.03 : B.ap * 2.5;
+const setupShot = (name) => { if (window.CAM) return { focus: window.CAM.look, ap: 0.003, maxblur: 0.0075, ...window.CAM }; /* try-out angle (tools/cam_try.mjs) */ const B = { ...SHOTS[name] }; scene.updateMatrixWorld(true); const h = new THREE.Vector3();  B.maxblur = name === 'ws' ? 0.03 : B.ap * 2.5;
   if (name === 'ins') { lions[0].getWorldPosition(h); const L = h.clone(); L.y += 0.07; L.z -= 0.06; B.look = [L.x, L.y, L.z]; B.focus = [L.x - 0.05, L.y, L.z]; B.pos = [L.x - 0.62, L.y + 0.1, L.z + 0.42]; B.fov = 28; B.ap = 0.008; } /* from the outside of the armrest at fist height: the fist on the wood, the carved lion below it /* macro on the lion where the hand comes to rest: the carving and the hand fill the frame, everything else melts */
   if (name === 'cun') { nathan.head.getWorldPosition(h); B.look = [h.x, h.y + 0.28, h.z]; B.focus = [h.x + 0.1, h.y + 0.3, h.z]; B.pos = [h.x + 2.0, h.y + 0.5, h.z + 0.85]; B.look = [h.x + 0.12, h.y + 0.28, h.z]; } /* back far enough that his whole face sits in frame */
   if (name === 'insn') { B.look = [-0.09, 1.04, -1.06]; B.focus = [-0.074, 1.095, -1.061]; B.pos = [0.5, 1.22, -0.7]; B.fov = 30; B.ap = 0.006; } /* his near hand rises into frame and opens (framed on where it ends: measured with HANDPOS) */
   if (name === 'cu') { david.head.getWorldPosition(h); B.look = [h.x, h.y + 0.25, h.z]; B.focus = [h.x, h.y + 0.3, h.z + 0.2]; B.pos = [h.x - 1.4, h.y + 0.4, h.z + 1.75]; }
   return B; };
-let curShot = null, curB = null;
+let curShot = null, curB = null; window.RESETCAM = () => { curShot = null; };
 const camAt = (t) => { const E = window.EDIT; if (!E) return null; const e = E.find(x => t >= x[0] && t < x[1]) || E[E.length - 1], [t0, t1, name, mv = {}] = e;
   const u = Math.min(1, (t - t0) / ((t1 - t0) * (mv.over || 0.65))), ez = 1 - (1 - u) * (1 - u), k = (mv.push || 0) * ez; return { name, t0, k, pan: mv.pan, u: mv.pan ? sm2((t - t0) / (t1 - t0)) : 0 }; };
 const sm2 = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);

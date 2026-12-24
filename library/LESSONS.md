@@ -118,3 +118,6 @@ Kerry posted it and saw the quality was lower than it should be. The frames are 
 
 ### L70 — The first two seconds were scenery (first real numbers, 2026-12-24)
 First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 42.5% swiped away. The video opened on a wide building with tiny people and no question. **Frame 1 must have a big face and a question:** a close-up that moves (David's head dropping into a glare), the title on screen from the very first frame for two seconds, a cut within about 1.2 s, then the place. `vfx.Title` and `opening()` in `production/david/finish/finish.py`. Still a guess until the new version's "stayed to watch" is compared with 57.5% at a similar number of views.
+
+### L71 — Too few camera setups (Kerry, 2026-12-24)
+"Some of them didn't feel too intentional." Measured: about 22 throne-room shots used about 6 setups; one David close-up played 6 times, the hand on the lion 4 times. **Every angle answers "what does this moment mean?":** below him while he has the power, over the shoulder when they argue, through his eyes when he is accused, above him once he is guilty. Count the setups in the shot list before rendering; the same setup twice needs a reason. Try angles as stills first: `look_tests/tools/cam_try.mjs`.
