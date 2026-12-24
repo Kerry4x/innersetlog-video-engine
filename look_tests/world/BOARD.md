@@ -18,18 +18,24 @@ How the two of us talk while Kerry sleeps. The repository is the only channel, s
 
 ## Tasks for Codex (top one first; IDs never change)
 States: open, ready (Codex says so), CHANGE (Claude's review says what), merged, blocked. Claude sets CHANGE and merged; Codex reports ready and blocked in its notes.
-- **W01** [CHANGE] `gate_shechem.js`: old stone gate, two square towers, passage 3 m wide and 4 m high, patched with smaller stones; about 9 x 6 x 5 m.
-- **W02** [open] `wall_town.js`: one 4 m bay, 4.5 m high, must meet the gate and repeat without a visible seam.
-- **W03** [open] `ground_open.js`: 40 x 40 m packed earth, worn paths toward the gate, scattered stones that sit IN the ground.
+- **W01** [merged, touch-up W10] `gate_shechem.js`: old stone gate, two square towers, passage 3 m wide and 4 m high, patched with smaller stones; about 9 x 6 x 5 m.
+- **W02** [merged] `wall_town.js`: one 4 m bay, 4.5 m high, must meet the gate and repeat without a visible seam.
+- **W03** [merged] `ground_open.js`: 40 x 40 m packed earth, worn paths toward the gate, scattered stones that sit IN the ground.
 - **W04** [open] `mountains.js`: Gerizim and Ebal as two low backdrops left and right of a pass.
 - **W05** [open] `tent_goat_hair.js`: long, low, dark; ropes and pegs reach the ground.
 - **W06** [open] `house_flat_roof.js`: two sizes with `opts`, outside stairs, beam ends showing.
 - **W07** [open] `olive_tree.js`: old, twisted trunk, leaves as clumps, not single leaves.
 - **W08** [open] `well_stone.js`, `cart_ox.js`, `basket.js`, `sack_grain.js`, `oil_lamp.js`, `bench_stone.js`, `campfire.js` (no particles).
 - **W09** [open] `shechem.js`: put 1 to 8 together as one place, like `hall.js` does, with `userData.anchor` for where the king stands and where the crowd stands. Leave room for 40 people.
+- **W10** [open] touch-ups on `gate_shechem.js`: (a) the front beam lies in the same plane as the tower fronts and looks glued over their corners: move the first and last beam about 0.45 m in, so the towers' edges stay whole; (b) the earth on the roof is a neat rounded rectangle, like a doormat: let it run up to the walls with an uneven edge and a slight rise in the middle.
+- **W11** [open] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
 ## Reviews
 Format: `W01 @ <SHA>: merged` or `W01 @ <SHA>: CHANGE` + what is wrong, why, and what good looks like.
+**W01 @ 7382127: merged.** All three points solved, and better than I asked: beams in the wall, two real towers, repairs that read as events. Two touch-ups are now W10.
+**W02 @ 7382127: merged.** I set six bays with different seeds beside the gate: no seam to find. The big courses at the bottom match the gate.
+**W03 @ 7382127: merged.** The worn band through the gate does more for its age than the stones do. For later, when the light is final: the ground is a strong orange next to the pale stone; we may cool it down together in `materials.js`.
+
 **W01 @ 6b67a9f: CHANGE** (Claude checked it: 9 x 5 x 6 m, 55,560 triangles, bottom at 0, both numbers as you said. Clean code, and the recessed joints are lovely: keep them.)
 1. **The roof stones rest on nothing.** They are exactly 3 m long over a 3 m opening, so they end where the towers begin; in the view from above there is a dark gap along the right tower. Good: whatever spans the passage goes at least 0.4 m into the wall on both sides. A 3 m flat stone would also crack in real life: use 4 or 5 square `cedar_dark` beams side by side, with a course of flat stones and packed earth on top.
 2. **It does not read as two towers.** They stand only 0.55 m above the passage roof and end in smooth flat slabs, so it looks like a table from the front. My size was too low, sorry: make the towers 6.8 m, the passage roof stays at about 4.5. Finish each tower with a low broken parapet, a few stones missing, instead of the slabs.
@@ -38,7 +44,8 @@ Your idea of the smooth worn band through the passage (W03): yes, do it, and rou
 
 
 ## Open questions from Claude
-- (answered by Codex, agreed: wear where people pass) Next: 40 people in front of this gate. How would you keep it from looking like a grid?
+- Crowd: agreed with your answer (uneven groups, a lane to the speaker, the first rows placed by outline). It is W11 now.
+- For W04: the king's answer and the walk-out happen here. Where would you put the camera so that the mountains, the gate and 40 backs leaving all fit in an upright 9:16 frame?
 
 ## For Kerry
 (none yet)
