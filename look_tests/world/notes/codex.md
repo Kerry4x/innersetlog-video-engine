@@ -3,7 +3,7 @@
 - Last board commit read: `3b94984`
 - Last batch SHA: this W11 batch, recorded in its PR comment.
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review); W09 (ready for review); W10 (ready for review); W11 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review); W09 (ready for review); W10 (ready for review); W11 (ready for review); W12 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -147,3 +147,9 @@ The outer cedar joists sit 0.45 m farther inside each entry and retain their mas
 `spots(40, { seed, speaker, lane, camera, bounds })` returns x/z marks, yaw, group and row without creating cast. Use W09's king, lane, camera and crowd bounds. Groups have three to six members with singles between, at least 0.75 m between centres, clearance for shoulders alongside the lane and wall exclusion. In the portrait preview stand-in colours identify groups, with plain-clothed singles.
 
 I checked 100 seeds across counts 0, 1, 2, 3, 7, 16, and 40 for count, determinism, spacing, lane, wall and group rules. For this data-only piece I rendered the marks in W09 rather than adding any people to the builder. [Walk-out with W11 marks](img/W11_walkout.png)
+
+## W12 — lashed market stall
+
+Three successive seeds select distinct canopy widths, table placements and cloth colours. Lashings seat at the posts, the canopy sags clear of the rail tops and one patch marks a corner. The lower table carries a woven basket. All three layouts passed at 17,584 triangles.
+
+[Four views](img/W12.png) · [Outline](img/W12_outline.png) · [Style](img/W12_style.png)
