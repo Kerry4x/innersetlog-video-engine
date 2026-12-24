@@ -395,3 +395,9 @@ One curved trunk climbs into a tapering cane. Small shoots, curled tendrils, thi
 Sixteen curved shoots rise from one tight root area, with crossing branches, longer tapered thorns and small clay leaves. Both seeds passed at 59,264 triangles. The rounder silhouette and dry tips are visible beside the shepherd.
 
 [Four views](img/W20-thorn-change.png) · [Outline](img/W20-thorn-change_outline.png) · [Style](img/W20-thorn-change_style.png) · [Close-ups](img/W20-thorn-change_close.png)
+
+## W20-barley-change — Densify the barley and feather the rows into the ground
+
+Tighter offsets and a thinning edge soften the rows. All heads lean with the same wind, with pale ripe grain and arched stems. The crop stands directly on the scene ground. Both seeded checks passed, and the close-ups show the edge and the awned heads.
+
+[Four views](img/W20-barley-change.png) · [Outline](img/W20-barley-change_outline.png) · [Style](img/W20-barley-change_style.png) · [Close-ups](img/W20-barley-change_close.png)
