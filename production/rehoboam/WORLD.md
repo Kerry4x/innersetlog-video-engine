@@ -28,4 +28,5 @@ Rehoboam (41, his father's rings, heavy, soft hands) | three old men: one tall a
 
 ## Status (2026-12-24, night)
 Done: shared materials, piece preview and checks, cast second pass (own resting faces, hair, veils over the shoulders), pillar, wall bay, beam, steps, lion throne, hall (plain, and Solomon's porch with `rich`).
-Open: Rehoboam's hands hover over the armrests; everyone needs something of their own to do or hold; the pillars barely show in the upright frame; run set_audit and open_ends on `hall.html`; turnaround of all 14 with all expressions; crowd of the simple third level; Shechem outside (Codex, branch `codex/world`).
+Kerry's notes on the cast (2026-12-24): good: Rehoboam, tall, round, sly, mother, stone cutter (keep his build for Samson), old woman, youth, shepherd. Changed after the notes: loud friend, speaker, farmer (were variations of each other), copycat pushed further, own noses for tall / bent / shepherd, sandalled feet for everyone.
+Open: Rehoboam's hands hover over the armrests; everyone needs something of their own to do or hold; pillars barely show in the upright frame; set_audit and open_ends on `hall.html`; turnaround of all 14 with all expressions; the simple third level of the crowd; straw hat needs a source or goes; script: Kerry has notes, wait for them; Shechem outside (Codex).

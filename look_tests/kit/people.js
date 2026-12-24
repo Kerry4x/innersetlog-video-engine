@@ -2,7 +2,7 @@
 //   belly 0..0.14 (round front), broad -0.05..0.08 (shoulders), tall 0.86..1.1, stoop 0..0.3, hem 0.1 (long) .. 0.5 (knee), headwear, staff, stripes
 // Kept apart from claychar.js so the approved David and Nathan do not change.
 import * as THREE from 'three';
-import { buildCharacter, clay, M, lathe } from './claychar.js';
+import { buildCharacter, clay, M, lathe } from './claychar.js'; import { sandalFoot } from './feet.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* push every body mesh (robe, belt, knot, cloak, collar) by one field, so clothes stay on the body whatever its build */
 function shape(R, { belly = 0, broad = 0 }) { if (!belly && !broad) return; const v = V(), inv = new THREE.Matrix4(), m4 = new THREE.Matrix4(), skip = new Set([R.head, ...R.arms.map(a => a.sh)]);
@@ -23,7 +23,7 @@ function headcloth(R, { color, band, len = 0.36, veil = false, face = 0.62, puff
   const NF = 22, rowsN = NU + NF; for (let j = 0; j <= rowsN; j++) for (let i = 0; i <= NA; i++) { const ii = i % NA, a = ii / NA * Math.PI * 2, c = Math.cos(a); let x, y, z;
       if (j <= NU) { const el = Math.PI / 2 * (1 - j / NU), r = R0[j][ii]; x = Math.sin(a) * Math.cos(el) * r; y = O.y + Math.sin(el) * r; z = Math.cos(a) * Math.cos(el) * r; }
       else { const t = (j - NU) / NF, r = R0[NU][ii], fold = 1 + 0.05 * t * Math.sin(a * 11), out = 1 + 0.16 * sm(t, 0.35, 1) * (veil ? 1.25 : 1); x = Math.sin(a) * r * out * fold; z = Math.cos(a) * r * (c > 0 ? 1 : 1.04) * out * fold; y = O.y - len * 1.5 * t;
-        if (veil) { /* a veil lies over the shoulders: at arm height it is wide enough for them */ const need = 0.425 * sm(-y, -0.1, 0.06) * sm(Math.abs(Math.sin(a)), 0.35, 0.8), now = Math.hypot(x, z); if (now < need) { x *= need / now; z *= 1 + (need / now - 1) * 0.35; } } }
+        if (veil) { /* a veil lies over the shoulders: at arm height it is wide enough for them */ const need = 0.415 * sm(-y, -0.24, 0.08) * (1 - 0.12 * sm(-y, 0.14, 0.4)) * sm(Math.abs(Math.sin(a)), 0.35, 0.8), now = Math.hypot(x, z); if (now < need) { x *= need / now; z *= 1 + (need / now - 1) * 0.35; } } }
       /* the face stays open: at the front the cloth stops at the forehead */
       const open = sm(c, face - 0.14, face), top = veil ? 0.5 : 0.475; if (open > 0 && y < top) { const k = open; y = y + (top - y) * k; const ay = Math.asin(Math.min(1, Math.max(0, (top - O.y) / 0.3))), jj = Math.round((1 - ay / (Math.PI / 2)) * NU), r = R0[Math.min(NU, jj)][ii]; const X = Math.sin(a) * Math.cos(ay) * r, Z = Math.cos(a) * Math.cos(ay) * r; x += (X - x) * k; z += (Z - z) * k; }
       P.push(x, y, z); }
@@ -34,14 +34,16 @@ function headcloth(R, { color, band, len = 0.36, veil = false, face = 0.62, puff
   return g; }
 /* a wound cloth hat: three soft rolls that sit on the head */
 function wrapHat(R, { color, accent }) { const g = new THREE.Group(); R.head.add(g); const m = clay(color, { roughness: 0.85 }), m2 = accent ? clay(accent, { roughness: 0.85 }) : m; [[0.47, 0.236, 0.05, 0.06], [0.535, 0.222, 0.052, -0.08], [0.595, 0.17, 0.056, 0.05]].forEach(([y, r, t, rz], i) => { const q = M(new THREE.TorusGeometry(r, t, 20, 80), i === 1 ? m2 : m, g); q.rotation.set(Math.PI / 2 - 0.07, rz, 0); q.position.y = y; }); const c = M(new THREE.SphereGeometry(0.17, 40, 24), m, g); c.scale.y = 0.42; c.position.y = 0.61; return g; }
+/* a thin gold ring with one stone: what a friend may wear who would like to be king */
+function circlet(R) { const g = new THREE.Group(); R.head.add(g); const au = clay('#d6a640', { roughness: 0.38 }), q = M(new THREE.TorusGeometry(0.246, 0.011, 14, 90), au, g); q.rotation.x = Math.PI / 2 + 0.08; q.scale.y = 0.98; q.position.y = 0.47; const b = M(new THREE.SphereGeometry(0.03, 24, 16), au, g); b.scale.set(1, 1.1, 0.5); b.position.set(0, 0.452, 0.243); const j = M(new THREE.SphereGeometry(0.016, 18, 12), clay('#8a1c2a', { roughness: 0.25, bumpScale: 0 }), g); j.scale.z = 0.7; j.position.set(0, 0.452, 0.257); return g; }
+/* a plaited straw hat for field work */
+function straw(R) { const g = new THREE.Group(); R.head.add(g); const m = clay('#d3b06a', { roughness: 0.9, side: THREE.DoubleSide }), P = [[0.0, 0.7], [0.1, 0.692], [0.185, 0.655], [0.235, 0.585], [0.256, 0.5], [0.3, 0.482], [0.42, 0.462], [0.468, 0.447], [0.474, 0.438], [0.466, 0.434], [0.41, 0.448], [0.3, 0.467], [0.25, 0.484], [0.225, 0.57], [0.17, 0.64], [0, 0.676]].reverse(); const c = new THREE.SplineCurve(P.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(150).map(v => [Math.max(0, v.x), v.y + 0.0022 * Math.sin(v.x * 420)]); const h = M(lathe(c, 96), m, g); h.rotation.x = -0.1; h.position.z = 0.02; const b = M(new THREE.TorusGeometry(0.256, 0.014, 12, 80), clay('#7d5a34'), g); b.rotation.x = Math.PI / 2 - 0.1; b.position.set(0, 0.512, 0.02 - 0.05); return g; }
 function shorten(R, hem, skin) { /* knee tunic: the robe ends at hem, legs and sandals below it */
   const G = R.robe.geometry, P = G.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < 0.7) P.setY(i, 0.7 - (0.7 - y) * (0.7 - hem) / 0.6); } P.needsUpdate = true; G.computeVertexNormals();
-  for (const f of R.feet) f.removeFromParent(); const sk = clay(skin), so = clay('#5a3a22'); R.feet = [-1, 1].map(s => { const L = new THREE.Group(); L.position.set(0.105 * s, 0, 0); R.root.add(L); M(lathe([[0, 0.05], [0.04, 0.055], [0.043, 0.1], [0.052, 0.2], [0.066, 0.31], [0.058, 0.4], [0.07, 0.5], [0.08, hem + 0.16], [0, hem + 0.17]], 32), sk, L);
-    const ft = M(new THREE.SphereGeometry(0.068, 28, 18), sk, L); ft.scale.set(0.85, 0.5, 1.55); ft.position.set(0, 0.052, 0.05); const sole = M(new THREE.CylinderGeometry(0.066, 0.07, 0.022, 32), so, L); sole.scale.set(0.95, 1, 1.62); sole.position.set(0, 0.011, 0.05);
-    for (const [y, z, r, rx] of [[0.066, 0.085, 0.056, 0.35], [0.1, 0, 0.046, Math.PI / 2]]) { const t = M(new THREE.TorusGeometry(r, 0.008, 8, 32), so, L); t.position.set(0, y - (rx < 1 ? 0.014 : 0), z); t.rotation.x = rx; if (rx < 1) t.scale.set(1, 0.72, 1); } return L; }); }
-export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem = 0.1, headwear, staff, headBig = 1, ...c } = o, R = buildCharacter(c); R.opts = o;
-  if (hem > 0.12 && !c.seated) shorten(R, hem, c.skin || '#c8784e'); shape(R, { belly, broad }); if (headBig !== 1) R.head.scale.multiplyScalar(headBig); R.root.updateMatrixWorld(true);
-  if (headwear) R.headwear = headwear.type === 'wrap' ? wrapHat(R, headwear) : headcloth(R, headwear);
+  for (const f of R.feet) f.removeFromParent(); R.feet = [-1, 1].map(s => { const L = sandalFoot(skin, { side: s, leg: hem + 0.14, wrap: hem > 0.3 }); L.scale.setScalar(1.28); L.position.set(0.105 * s, 0, 0.03); L.rotation.y = 0.14 * s; R.root.add(L); return L; }); }
+export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem = 0.17, headwear, staff, headBig = 1, ...c } = o, R = buildCharacter(c); R.opts = o;
+  if (!c.seated) shorten(R, hem, c.skin || '#c8784e'); else { for (const f of R.feet) f.removeFromParent(); R.feet = [-1, 1].map(s => { const L = sandalFoot(c.skin || '#c8784e', { side: s, leg: 0.2 }); L.scale.setScalar(1.28); L.position.set(0.12 * s, 0.022, 0.555); L.rotation.y = 0.12 * s; R.root.add(L); return L; }); } shape(R, { belly, broad }); if (headBig !== 1) R.head.scale.multiplyScalar(headBig); R.root.updateMatrixWorld(true);
+  if (headwear) R.headwear = headwear.type === 'wrap' ? wrapHat(R, headwear) : headwear.type === 'circlet' ? circlet(R) : headwear.type === 'straw' ? straw(R) : headcloth(R, headwear);
   R.root.scale.setScalar(tall); if (stoop) { R.setBody && R.setBody({ lean: stoop }); }
   if (staff) { const W = new THREE.Group(); R.root.add(W); M(lathe([[0, 0], [0.017, 0], [0.018, 0.5], [0.0165, 1.2], [0.02, staff.h || 1.5], [0, (staff.h || 1.5) + 0.018]], 20), clay('#6b4a2c', { bumpScale: 1.2 }), W); R.staff = W; }
   return R; }

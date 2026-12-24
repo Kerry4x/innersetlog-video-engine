@@ -103,7 +103,7 @@ function flatLids(e, eR, sk, s, top, bot, shutG, crease) {
   return F; }
 
 const shutCoverK = 0.7;
-function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, beardSoft = false, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, noseFade = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62 }, R) {
+function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth = 0.85, beardLocks = 0, crown, lidTop = 0.36, hairStyle = 'short', glasses = null, nose = 1, lashes = false, lips = null, hairline = 0, browW = 1, noseStyle = 'ball', noseUp = 0, hairFlip = false, sideburnZ = 0, lidTube = 0.25, lidTilt = 0, browY = 0.06, lidWrap = 1, headShape = 'base', chin = 0, muzzle = 0, sculpt = null, earArc = 1.55, earScale = 1, earZ = 0, beardArc = 3.5, beardSoft = false, mouthY = 0.062, eyeR = 0.076, eyeX = 0.09, eyeSink = 0.12, noseRoot = 0, noseFade = 0, lidStyle = 'kit', hairSoft = null, browArc = 0.62, noseTip = 1, noseBridge = 1, noseDrop = 0, noseWide = 1 }, R) {
   HP = headShape === 'egg' ? HP_EGG : HP_MORE[headShape] || HP_BASE; /* every feature is placed on hr(): they all follow the shape */
   const g = new THREE.Group(), sk = lidStyle === 'flat' ? clay(skin, { bumpScale: 0.3 }) /* fingerprints this strong read as ripples beside the mouth in close-ups */ : clay(skin), hm = clay(hair), ink = clay('#120b08', { roughness: 0.25, bumpScale: 0 }), white = clay('#f4efe2', { roughness: 0.32, bumpScale: 0.15 });
   const skullG = lathe(HP, 128);
@@ -183,9 +183,10 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
     { const tp = M(new THREE.SphereGeometry(0.042 * nose, 28, 20), sk, g); tp.position.set(0, yT - 0.012 * nose, surf(0, yT) + PR - 0.034 * nose); tp.scale.set(1.1, 1, 1); } /* a rounded bulb over the wedge's point */
     for (const s of [-1, 1]) { const w = M(new THREE.SphereGeometry(0.03 * nose, 20, 14), sk, g); w.scale.set(0.8, 0.85, 1); w.position.set(wd(yT - 0.02) * 0.8 * s, yT - 0.03 * nose, surf(0, yT) + PR * 0.22); } /* nostril wings, half sunk into the bulb */
   } else {
-  sausage(n0, n1, 0.05 * nose, sk, g);
-  const tip = M(new THREE.SphereGeometry(0.07 * nose, 32, 24), sk, g); tip.position.copy(n1); tip.scale.set(1, 0.92, 1);
-  for (const s of [-1, 1]) { const w = M(new THREE.SphereGeometry(0.03 * nose, 16, 12), sk, g); w.position.set(0.04 * nose * s, n1.y - 0.015 * nose, n1.z - 0.035 * nose); }
+  n1.y -= noseDrop; /* nose shapes for a bigger cast: size of the tip, thickness of the bridge, how far it hangs, how broad it is. All 1 / 0 = the approved nose */
+  sausage(n0, n1, 0.05 * nose * noseBridge, sk, g);
+  const tip = M(new THREE.SphereGeometry(0.07 * nose * noseTip, 32, 24), sk, g); tip.position.copy(n1); tip.scale.set(noseWide, 0.92, 1);
+  for (const s of [-1, 1]) { const w = M(new THREE.SphereGeometry(0.03 * nose, 16, 12), sk, g); w.position.set(0.04 * nose * s * noseWide * noseTip, n1.y - 0.015 * nose, n1.z - 0.035 * nose); }
   }
   if (lashes) for (const e of R.eyes) for (let k = 0; k < 3; k++) { const ls = M(new THREE.CapsuleGeometry(0.006, 0.03, 4, 8), clay('#1a120c', { bumpScale: 0 }), e.top); const a = (0.35 + k * 0.13) * e.s; ls.position.set(Math.sin(a) * 0.08, 0.035, 0.055); ls.rotation.set(-0.6, 0, -a * 1.3); } /* lashes ride on the top lid */
   if (lidTop > 0.33) { /* L66 wrinkles: on the skin, thinning out to nothing. L67: they keep 9 mm clear of the brows: when the brows go up, the wrinkles are pushed up and closer together, as skin does */

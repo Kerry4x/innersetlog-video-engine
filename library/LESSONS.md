@@ -131,3 +131,7 @@ First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 
 
 ### L74 — A new story in the old skeleton (Kerry, 2026-12-24)
 "I feel like that script is the same as our last one so we aren't actually experimenting with different structures." Both went: big statement, story in order, "We still do this", lesson. **Before writing, list the shape of the last three scripts in one line each and pick another shape that this story asks for.** The change to today must not need an announcement. Shapes used: David = story, then today. Rehoboam = today and the Bible side by side, step for step. Save the draft that was rejected and say why.
+
+### L75 — Two loose balls instead of feet; one nose for everybody (Kerry, 2026-12-24)
+"Characters with robes just get two floating balls under it that's not even attached to anything." They were in every robed shot of the David video. **Every person has legs that go up into the clothes, ankles, and feet in sandals:** `kit/feet.js` (`sandalFoot`), used by `kit/people.js` for standing and seated people; robes end above the ankle. David and Nathan get them at the next re-render. **A crowd needs different noses, not only different hats:** `noseTip`, `noseBridge`, `noseDrop`, `noseWide`. Test: cover hair, hat and clothes. Can you still tell them apart?
+Kept for later: the stone cutter's build is the start for Samson.
