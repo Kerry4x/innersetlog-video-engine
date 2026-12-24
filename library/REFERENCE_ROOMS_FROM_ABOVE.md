@@ -20,7 +20,7 @@ Not one endless zoom, as I had assumed. **Five stops with quick cuts, each close
 Faces say little; most people are the same man again. We have faces with a thought in them. Their stillness and light, our faces.
 
 ## For us (Kerry decides taste; 24 December, after seeing the study)
-**Not ours: the dark look.** Dark colours are what documentary channels of this kind do. Ours is warm, bright and full of colour. No black void as a solution.
+**Dark is a tool, not our look.** Kerry: nothing wrong with dark in a scene that calls for it (a night, a threat, a dream). What we do not do is a whole video in it, without colour or life. The video as a whole is warm, colourful and lively.
 **Ours: people who react and talk.** More often than his, but always from the script and the place: what was said, what do they want, where are we.
 **Worth learning:** exploring the world from above and explaining it; and above all **his backgrounds look as if they belong to the same world as his characters.** That is the thing ours do not do yet.
 **The task:** his techniques, our taste, better where he is weak (faces, acting, sameness), and honest about where we are weak (backgrounds, hands, light without a reason).
@@ -29,6 +29,6 @@ Kept as technique, in our colours: one light plan per place; the important thing
 ## Compared: what Antigravity saw and heard, what the frames say
 - **Light has one plan per room** (its finding): the frames agree, the same hall at 1:06, 7:00, 11:30 and 12:30 has the same light from the same side. The one change it names, red light through door and window at 13:59 on the words about them flying open, is there.
 - **Silence** (its finding): measured, 1 to 2 seconds of near silence at 1:51, 5:33, 6:46, 10:57 and 12:49, right between chapters. The sentence after it lands harder.
-- **Rooms as models in the dark** (its finding, his way, NOT ours, see below): for short scenes only a floor, two walls and what matters, lit from above, black around it. No street, no city, and it looks like a decision.
+- **Rooms as models in the dark** (its finding, for a scene that calls for it, never as the look of a whole video): for short scenes only a floor, two walls and what matters, lit from above, black around it. No street, no city, and it looks like a decision.
 - **Sound**: music under everything, no whoosh on ordinary cuts; a sound only when a thing in the story makes one.
 - Its time codes are the reliable ones; my first overview was a few seconds off in places.
