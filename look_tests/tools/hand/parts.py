@@ -19,11 +19,21 @@ def build(q,INF=.0031,levels=2,waist=.0013,swell=.0007,box=None):
             elif i==(1 if f=='thumb' else 2): disp-=near*fing*waist*(.7 if f=='thumb' else 1)*g(d,.0062)   # the one main bend: a broad waist, three times wider than it is deep, no line
             if i>=1:
                 L=np.linalg.norm(P[i+1]-P[i]); s=(x-P[i])@dr[i]/L; on=(s>0)&(s<1)&(np.linalg.norm(x-P[i]-np.outer(s*L,dr[i]),axis=1)<.017); disp+=on*fing*swell*np.sin(np.pi*np.clip(s,0,1))**2
+    w=W[:,[NM.index('thumb-phalanx-distal'),NM.index('thumb-tip')]].sum(1); disp-=.0019*np.clip(w,0,1)+.0008*np.clip(W[:,NM.index('thumb-phalanx-proximal')],0,1)   # the thumb's end is slimmer: seen from the tip it read as a blob
     x=x+N*disp[:,None]
     # calm the grid once, without closing the creases
     if box is not None:
         d=np.abs(x)-box; ins=d.max(1)<.0002; ax=d.argmax(1)
         for i in np.where(ins)[0]: x[i,ax[i]]=np.sign(x[i,ax[i]] or 1)*(box[ax[i]]+.0002)
+        if ins.any():
+            nb=[set() for _ in x]
+            for p,q_,r_ in t: nb[p]|={q_,r_}; nb[q_]|={p,r_}; nb[r_]|={p,q_}
+            zone=set(np.where(ins)[0]); [zone.update(nb[i]) for i in list(zone)]; zone=np.array(sorted(zone))
+            for _ in range(6):
+                y=x.copy()
+                for i in zone: y[i]=.5*x[i]+.5*x[list(nb[i])].mean(0)
+                x=y; d=np.abs(x)-box; k=d.max(1)<.0002; a2=d.argmax(1)
+                for i in np.where(k)[0]: x[i,a2[i]]=np.sign(x[i,a2[i]] or 1)*(box[a2[i]]+.0002)
     return x,t,A,R0,Rj,normals(x)
 if __name__=='__main__':
     q=json.load(open(sys.argv[1]))['q']; H=np.array([.0437,.095,.0057]); x,t,A,R0,Rj,N=build(q,box=H); json.dump(dict(p=np.round(x,5).ravel().tolist(),i=t.ravel().tolist()),open(sys.argv[2],'w')); print(len(x),len(t))
