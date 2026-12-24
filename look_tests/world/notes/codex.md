@@ -3,7 +3,7 @@
 - Last board commit read: `3b94984`
 - Last batch SHA: `e8eb341278c068d74ac94d1e07ab4a7b666db5ba`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well revised; fire under review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well and fire revisions ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -123,3 +123,9 @@ A stone ring surrounds an ash bed, crossed logs and three solid flame shapes sea
 Two courses of bulky stones support a single flat capstone. The cap has a rounded opening and two grooves cut into its top, one carrying a coiled rope beside the jar. I checked that the slab bears on the ring and that the rope runs into the opening. Both seeds passed at 7,622 triangles.
 
 [Four views](img/W08-well.png) · [Outline](img/W08-well_outline.png) · [Style](img/W08-well_style.png)
+
+## W08-fire — revised softly curved campfire
+
+Nine rounded S-shaped tongues lean together above partially charred logs, with yellow inner tongues and an orange outer layer. The ring mixes large stones and low stones sunk partly into the ash. I inspected flame bases, the fuel, and the warm style render. Both seeds passed at 3,864 triangles.
+
+[Four views](img/W08-fire.png) · [Outline](img/W08-fire_outline.png) · [Style](img/W08-fire_style.png)
