@@ -15,7 +15,7 @@ export function throneChair(throne, { wood, red, gold, seatTop = 0.5 }) {
   { const P = [], r = 0.445; for (let y = 0.22; y < 1.62; y += 0.1) P.push([r, y]); for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI; P.push([Math.cos(a) * r, 1.62 + Math.sin(a) * r]); } for (let y = 1.52; y > 0.2; y -= 0.1) P.push([-r, y]);
     M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(([x, y]) => new THREE.Vector3(x, y, -0.345))), 240, 0.03, 18, false), G, throne); for (const q of [P[0], P[P.length - 1]]) M(new THREE.SphereGeometry(0.042, 28, 20), G, throne).position.set(q[0], q[1], -0.345); /* the rim ends in a ball, never in a cut */ }
   /* one deep cushion */
-  const pad = slab(arch(0.76, 0.5, 1.6), 0.02, 0.055, R, throne); pad.position.z = -0.35;
+  const pad = slab(arch(0.76, 0.5, 1.6), 0.02, 0.055, R, throne); pad.position.z = -0.364; /* clear of the cloak */
   /* turned posts with ball tops: the back stands between them; the same turning for the front legs */
   const turn = (H, r) => [[0, 0], [r * 1.35, 0], [r * 1.5, 0.02], [r * 1.5, 0.05], [r * 1.2, 0.075], [r * 0.9, 0.11], [r, H * 0.3], [r * 1.12, H * 0.5], [r, H * 0.72], [r * 0.86, H - 0.13], [r * 1.3, H - 0.1], [r * 1.36, H - 0.075], [r * 1.3, H - 0.05], [r * 0.95, H - 0.03], [r * 0.95, H], [0, H]];
   for (const s of [-1, 1]) { const p = M(lathe(turn(1.62, 0.052), 56), W, throne); p.position.set(0.52 * s, 0, -0.42); const f = M(new THREE.SphereGeometry(0.082, 40, 28), G, throne); f.position.set(0.52 * s, 1.69, -0.42);

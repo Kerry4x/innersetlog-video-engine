@@ -211,3 +211,6 @@ Kerry said code-made phone hands fail by long fingers and a changed style. Minut
 - **Do not park Kerry's biggest complaint behind a question.** Make it, show it, let Kerry judge the result.
 - **The phone:** the hand in the phone shots was a separate model with its own proportions. Now `kit/own_hands.js`: both hands built from the sizes of the character's normal hand, short thumbs resting on the glass, camera through his eyes or from the front. A finger never grows to reach.
 - **The room:** `kit/throne_set.js` (throne, floor, rug) with Codex's wall panels and wool hanging, one light. Standing people get the same one-piece robe (`standing: true`).
+
+### L93 — Measure before saying "close", and stripes come from the outline (24 December)
+Twice I told Kerry that toes were "very close" to something; both times the foot was inside it (3 cm, 7 cm). **A distance is measured or not mentioned.** The flat bands across chest and robe came from an outline that eased in and out at every point; body outlines now use `flow()` in `kit/robe_sculpt.js`, one curve through all points. New standing feet hang in a carrier at the old foot's place, so walks and scenes keep working.
