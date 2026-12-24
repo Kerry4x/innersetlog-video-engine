@@ -1,9 +1,9 @@
 # Codex notes
 
-- Last board commit read: `cfe29667e5e9348b30c4caf89831ef0b3587552d`
-- Last batch SHA: this W04 commit, recorded in its `[CODEX] batch` PR comment.
+- Last board commit read: `cbe8abc`
+- Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (revision ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -30,4 +30,8 @@ Two low, asymmetric ridges flank a clear central pass. Gerizim, on camera left w
 
 **Camera for the walk-out:** Start behind the crowd, about 3.5 m up and just off the lane, looking toward the gate. Let the backs fill the lower half, frame the towers near the middle, and use the inner mountain slopes at the upper corners. In W09, start about 28 m in front of the gate with a 56° vertical field of view. Move the backdrops deeper until their crests clear the edges, and use the walls to hide their bases. Keep the forty people spread in depth, staggered around the lane. For the king's answer, use the same axis from closer in, with a few shoulders in the foreground.
 
-Next on the board is W05.
+### W04 revision
+
+The two 90 m ridges now have uneven shoulders and gullies, each with a paler crest behind it. Their terrain flattens into an approximately 12 m apron. I widened the crests, reduced the palette contrast and closed each apron as one continuous mesh. Both seeds passed the stronger check at 12,560 triangles with no open-edge or support findings. The standalone overhead preview still shows the rectangular extents of the aprons. The intended portrait crop leaves the outer ends offscreen; confirm that shot in W09, with the agreed walk-out and answer cameras.
+
+[Four views](img/W04.png) · [Outline](img/W04_outline.png)

@@ -4,89 +4,104 @@ import { mat, seeded } from './materials.js';
 export const SPEC = {
   name: 'Gerizim and Ebal backdrops',
   role: 'stands on',
-  size: [130, 14, 34],
+  size: [200, 14, 80],
   source: 'DIG: Shechem (Tell Balata) lies in the pass between Mount Gerizim and Mount Ebal (production/rehoboam/WORLD.md). GUESS: compressed slopes and silhouettes for the set.',
   by: 'codex',
 };
 
-const sides = 96;
-const rings = 20;
-const tau = Math.PI * 2;
+const columns = 64;
+const rows = 44;
+const halfWidth = 45;
+const halfDepth = 40;
+const stride = columns + 1;
 
-function makeRidge({ centre, width, depth, height, lean, phase, material }) {
+function ridge({ x, height, shoulders, gullies, phase, material, haze, plain }) {
   const positions = [];
+  const uv = [];
+  const colours = [];
+  const colour = new THREE.Color();
   const indices = [];
-
-  for (let ring = 0; ring < rings; ring++) {
-    const radius = 1 - ring / rings;
-    const profile = Math.pow(1 - radius * radius, 1.45);
-    for (let side = 0; side < sides; side++) {
-      const angle = side * tau / sides;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      const outline = 0.94 + 0.035 * Math.cos(3 * angle + phase)
-        + 0.025 * Math.sin(5 * angle + phase);
-      const spurs = Math.sin(3 * angle + 4 * radius + phase)
-        + 0.35 * Math.sin(7 * angle - 2 * radius + phase);
-      const shoulder = Math.pow(Math.max(0, Math.cos(2 * angle + phase)), 2);
-      const relief = radius * radius * profile * (0.32 * spurs + 0.38 * shoulder);
-      positions.push(
-        centre + width * outline * radius * cos + lean * profile,
-        height * Math.min(1, profile + relief),
-        depth * outline * radius * sin - 2.2 * profile,
-      );
+  const rim = [];
+  for (let row = 0; row <= rows; row++) {
+    const across = row / rows;
+    const localZ = (2 * across - 1) * halfDepth;
+    const apron = THREE.MathUtils.smoothstep(Math.min(across, 1 - across), 0, 0.15);
+    for (let col = 0; col <= columns; col++) {
+      const along = col / columns;
+      const localX = (2 * along - 1) * halfWidth;
+      const endFade = THREE.MathUtils.smoothstep(Math.min(along, 1 - along), 0, 0.15);
+      const crest = shoulders.reduce((sum, [centre, width, rise]) => {
+        const d = (along - centre) / width;
+        return sum + rise * Math.exp(-d * d);
+      }, 0);
+      const drift = 0.04 * Math.sin(along * 9 + phase);
+      const nearDepth = 0.71 + drift;
+      const farDepth = 0.31 - drift;
+      const near = 1 - THREE.MathUtils.smoothstep(Math.abs(across - nearDepth), 0, 0.27);
+      const far = 1 - THREE.MathUtils.smoothstep(Math.abs(across - farDepth), 0, 0.26);
+      const channels = gullies.reduce((sum, centre) => {
+        const d = (along - centre - 0.065 * (across - nearDepth)) / 0.034;
+        return sum + Math.exp(-d * d);
+      }, 0);
+      const nearHeight = height * ((0.26 + crest) * near - 0.17 * channels * near * (1 - 0.6 * near));
+      const farHeight = 14 * (0.34 + 0.83 * crest) * far;
+      const y = endFade * apron * Math.min(13.94, Math.max(nearHeight, farHeight) + 0.18 * Math.min(nearHeight, farHeight));
+      positions.push(x + localX, 0.06 + y, localZ);
+      colour.copy(material.color).lerp(haze, THREE.MathUtils.smoothstep(far, 0.1, 0.75));
+      colour.lerp(plain, 1 - THREE.MathUtils.smoothstep(y, 0.08, 2.6));
+      colours.push(colour.r / material.color.r, colour.g / material.color.g, colour.b / material.color.b);
+      uv.push(along, across);
+      if (row < rows && col < columns) {
+        const a = row * stride + col;
+        indices.push(a, a + stride, a + 1, a + 1, a + stride, a + stride + 1);
+      }
+      if (row === 0) rim.push(row * stride + col);
     }
   }
 
-  const peak = positions.length / 3;
-  const bottom = peak + 1;
-  positions.push(centre + lean, height, -2.2, centre, 0, 0);
-  // Duplicate the floor rim so its downward normals do not crease the slopes.
-  positions.push(...positions.slice(0, sides * 3));
-  for (let side = 0; side < sides; side++) {
-    const next = (side + 1) % sides;
-    indices.push(bottom, bottom + 1 + side, bottom + 1 + next);
-    for (let ring = 0; ring < rings - 1; ring++) {
-      const a = ring * sides + side;
-      const b = ring * sides + next;
-      indices.push(a, a + sides, b, b, a + sides, b + sides);
-    }
-    const row = (rings - 1) * sides;
-    indices.push(row + side, peak, row + next);
-  }
+  for (let row = 1; row <= rows; row++) rim.push(row * stride + columns);
+  for (let col = columns - 1; col >= 0; col--) rim.push(rows * stride + col);
+  for (let row = rows - 1; row > 0; row--) rim.push(row * stride);
+
+  // Join the flat apron to the underside so every ridge is closed.
+  const bottom = positions.length / 3;
+  positions.push(x, 0, 0);
+  uv.push(0.5, 0.5);
+  colours.push(plain.r / material.color.r, plain.g / material.color.g, plain.b / material.color.b);
+  rim.forEach((point, i) => {
+    positions.push(positions[point * 3], 0, positions[point * 3 + 2]);
+    uv.push(uv[point * 2], uv[point * 2 + 1]);
+    colours.push(plain.r / material.color.r, plain.g / material.color.g, plain.b / material.color.b);
+    const j = (i + 1) % rim.length;
+    const a = bottom + 1 + i;
+    const b = bottom + 1 + j;
+    indices.push(bottom, a, b, a, rim[i], rim[j], a, rim[j], b);
+  });
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  const uv = [];
-  for (let i = 0; i < positions.length; i += 3) {
-    uv.push(0.5 + (positions[i] - centre) / (2 * width), 0.5 + positions[i + 2] / (2 * depth));
-  }
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-
-  return new THREE.Mesh(geometry, mat(material, { repeat: [4, 3] }));
+  return new THREE.Mesh(geometry, material);
 }
 
 export function build({ seed = 1 } = {}) {
   const random = seeded(seed);
   const mountains = new THREE.Group();
-  const gerizim = makeRidge({
-    centre: -36, width: 29, depth: 17, height: 11, lean: -6,
-    phase: random() * tau, material: 'hill_near',
-  });
-  gerizim.name = 'Gerizim';
-
-  const ebal = makeRidge({
-    centre: 37, width: 30, depth: 16, height: 14, lean: 4,
-    phase: random() * tau, material: 'hill_far',
-  });
-  ebal.name = 'Ebal';
-
-  mountains.add(gerizim, ebal);
-  const centre = new THREE.Box3().setFromObject(mountains).getCenter(new THREE.Vector3());
-  for (const ridge of mountains.children) {
-    ridge.position.set(-centre.x, 0, -centre.z);
+  const moss = mat('hill_near', { repeat: [3, 2] }).clone();
+  moss.vertexColors = true;
+  const haze = moss.color.clone().lerp(mat('hill_far').color, 0.5);
+  const plain = mat('earth').color.clone().lerp(mat('limestone').color, 0.3);
+  const slopes = [
+    { name: 'Gerizim', x: -55, height: 11, shoulders: [[0.22, 0.15, 0.50], [0.47, 0.13, 0.79], [0.71, 0.11, 0.46]], gullies: [0.27, 0.48, 0.64, 0.79] },
+    { name: 'Ebal', x: 55, height: 13.2, shoulders: [[0.23, 0.12, 0.45], [0.42, 0.12, 0.61], [0.60, 0.12, 0.78]], gullies: [0.22, 0.41, 0.58, 0.72] },
+  ];
+  for (const slope of slopes) {
+    const terrain = ridge({ ...slope, phase: random() * Math.PI * 2, material: moss, haze, plain });
+    terrain.name = slope.name;
+    mountains.add(terrain);
   }
   return mountains;
 }
