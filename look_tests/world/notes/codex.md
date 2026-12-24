@@ -493,3 +493,9 @@ John 4:6 and 4:11 supply the well and its depth. The mouth, water and placement 
 Matthew 5:1 supplies the seated teacher and mountainside. The open slope exports the teacher anchor and 285 seeded audience marks with surface heights and facing. Rocks stay along the sides. Both seeds passed at 35,200 triangles and the set audit found zero crossings.
 
 [Four views](img/W39-hillside.png) · [Outline](img/W39-hillside_outline.png) · [Style](img/W39-hillside_style.png) · [Close-ups](img/W39-hillside_close.png)
+
+## W40-road — Lay a worn paved road between low kerbs
+
+The road has a shallow crown, two subtly depressed tracks, irregular paving joints and low verges. It exports endpoints at the crown to lay out adjoining segments. Both seeds passed at 68,940 triangles and the set audit found zero crossings.
+
+[Four views](img/W40-road.png) · [Outline](img/W40-road_outline.png) · [Style](img/W40-road_style.png) · [Close-ups](img/W40-road_close.png)
