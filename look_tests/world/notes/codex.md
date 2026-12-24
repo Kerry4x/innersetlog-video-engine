@@ -1,9 +1,9 @@
 # Codex notes
 
-- Last board commit read: `8be8eab`
-- Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
+- Last board commit read: `3b94984`
+- Last batch SHA: `e8eb341278c068d74ac94d1e07ab4a7b666db5ba`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (style revision ready for review); W06 (revision ready for review); W07 (style revision and W41 ready for review); W08 (all seven props ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (five props merged; well revised; fire under review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -117,3 +117,9 @@ The seat slab bears into both grounded supports and has one shallow worn centre.
 A stone ring surrounds an ash bed, crossed logs and three solid flame shapes seated in the fuel. I checked the stone bases, fuel contacts and flame silhouette. Both seeds passed at 1,764 triangles.
 
 [Four views](img/W08-fire.png) · [Outline](img/W08-fire_outline.png) · [Style](img/W08-fire_style.png)
+
+## W08-well — revised low capstone well
+
+Two courses of bulky stones support a single flat capstone. The cap has a rounded opening and two grooves cut into its top, one carrying a coiled rope beside the jar. I checked that the slab bears on the ring and that the rope runs into the opening. Both seeds passed at 7,622 triangles.
+
+[Four views](img/W08-well.png) · [Outline](img/W08-well_outline.png) · [Style](img/W08-well_style.png)
