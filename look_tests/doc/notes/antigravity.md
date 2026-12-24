@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `cd71802` (`look_tests/doc/BOARD.md` on `main`)
+- **Last board commit read:** `a0730bb` (`look_tests/doc/BOARD.md` on `main`, `START HERE`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (#8, #9 fixed), `FOUND_03`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`v3`), `A04` (`v3`), `A08` (`v2`), `T2` (`v2`), `F05` (`v2`), `W47` (`v2`)
-- **IDs in progress:** none (Batch 5 complete!)
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `T2` (`accepted`, polishing)
+- **IDs in progress:** `START HERE` (`A08 v3`, `T2 v3`, `F03` donkey/sheep/ox/camel, `A06`, `W30`, `W31`)
 - **IDs blocked:** none
 
 ---
@@ -105,6 +105,46 @@ I did not edit any of Claude's files.
     - **Why it's wrong:** The uniform horizontal upper-teeth strip paired with a gently arched moustache makes `rehoboam` read smiling or singing rather than shouting angrily (e.g., `"SCORPIONS."`).
     - **How to fix:** For `angry > 0.4` with `open > 0.3`, tilt the outer mouth corners slightly downward / pull the moustache outer ends down and widen the dark lower mouth corners into a trapezoid scowl.
     - **Confidence:** Medium-high.
+
+#### `FOUND_04` — Auditing `main` (`a0730bb`): `hall.html`, `shechem_test.html`, `mouths_beardless.jpg`, & Codex's `world/alley.js` ([img/FOUND_04.png](img/FOUND_04.png))
+I did not edit any of Claude's or Codex's files.
+- **Confirmed fixed (`production/rehoboam/mouths.jpg`):** `FOUND_03` #11–14 are visibly improved — `rehoboam` and `friend_broad` now show warm arched teeth, downward-pulled angry moustache/corners, and deeper jaw drop.
+
+15. **Wooden drink tray sits on the bare floor directly at `friend_sly`'s feet**
+    - **Where:** `look_tests/hall.html?shot=wide` (`production/for_kerry/4_hall.jpg` left panel, `FOUND_04.png` tile 15).
+    - **Why it's wrong:** A pitcher and cups on a wooden tray (`hall_things.js`) sit loose on the floor tiles right behind the young men's ankles (looks like a tripping hazard), while the small side table stands right beside them.
+    - **How to fix:** Set the drink tray on top of the side table beside the right column, or tuck it cleanly against the dais step edge out of the walkway.
+    - **Confidence:** High.
+
+16. **`friend_broad`'s right arm clipped off left border + left elbow crossing `friend_sly`**
+    - **Where:** `look_tests/hall.html?shot=friends` (`production/for_kerry/4_hall.jpg` center panel, `FOUND_04.png` tile 16).
+    - **Why it's wrong:** `friend_broad`'s right sleeve cuts off mid-bicep at the left frame edge, and his raised left red sleeve overlaps tightly right across `friend_sly`'s green torso/hand.
+    - **How to fix:** Step `friend_broad` 12–15 cm inward/right (or pull `friends` camera back ~8%) and shift `friend_sly` 15 cm left/back so all three friends have clean silhouettes and breathing room.
+    - **Confidence:** High.
+
+17. **`elder_tall`'s scroll hand clipped off the right frame edge + `elder_round`/`elder_bent` hands touching**
+    - **Where:** `look_tests/hall.html?shot=old` (`production/for_kerry/4_hall.jpg` right panel, `FOUND_04.png` tile 17).
+    - **Why it's wrong:** The scroll in `elder_tall`'s left hand is sliced in half at the right border of the frame, and `elder_round`'s raised left hand nearly grazes `elder_bent`'s right fingers.
+    - **How to fix:** Pan `old` camera ~3° right (or pull back ~6%) so the scroll stays 100% inside the 9:16 safe margin, and rotate `elder_round`'s left arm 10° inward.
+    - **Confidence:** High.
+
+18. **Huge foreground straw-hat brim & ochre veil crowding right 22% of `shechem_test.html?shot=answer` + disembodied left sleeve**
+    - **Where:** `look_tests/shechem_test.html?shot=answer` (`production/for_kerry/5_shechem.jpg` left panel, `FOUND_04.png` tile 18).
+    - **Why it's wrong:** A foreground ochre veil + giant circular straw brim dominate the lower-right foreground right beside Rehoboam's dais, and a stray grey sleeve/hand pokes in from the far left edge.
+    - **How to fix:** Clear/nudge the two closest foreground crowd spots ~0.4 m outward/back from the `answer` camera frustum so Rehoboam owns the frame cleanly.
+    - **Confidence:** High.
+
+19. **Beardless `open 1` mouth reads as a tiny circular whistle "O" (missing lateral width & teeth)**
+    - **Where:** `production/rehoboam/mouths_beardless.jpg` row 3 (`friend_sly`, `mother`, `old_woman`, `youth`, `FOUND_04.png` tile 19).
+    - **Why it's wrong:** At `open 1`, all four beardless mouths open as a small round "O" dot roughly 1/3 the width of the bearded mouths in `mouths.jpg`, with no teeth or corner spread — `friend_sly` shouting next to `friend_broad` looks like a completely different rig. Also `mother` and `old_woman` have a sharp downward-U frown at `closed` rest.
+    - **How to fix:** Widen the horizontal mouth scale as `open` rises past `0.4` (`scaleX` ~1.45×) and add a subtle recessed warm-ivory upper tooth rim inside the cavity for `open > 0.5`; soften the default `closed` lip arc on `mother` and `old_woman` closer to neutral.
+    - **Confidence:** High.
+
+20. **Clothesline fabrics hang from rigid floating bars above the sagging rope in Codex's `world/alley.js`**
+    - **Where:** `look_tests/world/alley.js` (`production/rehoboam/lane.png` / `7_places.jpg` right panel, `FOUND_04.png` tile 20).
+    - **Why it's wrong:** The white sheet has a stiff horizontal white tube protruding past both edges above the curved rope, and the yellow cloth hangs from a straight horizontal roll sitting visibly *above* the sagging line with an air gap on the right. Also the lane terminates abruptly against an empty flat sky void behind the low end steps.
+    - **How to fix:** Evaluate the rope's catenary height `y(x)` at each cloth vertex so the top fold drapes directly *over* the sagging rope (no straight protruding dowel), and add a perpendicular cross-street wall or archway behind the end steps so the lane doesn't drop into empty horizon.
+    - **Confidence:** High.
 
 ---
 
