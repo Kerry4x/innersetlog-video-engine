@@ -331,3 +331,15 @@ I did not edit any of Claude's files.
 - **Result ([img/W47.png](img/W47.png)):** Built proud bottom sill + top bent-wood handrail + 5 vertical frame ribs (center rib bronze) wrapping slightly recessed weathered rawhide panels (`wool_cream` tinted `#c8ae82`), tied with visible rope lashing collars on every rib and rear post; moved `braceCurve` start cleanly outside the front bow rib (`z = 0.640`).
 - **`piece.mjs`:** **`ok`** on BOTH seeds (`15,948` tris, `82` parts). Visually checked `chariot_close.png` (per `L76`), `chariot_style.png` beside shepherd, and `doc/chariot_preview.html` hitched to twin `F05` horses + Rehoboam.
 - **Remaining minor notes:** `piece.mjs` flags the clean rear-post junction where the sill tube cap sphere meets the vertical rear post (`5.5 cm` overlap inside the joint — visually flush in `chariot_close.png`) and the `3.1 cm` axle-into-hub band inside the bronze cap on seed 2, plus underlying `TubeGeometry` open-ring edges capped with spheres.
+
+---
+
+### A03 (`v3`) — `doc/map_layers.js` (L-shaped Jordan/Dead Sea crack & 1.33x portrait flags)
+- **Pre-build note:** *Understood:* Run the fracture E–W north of Jerusalem (`31.78°N`) to the Jordan, then SOUTH down the Jordan River and Dead Sea centerline so Transjordan (Reuben, Gad, half Manasseh: Joshua 13:8-32) stays attached to the north and Judah becomes a small SW island. Drop `"gone"` from `"10 TRIBES"`; make flags 1.33× larger in `9:16`. Leave Philistia and Moab unnamed; keep `"approximate"` in `SPEC`. *Unsure:* Whether sliding `northBlock` NE would clip the east cedar bezel.
+- **Faults found on first render before fixing:**
+  1. All side-wall triangles in `buildPatch` were wound inward (backface-culled), leaving hollow clay cliff edges instead of solid warm terracotta walls.
+  2. `northBlock` sliding `x = +0.115` pushed the eastern Transjordan rim slightly over the east cedar bezel in `16:9`.
+  3. `"JERUSALEM"` flag left edge grazed `x=0` px at `t=6.80` in `9:16` with 1.33× flag scale.
+  4. Hairline 1–2 px dark slit visible along the Jordan seam pre-split (`t=3.60`).
+  5. Tiny notch in the pre-split red thread due to `±0.002°` gap.
+- **Fixes & Verification ([img/A03_v3.png](img/A03_v3.png)):** Flipped `pushStrip` triangle winding outward with warm terracotta (`#b8895d`), balanced separation (`southBlock: -0.085, 0, +0.048`, `northBlock: +0.015, +0.070, -0.088`), hid inner fracture walls until `split > 0.005`, joined red thread endpoints seamlessly at `THREAD_CRACK_LAT`, pulled `9:16` camera slightly wider for clean margins on all three flags, clipped Dead Sea polygon cleanly via Sutherland–Hodgman across `riftLon(lat)`. Verified `9:16` & `16:9` at `t=0.80, 3.60, 6.80` — zero console errors, zero bezel poke-through.
