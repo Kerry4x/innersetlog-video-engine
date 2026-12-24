@@ -167,3 +167,41 @@ Inspected Claude & Codex's newest renders on `main` (`fe0326c`): `look_tests/she
 - **Fixed all 6:** Removed negative Z-scale so curved bow faces forward `+Z` and open back faces `-Z`; raised yoke/pole tip to `1.50 m` (resting cleanly over horse withers/neck crest; updated `horse.userData.hitchHeight` to `1.42`/`1.50` family); shortened axle to `1.42 m` inside bronze caps; added rounded end-cap spheres on all tubes (`makeCappedTube`); switched cab leather to warm matte `terracotta` (or `royal_purple` with `rich: true`); widened `chariot_preview.html` framing.
 - **`piece.mjs`:** **`ok`** on `seed=1` & `seed=2` (`12,564` tris, `0` floating parts, `0` axle poke-through!).
 - **Remaining minor notes:** `piece.mjs` still lists underlying `TubeGeometry` open-ring edges (`look: not closed`, visually capped by end spheres) and `bronze Cylinder` / `rope Sphere` overlap where the front bow rib meets the brace strap (`6.6 cm`). Reins running from yoke to Rehoboam's hands can be added at scene-staging time once the fleeing shot camera is locked.
+
+---
+
+### A02 & A03 — `doc/map_levant.js` + `doc/map_layers.js` (+ `doc/doc.html`, `doc/data/*`)
+- **What I understood:** Real public-domain relief terrain from the Mediterranean to the Jordan plateau (Damascus to the Red Sea/Gulf of Aqaba), carved clay aesthetic matching `world/materials.js`, heights exaggerated `4×`, Dead Sea genuinely recessed below sea level (`-415 m`) and Galilee (`-212 m`), **no labels baked into `A02`**, and **`A03`** layering pins (land only), animated crimson thread (`Jerusalem → Shechem`), soft dashed **GUESS** borders (`1 Kings 12:19-20`), readable on a phone inside safe margins (`top >= 12%`, `bottom <= 78%` in 9:16).
+- **What I am unsure about:** `ISRAEL`/`JUDAH` kingdom fills use `ShapeGeometry` projected onto corner vertices, so central hills poke softly up through the translucent tint in places (actually looks kinda cool like dyed valley ink, though a subdivided terrain-conforming mesh could hug ridges uniformly if Kerry prefers).
+- **One idea better than the brief:** Fetched real public-domain **AWS Open Data Terrarium DEM** tiles + **Natural Earth 10m** rivers/lakes offline into compact static ES modules (`doc/data/levant_dem.js`, `56.7 KB`; `doc/data/levant_water.js`, `4.4 KB`) so the map renders instantaneously, identically, and offline with zero runtime network calls.
+
+#### A02/A03 Fault List (v1–v2 — found before fixing)
+1. **Wood backing slab covered all water (v1):** `baseMesh` top at `0.086 m` sat above `SEA_LOCAL_Y` (`0.082 m`) and the Dead Sea (`0.068 m`), making seas read solid brown wood.
+2. **Mediterranean water plane flooded the Northern Arava (v2):** Rectangle extended east to `lon = 35.33° E`, where the real Arava floor drops to `-87 m`, creating a fake inland teal patch southwest of the Dead Sea.
+3. **Straight square seam slicing into Lebanon at the northern edge (v2)** + harsh plastic specular glare (`roughness = 0.28`) on the Mediterranean in `16:9`.
+4. **Jordan River centerline connectors cut bright cyan lines straight across Galilee and Dead Sea (v2)** (Natural Earth includes lake centerline segments between `32.72–32.90` and `31.32–31.77`).
+5. **`JUDAH` badge clipped off the left edge in `9:16` (v2)**, footer text sat below the `78%` phone-safe floor, `JUDAH` subtitle overflowed box width in v1, and `SHECHEM` touched `212 m below sea` (`Sea of Galilee`) in `9:16` Round 3.
+
+#### A02/A03 Round 3–4 Result ([img/A02_A03.png](img/A02_A03.png))
+- **Fixed all 5:** Lowered cedar backing slab to `0.054 m` and raised `SEA_LOCAL_Y = 0.145 m`; replaced the Mediterranean rectangle with a custom shoreline-bounded polygon following `medCoastLimit(lat)` (zero Arava flood, zero northern seam); matte-satin resin water (`roughness = 0.72–0.80, metalness = 0.0`); filtered out Natural Earth lake centerline connectors so the Jordan flows naturally into Galilee and out into the Dead Sea; shifted `Sea of Galilee` label northeast (`lat: 32.98, lon: 35.88`), clamped every overlay label box strictly inside safe margins, measured `Math.max(w1, w2)` for every box, boosted `ISRAEL`/`JUDAH` wash contrast and kept dashed borders on land, and raised the `SRTM / NATURAL EARTH ... GUESS` line cleanly above the bottom `22%` zone.
+- **Verified:** Unlabeled `A02` and animated `A03` (`t=0.80, 3.60, 6.80`) rendered in both `9:16` and `16:9` via `doc/doc.html` + `peek_frames.mjs`; zero overlaps, zero clipped text, Dead Sea & Galilee visibly below sea level, Gulf of Aqaba visible cleanly at the southern tip.
+- **Remaining minor notes:** Subtle stair-stepping along Haifa/northern coast from grid resolution (`96×136` DEM); central ridge pokes softly through flat `ShapeGeometry` kingdom fills (can switch to clipped terrain-grid overlay if desired in a later pass).
+
+---
+
+### A04 — `doc/card_scripture.js` (KJV Scripture Parchment Card)
+- **What I understood:** A physical 3D object from our world (thick handmade deckled cotton-rag parchment on dark cedar table under evening raking light) displaying exact word-for-word **King James Version** verses (`1 Kings 12:8`, `1 Kings 12:14`, `2 Samuel 12:7`) with an animated hand-brushed crimson highlight sweeping left-to-right across the key words (`forsook the counsel of the old men`, `I will chastise you with scorpions.`, `Thou art the man.`).
+- **What I am unsure about:** Whether Kerry prefers the short spoken sentence of `1 Kings 12:14` (`"My father made your yoke heavy..."`) or the full verse; used the complete verbatim verse (`"And spake to them after the counsel of the young men, saying, My father..."`) to strictly uphold `BOARD.md`'s exact word-for-word rule.
+- **One idea better than the brief:** Added an embossed crimson & gold signet wax seal anchored onto the exact curled top surface of the parchment corner, flipping highlighted ink to warm ivory as the crimson wash sweeps across for instant 2-second legibility on a phone.
+
+#### A04 Fault List (v1 — found before fixing)
+1. **Severe left/right crop in `9:16`:** Three.js `PerspectiveCamera` uses vertical FOV (`38°`), giving only `22.1°` horizontal FOV in `9:16` and cropping `But`, `old`, `him`, `My`, `whips`, and `scorpions` off the screen!
+2. **Wax seal z-fighting / corner slice artifact:** Parchment corner curl lifted to `~0.056 m`, slicing diagonally through the independent wax seal mesh (`y = 0.042 m`).
+3. **`16:9` card edges kissed the viewport border** (`top=0, bottom=0`), hiding the handmade deckled silhouette and table shadow.
+4. **Opening clause of `1 Kings 12:14` omitted** in v1 (`"And spake to them after the counsel of the young men, saying,"` missing).
+5. **Minor padding on highlight box:** `+8px` horizontal padding tinted the trailing comma after `old men,` in `1 Kings 12:8`.
+
+#### A04 Round 2 Result ([img/A04.png](img/A04.png))
+- **Fixed items 1–4:** Pulled `9:16` camera back to `y = 5.55 → 5.15` (`16:9`: `y = 2.75 → 2.52`) so all four deckled edges, table shadow, and wax seal sit cleanly inside safe margins; parented the wax seal + gold stamp to `cardGroup` at exact computed `topY` above the corner curl (zero clipping, moves smoothly with card drop-in); restored complete verbatim KJV text for `1 Kings 12:14` with tuned `bodySize` step for `>180` characters.
+- **Verified:** Exact KJV checks passed for `1 Kings 12:8` and `1 Kings 12:14` (start `0.30s`, mid-sweep `1.20s`, end `2.80s` in `9:16` + `16:9` end). Phone-safe margins verified visually.
+- **Remaining minor notes:** Highlight box right padding (`+8px`) still catches the edge of the comma after `old men,` in `1ki12:8`, and the pronoun `I` sits alone at the end of line 3 in `16:9` `1ki12:14` (a soft manual non-breaking space after `I` or narrow measure tweak can keep `I will` together in a later polish).
