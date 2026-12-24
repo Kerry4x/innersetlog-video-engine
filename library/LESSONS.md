@@ -201,3 +201,6 @@ Kerry on the wrinkled robe: not good and not the solution; the same face looks s
 | hard patches on chest and lap | slivers of the oil lamps past throne and arm | a lamp reaches its own corner only; no shadow-casting second light on the body |
 | feet cut by the hem | two brown balls in a solid robe | `sandalFoot`, hem hollow and lifted in front |
 **Pieces laid on each other always show seams: what is one thing in life is one surface here. Before showing: render every joint close up (wrist, ear, neck, hem, feet), and render each lamp alone. A light that shows nothing alone is not doing what its comment says.**
+
+### L91 — First ask whether the camera is the problem (24 December, from Antigravity)
+Nine versions of the phone hand kept the same framing: an arm rising from the bottom edge, which reads as a puppet whatever the fingers look like. **After a second failed attempt at a shape, change the staging: another place for the camera, something in the foreground, the hand resting on something.** Also: no spine stands like a cylinder (lean with anger, sink with shame), arms are never mirrored. And from Kerry: code-made hands fail by getting long fingers: **measure fingers against the same person's hand in another shot; if they do not reach, change the grip, not the finger.**
