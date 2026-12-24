@@ -1,0 +1,28 @@
+# What is right, what is wrong, how to find it, how to fix it
+From mistakes already made in this project (`library/LESSONS.md`) and from the reviews on the board. Read it before the first piece of every run.
+
+## The loop for every piece
+1. **Build** it. 2. **Measure:** `node look_tests/tools/piece.mjs OUT "<name>?seed=1" "<name>?seed=2"`. Places made of several pieces also: `node look_tests/tools/set_audit.mjs "world.html?piece=<name>"`.
+3. **Look** at the four views AND at `<name>_outline.png`. Zoom in on every joint, edge and top. Write down at least three things that could be better, before deciding it is good.
+4. **Fix** the cause, not the picture (move the beam into the wall, do not cover the gap). 5. Measure and look again. Three rounds at most, then note what is left.
+A FAIL is never ready. Never switch a check off, raise a limit or hide a part to make it pass. If a check is wrong, write that on the board with an example.
+
+## Right and wrong
+| Wrong | Right | How to find it | How to fix it |
+|---|---|---|---|
+| A part hangs in the air | Every part is joined down to the ground | FAIL "hang in the air" names the part and place | Place it from what holds it: `top = support.max.y`, never a typed height |
+| A beam or stone ends exactly where its support begins (first gate) | It goes 0.3 m or more into or onto the support | NOT found by the tool: look from above and below at every end | Lengthen it into the wall |
+| Things pass through each other | They touch, or one is clearly built into the other | `set_audit` | Move it, or cut the hole it needs |
+| Two faces in the same plane: flicker, or a part looks glued on (front beam of the gate) | At least 1 cm apart, or one clearly further back | Striped or doubled faces in the picture | Set one back |
+| Open pipes, missing backs | Closed shape, or the open end is inside another part | "look: not closed" lists them; check each one | Cap it, or push the end in |
+| Outline says something else (mountains = pebbles, gate = table) | A stranger names it from the black shape | `<name>_outline.png` | Change the big shape first, detail last |
+| Chequerboard of colours, damage sprinkled evenly | One main material around 80 %, change only where something happened | the "parts" line and the picture | Group it: one repair, one worn path |
+| Everything straight, equal, repeated | Small differences in size, angle and height, same `seed` same result | Look for rows that look copied | `seeded()` on size and turn, 3 to 8 % |
+| Too neat for its age, or too ruined to be used | Worn where hands, feet and water go | Ask who touches it every day | Round those edges, leave the rest |
+| Wrong size next to a person | Door 2 m, seat 0.45, table 0.7, step 0.16 to 0.2, wall of a town over 4 | the 1.8 m figure in the picture | Fix the size, not the camera |
+| A guess written as a fact | TEXT with the verse, DIG with the find, or GUESS | Read `SPEC.source` out loud | Say GUESS |
+| Knife-sharp boxes, shiny plastic | Rounded edges, matte clay | Zoom in on one corner | Bevel 1 to 3 cm, only `materials.js` |
+| Specks, dust, glowing dots | None at all | Look at the picture small | Remove them |
+
+## When something new goes wrong
+Fix it, then add a row here through your notes (**Lesson:** what was wrong, how to see it, how to avoid it). Claude moves it into this table, and builds a check for it when it can be measured. The same mistake twice means the rule was not clear enough: say so.

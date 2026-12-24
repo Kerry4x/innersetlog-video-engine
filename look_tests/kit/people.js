@@ -47,3 +47,9 @@ export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem 
   R.root.scale.setScalar(tall); if (stoop) { R.setBody && R.setBody({ lean: stoop }); }
   if (staff) { const W = new THREE.Group(); R.root.add(W); M(lathe([[0, 0], [0.017, 0], [0.018, 0.5], [0.0165, 1.2], [0.02, staff.h || 1.5], [0, (staff.h || 1.5) + 0.018]], 20), clay('#6b4a2c', { bumpScale: 1.2 }), W); R.staff = W; }
   return R; }
+/* put a person in their own pose, with their own thing in hand. Used by every page, so a person looks the same everywhere */
+export function pose(R, c, { hold, reach, THINGS } = {}) { R.setArm('L', c.pose.L); R.setArm('R', c.pose.R); R.setFace({ look: [0, 0], ...c.face }); R.setHead(c.head || {}); if (R.solve) R.solve(); R.root.updateMatrixWorld(true);
+  const h = c.holds || {}; for (const s of ['L', 'R']) if (h[s] && hold) hold(R, s, THINGS[h[s][0]](), h[s][1]);
+  if (h.both && hold) { const t = THINGS[h.both](), y = 0.8, z = 0.4; R.body.add(t); t.position.set(0, y, z); R.root.updateMatrixWorld(true); R.miss = ['L', 'R'].map((s, i) => reach(R, s, R.body.localToWorld(V((i ? 1 : -1) * 0.148, y + 0.1, z)), { fwd: 0.4, out: 0.12, bend: 1.4, curl: 0.35 }).miss); }
+  if (h.stands && hold) { const a = R.arms[h.stands[0] === 'L' ? 0 : 1], t = THINGS[h.stands[1]](), q = a.hand.g.localToWorld(V(-0.024 * a.s, -0.052, 0)); R.root.worldToLocal(q); t.scale.setScalar(1 / R.root.scale.x); t.position.set(q.x, 0, q.z); R.root.add(t); } /* a long tool stands on the ground, held where the fist is */
+  if (R.staff) { const q = R.arms[1].hand.g.localToWorld(V(-0.024 * R.arms[1].s, -0.052, 0)); R.root.worldToLocal(q); R.staff.position.set(q.x, 0, q.z); } return R; }
