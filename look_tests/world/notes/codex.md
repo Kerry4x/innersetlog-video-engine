@@ -451,3 +451,9 @@ The cutaway shows a narrow neck, broad chamber and continuous rock walls, and in
 The unhewn altar uses irregular flat-sided stones, two small wedges and a cap carrying soot, ash and three pieces of wood. The horned option follows the four-corner form of the reassembled altar at Tel Be’er Sheva. All four horns are continuous with the carved cap. Both variants passed on both seeds. [Rebuilt horned altar](img/W26-change-horned.png) · [Horn joints](img/W26-change-horned_close.png)
 
 [Four views](img/W26-change.png) · [Outline](img/W26-change_outline.png) · [Style](img/W26-change_style.png) · [Close-ups](img/W26-change_close.png)
+
+## W27-change — Rebuild the tower with fieldstone and a branch shelter
+
+The uneven masonry tapers inward with smaller wedges and two solid doorposts carrying the lintel. Eight trellises form four rows, and branches shelter the roof deck. Both seeds passed at 537,632 triangles, and the set audit found zero crossings.
+
+[Four views](img/W27-change.png) · [Outline](img/W27-change_outline.png) · [Style](img/W27-change_style.png) · [Close-ups](img/W27-change_close.png)
