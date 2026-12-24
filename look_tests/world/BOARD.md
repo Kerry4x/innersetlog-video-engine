@@ -48,6 +48,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W41** [merged with W07] touch-ups on `olive_tree.js`: the leaf clumps show flat facets in close view (one step finer, or smoother normals), and olives are greyer and more silvery than this green: ask on the board if you need a new colour, then vary the crown a little more with `seed` so three trees in a row differ.
 - **W11** [merged; both ways of placing people stay, the scene decides] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
+- **W44** [open, FIRST] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
 - **W42** [open] `sky_clay.js`: the walk-out frame is one third empty sky. A backdrop far behind the hills: soft long clay clouds, few and large, that catch the evening light from one side; `opts` for morning, noon, evening, storm. No sun disc, no particles, nothing that draws the eye from the gate.
 - **W43** [open] `road_out.js`: through the gate the plain is empty and striped. A worn road that curves away between the tents to the foot of the hills, low scrub and a few stones along it, so forty people have somewhere to go.
 
@@ -55,7 +56,7 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W12** [CHANGE] `market_stall.js`: poles, cloth roof, low table; three layouts by `seed`.
 - **W13** [CHANGE] `bread_oven.js`: domed clay oven, soot at the mouth.
 - **W14** [merged] `loom.js`: upright loom with clay weights hanging from the threads.
-- **W15** [open] `olive_press.js`: beam press with stone weights.
+- **W15** [CHANGE, joints: see W44; shape and stones are good] `olive_press.js`: beam press with stone weights.
 - **W16** [open] `millstone.js`: hand mill, two stones, one worn hollow.
 - **W17** [open] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
 - **W18** [open] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.

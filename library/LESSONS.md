@@ -135,3 +135,6 @@ First 50 minutes on YouTube: 250 views, 98% from the Shorts feed, 57.5% stayed, 
 ### L75 — Two loose balls instead of feet; one nose for everybody (Kerry, 2026-12-24)
 "Characters with robes just get two floating balls under it that's not even attached to anything." They were in every robed shot of the David video. **Every person has legs that go up into the clothes, ankles, and feet in sandals:** `kit/feet.js` (`sandalFoot`), used by `kit/people.js` for standing and seated people; robes end above the ankle. David and Nathan get them at the next re-render. **A crowd needs different noses, not only different hats:** `noseTip`, `noseBridge`, `noseDrop`, `noseWide`. Test: cover hair, hat and clothes. Can you still tell them apart?
 Kept for later: the stone cutter's build is the start for Samson.
+
+### L76 — Parts sharing space inside one piece (Kerry, 2026-12-24)
+"I did notice that Codex had some things going into each other the wrong ways." The overlap check skipped everything inside one object, and the reviews were made from too far away. Now `piece.mjs` finds every end that comes out on the other side ("POKES OUT") and draws `<name>_close.png`, close views of those places and of the whole piece. **No review without the close views.** The checks: a joint goes into one side and stops; loose things touch and never share space; rope goes round, not into.
