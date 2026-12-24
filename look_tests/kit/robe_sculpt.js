@@ -9,7 +9,7 @@ const prof = (P) => (y) => { if (y <= P[0][0]) return P[0]; for (let i = 1; i < 
 const oval = (x, z, a, b) => { const k0 = Math.hypot(x / a, z / b), k1 = Math.hypot(x / (a * a), z / (b * b)); return k1 < 1e-6 ? -Math.min(a, b) : k0 * (k0 - 1) / k1; };
 const BELT = 0.72, W = prof([[0.5, 0.262, 0.2, 0], [0.62, 0.24, 0.19, 0], [BELT, 0.214, 0.17, 0], [0.82, 0.226, 0.182, 0.004], [1.0, 0.226, 0.176, 0.004], [1.12, 0.212, 0.168, 0.002], [1.21, 0.165, 0.142, 0], [1.29, 0.108, 0.104, 0], [1.34, 0.104, 0.1, 0]]); /* height, half width, half depth, forward shift */
 
-export function sculptRobe(R, { tunic, sash, skin, h = 0.0068, trim = null, press = [] /* box meshes the sleeves rest on: the cloth flattens against them instead of sinking in */ }) {
+export function sculptRobe(R, { tunic, sash, skin, h = 0.0068, trim = null, standing = false, press = [] /* box meshes the sleeves rest on: the cloth flattens against them instead of sinking in */ }) {
   const mat = clay(tunic), hex = new THREE.Color(tunic).getHexString(), hide = (o) => { o.visible = false; o.userData.noQC = true; };
   for (const o of R.body.children) if (o.isMesh && o.material.color && (o.material.color.getHexString() === hex || (o.geometry.type === 'TorusGeometry' && Math.abs(o.position.y - 0.72) < 0.01))) hide(o);
   for (const a of R.arms) { a.sh.children.filter(o => o.isMesh).forEach(hide); hide(a.el.children[0]); const fa = a.el.children[1]; hide(fa); /* the wrist below replaces it */ }
@@ -24,8 +24,11 @@ export function sculptRobe(R, { tunic, sash, skin, h = 0.0068, trim = null, pres
         
          ; }
     const hemY = 0.036 + 0.094 * sm((z - 0.36) / 0.17); const inn = smax(d + 0.02, y - 0.22, 0.01); d = smax(d, (hemY - y) * 0.88, 0.02); d = smax(d, -inn, 0.012); /* the robe is a hollow bell at the hem: the feet stand in it and step out under it */ return smax(d, z < 0.3 ? 0.5 - y : -1, 0.012); };
-  const uv = (x, y, z) => [Math.atan2(x, z) * 0.6, y * 2.2 + z], lapM = M(sculpt(lap, [-0.34, 0.02, -0.24], [0.34, 0.76, 0.64], h, uv), mat, R.body); lapM.userData.part = 'upper';
-  for (const f of R.feet) f.removeFromParent(); R.feet = [-1, 1].map(s => { const L = sandalFoot(skin, { side: s, leg: 0.17 }); L.scale.setScalar(1.28); L.position.set(0.108 * s, 0.02, 0.456); L.rotation.y = 0.1 * s; R.root.add(L); return L; });
+  /* standing: one long bell from the belt to just above the feet, a few broad falls, hollow at the hem */
+  const SW = prof([[0.04, 0.3, 0.25, 0.012], [0.35, 0.272, 0.222, 0.008], [0.58, 0.236, 0.188, 0.004], [BELT, 0.214, 0.17, 0], [0.8, 0.22, 0.176, 0]]);
+  const bell = (x, y, z) => { const w = SW(y), an = Math.atan2(x, z); let d = oval(x, z - w[3], w[1], w[2]); if (Math.abs(d) < 0.05) d += 0.017 * sm((0.66 - y) / 0.5) * (0.5 + 0.5 * Math.cos(an * 7 + 0.6 * Math.sin(an * 2 + 1))); const inn = smax(d + 0.02, y - 0.24, 0.01); d = smax(d, (0.075 - 0.02 * Math.cos(an) - y) * 0.95, 0.02); d = smax(d, y - (BELT + 0.02), 0.01); return smax(d, -inn, 0.012); };
+  const uv = (x, y, z) => [Math.atan2(x, z) * 0.6, y * 2.2 + z], lapM = standing ? M(sculpt(bell, [-0.36, 0.02, -0.32], [0.36, 0.76, 0.34], h, uv), mat, R.body) : M(sculpt(lap, [-0.34, 0.02, -0.24], [0.34, 0.76, 0.64], h, uv), mat, R.body); lapM.userData.part = 'upper';
+  for (const f of R.feet) f.removeFromParent(); R.feet = [-1, 1].map(s => { const L = sandalFoot(skin, { side: s, leg: 0.17 }); L.scale.setScalar(1.28); if (standing) L.position.set(0.105 * s, 0, 0.055); else L.position.set(0.108 * s, 0.02, 0.456); L.rotation.y = 0.1 * s; R.root.add(L); return L; });
   /* wrist and back of the hand are ONE skin (two loose balls left a notch and a gap in the cuff): from inside the sleeve into the palm, following the bend of the wrist */
   const wrists = R.arms.map(a => { const palm = a.hand.g.children.find(o => o.isMesh && o.geometry.type === 'SphereGeometry'); hide(palm); const m = M(new THREE.BufferGeometry(), palm.material, a.hand.g); m.userData.part = 'hand'; return { a, m, key: '' }; });
   const fitWrist = (w) => { const q = w.a.wr.rotation.x.toFixed(3); if (q === w.key) return; w.key = q; const inv = new THREE.Matrix4().compose(w.a.wr.position, w.a.wr.quaternion, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().compose(w.a.hand.g.position, w.a.hand.g.quaternion, w.a.hand.g.scale)).invert();

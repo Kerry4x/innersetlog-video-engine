@@ -204,3 +204,10 @@ Kerry on the wrinkled robe: not good and not the solution; the same face looks s
 
 ### L91 — First ask whether the camera is the problem (24 December, from Antigravity)
 Nine versions of the phone hand kept the same framing: an arm rising from the bottom edge, which reads as a puppet whatever the fingers look like. **After a second failed attempt at a shape, change the staging: another place for the camera, something in the foreground, the hand resting on something.** Also: no spine stands like a cylinder (lean with anger, sink with shame), arms are never mirrored. And from Kerry: code-made hands fail by getting long fingers: **measure fingers against the same person's hand in another shot; if they do not reach, change the grip, not the finger.**
+
+### L92 — A complaint is a gate, not a caption (24 December, Kerry's nathan-check)
+Kerry said code-made phone hands fail by long fingers and a changed style. Minutes later I sent three pictures with exactly that and wrote "ignore the fingers for now". Then I waited five hours behind two questions that blocked nothing.
+- **Nothing with a fault Kerry has already named is shown to Kerry**, also not as an option or a rough. It goes back first. Rough is fine; the named fault is not.
+- **Do not park Kerry's biggest complaint behind a question.** Make it, show it, let Kerry judge the result.
+- **The phone:** the hand in the phone shots was a separate model with its own proportions. Now `kit/own_hands.js`: both hands built from the sizes of the character's normal hand, short thumbs resting on the glass, camera through his eyes or from the front. A finger never grows to reach.
+- **The room:** `kit/throne_set.js` (throne, floor, rug) with Codex's wall panels and wool hanging, one light. Standing people get the same one-piece robe (`standing: true`).

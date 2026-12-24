@@ -16,6 +16,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { depthAwareDof } from './kit/dof.js';
 import { seatedLegs, makeShoe } from './kit/sculpt.js';
+import { holdOwn } from './kit/own_hands.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 RectAreaLightUniformsLib.init();
@@ -622,6 +623,10 @@ function buildApt() {
   const lapY = you.lapTop(0.12, 0.2)[0] + 0.062;
   reach(you, 'R', { pos: ground(you, 0.2, 0.13, lapY), pn: V(0, -1, 0), fd: ground(you, 1, 0.1, 0).sub(ground(you, 0, 0, 0)).normalize(), curl: 0.35, seed: 8, wp: 2, iters: 2500, rx: 'full' });
   window.__grip = { grip, gripHand, ph };
+  const OWNH = Q.has('own'); /* L92, for approval: the phone in his own two hands */
+  if (OWNH) { gripHand.visible = false; grip.visible = false; const sh = wpos(you.arms[0].sh).add(wpos(you.arms[1].sh)).multiplyScalar(0.5), fw = V(0, 0, 1).transformDirection(you.root.matrixWorld), O = (Q.get('oc') || '0,-0.1,0.4').split(',').map(Number), C2 = sh.clone().add(V(O[0], O[1], 0)).addScaledVector(fw, O[2]), ey = you.head.localToWorld(V(0, 0.3, 0.15));
+    const z = ey.sub(C2).normalize(), x = V(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), q2 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), PS = +(Q.get('ps') || 1.2); scene.add(ph); ph.position.copy(C2); ph.quaternion.copy(q2); ph.scale.setScalar(PS); ph.updateMatrixWorld(true);
+    window.__own = holdOwn(you, scene, { C: C2, Q: q2, size: [0.092 * PS, 0.2 * PS, 0.012 * PS], skin: cast[0].skin }); window.OWNINFO = window.__own.info; }
   /* light: low ambient; the phone's cool screen light on his face; the warm lamp behind; faint warm fill */
   scene.add(new THREE.HemisphereLight('#7a8cc0', '#100c10', 0.1));
   const scr = wpos(ph); const faceL = spot('#4f86ff', Q.has('nofl') ? 0 : Q.has('fi') ? +Q.get('fi') : (SHOT === 'apt_cu' ? 5 : 4), 3, SHOT === 'apt_cu' ? 0.3 : 0.45, 1.0, [scr.x, scr.y + 0.02, scr.z + 0.02], [0, 1.2, CZ]); window.__faceL = faceL; faceL.userData.ph = ph; faceL.decay = 0;
@@ -630,8 +635,12 @@ function buildApt() {
   const warmFill = spot('#ffc890', 0.8, 8, 0.5, 1.0, [1.4, 1.4, 1.9], [0, 1.0, CZ + 0.3]);
   const moon = spot('#6f8ad8', 30, 10, 0.7, 1.0, [-1.1, 2.0, -3.4], [0, 1.1, CZ]);
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
-  if (SHOT === 'apt_cu' || SHOT === 'apt_ms') { if (!Q.has('oldlight')) scene.add(new THREE.HemisphereLight('#a9b8ff', '#2a2230', 0.35)); if (Q.has('oldlight')) { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5), h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* regression proof for G6 hotspot: the v4 lighting */ const ra = new THREE.RectAreaLight('#8fb2ff', Q.has('oldlight') ? 0 : +(Q.get('ra') || 8), 0.34, 0.3); const e0 = wpos(you.head).add(V(0, 0.28, 0.12)), pw = wpos(ph); ra.position.copy(pw).add(V(0.25, 0.12, 0.35)); ra.lookAt(e0); scene.add(ra); const hl2 = new THREE.PointLight('#ffd9b8', Q.has('oldlight') ? 0 : 1.6, 1.8, 1.5); hl2.position.copy(pw).add(V(0.35, 0.18, 0.5)); scene.add(hl2); /* the phone hand is never in black shadow */ } /* G6 + L32: the bowed face gets a soft even cool wash from a hemisphere light; the old close point light made a white specular hotspot beside his nose */
+  if (SHOT === 'apt_cu' || SHOT === 'apt_ms' || OWNH) { if (!Q.has('oldlight')) scene.add(new THREE.HemisphereLight('#a9b8ff', '#2a2230', 0.35)); if (Q.has('oldlight')) { const hf = new THREE.PointLight('#9fb4ff', 2.2, 3, 1.5), h0 = wpos(you.head); hf.position.set(h0.x + 0.5, h0.y + 0.1, h0.z + 0.9); scene.add(hf); } /* regression proof for G6 hotspot: the v4 lighting */ const ra = new THREE.RectAreaLight('#8fb2ff', Q.has('oldlight') ? 0 : +(Q.get('ra') || 8), 0.34, 0.3); const e0 = wpos(you.head).add(V(0, 0.28, 0.12)), pw = wpos(ph); ra.position.copy(pw).add(V(0.25, 0.12, 0.35)); ra.lookAt(e0); scene.add(ra); const hl2 = new THREE.PointLight('#ffd9b8', Q.has('oldlight') ? 0 : 1.6, 1.8, 1.5); hl2.position.copy(pw).add(V(0.35, 0.18, 0.5)); scene.add(hl2); /* the phone hand is never in black shadow */ } /* G6 + L32: the bowed face gets a soft even cool wash from a hemisphere light; the old close point light made a white specular hotspot beside his nose */
   const hp2 = wpos(you.head).add(V(0, 0.27, 0.05)); window.__hp = hp2; SHOTS = { apt_ms: cfg([0.35, 1.0, 1.85], [0.0, 0.78, CZ], 38, [hp2.x, hp2.y, hp2.z], 0.008, 0.04), apt_cu: cfg([hp2.x + 1.4, hp2.y + 0.0, hp2.z + 2.45], [hp2.x - 0.14, hp2.y - 0.42, hp2.z], 32, [hp2.x, hp2.y, hp2.z], 0.012, 0.04) };
+  if (OWNH) { const p = wpos(ph), c = (a, f, b = 0.003) => cfg([hp2.x + a[0], hp2.y + a[1], hp2.z + a[2]], [hp2.x + a[3], hp2.y + a[4], hp2.z + a[5]], f, [p.x, p.y, p.z], b, 0.012), P = [p.x - hp2.x, p.y - hp2.y, p.z - hp2.z];
+    const ax = (x, y, z) => V(x, y, z).applyQuaternion(ph.quaternion).add(p), a3 = (v) => [v.x, v.y, v.z], pc = (a, b, f, ap = 0.003) => cfg(a3(ax(...a)), a3(ax(...b)), f, [p.x, p.y, p.z], ap, 0.012); /* cameras in the phone's own axes: x right on the screen, y up, z toward his eyes */
+    Object.assign(SHOTS, { pov: pc([0.0, -0.12, 0.47], [0, -0.03, 0], 48, 0.0016), side: pc([0.66, 0.1, 0.4], [0.02, 0.1, 0.12], 44), side2: pc([-0.62, 0.02, 0.5], [0, 0.08, 0.1], 44), front: c([0.55, 0.08, 1.85, 0.0, -0.22, 0.1], 34), hands: pc([0.02, -0.5, -0.12], [0, -0.05, -0.02], 30), back: pc([0.1, 0.1, -0.6], [0, -0.04, -0.02], 30) }); }
+  if (OWNH && SHOT === 'pov') { you.head.visible = false; /* the camera IS his eyes */ faceL.visible = false; moon.visible = false; scene.traverse(o => { if (o.isRectAreaLight) o.visible = false; }); scene.add(new THREE.HemisphereLight('#ffe2c4', '#4a3040', 0.7)); const kp = wpos(ph); spot('#ffd2a0', 9, 6, 0.5, 1.0, [kp.x + 0.9, kp.y + 1.3, kp.z + 0.2], [kp.x, kp.y, kp.z]); }
   solveGaze(you, () => wpos(ph), { turn: you.head.rotation.y, nod: you.head.rotation.x, maxTurn: 0.4, nodR: 0.8, nodMax: 0.9 });
   /* ================= ANIMATION: 40 (apt_ms) and 41 (apt_cu): his face, head and shoulders; the thumb scrolls ================= */
   if (ANIM) {
