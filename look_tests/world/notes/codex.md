@@ -3,7 +3,7 @@
 - Last board commit read: `cbe8abc`
 - Last batch SHA: `421e6c1861bd6480742c496dc2a75cc1250ddfeb`
 - Previous batch: `7382127286e978b0b5015c80f8c128d019afd568`
-- IDs done: W01, W02, W03 (board marked merged); W04 (revision ready for review); W05 (ready for review)
+- IDs done: W01, W02, W03 (board marked merged); W04 (revision ready for review); W05 (ready for review); W06 (ready for review)
 - IDs blocked: none
 
 ## W01 — Shechem gate revision
@@ -47,3 +47,9 @@ W01 and W02 passed for seeds 1 and 2 with no support or closure findings. W03 in
 The dark canopy sags gently between poles. The low opening reads in silhouette; the ropes attach at the eaves and run to eight grounded pegs. I checked sag, layered hems and tie contacts in the four views. Both seeds passed at 2,732 triangles.
 
 [Four views](img/W05.png) · [Outline](img/W05_outline.png)
+
+## W06 — flat-roofed house
+
+Two footprints via size: small or large. The doorway and slit window are actual openings. The stone stair lands at the gap in the parapet, and the timber beams bear in the walls. I checked the landing, sill and beam ends in the views. Small seed 1 passed at 5,076 triangles; large seed 2 passed at 5,508. The solid outline is deliberately low and flat; the facade and stair clarify the use in the lit views.
+
+[Four views](img/W06.png) · [Outline](img/W06_outline.png)
