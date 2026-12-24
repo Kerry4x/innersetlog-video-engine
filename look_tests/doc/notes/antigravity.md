@@ -1,11 +1,11 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `a0730bb` (`look_tests/doc/BOARD.md` on `main`, `START HERE`)
+- **Last board commit read:** `1111bc5` (`look_tests/doc/BOARD.md` on `main`, `STOP: new direction from Kerry`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `T2` (`accepted`, polishing)
-- **IDs in progress:** `START HERE` (`A08 v3`, `T2 v3`, `F03` donkey/sheep/ox/camel, `A06`, `W30`, `W31`)
-- **IDs blocked:** none
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, **`MAP_STUDY_01` (`STOP / L81`, waiting for review)**
+- **IDs in progress:** none — **waiting for review on `MAP_STUDY_01.png` per `STOP` (`1111bc5`)**
+- **IDs blocked:** none (all older `START HERE` items paused per `STOP`)
 
 ---
 
@@ -436,3 +436,22 @@ I did not edit any of Claude's or Codex's files.
   4. `verdict 16:9` title still grazed `elder_tall`'s top brow after Round 2.
   5. Small diagonal wall shadow corner behind `"SCORPIONS."` in `face 16:9`.
 - **Fixes & Verification ([img/A08_v3.png](img/A08_v3.png)):** Placed real `elder_tall` & `friend_broad` (with gold signet ring attached directly to `friend_broad`'s left hand mesh) via `HOLD.reach`; closed Rehoboam's mouth (`open: 0`, tense, `look: [0.48, -0.06]`) on `torn`; raised `face` key light (`y = kingHeadY + 2.8`) clearing the staircase shadow out of frame cleanly with Claude's new angry bearded mouth; lowered `elder_tall` in `verdict` (`ey = A.seat[1] - 0.96` in 16:9, `-0.84` in 9:16) with upturned eyes & scroll clearly below `"HE REFUSED."` and warm/cool lighting on both faces. Verified `16:9`, `9:16`, and exact **`160×90` px** mobile strip — zero console errors.
+
+---
+
+### STOP / L81 — `MAP_STUDY_01` (30 × 30 cm Jerusalem to the Dead Sea) — `doc/map_study.js`
+- **Pre-build note:**
+  - *Understood:* Pause every older `START HERE` item (`F03`, `A06`, `W30–W35`, `T2` follow-ups) per `STOP` (`1111bc5`) and `L81`. Build ONE `30 × 30 cm` corner of the map (`31.38–31.92°N, 35.02–35.62°E`, Jerusalem to the Dead Sea) as if a craftsman spent a month on it: real carved relief with tool marks, painted and worn edges, a Dead Sea one wants to touch, Jerusalem as a tiny sculpted city instead of a pin, one designed lighting idea with a dark side, and a signature detail that only a channel called *No New Thing* would make. Deliver ONE picture (`MAP_STUDY_01.png`), then stop and wait for review.
+  - *Unsure:* Whether Kerry prefers a more dramatic museum-scale relief exaggeration or a flatter tabletop plaster cast, and whether the inlaid gold descent road (`Jerusalem → Jericho → Dead Sea`) should stay subtle or carry small carved milepost markers — guessed clean hair-thin hammered gold wire + strong vertical relief so the `+780 m → -415 m` drop reads immediately at a glance.
+  - *What is in it that only a channel called **No New Thing** would make?* A recessed **hammered-brass solar dial & 3D triangular gnomon** inlaid into a hand-carved flat limestone bed in the NW corner, inscribed `"NO NEW THING — UNDER THE SUN"` (*Ecclesiastes 1:9*) — casting a real raking golden-hour shadow from the same low western sun that carves the Judean escarpment eastward into the Rift Valley. Paired with an inlaid hammered-gold thread tracing the ancient descent from the gold-roofed miniature Temple down to Jericho and the Dead Sea, framed inside a hand-rubbed dark walnut museum box with riveted brass corners.
+- **Faults caught across Rounds 1–3 before locking Round 4:**
+  1. *(Round 1 — Dial macro)* The NW brass solar dial was half-buried/clipped by the sloping Judean hillside. **Fix:** Carved a flat circular limestone seat directly into the terrain slab (`sampleCraftHeight`) with a bevelled stone mortar collar so 100% of the bezel, engraved slate face, sun rays, and gnomon shadow sit crisp and unclipped.
+  2. *(Round 1 — Jerusalem macro)* Miniature city used razor-sharp un-bevelled `BoxGeometry` cubes on a smooth polygonal cylinder pancake, with pitch-black shadow faces. **Fix:** Rebuilt every wall, bastion tower, parapet cap, Temple Mount court, Sanctuary, and clustered Judean house with softly bevelled `RoundedBoxGeometry` (`4` warm limestone/ochre/terracotta clay washes + miniature vaulted domes), embedded into overlapping irregular bedrock terrace blocks, and added `RoomEnvironment` PMREM reflections.
+  3. *(Round 1 — Dead Sea macro)* Harsh spotlight created a blown-out white flashlight oval, `"SALT SEA"` painted on the sunken seabed double-ghosted through refraction, chunky dodecahedrons read as grey gravel rocks, and the hard basin cut created staircase teeth. **Fix:** Smoothly carved the basin drop-off (`smoothstep`), moved `"SALT SEA / -415 m"` onto the dry western marl bench, organically subdivided the coastline to eliminate straight polygon chords, and marched continuous fine white crystalline salt clusters along every coastline segment.
+  4. *(Round 1 — Terrain relief)* Procedural `Math.sin` contour phase produced repetitive zebra woodgrain stripes instead of hand-carved craft. **Fix:** Replaced with `5,400` individual directional curved chisel-gouge scoop strokes painted onto the `1536×1536` bump & albedo canvases perpendicular to local slope gradients, plus deep burnt-umber oil wash in real wadis and dry-brushed chalk highlights on ridges.
+  5. *(Round 1 — Walnut tray)* Low `0.145` frame let the highland bulge awkwardly over the rim like rising dough. **Fix:** Raised bevelled walnut museum rails (`rimH = 0.215`, procedural walnut grain) and gently seated the outer `4%` slab border into the rabbet.
+  6. *(Round 2 — Dead Sea clearcoat)* Even without a spotlight, `MeshPhysicalMaterial` `clearcoat: 0.92` ignored `bumpMap` and reflected the overhead studio box as a flat blurry white oval. **Fix:** Computed a true `1024×1024` RGB tangent-space normal map from a concentric shoreline meniscus + liquid swell heightfield and assigned it to **both** `normalMap` and `clearcoatNormalMap`, shattering the reflection into tactile poured-resin ripples.
+  7. *(Round 2 — Lighting contrast)* Too much ambient/fill washed out the eastern dark side (`L81` asks for one clear lighting idea and a real dark side). **Fix:** Lowered the western golden-hour raking key to `12.5°` elevation (`#ffc978`), dropped eastern twilight fill to `0.28`, and lowered `environmentIntensity` to `0.30`.
+  8. *(Round 3 — Framing & gold road wire)* Bottom-right brass corner grazed the right edge and the inlaid gold wire dipped slightly into a mid-hill crest. **Fix:** Raised the wire `1.8 mm` (`+0.0040`) and pulled the hero camera back slightly (`[-0.26, 1.74, 2.40]`) so all four brass corners sit cleanly framed on the dark workshop bench.
+- **Verification ([img/MAP_STUDY_01.png](img/MAP_STUDY_01.png)):** Rendered hero (`1600×1000`) + 3 macro insets (`800×600` each: Jerusalem, Dead Sea, *No New Thing* solar dial) with zero console/runtime errors, inspected all four views across 4 rounds, and composited into one `1600×1440` presentation plate. **Stopping here and waiting for Kerry & Claude's review per `STOP` (`1111bc5`).**
+
