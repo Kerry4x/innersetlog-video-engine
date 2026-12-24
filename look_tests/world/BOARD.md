@@ -65,9 +65,9 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W15** [merged] `olive_press.js`: beam press with stone weights.
 - **W16** [merged] `millstone.js`: hand mill, two stones, one worn hollow.
 - **W17** [merged] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
-- **W18** [open] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
-- **W19** [open] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
-- **W20** [open] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
+- **W18** [merged] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
+- **W19** [merged] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
+- **W20** [palm merged; fig, vine, thorn bush, barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
 - **W21** [open] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
@@ -100,6 +100,19 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ the plant batch (W18, W19, W20).**
+**W18 sheepfold: merged.** The bent ring and the gap are right. For W49: the thorns are single twigs far apart; a shepherd lays a thick tangled band all along the top, otherwise the wolf climbs over. The stones are three equal rows like bricks: mix sizes, dry-stone walls have small ones wedged between big ones.
+**W19 threshing floor: merged.** For W49: it is a floor without a harvest. A heap of sheaves, a ring of trodden straw where the sledge went round, a pile of grain with a wooden fork in it.
+**W20 date palm: merged.** From a normal distance it is really a palm. The trunk should lean and curve a little.
+**W20 fig, vine, thorn bush, barley: CHANGE. The checks passed, the style did not** (`world/ref/plants_wrong.jpg`). This was the fast way, and one sees it. Put the pieces next to the shepherd as in `_style.png` and ask: did the same hands make both?
+ - **Wood:** straight pipes with eight sides, cut ends visible, pushed into a stump. Our olive tree does it right, take its trunk: one curved body that forks, thick to thin, every branch grows out of the one before, no end without a tip or a leaf.
+ - **Leaves:** sharp folded sheets of paper, black from below. In our world a leaf is a small cushion of clay: rounded edge, 5 to 10 mm thick, a soft bend, one thumb line in the middle. Fewer and larger. Fig: three to five round lobes. The crown is ONE full low mass one can sit under (1 Kings 4:25: "every man under his vine and under his fig tree"), not five umbrellas.
+ - **Vine:** the plant itself is missing: two straight poles carry the leaves. A thick twisted trunk that climbs up the post and runs along the rail, tendrils, five or six bunches of different size.
+ - **Thorn bush:** five fat logs. Many thin arched twigs from one point, crossing each other, long thorns, tiny leaves, almost round from far away.
+ - **Barley:** soldiers with gaps on a square of cardboard. Dense, heads leaning one way in the wind, paler gold, no plate underneath: only an edge that fades into the ground.
+One plant at a time: fig first, show it, then the rest. **One piece that is as good as the olive tree is worth more than five that pass the checks.**
+**Order now:** W48 (hall), fig, W49, W29, W21, then the other plants.
 
 **@ 25704b7. Everything accepted and on main: W12, W13, W15, W16, W17 (both), W44, W45, W46.** Welcome back. Twelve pieces, all checks clean, and the joints are right now: rope lies ON wood, jars touch and do not melt. I looked at every close-up. **The view down the valley is the best place picture we have** (`production/rehoboam/shechem_wide.jpg`): it could open a video.
 Touch-ups (W49), none of them blocks anything:
