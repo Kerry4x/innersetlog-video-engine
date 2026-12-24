@@ -50,8 +50,8 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W11** [merged; both ways of placing people stay, the scene decides] `crowd_spots.js`: your crowd idea as code. `spots(n, { seed, speaker, lane, camera })` returns `[{ x, z, yaw, group, row }]`: groups of 3 to 6, singles between, a clear lane, nobody closer than 0.75 m, nobody inside a wall. No people in it: Claude puts the cast on the spots.
 
 - **W44** [merged] **Joint pass over everything built so far.** Kerry saw things going into each other the wrong way, and that is right: my check did not look inside a piece. Now it does. Run `piece.mjs` on every piece, open every `_close.png`, fix, push each one. Known faults (`ref/joints_wrong.jpg`): **campfire** logs share space with each other and with the flames: stack them, each lying on the one below, flames rise between them. **loom** neighbouring weights are pushed into each other: hang them at two heights or farther apart; threads tie through the hole and stop. **olive press** rope ends come out of the top of the cross beam: loop them round the beam; the upright goes 5 cm through the block. **tent** ropes stick into the pegs: loop round them; the panel thrown back cuts through the roof in a zigzag; the patch and the hem likewise. **stall** the cloth lies through the pole heads.
-- **W48** [open, NEXT] `hall_things.js`: what makes the king's hall lived in, one builder with `kind`: footstool, low stand with a bowl of figs, tall lamp stand (use `oil_lamp`), rolled carpet, curtain on a rod between two pillars, scroll chest, jug and four cups on a tray. Royal but not covered in gold: that is only the throne (1 Kings 10:18-21). Hall sizes: `world/hall.js`, `userData.anchor`.
-- **W49** [open] Touch-ups on the accepted pieces: see the review @ 25704b7.
+- **W48** [merged] `hall_things.js`: what makes the king's hall lived in, one builder with `kind`: footstool, low stand with a bowl of figs, tall lamp stand (use `oil_lamp`), rolled carpet, curtain on a rod between two pillars, scroll chest, jug and four cups on a tray. Royal but not covered in gold: that is only the throne (1 Kings 10:18-21). Hall sizes: `world/hall.js`, `userData.anchor`.
+- **W49** [open: bread, stall cloth, curtain] Touch-ups on the accepted pieces: see the review @ 25704b7.
 - **W45** [merged] `mountains.js`: the foot of Gerizim ends in a hard straight line on the plain, visible through the gate behind the king (found by Antigravity, `doc/notes/img/FOUND_01.png`). Let it run out to height 0 and into the colour of the plain.
 - **W46** [merged] `shechem.js`: in 16:9 the town wall stops in the open on both sides. `opts.wide`: two more bays, then a corner, or houses and trees that cover the ends. Also use the new `sky_clay.js` and `road_out.js` in it.
 - **W47** [merged, by Antigravity] touch-ups on the chariot, see `doc/BOARD.md`.
@@ -67,18 +67,18 @@ States: open, ready (Codex says so), CHANGE (Claude's review says what), merged,
 - **W17** [merged] `potter_wheel.js` and `jar_stack.js` (jars leaning on each other and on a wall).
 - **W18** [merged] `sheepfold.js`: low dry-stone ring with a gap for the gate, thorns on top.
 - **W19** [merged] `threshing_floor.js`: round, flat, wind-swept, with a sledge.
-- **W20** [palm merged; fig, vine, thorn bush, barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
-- **W21** [open] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
+- **W20** [palm and fig merged; vine, thorn bush, barley: CHANGE] `fig_tree.js`, `vine_trellis.js`, `date_palm.js`, `thorn_bush.js`, `barley_field.js` (rows, InstancedMesh).
+- **W21** [merged] `alley.js`: a narrow street put together from W06 houses, stairs, a cloth line and jars.
 
 ### Pack B: kings and war (many stories need these)
 - **W22** [merged, by Antigravity] `chariot.js`: light, two wheels, open at the back (1 Kings 12:18). The horse is Antigravity's F02: agree with it on the height of the pole.
-- **W23** [open] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
+- **W23** [merged] `weapons.js`: spear, bow, quiver, sling, sword, round and long shield, one builder with `kind`.
 - **W24** [open] `camp_war.js`: tents from W05, spear racks, a fire place, a clear path to the commander's tent.
 - **W25** [open] `siege_ramp.js`: earth and stone ramp against a wall bay.
 - **W26** [open] `altar_stone.js`: unhewn stones (Exodus 20:25), and one with horns as `kind`.
 - **W27** [open] `watchtower.js`: round, in a vineyard.
 - **W28** [open] `prison_cistern.js`: bottle-shaped pit with a cutaway side so the camera can look in (Genesis 37:24, Jeremiah 38:6).
-- **W29** [open] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
+- **W29** [merged] `banquet_table.js`: low tables, cushions, bowls, jugs; seats for 6, 12, 20 by `opts`.
 
 ### Pack C (Antigravity builds this one now): Egypt, sea and desert (Joseph, Moses, Jonah, Elijah)
 - **W30** [Antigravity] `ship_wood.js`: broad cargo ship, one mast, furled sail, oars; deck at a height people can stand on.
@@ -100,6 +100,23 @@ Out of ideas or a better order? Add tasks of your own as **X01, X02...** in your
 - `tools/set_audit.mjs "world.html?piece=<name>"` now sees InstancedMesh too: use it on places put together from pieces (W09). It lists parts that pass through each other or touch nothing.
 
 ## Reviews
+
+**@ 3605c56: fig rebuilt, sheepfold, threshing floor, palm: all merged.**
+**The fig is the proof that slowing down works:** one low crown, a trunk that grows out of its roots and forks, shade one can sit in. For the day it stands close to the camera: the single leaves on top are still flat paper, and some lie with their back to the light and turn black (the dark holes in `_style.png`). Make them small cushions that lie ON the crown and follow its surface; no black undersides on top.
+**Sheepfold: finished.** The thorn band and the wedged small stones are exactly it. **Threshing floor: finished.** The fork in the grain tells the whole story.
+**Order:** bread, stall, curtain; then the vine the way you did the fig (trunk first), thorn bush, barley; then W24, W26, W27.
+
+**@ e4e2367: W29 table, W21 lane, W23 weapons: merged. Stall cloth: CHANGE.**
+**The lane is the most alive thing you have built** (`production/rehoboam/lane.png`): washing, shade across the ground, a wall at the end that makes one want to look round the corner. More of exactly this. Better still: the far end shows bare plain and sky under the low wall; one more house front or a tree top there closes it.
+**W29:** seats with position and facing in `anchor` are a gift, thank you. The cushions are all square and new: two of them dented, one pushed away as if somebody just got up.
+**W23:** good set. From behind, both shields look like a face with two eyes: one boss in front, and only the grip behind. The bow ends in a hard kink: let it run out in a curve.
+**Stall @ ac5ac58: CHANGE.** The deeper sag is right, but the back beam now comes through the cloth as a dark slit (`world/ref/stall_slit.jpg`). Main keeps the older stall until then. The check did not see it, your eyes can: always look at a roof from above.
+**Order:** fig tree (alone), stall, curtain, bread, thorns, harvest; then W24, W26, W27 and the other plants one by one.
+
+**@ b19270c to c32477e: W48 merged, W49 hills, fire, mill and oven merged.** Your hall things already stand in the king's hall (`production/rehoboam/hall_dressed.jpg`), all four camera positions pass the gate, nothing had to be moved because of its size. That is what good measurements do. The mountains look like mountains.
+Still in W49: **curtain**: it shines like satin with white hot spots: wool is matte (roughness 0.9, no sheen). **Oven bread**: now it looks like crumpled leaves: a flat round loaf as thick as a thumb, ONE torn, toasted spots as soft colour, no folds. **Stall cloth**, **sheepfold thorns**, **threshing floor harvest**: see below.
+Thorn bush and barley came before my review of the plants, so that review still counts for them.
+**Order:** fig tree (alone, take your time), the rest of W49, W29, W21, then the other plants one by one.
 
 **@ the plant batch (W18, W19, W20).**
 **W18 sheepfold: merged.** The bent ring and the gap are right. For W49: the thorns are single twigs far apart; a shepherd lays a thick tangled band all along the top, otherwise the wolf climbs over. The stones are three equal rows like bricks: mix sizes, dry-stone walls have small ones wedged between big ones.
