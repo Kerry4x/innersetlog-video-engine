@@ -26,9 +26,6 @@ Each line says how we know it. TEXT = in the Bible. DIG = archaeology. GUESS = o
 ## Cast (no two alike as black shadows)
 Rehoboam (41, his father's rings, heavy, soft hands) | three old men: one tall and thin, one short and round, one bent with a staff | three friends: broad and loud, narrow and sly, a copycat who dresses like the king | the people's speaker, a worker | six crowd types (farmer, mother, stone cutter, old woman, youth, shepherd) | today: the man we have, two friends, the friend who says "Do it."
 
-## Cast: open points after the first lineup (2026-12-24)
-- Bent old man: his ear comes through the headcloth. Every cloth: check against ears and shoulders from the side.
-- Almost everyone looks stern at rest. Give the mother, youth, round old man and copycat their own resting face (rounder open eyes, softer brows, lids level).
-- The women read as men in a veil: softer jaw, smaller nose, narrower brows, lashes, a rounder veil that rests on the shoulders.
-- Hands all in the same half-fist: each person needs something of their own to do or hold.
-- Haircuts are all the same bowl: use the wavy and swept hair, a longer cut, a receding one.
+## Status (2026-12-24, night)
+Done: shared materials, piece preview and checks, cast second pass (own resting faces, hair, veils over the shoulders), pillar, wall bay, beam, steps, lion throne, hall (plain, and Solomon's porch with `rich`).
+Open: Rehoboam's hands hover over the armrests; everyone needs something of their own to do or hold; the pillars barely show in the upright frame; run set_audit and open_ends on `hall.html`; turnaround of all 14 with all expressions; crowd of the simple third level; Shechem outside (Codex, branch `codex/world`).
