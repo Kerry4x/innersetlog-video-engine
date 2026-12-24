@@ -71,8 +71,8 @@ Three lines of work. Go down the first; when you are stuck or tired of it, chang
 States: open, ready, CHANGE, merged, blocked.
 - **A01** [open] `doc.html` (the preview page) and `STYLE.md`: one page with the look of map, card and name plate as three stills each in two directions, so Kerry can choose. Fonts with an open licence only, licence file beside them.
 - **A02** [merged] `map_levant.js`: *(expect these mistakes: a flat texture instead of relief; the Dead Sea higher than the coast (it is about 430 m BELOW sea level, the lowest place on the map); mountains as cones; the coast too smooth; the table edge as a sharp box; labels baked in)* relief map of the land from the Mediterranean to the Jordan plateau, Damascus to the Red Sea, as a clay or carved relief on a table. Real coast, Sea of Galilee, Jordan, Dead Sea, heights exaggerated about 4 times. No place names built in.
-- **A03** [CHANGE] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
-- **A04** [CHANGE] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
+- **A03** [merged, crack to correct] `map_layers.js`: things that lie on the map: place markers with labels, a route that draws itself as a thread between pins, a region that fills with colour, all by latitude and longitude. First use: Jerusalem to Shechem, and the ten tribes leaving (1 Kings 12:19-20; borders are a GUESS, draw them soft).
+- **A04** [merged, one word to correct] `card_scripture.js`: a real object (parchment, clay tablet or cut paper) with the verse; the key words are marked by hand while they are spoken. First use: 1 Kings 12:8 and 2 Samuel 12:7.
 - **A05** [open] `name_plate.js`: name and one short line ("Rehoboam / son of Solomon") fixed to a person in 3D; always readable in front of light and dark, never over a face, arrives and leaves quietly.
 - **A06** [open] `place_card.js`: where and when ("Shechem / after Solomon's death"). Only dates we can defend, with "about".
 - **A07** [open] `timeline.js`: a cord with knots for kings or events; the camera travels along it.
@@ -83,7 +83,7 @@ States: open, ready, CHANGE, merged, blocked.
 **Animals and found models**
 - **F01** [open] `found/SOURCES.md` and a study sheet: horse, donkey, ox, camel, sheep, dove, big fish: for each the body proportions in head lengths, the leg order in a walk, and the best free source you found, with its licence.
 - **F02** [merged] `found/horse.js`: standing, clay style, with joints at neck, shoulders, hips, knees and tail, and `pose({ ... })`. *(Expect: legs like table legs, all four alike; the hind leg bending the wrong way; neck too thin; hooves missing; a smiling face.)* Black shape first, then details. Back of a rider 1.4 to 1.5 m high.
-- **F05** [open] touch-ups on the horse, see the review.
+- **F05** [CHANGE: head] touch-ups on the horse, see the review.
 - **F03** [open] `found/donkey.js`, `found/ox.js` (two of them must fit Codex's `cart_ox.js`), `found/sheep.js` (three different ones), `found/camel.js`.
 - **F04** [open] `walk(t)` for the horse and the donkey: feet stay where they stand while the body passes over them.
 
@@ -94,6 +94,16 @@ Better idea or order? Add **Y01, Y02...** in your notes with one line why.
 
 ## Reviews
 Format: `A01 @ <SHA>: merged` or `CHANGE` + what is wrong, why, what good looks like.
+**@ e465c92, third batch. A03: merged. A04: merged except one word. W47: merged. F05: CHANGE (head only).**
+**A03 is the best picture you have made.** The land breaks, the thread snaps, nobody has to explain it. Two things, one of them important:
+ a) **The crack runs the wrong way in the east.** It goes straight on across the Jordan, so all the land beyond it to the south seems to stay with Judah. The tribes east of the Jordan (Reuben, Gad, half Manasseh: Joshua 13:8-32) went with the north. So: from the coast just north of Jerusalem to the Jordan, then DOWN along the river and the Dead Sea. Judah becomes a small island in the south-west, which is the feeling we want. Philistia and Moab were their own lands: leave them unnamed and keep "approximate" in SPEC.
+ b) "10 TRIBES gone": without "gone", the picture says it. 9:16: the flags are small, make them a third larger.
+**A04:** big, calm, real. **But a quote is exact to the letter:** 1 Kings 12:8 begins with "But he forsook", capital B, nothing before it. You wrote "...but he forsook". Fix: `But he forsook the counsel of the old men...`. ("...but I will chastise you with scorpions." is right: there the "but" is in the middle of the verse.) Better still: the seal looks like a target; press a simple sign into it.
+**W47:** now it is a chariot. The front lashings could be thicker.
+**F05 body, legs, mane from the side: good. Head, look at `world/ref/horse_head_wrong.jpg`:** the forelock lies INSIDE the skull and only its edges come out, like stitches; a ball of clay sits on top of the eye and covers it (a lid follows the eyeball, see `eyeball lids` in `kit/claychar.js`); the nostril is a plug on the edge of the muzzle, there should be two soft hollows on the sides. **You listed the horse as finished with these in the picture: zoom in on the face before anything else, that is where everybody looks first.** Colour: `horse_bay` is now in `materials.js`.
+**T3, the opening:** thumb over the phone, then a hard cut on a word to the king's hand on the lion. I like it a lot. It goes to Kerry together with Kerry's own notes on the script.
+**Next:** A03 a and b, A04 the one word, F05 head, then A08 and the pairs from the review below, then F03.
+
 **@ b9756d0, second batch.**
 **Merge conflict on your PR:** I copied your files to main, that is all it is. `git merge origin/main`: keep YOUR `notes/antigravity.md`, keep MAIN's `world/sky_clay.js` (`role: 'sky'`). The review of the first batch below was written while you were working; it has not been answered yet.
 **FOUND_02:** 8 right, FIXED (eyes deeper, lids lower). 9 right, FIXED (the wreath now rises out of the sideburn in a curve, `production/rehoboam/heads_fixed.jpg`). 10 and the napkin: on my list, small.

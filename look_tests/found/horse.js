@@ -178,25 +178,47 @@ function makeNeck(coatMat, maneMat) {
   neckMesh.name = 'Neck';
   g.add(neckMesh);
 
-  // Continuous sculpted clay mane draped slightly right along the back crest (no bead spheres!)
-  const maneCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.015, -0.02, -0.22),
-    new THREE.Vector3(0.032, 0.18, -0.10),
-    new THREE.Vector3(0.036, 0.38, 0.05),
-    new THREE.Vector3(0.022, 0.56, 0.21),
-    new THREE.Vector3(0.005, 0.62, 0.29),
+  // F05: Layered sculpted clay mane locks falling softly to the right side of the neck (no flat slab!)
+  const lockSpecs = [
+    { t: 0.06, len: 0.20, r: 0.032, droop: 0.14, out: 0.085, roll: 0.12 },
+    { t: 0.18, len: 0.25, r: 0.036, droop: 0.16, out: 0.095, roll: 0.10 },
+    { t: 0.30, len: 0.27, r: 0.038, droop: 0.18, out: 0.102, roll: 0.08 },
+    { t: 0.42, len: 0.28, r: 0.038, droop: 0.19, out: 0.104, roll: 0.06 },
+    { t: 0.54, len: 0.27, r: 0.036, droop: 0.18, out: 0.100, roll: 0.04 },
+    { t: 0.66, len: 0.25, r: 0.035, droop: 0.17, out: 0.094, roll: 0.02 },
+    { t: 0.78, len: 0.22, r: 0.033, droop: 0.15, out: 0.086, roll: -0.02 },
+    { t: 0.89, len: 0.18, r: 0.030, droop: 0.12, out: 0.075, roll: -0.05 },
+  ];
+  // Soft inner crest spine so locks root cleanly into the neck without gaps
+  const crestCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.012, 0.02, -0.20),
+    new THREE.Vector3(0.018, 0.21, -0.07),
+    new THREE.Vector3(0.016, 0.40, 0.07),
+    new THREE.Vector3(0.008, 0.57, 0.23),
   ]);
-  const maneMesh = makeClosedRibbon(maneCurve, 20, 14, (t, i, n) => {
+  const crest = makeClosedRibbon(crestCurve, 14, 10, (t, i, n) => {
     const env = i === 0 || i === n ? 0.004 : Math.sin((i / n) * Math.PI);
-    const wave = 1 + 0.08 * Math.sin(t * 14);
-    return {
-      rx: 0.052 * Math.pow(env, 0.45) * wave,
-      rz: (0.095 + 0.035 * Math.sin(t * Math.PI)) * Math.pow(env, 0.42),
-      crest: 1.15,
-    };
+    return { rx: 0.032 * Math.pow(env, 0.45), rz: 0.042 * Math.pow(env, 0.45) };
   }, maneMat);
-  maneMesh.name = 'Mane crest';
-  g.add(maneMesh);
+  crest.name = 'Mane root';
+  g.add(crest);
+
+  lockSpecs.forEach((lk, idx) => {
+    const base = crestCurve.getPoint(lk.t);
+    const lCurve = new THREE.CatmullRomCurve3([
+      base.clone().add(new THREE.Vector3(-0.005, 0.018, 0)),
+      base.clone().add(new THREE.Vector3(lk.out * 0.58, -lk.droop * 0.25, -0.02)),
+      base.clone().add(new THREE.Vector3(lk.out * 0.96, -lk.droop * 0.72, -0.04 - lk.roll * 0.12)),
+      base.clone().add(new THREE.Vector3(lk.out * 1.06, -lk.droop * 1.18, -0.05 - lk.roll * 0.18)),
+    ]);
+    const lock = makeClosedRibbon(lCurve, 10, 8, (u, i, n) => {
+      if (i === 0 || i === n) return { rx: 0.003, rz: 0.003 };
+      const taper = Math.sin((1 - u * 0.65) * Math.PI * 0.72);
+      return { rx: lk.r * 0.72 * taper, rz: lk.r * 1.25 * taper };
+    }, maneMat);
+    lock.name = `Mane lock ${idx}`;
+    g.add(lock);
+  });
 
   return g;
 }
@@ -259,16 +281,33 @@ function makeHead(coatMat, darkMat, blazeMat) {
 
   head.add(muzzleGroup);
 
-  // Calm dark side-set eyes seated slightly recessed into the brow ridge
+  // F05: Larger, expressive side-set clay eyes readable at phone size (sclera ring + calm dark pupil + soft upper lid!)
+  const eyeWhiteMat = mat('ivory').clone(); eyeWhiteMat.roughness = 0.35;
+  const pupilMat = mat('iron').clone(); pupilMat.color.set('#1a1412'); pupilMat.roughness = 0.25;
   for (const s of [-1, 1]) {
-    const brow = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), coatMat);
-    brow.scale.set(0.8, 0.65, 1.2);
-    brow.position.set(s * 0.092, 0.052, 0.075);
-    head.add(brow);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), mat('iron'));
-    eye.position.set(s * 0.098, 0.032, 0.080);
-    eye.name = s < 0 ? 'Eye L' : 'Eye R';
-    head.add(eye);
+    const eyeGrp = new THREE.Group();
+    eyeGrp.position.set(s * 0.094, 0.036, 0.084);
+    const brow = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), coatMat);
+    brow.scale.set(0.68, 0.56, 1.15);
+    brow.position.set(s * 0.002, 0.022, 0.0);
+    eyeGrp.add(brow);
+    // Warm upper eyelid lip giving calm character
+    const lid = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.040, 6, 10), coatMat);
+    lid.rotation.set(Math.PI * 0.5, 0, s * 0.12);
+    lid.rotation.y = Math.PI * 0.5 - s * 0.38;
+    lid.position.set(s * 0.022, 0.022, 0.010);
+    eyeGrp.add(lid);
+    // Slightly larger dark expressive eye with subtle warm ivory outer rim
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.033, 14, 12), eyeWhiteMat);
+    sclera.scale.set(0.68, 0.96, 0.96);
+    sclera.name = s < 0 ? 'Eye L sclera' : 'Eye R sclera';
+    eyeGrp.add(sclera);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 12), pupilMat);
+    pupil.scale.set(0.62, 0.96, 0.96);
+    pupil.position.set(s * 0.008, -0.001, 0.007);
+    pupil.name = s < 0 ? 'Eye L' : 'Eye R';
+    eyeGrp.add(pupil);
+    head.add(eyeGrp);
   }
 
   // Alert pointed ears seated firmly into the poll
@@ -291,12 +330,19 @@ function makeHead(coatMat, darkMat, blazeMat) {
     head.add(ear);
   }
 
-  // Smooth clay forelock tucked cleanly between the ears
-  const forelock = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), darkMat);
-  forelock.scale.set(0.95, 1.25, 0.55);
-  forelock.position.set(0, 0.092, 0.078);
-  forelock.rotation.x = -0.45;
-  forelock.castShadow = forelock.receiveShadow = true;
+  // F05: Swept clay forelock lock curving softly between the ears over the upper brow!
+  const foreCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.0, 0.118, 0.035),
+    new THREE.Vector3(0.014, 0.112, 0.105),
+    new THREE.Vector3(0.022, 0.068, 0.162),
+    new THREE.Vector3(0.016, 0.016, 0.188),
+  ]);
+  const forelock = makeClosedRibbon(foreCurve, 10, 10, (u, i, n) => {
+    if (i === 0 || i === n) return { rx: 0.003, rz: 0.003 };
+    const taper = Math.sin((1 - u * 0.72) * Math.PI * 0.75);
+    return { rx: 0.038 * taper, rz: 0.026 * taper };
+  }, darkMat);
+  forelock.name = 'Forelock';
   head.add(forelock);
 
   return head;
@@ -315,31 +361,28 @@ function makeForeleg(side, coatMat, darkMat, hoofMat) {
   sh.castShadow = sh.receiveShadow = true;
   hip.add(sh);
 
-  const upperLen = 0.44;
-  const upper = makeSegment(upperLen, 0.128, 0.068, { rMid: 0.096, bulgeZ: 1.12, bulgeX: 0.90, material: coatMat });
+  const upperLen = 0.455;
+  const upper = makeSegment(upperLen, 0.128, 0.059, { rMid: 0.095, bulgeZ: 1.12, bulgeX: 0.90, material: coatMat });
   upper.position.set(0, -0.01, 0.01);
   hip.add(upper);
 
-  // Knee / carpus joint: positive rotation.x bends LOWER leg BACKWARD!
+  // Knee / carpus joint: blended smoothly from upper forearm into cannon (no protruding wooden-doll ball!)
   const knee = new THREE.Group();
   knee.name = `Foreleg ${side < 0 ? 'L' : 'R'} knee`;
-  knee.position.set(0, -upperLen - 0.005, 0.01);
-  const kCap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), darkMat);
-  kCap.scale.set(0.92, 1.0, 1.02);
-  kCap.castShadow = kCap.receiveShadow = true;
-  knee.add(kCap);
+  knee.position.set(0, -upperLen + 0.015, 0.01);
 
-  const cannonLen = 0.34;
-  const cannon = makeSegment(cannonLen, 0.056, 0.046, { rMid: 0.048, bulgeZ: 1.08, bulgeX: 0.86, material: darkMat });
+  const cannonLen = 0.355;
+  const cannon = makeSegment(cannonLen, 0.060, 0.048, { rMid: 0.049, bulgeZ: 1.08, bulgeX: 0.88, material: darkMat });
+  cannon.position.y = 0.015;
   knee.add(cannon);
 
   const pastern = new THREE.Group();
   pastern.name = `Foreleg ${side < 0 ? 'L' : 'R'} pastern`;
-  pastern.position.set(0, -cannonLen + 0.01, 0);
-  pastern.add(new THREE.Mesh(new THREE.SphereGeometry(0.050, 12, 10), darkMat));
+  pastern.position.set(0, -cannonLen + 0.032, 0);
 
-  const pSeg = makeSegment(0.10, 0.046, 0.048, { material: darkMat });
-  pSeg.rotation.x = -0.34; // angles forward cleanly to hoof
+  const pSeg = makeSegment(0.115, 0.050, 0.048, { rMid: 0.048, bulgeZ: 1.06, bulgeX: 0.92, material: darkMat });
+  pSeg.position.y = 0.012;
+  pSeg.rotation.x = -0.34;
   pastern.add(pSeg);
 
   const hoof = makeHoof(0.068, 0.072, hoofMat);
@@ -367,30 +410,27 @@ function makeHindleg(side, coatMat, darkMat, hoofMat) {
 
   const upperPivot = new THREE.Group();
   upperPivot.position.set(0, -0.03, -0.02);
-  const gaskinLen = 0.45;
-  const gaskin = makeSegment(gaskinLen, 0.148, 0.066, { rMid: 0.108, bulgeZ: 1.18, bulgeX: 0.86, material: coatMat });
-  gaskin.rotation.x = 0.24; // places hock clearly behind hip line
+  const gaskinLen = 0.465;
+  const gaskin = makeSegment(gaskinLen, 0.148, 0.060, { rMid: 0.106, bulgeZ: 1.18, bulgeX: 0.86, material: coatMat });
+  gaskin.rotation.x = 0.24;
   upperPivot.add(gaskin);
 
-  // Hock joint: negative rotation.x bends lower leg FORWARD!
+  // Hock joint: smooth anatomical curve flowing down into cannon (no separate ball-on-stick sphere!)
   const hock = new THREE.Group();
   hock.name = `Hindleg ${side < 0 ? 'L' : 'R'} hock`;
-  hock.position.set(0, -Math.cos(0.24) * gaskinLen, -Math.sin(0.24) * gaskinLen);
-  const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), darkMat);
-  hCap.scale.set(0.86, 1.15, 1.25);
-  hCap.castShadow = hCap.receiveShadow = true;
-  hock.add(hCap);
+  hock.position.set(0, -Math.cos(0.24) * (gaskinLen - 0.02), -Math.sin(0.24) * (gaskinLen - 0.02));
 
-  const cannonLen = 0.36;
-  const cannon = makeSegment(cannonLen, 0.056, 0.046, { rMid: 0.048, bulgeZ: 1.10, bulgeX: 0.85, material: darkMat });
+  const cannonLen = 0.375;
+  const cannon = makeSegment(cannonLen, 0.064, 0.048, { rMid: 0.050, bulgeZ: 1.14, bulgeX: 0.86, material: darkMat });
+  cannon.position.y = 0.018;
   hock.add(cannon);
 
   const pastern = new THREE.Group();
   pastern.name = `Hindleg ${side < 0 ? 'L' : 'R'} pastern`;
-  pastern.position.set(0, -cannonLen + 0.01, 0);
-  pastern.add(new THREE.Mesh(new THREE.SphereGeometry(0.050, 12, 10), darkMat));
+  pastern.position.set(0, -cannonLen + 0.032, 0);
 
-  const pSeg = makeSegment(0.10, 0.046, 0.048, { material: darkMat });
+  const pSeg = makeSegment(0.115, 0.050, 0.048, { rMid: 0.048, bulgeZ: 1.06, bulgeX: 0.92, material: darkMat });
+  pSeg.position.y = 0.012;
   pSeg.rotation.x = -0.34;
   pastern.add(pSeg);
 
@@ -427,19 +467,21 @@ function makeTail(darkMat) {
   return g;
 }
 
-export function build({ seed = 1, coat = 'cedar' } = {}) {
+export function build({ seed = 1, coat = 'olive_wood' } = {}) {
   const random = seeded(seed);
   const root = new THREE.Group();
   root.name = 'Clay horse';
 
-  // Clone from world/materials.js and clear wood bump grain so coat reads matte clay, not mahogany!
+  // F05: Distinct matte clay horse coat (olive_wood warm dun-brown instead of reddish cedar furniture!)
   const coatMat = mat(coat).clone();
   coatMat.bumpMap = null;
   coatMat.roughness = 0.88;
+  if (coat === 'olive_wood') coatMat.color.set('#8f704e'); // warm buckskin/bay clay distinct from cedar!
   coatMat.name = coat;
 
   const darkMat = mat('cedar_dark').clone();
   darkMat.bumpMap = null;
+  darkMat.color.set('#332419'); // deep matte espresso-brown points, mane, tail, muzzle
   darkMat.roughness = 0.90;
   darkMat.name = 'cedar_dark';
 
