@@ -263,3 +263,9 @@ The low, nearly circular floor has a worn centre, a soft rim, and wind-laid stra
 Seven limbs carry an irregular crown with lobed leaves and figs beneath it. Both seeds passed at 50,376 triangles. The close-ups show leaf stems, branches entering foliage, and the bark at main forks. The checker flags those intentional junctions.
 
 [Four views](img/W20-fig.png) · [Outline](img/W20-fig_outline.png) · [Style](img/W20-fig_style.png) · [Close-ups](img/W20-fig_close.png)
+
+## W20-vine — Train the grapevine across a tied trellis
+
+The shoots follow the tied wooden rails and carry two bunches beneath a lobed leaf canopy. Both seeds passed at 21,280 triangles. The short rail ends remain visible beyond the lashings. Other warnings are at shoots through foliage and stems under the ties.
+
+[Four views](img/W20-vine.png) · [Outline](img/W20-vine_outline.png) · [Style](img/W20-vine_style.png) · [Close-ups](img/W20-vine_close.png)
