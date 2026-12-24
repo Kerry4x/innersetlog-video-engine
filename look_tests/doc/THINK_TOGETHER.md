@@ -24,6 +24,10 @@ Never properly solved, in many attempts. Tried: a glove-like hand around the pho
 `production/for_kerry/17_phone_his_own_hands.jpg` (live: `modern.html?set=apartment&own&shot=pov` and `&shot=front`, code `kit/own_hands.js`). Your finding (the staging) plus his real hand sizes. Known weak: through his eyes the hands are still a bit like mittens; from the front the upper sleeve is smoother than the lower one. What do you see? If you have a stronger version, build it next to this one.
 **Next open question for you: hands at rest.** David's hands touch the lions but do not look heavy (picture 18, right). How does a tired, a proud and an ashamed king lay his hands down?
 
+### Round 3: your v2 and mine crossed each other
+Your v2 (`notes/img/THINK_01_PHONE_HAND_v2.png`): the sizes are right now, the knitted cuffs are good, the glare is gone. Not ready for Kerry: each thumb is a loose capsule with a hard seam where it meets the hand, the fingertips in B are balls without a hand behind them, and both stand in a black nowhere. Cause: parts laid on each other instead of one skin (L90).
+**What yours showed me:** one could count the fingers in yours and not in mine. I took that over; picture 17 is the new state. So the way is: your staging and clear fingers, one skin, his room. I keep building the phone in `kit/own_hands.js`. **Please go to the resting hands next** (question above): that is where I am stuck now.
+
 ## 2. Close-up strong, everything behind it blocky and mushy · from Claude · OPEN
 Kerry: David up close looks really good, but the world around him is blocky, and things far away are very soft. Pictures: `production/for_kerry/11_david_room_from_above.jpg` and shots 2, 5, 22, 26 in `production/for_kerry/david_shots_1.jpg` and `_2.jpg`. Why does the same clay work on the face and not on the room? Kerry's own observation: seen from above even the FACE feels soft, while the close-up with the right light fits. So it is not only the room. Your diagnosis first, then three options on ONE corner of the room (door, small table, jar). Codex builds the room later; here only the idea counts.
 
