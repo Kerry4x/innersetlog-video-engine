@@ -37,7 +37,8 @@ export function build({ seed = 1 } = {}) {
     uv.setXY(i, 0.5 + x / 12, 0.5 + z / 12);
     const verge = THREE.MathUtils.smoothstep(radius, 4.44, 6.04);
     const wear = 0.06 + 0.43 * verge + 0.046 * Math.sin(2.7 * radius - 1.5 * Math.sin(angle));
-    clay.copy(earth.color).lerp(dark, wear);
+    const trace = Math.exp(-((radius - 2.92 - 0.16 * Math.sin(3 * angle + phase)) ** 2) / 0.25);
+    clay.copy(earth.color).lerp(dark, wear).lerp(mat('rope').color, 0.32 * trace);
     colors.push(clay.r / earth.color.r, clay.g / earth.color.g, clay.b / earth.color.b);
   }
   padGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -98,6 +99,42 @@ export function build({ seed = 1 } = {}) {
     straw.setMatrixAt(i, dummy.matrix);
   }
   scene.add(straw);
+  const strawGold = mat('ochre').clone();
+  strawGold.color.lerp(mat('wool_cream').color, 0.32);
+  const sheaves = new THREE.InstancedMesh(new THREE.CapsuleGeometry(1, 2, 3, 7), strawGold, 45);
+  for (let i = 0; i < sheaves.count; i++) {
+    const bundle = Math.floor(i / 15);
+    const pair = i % 15;
+    dummy.position.set(-3.10 - 0.44 * bundle + (pair % 5 - 2) * 0.047,
+      grade + 0.020 + Math.floor(pair / 5) * 0.036,
+      2.05 + 0.32 * bundle + (random() - 0.5) * 0.19);
+    dummy.scale.set(0.026, 0.181 + 0.04 * random(), 0.029);
+    dummy.rotation.set(Math.PI / 2, 0, 0.55 - bundle * 0.66);
+    dummy.updateMatrix();
+    sheaves.setMatrixAt(i, dummy.matrix);
+  }
+  scene.add(sheaves);
+  const grain = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.50, 0], [0.56, 0.025], [0.41, 0.101],
+    [0.29, 0.19], [0.10, 0.274], [0, 0.29]].map(p => new THREE.Vector2(...p)), 25), strawGold);
+  grain.position.set(2.48, grade, -2.05);
+  scene.add(grain);
+
+  const fork = new THREE.Group();
+  const wood = mat('olive_wood');
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.037, 0.99, 12), wood);
+  handle.position.set(0, 0.66, 0);
+  fork.add(handle);
+  const head = new THREE.Mesh(new RoundedBoxGeometry(0.30, 0.092, 0.064, 2, 0.021), wood);
+  head.position.y = 0.186;
+  fork.add(head);
+  for (const x of [-0.106, 0, 0.106]) {
+    const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.011, 0.19, 10), wood);
+    tine.position.set(x, 0.104, -0.021);
+    fork.add(tine);
+  }
+  fork.position.set(2.50, grade + 0.22, -2.08);
+  fork.rotation.z = -0.32;
+  scene.add(fork);
   scene.userData.anchor = { centre: [0, grade, 0], sledge: sledge.position.toArray() };
   return scene;
 }

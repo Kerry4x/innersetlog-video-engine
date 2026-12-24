@@ -17,7 +17,8 @@ export function build({ seed = 1 } = {}) {
   const bark = mat('bark');
   const trunkProfile = [[0, 0], [0.29, 0], [0.31, 0.12]];
   const crownHeight = 6.15;
-  const crownX = 0.43 * Math.sin(phase);
+  const crownX = 0.79 * Math.cos(phase);
+  const crownZ = 0.79 * Math.sin(phase);
   for (let i = 1; i <= 47; i++) {
     const y = crownHeight * i / 47;
     const radius = 0.255 - 0.085 * i / 47;
@@ -28,7 +29,9 @@ export function build({ seed = 1 } = {}) {
   const positions = trunk.attributes.position;
   for (let i = 0; i < positions.count; i++) {
     const fraction = positions.getY(i) / crownHeight;
-    positions.setX(i, positions.getX(i) + crownX * fraction ** 1.4);
+    const curve = 0.22 * Math.sin(Math.PI * fraction) * fraction;
+    positions.setX(i, positions.getX(i) + crownX * fraction ** 1.65 - curve * Math.sin(phase));
+    positions.setZ(i, positions.getZ(i) + crownZ * fraction ** 1.65 + curve * Math.cos(phase));
   }
   trunk.computeVertexNormals();
   palm.add(new THREE.Mesh(trunk, bark));
@@ -40,7 +43,7 @@ export function build({ seed = 1 } = {}) {
   const fruit = new THREE.InstancedMesh(blade, mat('ochre'), 18);
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
-  const root = new THREE.Vector3(crownX, crownHeight + 0.04, 0);
+  const root = new THREE.Vector3(crownX, crownHeight + 0.04, crownZ);
   let index = 0;
   for (let i = 0; i < frondCount; i++) {
     const angle = phase + i * 2.399;
@@ -76,7 +79,7 @@ export function build({ seed = 1 } = {}) {
   for (let bunch = 0; bunch < 3; bunch++) {
     const angle = phase + 2.1 * bunch;
     const x = crownX + 0.24 * Math.cos(angle);
-    const z = 0.24 * Math.sin(angle);
+    const z = crownZ + 0.24 * Math.sin(angle);
     stem(palm, root, new THREE.Vector3(x, crownHeight - 0.29, z), 0.025, 0.012, bark);
     for (let i = 0; i < 6; i++) {
       dummy.position.set(x + 0.041 * Math.cos(i * 2.4), crownHeight - 0.23 - 0.050 * i,
