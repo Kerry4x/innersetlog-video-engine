@@ -16,4 +16,4 @@ export function build({ seed = 1 } = {}) { const g = new THREE.Group(); /* metre
 7. Under 60,000 triangles for a big set piece, 8,000 for a prop. Repeat things with InstancedMesh.
 8. Do not edit files you do not own. **Claude owns** `kit/`, the scene pages, `production/`, `library/`, `world/materials.js`. **Codex owns** the files it creates in `world/`.
 9. Codex works on the branch `codex/world` and never pushes to `main` or `claude/*`. Claude checks each piece and merges it.
-Preview: `look_tests/world.html?piece=<file name without .js>`.
+**Check every piece before committing:** `node look_tests/tools/piece.mjs OUT jar_clay` writes a picture (front, side, back, above, beside a 1.8 m person) and measures rules 1, 2, 3 and 7. It must say `ok`. Then look at the picture. Example to copy: `jar_clay.js`. Setup: `cd look_tests && npm install --no-save three@0.170.0`; the tool needs Playwright's Chromium.

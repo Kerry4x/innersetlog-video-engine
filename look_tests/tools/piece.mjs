@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// Picture + measured rules of world pieces.  node look_tests/tools/piece.mjs OUTDIR jar_clay [more pieces]   (name?opts={"h":6} works too)
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [out, ...P] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true }); const T = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8' };
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0;
+for (const x of P) { const [n, q = ''] = x.split('?'), p = await b.newPage({ viewport: { width: 1000, height: 700 } }); p.on('pageerror', e => console.log('PAGE ERROR', n, e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/world.html?piece=${n}&${q}`, { waitUntil: 'commit' }); try { await p.waitForFunction(() => window.READY, null, { timeout: 60000 }); } catch { console.log('FAILED to load', n); bad++; continue; }
+  const [d, r] = await p.evaluate(() => [window.drawFrame(), window.REPORT]); fs.writeFileSync(path.join(out, n + '.png'), Buffer.from(d.split(',')[1], 'base64')); console.log(r.problems.length ? 'FAIL' : 'ok  ', n, `size ${r.size} m, ${r.triangles} triangles`, r.problems.join('; ')); bad += r.problems.length ? 1 : 0; await p.close(); }
+await b.close(); process.exit(bad ? 1 : 0);
