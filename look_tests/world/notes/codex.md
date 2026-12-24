@@ -505,3 +505,9 @@ The road has a shallow crown, two subtly depressed tracks, irregular paving join
 Matthew 27:60 gives the rock-cut tomb and rolled stone. The opening leads to a chamber with a ledge. The open option moves the stone along the groove from closed at 0 to fully open at 1. Both end positions passed on both seeds. The open set audit found zero crossings. [Entrance](img/W40-tomb-door.png) · [Closed stone](img/W40-tomb-closed.png)
 
 [Four views](img/W40-tomb.png) · [Outline](img/W40-tomb_outline.png) · [Style](img/W40-tomb_style.png) · [Close-ups](img/W40-tomb_close.png)
+
+## W40-net — Build a weighted fishing net in hanging and folded forms
+
+John 21:6–11 supplies the fishing net. The two kinds show the drying rig and a folded spread on the ground. Both versions passed on both seeds. The close-up warnings mark the woven strands crossing each other and their perimeter cords. [Folded views](img/W40-net-folded.png) · [Folded close-ups](img/W40-net-folded_close.png)
+
+[Four views](img/W40-net.png) · [Outline](img/W40-net_outline.png) · [Style](img/W40-net_style.png) · [Close-ups](img/W40-net_close.png)
