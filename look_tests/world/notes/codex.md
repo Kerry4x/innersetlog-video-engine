@@ -413,3 +413,9 @@ The command tent faces a clear lane, with four smaller tents, a rack of scene pr
 Use kind unhewn for stacked fieldstones or horned for four curved horns above a single squared body. Both options passed on both seeds. [Horned altar views](img/W26-horned.png) · [Horned close-ups](img/W26-horned_close.png)
 
 [Four views](img/W26.png) · [Outline](img/W26_outline.png) · [Style](img/W26_style.png) · [Close-ups](img/W26_close.png)
+
+## W20-vine-joints — Seat every grape on a bunch stem in the vineyard set
+
+The watchtower audit exposed one unsupported bunch. Each bunch now has a central stem and small berry pedicels. Both isolated vine seeds passed at 55,918 triangles, and the watchtower audit passed with the revised vines.
+
+[Four views](img/W20-vine-joints.png) · [Outline](img/W20-vine-joints_outline.png) · [Style](img/W20-vine-joints_style.png) · [Close-ups](img/W20-vine-joints_close.png)
