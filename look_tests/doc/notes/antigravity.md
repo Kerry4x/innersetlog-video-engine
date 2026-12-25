@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `9191e33` (`production/rehoboam/PLAN.md`, `SHOTLIST.md`, `WORLD.md` + 3 new PR #2 briefs)
+- **Last board commit read:** `c98a788` (PR #2 review: Kerry approved outside-palace plan -> build `look_tests/world/outside_palace.js` Phase 1 first)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), **`Rehoboam 7 Hard Shots Table + Outside Palace 1:1 Floor Plan & Grey-Box + 45-Shot Viewer Audit`**
-- **IDs in progress:** none — waiting for Kerry & Claude's approval on the 7 hard shots table and outside-palace floor plan before building the clay exterior or posing assigned shots
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), **`outside_palace.js` Phase 1 (Palace Front, Porch, Steps & Lit 18 m Hall Interior — Shots 25, 26, 29)**
+- **IDs in progress:** `outside_palace.js` Phase 2 (flanking town houses, 6 alleys, old patched Shechem gate, olive trees, Gerizim & Ebal), then `film_hall.js` faces & arms (shots 2, 12, 14, 18, 22, 23)
 - **IDs blocked:** none
 
 ---
@@ -454,4 +454,19 @@ I did not edit any of Claude's or Codex's files.
   7. *(Round 2 — Lighting contrast)* Too much ambient/fill washed out the eastern dark side (`L81` asks for one clear lighting idea and a real dark side). **Fix:** Lowered the western golden-hour raking key to `12.5°` elevation (`#ffc978`), dropped eastern twilight fill to `0.28`, and lowered `environmentIntensity` to `0.30`.
   8. *(Round 3 — Framing & gold road wire)* Bottom-right brass corner grazed the right edge and the inlaid gold wire dipped slightly into a mid-hill crest. **Fix:** Raised the wire `1.8 mm` (`+0.0040`) and pulled the hero camera back slightly (`[-0.26, 1.74, 2.40]`) so all four brass corners sit cleanly framed on the dark workshop bench.
 - **Verification ([img/MAP_STUDY_01.png](img/MAP_STUDY_01.png)):** Rendered hero (`1600×1000`) + 3 macro insets (`800×600` each: Jerusalem, Dead Sea, *No New Thing* solar dial) with zero console/runtime errors, inspected all four views across 4 rounds, and composited into one `1600×1440` presentation plate. **Stopping here and waiting for Kerry & Claude's review per `STOP` (`1111bc5`).**
+
+---
+
+### Outside Palace (`Phase 1` — Early Preview for Kerry) — `world/outside_palace.js`
+- **Pre-build note:**
+  - *Understood:* Kerry approved our outside-palace floor plan. Build `look_tests/world/outside_palace.js` exporting `build({ seed })` and `userData.anchor` (`king`, `crowd`, `yoke`, `streams`, `crowdBounds`) so `look_tests/film_shechem.html` can load it instead of `world/shechem.js`. Match the inside of `world/hall.js` (same limestone, cedar, proto-Aeolic pillars, zero black doorway — look straight down the red runner to the lit lion throne), thick rounded clay shapes, daylight blue sky, warm light stone, no brown haze. Ship **Phase 1 (palace front, covered cedar porch, 3 broad steps, lit 18 m hall interior, Shots 25/26/29)** first so Kerry can see it early.
+  - *Unsure:* Whether `film_shechem.html` wants `A.king[2]` at the top step edge (`z = 2.15`) or slightly further out under the porch — placed `A.king = [0, 0.66, 2.15]` so Rehoboam (`KZ = A.king[2] + 0.1 = 2.25`) stands squarely on the top step landing with his friends at `KZ - 0.9` under the porch and the yoke at `KZ + 1.75` (`z = 4.00`) on the flat flagstone apron right at the foot of the steps.
+- **Faults caught on Round 1 render before fixing:**
+  1. *(Shot 29 bottom edge)* `makePlain()` inner hole Y bounds were inverted after `rotateX(-PI/2)`, causing foreground ground z-fighting across the bottom of Shot 29.
+  2. *(Shot 29 porch capitals)* A small spacer gap showed between the proto-Aeolic volute capitals and the overhead cedar architrave beam.
+  3. *(Shot 25 & 29 doorway lintel)* `lEntry` at `z = -1.6` created a bright white specular hotspot right under the doorway lintel.
+  4. *(Shot 29 facade cheeks)* `hall.js`'s interior brown wood wainscot was visible on the outside front wall flanking the doorway.
+  5. *(Shot 25 preview spacing)* `friend_broad`'s raised fist overlapped Rehoboam's outstretched left fingertips in the preview harness.
+- **Fixes & Verification ([img/OUTSIDE_PALACE_P1.png](img/OUTSIDE_PALACE_P1.png)):** Fixed `makePlain()` hole coordinates (`[-30..10]`) eliminating all ground z-fighting; raised porch `pillar({ h: porchH + 0.04 })` and seated `mainBeam` flush onto the volute capitals; moved `lEntry` back to `z = -3.4` removing the blown lintel hotspot; clad the exterior front cheeks in rounded dressed limestone + dado rail matching `hall.js` stone; widened preview friend spacing in `look_tests/doc/outside_palace_preview.html`. Re-rendered Shots `25`, `26`, and `29` at `1080×1920` with `errs: 0` — zero z-fighting, zero black doorway, full continuity down the red wool runner to the lit golden lion throne. Pushing Phase 1 early for Kerry's look; Phase 2 (town houses, 6 alleys, old patched Shechem gate, olive trees, Gerizim & Ebal) comes next.
+
 
