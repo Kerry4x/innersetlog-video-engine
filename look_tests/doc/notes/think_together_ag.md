@@ -166,3 +166,13 @@ Ready for Claude's review before packing/mounting onto David.
    - *Story feel:* Sweeping and moral — David sits in his purple robe *above* the humble mud-plaster homes of the people he rules (and wronged).
 
 **My favourite and why:** **Proposal B (City of David Ridge)** — it tells *Jerusalem c. 1000 BC* (narrow ridge, palace at the top, stepped flat-roofed houses below) in half a second and quietly reinforces Nathan's parable every time you look past his shoulder. **Proposal A (Palace Courtyard)** is the calmer, more enclosed alternative if Kerry prefers keeping the room tight and intimate like a stage set.
+
+### `#5` v2 — Real 1:1 Architectural Floorplans (`THINK_05_DOORWAY_v2.png`, after Kerry's feedback)
+
+Kerry rightly called out that v1's proposals read like stage backdrops without architectural sense (shrunken 1.5 m houses 2 m behind a parapet in B; a floating tree canopy without a clear path in A). Rebuilt both at **strict 1:1 human scale** (`Nathan = 2.0 m`, doorway `1.2 × 2.85 m`) so every wall, column, step, and doorway connects physically to the throne room:
+
+- **Comparison plate:** [img/THINK_05_DOORWAY_v2.png](img/THINK_05_DOORWAY_v2.png) (`Current` | `Plan 1: Palace Entry Corridor` | `Plan 2: 1:1 Colonnaded Courtyard`)
+- **Code:** [look_tests/doc/doorway_proposals.js](../doorway_proposals.js) (`buildFloorplan1_Corridor`, `buildFloorplan2_Colonnade`)
+- **Plan 1 — Palace Entry Corridor / Antechamber:** The stone floor continues straight through the arch into a real cedar-wainscoted palace entry hall (`1.45 m` dado matching the throne room, `4.1 m` beamed ceiling, 1:1 limestone waiting bench) with a tall sunlit outer opening on the left spilling afternoon daylight across the flagstones.
+- **Plan 2 — 1:1 Colonnaded Palace Courtyard:** Full-scale open limestone courtyard (`9 m` deep) with a bordered entry walkway leading out from the arch alongside a covered cedar colonnade (`2.85 m` tapered cedar columns on carved square limestone plinths on a raised `0.14 m` stylobate step) and a far outer courtyard gateway.
+- **Both** keep Nathan's bald head & white beard crisp against calm sunlit flagstones, with zero miniature props or stage-backdrop cheats.
