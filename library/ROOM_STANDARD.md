@@ -42,3 +42,37 @@ Quiet behind heads: detail sits beside and below faces, never directly behind th
 - `grey_blockout.js` is for blockouts only.
 - One mesh for one object bigger than 40 cm.
 - The same radius on two different materials.
+
+# The baseline: what a FIRST version must already be
+
+Kerry (26 December): the level should be passed on, so that a good baseline arrives "instead of something basic you gotta work through". A blockout is a working step for the builder, never something that is handed over.
+
+**Reference:** the cafe (`world/cafe_room.js`, picture `production/for_kerry/44_cafe_lighter.jpg`). Kerry: "Thats better."
+
+## Measure it before you push
+`node look_tests/tools/room_level.mjs "<page>?<query>" OUT 1,2` (people are not counted)
+
+| What the camera sees | Old kitchen (rejected) | Cafe | First version at least |
+|---|---|---|---|
+| parts, wide view | 54 | 659 | 300 |
+| single boards and tiles | 0 | 3587 | floor and one wall really laid |
+| different surfaces (roughness) | 8 | 13 | 11 |
+| brightness, middle of the picture | 131 | 116 | 105 to 135 |
+| darkest tenth | 64 | 32 | 28 to 60 |
+
+The numbers only catch a blockout. Do not add parts to reach a number: every part has a job.
+
+## Light
+Kerry: "the room feels a little dark with all the tones that are used."
+- **Dark wood needs light walls.** At most ONE of floor, walls, ceiling, furniture is dark.
+- The room itself is light (soft, warm light everywhere). The lamp only makes the place where people sit the brightest.
+- Evening is told by the window and warm lamps, not by a dark room. Dark is kept for scenes that mean something dark.
+- The face is the brightest large area after the lamp. No glare on the floor in front of the camera: face light comes from far back and hits faces only.
+- Metal and glaze reflect the room, wood and plaster do not.
+
+## Before handing over, answer these five in the comment
+1. Which three things did you build that nobody asked for, because somebody who lives there would have them?
+2. Which thing is still the simplest shape in the picture, and why may it stay?
+3. What did you see when you zoomed in on each picture, and what did you repair?
+4. The numbers from `room_level.mjs`.
+5. Side by side with the cafe: which of the two looks simpler? If it is yours, keep going.

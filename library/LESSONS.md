@@ -321,3 +321,8 @@ The kitchen "passed" twice because the page had declared nobody (`window.__ref` 
 
 ### L114: A room is built from parts, not from painted boxes (26 December, Kerry)
 "I see basic shapes and everything is soft which is the basic when it comes to code." I had approved the kitchen after checking warmth, scale and props, and missed that it was a coloured blockout (it still imported `grey_blockout.js`). Every room now follows `library/ROOM_STANDARD.md`; compare every new set side by side with the palace hall before showing it.
+
+### L115: Light walls for dark wood; a broken pixel takes its neighbour's colour (26 December)
+- Kerry on the built cafe: "the room feels a little dark with all the tones that are used." Floor, counter, ceiling and beams were all dark. Now only the wood is; walls and ceiling are light, and soft light fills the room (middle brightness 91 to 117).
+- Black dots on the marble: three guesses were wrong (shadow, brass band, corner shading). Testing one suspect at a time and asking the scene what is at that pixel found it: pixels broken by the lighting were painted nearly black in `kit/dof.js`. They now take the nearest healthy colour.
+- A level is passed on with numbers, a reference and questions, not with "make it better" (`ROOM_STANDARD.md`, `tools/room_level.mjs`).
