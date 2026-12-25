@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `9191e33`
-- Last batch SHA: `55f9e383c233d3d71642cf1bce356db7dfc1b0a8`
-- Previous batch: `a89fd6674b3bf69cda4a3617ad5e1ab93cb13b62`
+- Last board commit read: `c98a788`
+- Last batch SHA: `d8df7716c3b3edbf43036a71532a66c481f20bac`
+- Previous batch: `55f9e383c233d3d71642cf1bce356db7dfc1b0a8`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -573,3 +573,19 @@ The chest-height portrait view puts the sister who tells the truth on the left a
 - [Dark crown cloth and low stand, two angles](img/Rehoboam-crown_cloth.jpg)
 
 All five passed `piece.mjs` and the kitchen passed `set_audit.mjs`. Review is for layout, scale and silhouette.
+
+
+## Rehoboam kitchen and props — review of d8df771
+
+The 0.85 m table and closer seats fit both faces and the tabletop in the portrait two-shot at 3 m. The tighter sister and listener cameras put each head around one fifth of the frame. The stills use stand-ins for seat and camera review. For the empty shot I kept the camera and raised and reduced the pendant. It casts warm light across the tabletop, with cooler evening light from the blue window and a quiet wall behind the seats.
+
+[Two-shot](img/Rehoboam-color-kitchen-dialogue.jpg) · [Sister close-up](img/Rehoboam-color-kitchen-sister.jpg) · [Listener close-up](img/Rehoboam-color-kitchen-listener.jpg) · [Empty table](img/Rehoboam-color-kitchen-empty.jpg)
+
+- [Scroll](img/Rehoboam-color-scroll_answer.jpg) uses the hall’s seal and roll geometry. The roller tips seat into the ends and the wax faces the kitchen cameras.
+- [Yoke](img/Rehoboam-color-yoke.jpg) has two broad neck reliefs in the beam and thicker bows.
+- [Mug](img/Rehoboam-color-mug.jpg) has a continuous handle seated into the cup wall at both ends.
+- [Crown cloth](img/Rehoboam-color-crown_cloth.jpg) hangs in broad folds to the floor.
+
+I checked the rough cut against the shot list. The kitchen set applies to shots 35 and 38–40. Shot 41 is the café, where the scroll can recur. This batch delivers the set, props and review stills.
+
+All five pieces passed `piece.mjs` with seeds 1 and 2. The kitchen passed the set audit and open-end check.
