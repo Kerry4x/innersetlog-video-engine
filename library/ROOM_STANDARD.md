@@ -5,7 +5,7 @@ Kerry (26 December), about the kitchen: "we will need to treat these rooms the s
 The palace works because it is CONSTRUCTED: slabs with joints, panels in frames, pillars with base and capital, beams that carry the roof. The kitchen was one painted box per thing, all edges equally round. Modern rooms get the same treatment.
 
 ## Order
-1. **Floor plan first** (from above, with sizes): doors, windows, walking paths, who uses what, where each camera stands. Kerry says yes to it before the room is dressed.
+1. **Layout:** decide it yourself, sensibly (doors, paths, who uses what, cameras). Kerry does not need to approve it: "the layout itself doesn't matter, everything looks basic and they didn't get enough effort put into them." The effort goes into HOW things are made.
 2. **Who lives here:** two sentences. Every thing in the room follows from them.
 3. **Pieces**, one file each, each looked at alone from two sides, then the room put together from the pieces.
 4. Real characters in it, all cameras, then the checks.
