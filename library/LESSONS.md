@@ -272,3 +272,9 @@ Kerry on the round beard: "Its just round and there's no personality to it in a 
 - **Fixing a fault must not take the character away with it.** After removing a dent, compare with David again: what did his have that this one has lost?
 - **Beards have soft strands** (David's own pattern, as form) that fade out under the moustache, and a lower rim that ends in locks.
 - **Beard meets sideburn (Kerry's solution, it works):** the beard rises and slims along the jaw, ends at the sideburn's height, and its lower edge runs in one line from chin to sideburn.
+
+### L105: Beard and sideburn are ONE band of hair (25 December, Kerry; replaces the last point of L104)
+Kerry, with a circled close-up: the beard was slightly taller where they touch, and "I still wanted that roundness going up the side but done with texture. It would have to be perfectly aligned with the sideburn size and make that round to his main beard."
+- One band along a path: down as the sideburn (same width, same flat section, same thickness), round the corner of the jaw, fuller toward the chin, strands all the way. `sculptBeard`, path `B`.
+- **Two surfaces that must look like one never END on each other.** Give them the same shape where they overlap and let one take over from the other at a flat angle: no ledge, no tip.
+- When Kerry describes a solution, say it back in one sentence as a SHAPE before building ("one band that bends round"), not as a measurement ("same height"): I had built the measurement and missed the shape.
