@@ -1,6 +1,6 @@
 # Codex notes
 
-- Last board commit read: `09c3ef4`
+- Last board commit read: `9191e33`
 - Last batch SHA: `55f9e383c233d3d71642cf1bce356db7dfc1b0a8`
 - Previous batch: `a89fd6674b3bf69cda4a3617ad5e1ab93cb13b62`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
@@ -559,3 +559,17 @@ The wide render uses the existing `above&body2&set2` room and its lights, with t
 A madder-coloured wool runner has a raised pile, three indigo lozenges worked into that surface, a rounded binding and short tied ends. The dressed-limestone tread has a broad rounded nose carried by three fitted riser blocks. The tread is still 20 cm high, so the seated pose still meets it. There is a small gap between the rug fringe and the step.
 
 The wide view uses the existing room and cedar doorway. Mount the study with `mountDavidFloor(scene)` from `room_david_floor.js`. Both seeded checks passed at 44,624 triangles, and the set audit found no crossings or floating parts.
+
+
+## Rehoboam kitchen and props — grey blockout
+
+The chest-height portrait view puts the sister who tells the truth on the left and the listener with the mug on the right. The second portrait camera is closer and oblique for shot 40. The room clears for that shot, with the scroll and mug under the pendant. The seated figures in the dialogue preview are scale stand-ins. The camera and seat positions are in the builder. The pendant and back window establish the sources for the warm and blue evening light in the next pass.
+
+[Dialogue camera](img/Rehoboam-kitchen-dialogue.jpg) · [Empty-table camera](img/Rehoboam-kitchen-empty.jpg)
+
+- [1.30 m ox yoke, two angles](img/Rehoboam-yoke.jpg)
+- [0.27 m rolled answer, two angles](img/Rehoboam-scroll_answer.jpg). The dark grey cord marks the red tie for the color pass. The same builder is used on the kitchen table.
+- [Thick coffee mug, two angles](img/Rehoboam-mug.jpg)
+- [Dark crown cloth and low stand, two angles](img/Rehoboam-crown_cloth.jpg)
+
+All five passed `piece.mjs` and the kitchen passed `set_audit.mjs`. Review is for layout, scale and silhouette.
