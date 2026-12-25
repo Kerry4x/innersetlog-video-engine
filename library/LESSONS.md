@@ -252,3 +252,44 @@ The thumb was good, but four fingers clamped round the side: "No one holds a pho
 Kerry on the scrolling clip: "it works but its not something I want to pass across our style yet." **So:** `kit/phone_hand.js` stays for the phone shot. David, Nathan and everybody else keep their hands. No roll-out, no mounting on other characters, until Kerry says so. The three resting hands (proud, tired, ashamed) are kept as studies; their POSES may still guide the old hands. "It works" is not "this is our style": ask the second question separately.
 
 **Why it feels foreign (Antigravity's observation, a guess until Kerry confirms it):** David's face is about four big, plump volumes; a true hand has some twenty small ones on less space, and it tapers where nothing on him tapers. Alone with a phone it fits, thirty centimetres below his face two languages share one picture. If we ever change the hands: as few, as thick and as rounded as his nose and lids.
+
+### L102: What is learned on one character goes to the whole cast, and practice stops when it stops helping the next video (25 December, Kerry)
+Kerry: "why are we spending so much time on this David thing when we already did that video?" and "a lot things we have been working on hasn't been applied" to Rehoboam's world.
+- **Before starting work on a place or person: which coming video needs it?** Say so to Kerry unasked.
+- `buildPerson({ sculpted: true, ... })` (`kit/people.js`) now gives anybody the one-piece robe, hair, sideburns and beard, with their own belly and shoulders. Page: `hall.html?v2`.
+- **Hair and beard are laid on the person's own skull.** The kit went back to David's head shape after building each head, so hair made for David sat on a wider jaw: skin showed through, ends became points. Call `useHead(shape)` before sculpting on a finished head.
+- **A beard is one piece** along the jaw and up into the sideburns (`sculptBeard`), not a ball plus a strip whose ends stick out.
+- **Palace layout (Kerry's point):** the main entrance never sits beside the throne. It lies opposite, at the far end of a long hall, with a solid wall behind the king; the door beside him leads to his private rooms. Plan: `production/for_kerry/25_palace_floor_plan.png`. Draw the plan before building walls.
+
+### L103: Cloth is not trousers, and a beard is one round shape (25 December, Kerry)
+Kerry on the new king: "you don't think the robe hug his legs too much? The beard also has a dent in it now and I feel like it would make sense for it to be a little more round."
+- **A seated robe lies ACROSS both thighs** and falls wide from the knees; no valley down to the seat. `sculptRobe({ loose: 1 })`, now the standard in `buildPerson`.
+- **Two forms joined by a small blend leave a dent.** The section along the jaw is one oval that gets slimmer toward the ear, and the moustache stays visible on top of it.
+- **Single bright pixels in a row** that do not move when the part under them changes belong to another part: hide the parts one by one and read the pixel. Here it was the side of the neck, seen edge-on (polygonOffset on the neck, `kit/people.js`).
+
+### L104: Clean is not the goal, character is (25 December, Kerry)
+Kerry on the round beard: "Its just round and there's no personality to it in a sense. David beard had a little texture to it." And: shorten the beard where it touches the sideburn, so both are the same height.
+- **Fixing a fault must not take the character away with it.** After removing a dent, compare with David again: what did his have that this one has lost?
+- **Beards have soft strands** (David's own pattern, as form) that fade out under the moustache, and a lower rim that ends in locks.
+- **Beard meets sideburn (Kerry's solution, it works):** the beard rises and slims along the jaw, ends at the sideburn's height, and its lower edge runs in one line from chin to sideburn.
+
+### L105: Beard and sideburn are ONE band of hair (25 December, Kerry; replaces the last point of L104)
+Kerry, with a circled close-up: the beard was slightly taller where they touch, and "I still wanted that roundness going up the side but done with texture. It would have to be perfectly aligned with the sideburn size and make that round to his main beard."
+- One band along a path: down as the sideburn (same width, same flat section, same thickness), round the corner of the jaw, fuller toward the chin, strands all the way. `sculptBeard`, path `B`.
+- **Two surfaces that must look like one never END on each other.** Give them the same shape where they overlap and let one take over from the other at a flat angle: no ledge, no tip.
+- When Kerry describes a solution, say it back in one sentence as a SHAPE before building ("one band that bends round"), not as a measurement ("same height"): I had built the measurement and missed the shape.
+
+### L106: Hair grows out of the skin, it is not cut out and laid on (25 December, Kerry)
+Kerry: the round U was "too perfect", then the straight cheek line "is just like straight... placed onto his face".
+- **A hairline is never one geometric curve**, neither a perfect round nor a ruler line. Between its two ends it dips a little, the locks end at different heights, and the hair gets thinner toward the skin. `sculptBeard({ cheek: 0.4, blend: 1 })`.
+- The same strands run up to the edge; a smooth strip along the edge looks like a sticker.
+
+### L107: The king keeps his two-block moustache (25 December, Kerry's decision)
+After four separate moustaches and one that ran into the beard, Kerry: "Forget it ill just stick with the old block." **Do not bring the moustache up again** unless Kerry does. The others stay in the kit unused (`stache: 'soft' | 'full' | 'droop' | 'curled' | 'merged'`).
+- Too many rounds on one small part wear out the person who has to judge them. After two rounds on a detail, offer to leave it and move on.
+- Before offering variants, ask whether the idea itself is right: four variants of a separate moustache were four times the same mistake on a thick beard.
+
+### L108: What the king taught, the six got from the start (25 December)
+- Every bearded man gets the band beard with strands (`sculptBeard`), bald men with a slim wisp at the ear (`fringe`), long-haired men with `beardBand: true`. Different lengths and cheek lines per person (`v2` in `kit/cast_rehoboam.js`), never copies of one beard.
+- **A long beard rests on the robe that is really there** (shoulders included, `robeMap`), front and back moved together. Pushing single points flattened it and scrambled the strands.
+- A stray piece that stays after two fixes: stop guessing, print the rows of the mesh. It was a search limit that counted "very far" as "inside".

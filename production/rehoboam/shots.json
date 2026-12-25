@@ -1,0 +1,407 @@
+[
+{
+"t0": 0,
+"text": "A king asked for advice,",
+"place": "Hall",
+"size": "CU",
+"action": "The king leans forward and really listens. An old hand holds a scroll at the edge of the picture",
+"t1": 1.84,
+"n": 1
+},
+{
+"t0": 1.84,
+"text": "got the perfect answer,",
+"place": "Hall",
+"size": "MS",
+"action": "The tall old man finishes speaking, opens his hand, calm. That is it",
+"t1": 3.46,
+"n": 2
+},
+{
+"t0": 3.46,
+"text": "then went and asked somebody else.",
+"place": "Hall",
+"size": "WS",
+"action": "Without a word the king turns his head from the old men on the left to his friends on the right",
+"t1": 5.72,
+"n": 3
+},
+{
+"t0": 5.72,
+"text": "His name was Rehoboam.",
+"place": "Hall",
+"size": "MS",
+"action": "He sits back on the throne, chin up. The lions left and right of him",
+"t1": 7.66,
+"n": 4
+},
+{
+"t0": 7.66,
+"text": "His father Solomon had just died",
+"place": "Hall",
+"size": "INS",
+"action": "The old king's crown lies alone on a dark cloth. A younger hand takes it",
+"t1": 9.44,
+"n": 5
+},
+{
+"t0": 9.44,
+"text": "and the whole nation came with one request.",
+"place": "Shechem",
+"size": "TOP",
+"action": "From high above: people stream from all sides to the old gate",
+"t1": 12.52,
+"n": 6
+},
+{
+"t0": 12.52,
+"text": "Thy father made our yoke",
+"place": "Shechem",
+"size": "MS",
+"action": "The people's speaker, tired face, puts a real wooden yoke down at the king's feet",
+"t1": 14.08,
+"n": 7
+},
+{
+"t0": 14.08,
+"text": "grievous.",
+"place": "Shechem",
+"size": "CU",
+"action": "The worn wood; a hand with old marks lets go of it",
+"t1": 15.32,
+"n": 8
+},
+{
+"t0": 15.32,
+"text": "Make it lighter and we'll serve you.",
+"place": "Shechem",
+"size": "WS",
+"action": "Behind him farmers, a mother, workers look up. Hopeful, not angry",
+"t1": 17.44,
+"n": 9
+},
+{
+"t0": 17.44,
+"text": "He said, give me three days.",
+"place": "Shechem",
+"size": "MS",
+"action": "The king on the steps, three fingers. He is already half turned away",
+"t1": 19.74,
+"n": 10
+},
+{
+"t0": 19.74,
+"text": "You see, his father was the wisest king in the world",
+"place": "Hall",
+"size": "WS",
+"action": "Memory, golden light: Solomon on the great throne, seen from behind, the hall full",
+"t1": 22.64,
+"n": 11
+},
+{
+"t0": 22.64,
+"text": "and the old men who had worked for him were still around.",
+"place": "Hall",
+"size": "MS",
+"action": "Same place today: the light cools, the three old men are still standing there, older",
+"t1": 25.02,
+"n": 12
+},
+{
+"t0": 25.02,
+"text": "So Rehoboam asked them first and they told him,",
+"place": "Hall",
+"size": "OTS",
+"action": "Over the king's shoulder: their eyes check each other one after the other, bodies still, then the tall one steps forward",
+"t1": 28.94,
+"n": 13
+},
+{
+"t0": 28.94,
+"text": "speak good words to these people",
+"place": "Hall",
+"size": "CU",
+"action": "The tall old man, warm, his hand on his heart",
+"t1": 30.52,
+"n": 14
+},
+{
+"t0": 30.52,
+"text": "and they'll be yours forever.",
+"place": "Hall",
+"size": "MS",
+"action": "The king's face stays polite. His fingers have started to tap on the armrest, his eyes drift to the right",
+"t1": 32.46,
+"n": 15
+},
+{
+"t0": 32.46,
+"text": "But he dropped that answer",
+"place": "Hall",
+"size": "INS",
+"action": "The scroll they gave him slides off the armrest and lands on the floor",
+"t1": 33.74,
+"n": 16
+},
+{
+"t0": 33.74,
+"text": "and went to the friends he grew up with",
+"place": "Hall",
+"size": "TOP",
+"action": "From above: he gets up, crosses the rug from the old men on one side to the friends on the other",
+"t1": 35.44,
+"n": 17
+},
+{
+"t0": 35.44,
+"text": "and he changed the question.",
+"place": "Hall",
+"size": "MS",
+"action": "The friends make room, a cup is pushed into his hand. First time he smiles",
+"t1": 37.48,
+"n": 18
+},
+{
+"t0": 37.48,
+"text": "With the old men, it was, what should I say?",
+"place": "Hall",
+"size": "SPLIT",
+"action": "He stands alone, a step apart from the old men. A lot of empty floor between them",
+"t1": 40.26,
+"n": 19
+},
+{
+"t0": 40.26,
+"text": "With his friends, it was, what counsel give ye",
+"place": "Hall",
+"size": "MS",
+"action": "He sits in the middle of the friends, arms around shoulders",
+"t1": 42.98,
+"n": 20
+},
+{
+"t0": 42.98,
+"text": "that we may answer this people?",
+"place": "Hall",
+"size": "CU",
+"action": "On WE he looks from one friend to the next",
+"t1": 44.86,
+"n": 21
+},
+{
+"t0": 44.86,
+"text": "They said, tell them you'll be",
+"place": "Hall",
+"size": "CU",
+"action": "The loud friend leans in, grinning, cup in the air",
+"t1": 46.6,
+"n": 22
+},
+{
+"t0": 46.6,
+"text": "worse than your father.",
+"place": "Hall",
+"size": "MS",
+"action": "All laugh. Behind them, small, the old men have stopped moving",
+"t1": 48.26,
+"n": 23
+},
+{
+"t0": 48.26,
+"text": "So on the third day, he stood in front of everybody and said,",
+"place": "Hall",
+"size": "BACK",
+"action": "From behind: he walks the whole long rug to the open main entrance, into the bright light",
+"t1": 51.8,
+"n": 24
+},
+{
+"t0": 51.8,
+"text": "my father also chastised you with whips,",
+"place": "Shechem",
+"size": "MS",
+"action": "Up on the steps, arms wide, he enjoys it. The friends stand behind him",
+"t1": 54.42,
+"n": 25
+},
+{
+"t0": 54.42,
+"text": "but I will chastise you",
+"place": "Shechem",
+"size": "CU",
+"action": "Close. The smile goes",
+"t1": 55.92,
+"n": 26
+},
+{
+"t0": 55.92,
+"text": "with scorpions.",
+"place": "Shechem",
+"size": "CU",
+"action": "The speaker's face. Hope goes out of it. Longest pause of the video",
+"t1": 57.56,
+"n": 27
+},
+{
+"t0": 57.56,
+"text": "Ten tribes walked away.",
+"place": "Shechem",
+"size": "TOP",
+"action": "From above: the crowd turns and drains away in ten streams; the yoke stays lying there",
+"t1": 59.28,
+"n": 28
+},
+{
+"t0": 59.28,
+"text": "They never came back.",
+"place": "Shechem",
+"size": "WS",
+"action": "The king small on the steps in front of an empty square. Dust, one hat on the ground",
+"t1": 60.84,
+"n": 29
+},
+{
+"t0": 60.84,
+"text": "You see, he wasn't looking for advice.",
+"place": "Shechem",
+"size": "CU",
+"action": "His face. For the first time he is unsure",
+"t1": 63.3,
+"n": 30
+},
+{
+"t0": 63.3,
+"text": "He was shopping for a yes.",
+"place": "Hall",
+"size": "INS",
+"action": "Flash back: the friends' cups knock together. Yes",
+"t1": 65.32,
+"n": 31
+},
+{
+"t0": 65.32,
+"text": "And we still do the same thing.",
+"place": "Modern",
+"size": "MATCH",
+"action": "Same picture, same size, same light side: a man on a couch turns his head from one phone chat to another",
+"t1": 67.36,
+"n": 32
+},
+{
+"t0": 67.36,
+"text": "In our head, we've already made the decision.",
+"place": "Modern",
+"size": "INS",
+"action": "The phone, almost empty: one short message, already typed. His thumb over Send",
+"t1": 69.92,
+"n": 33
+},
+{
+"t0": 69.92,
+"text": "But we ask anyway,",
+"place": "Modern",
+"size": "MS",
+"action": "He looks up and puts on a questioning face",
+"t1": 71.42,
+"n": 34
+},
+{
+"t0": 71.42,
+"text": "be honest with me.",
+"place": "Modern",
+"size": "CU",
+"action": "Kitchen table: a woman to her sister, both hands around a mug",
+"t1": 72.82,
+"n": 35
+},
+{
+"t0": 72.82,
+"text": "What would you do?",
+"place": "Modern",
+"size": "CU",
+"action": "Cafe: a man leans over to his friend",
+"t1": 74.0,
+"n": 36
+},
+{
+"t0": 74.0,
+"text": "Am I crazy?",
+"place": "Modern",
+"size": "CU",
+"action": "Car or bed, night: somebody whispers into a phone",
+"t1": 75.24,
+"n": 37
+},
+{
+"t0": 75.24,
+"text": "They tell us the truth",
+"place": "Modern",
+"size": "MS",
+"action": "The sister, on the LEFT like the old men. She holds out the SCROLL to her, the same one",
+"t1": 76.22,
+"n": 38
+},
+{
+"t0": 76.22,
+"text": "and we say, yeah, you're right.",
+"place": "Modern",
+"size": "CU",
+"action": "She takes it and nods. Her eyes have already gone to the right",
+"t1": 78.54,
+"n": 39
+},
+{
+"t0": 78.54,
+"text": "And then we go ask somebody else",
+"place": "Modern",
+"size": "WS",
+"action": "She stands up and goes. The scroll stays behind next to the mug",
+"t1": 80.22,
+"n": 40
+},
+{
+"t0": 80.22,
+"text": "and somebody else",
+"place": "Modern",
+"size": "MS",
+"action": "The cafe: his friend holds out a scroll too. It ends up on the table with the others",
+"t1": 81.64,
+"n": 41
+},
+{
+"t0": 81.64,
+"text": "until somebody finally says yes.",
+"place": "Modern",
+"size": "CU",
+"action": "On the RIGHT a friend throws both arms up: yes! Same grin as the loud friend. No scroll",
+"t1": 84.9,
+"n": 42
+},
+{
+"t0": 84.9,
+"text": "So before you ask one more person,",
+"place": "Modern",
+"size": "CU",
+"action": "The man on the couch. His thumb stops. The scroll lies next to him",
+"t1": 87.48,
+"n": 43
+},
+{
+"t0": 87.48,
+"text": "ask yourself",
+"place": "Modern",
+"size": "CU",
+"action": "He looks up, straight at us",
+"t1": 88.1,
+"n": 44
+},
+{
+"t0": 88.1,
+"text": "what was wrong with the first answer?",
+"place": "Hall",
+"size": "WS",
+"action": "The empty hall. The old man is still standing there. He picks up the scroll and holds it out, to us. Hold",
+"t1": 90.2,
+"n": 45
+}
+]
