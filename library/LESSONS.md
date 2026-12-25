@@ -266,3 +266,9 @@ Kerry on the new king: "you don't think the robe hug his legs too much? The bear
 - **A seated robe lies ACROSS both thighs** and falls wide from the knees; no valley down to the seat. `sculptRobe({ loose: 1 })`, now the standard in `buildPerson`.
 - **Two forms joined by a small blend leave a dent.** The section along the jaw is one oval that gets slimmer toward the ear, and the moustache stays visible on top of it.
 - **Single bright pixels in a row** that do not move when the part under them changes belong to another part: hide the parts one by one and read the pixel. Here it was the side of the neck, seen edge-on (polygonOffset on the neck, `kit/people.js`).
+
+### L104: Clean is not the goal, character is (25 December, Kerry)
+Kerry on the round beard: "Its just round and there's no personality to it in a sense. David beard had a little texture to it." And: shorten the beard where it touches the sideburn, so both are the same height.
+- **Fixing a fault must not take the character away with it.** After removing a dent, compare with David again: what did his have that this one has lost?
+- **Beards have soft strands** (David's own pattern, as form) that fade out under the moustache, and a lower rim that ends in locks.
+- **Beard meets sideburn (Kerry's solution, it works):** the beard rises and slims along the jaw, ends at the sideburn's height, and its lower edge runs in one line from chin to sideburn.
