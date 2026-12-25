@@ -283,3 +283,9 @@ Kerry, with a circled close-up: the beard was slightly taller where they touch, 
 Kerry: the round U was "too perfect", then the straight cheek line "is just like straight... placed onto his face".
 - **A hairline is never one geometric curve**, neither a perfect round nor a ruler line. Between its two ends it dips a little, the locks end at different heights, and the hair gets thinner toward the skin. `sculptBeard({ cheek: 0.4, blend: 1 })`.
 - The same strands run up to the edge; a smooth strip along the edge looks like a sticker.
+
+### L107: A thick beard and its moustache are one mass (25 December, Kerry)
+Kerry, on four separate moustaches: "Someone with a thick beard wouldn't have a mustache with its one shape hanging. We would be in a better position if they blended in with the beard."
+- **Thick beard: the moustache runs down into it**, no tips, no separate piece; only a soft crease where the mouth is (`stache: 'merged'`). A separate moustache (`STACHE.soft / full / droop / curled`) is for men with a short beard or none.
+- **Before offering options, ask whether the question itself is right.** Four variants of a wrong part are four wrong answers. Look at how it is on a real person first.
+- One piece must still move like two: above the mouth it stays with the face, the chin follows the jaw (in `sculptBeard`). Every new beard is looked at with the mouth closed AND wide open.
