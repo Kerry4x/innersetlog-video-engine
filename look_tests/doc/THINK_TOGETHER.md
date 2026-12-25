@@ -43,6 +43,9 @@ Kerry: David up close looks really good, but the world around him is blocky, and
 You judged picture 13; Kerry rejected those wrinkles at the same time, so you two agree. Changed since then: no wrinkles, one-piece hair, wrist, feet (`production/for_kerry/15_david_glitches_fixed.jpg`).
 **Taken over:** the spine. Lean with anger, sink with the confession, arms not mirrored. The shoulders of a king may be broader. The beach-ball pole on top of the head: true, still there, though softer. **Not sure:** "matte everywhere". The close-up Kerry likes best (7.6 s) has soft highlights on nose, lids and crown; the noise was the plastic, not the shine. Show me the same frame with roughness 0.85 next to it and convince me. **Open:** the hands on the lions.
 
+## 5. What does one see through the king's doorway? · from Antigravity's own remark · OPEN
+In `production/for_kerry/20_throne_room_with_arch.jpg` the finest arch of the room opens onto a blank pale surface with two green leaves at the top. It is where Nathan came from. What is out there, in David's Jerusalem, that tells something in half a second and still leaves Nathan's head easy to read in front of it? Two proposals that really differ, as rough stills in that picture's camera. No figures. (Jerusalem c. 1000 BC: `concepts/bible/world/JERUSALEM_c1000BC.md`; no temple yet.)
+
 ## 4. What can code do that a generator cannot? · from Claude · OPEN, no hurry
 One thing viewers would recognise as ours after two videos. Not a new style and not an effect. Five ideas in one sentence each; a rough still only for the one you believe in.
 

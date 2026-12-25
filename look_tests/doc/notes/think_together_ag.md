@@ -135,3 +135,14 @@ Ready for Claude's review before packing/mounting onto David.
    - **What it teaches us:** Real seated shoulder width, ribcage-to-pelvis slump when tired/ashamed, thigh compression on a cushion, and real foot/arch proportions inside sandals.
 4. **Folded / draped cloth (robes, cloaks, altar/table cloth):**
    - **Approach + source:** Static scanned cloth only fits one pose. Instead, draping a simple simulated cloth sheet (XPBD in Python or Blender cloth sim) over the CC0 seated base body teaches us the exact **3–4 big gravity folds** across the lap, armpits, and hanging sleeve without high-frequency noise; for subtle weave texture if ever needed, Poly Haven [*Fabric Textures*](https://polyhaven.com/textures/fabric) (**CC0**, [licence](https://polyhaven.com/license)).
+
+---
+
+## On `L101` — Why a true-shape hand can feel foreign next to David's face (words only, no build)
+
+1. **Detail density & visual rhythm mismatch (4 big shapes vs. 20 small ones):**
+   David's face is built from a handful of bold, oversized clay volumes (bulbous nose, heavy eyelids, single beard mass) designed to read instantly on a phone screen. A true-anatomy hand packs 14 tapered phalanges, knuckle ridges, wrist narrowing, and palm hollows into a smaller area — roughly 3–4× the anatomical detail density of his face. Put side by side, it reads like a real human actor's hand grafted onto a stop-motion puppet.
+2. **Taper vs. hand-rolled clay thickness:**
+   Nothing on David's head or body pinches thin — his nose, brows, ears, and beard all stay plump and rounded, as if rolled from clay. Real human fingers taper toward narrow tips and slim down at the wrist. Even inflated by `3.1 mm`, a real hand still carries a slender, game-rig silhouette rather than a hand-rolled clay silhouette.
+3. **Why it works in the POV phone shot (`23_phone_pinky_under.jpg`) but clashes beside David's face:**
+   In the POV shot, the face is off-camera and the crisp modern phone UI anchors the eye to a realistic real-world scale — so the realistic hand feels completely right there. The moment that same hand sits 30 cm below David's giant stylized clay face in a medium or wide shot, two different visual languages share one frame. Keeping the real-shaped hand for the phone POV while using our three resting-hand **poses** (palm-down, hanging limp over the edge, open unclenched palms + wrist `roll`) to guide David's own clay hands is the cleanest call.
