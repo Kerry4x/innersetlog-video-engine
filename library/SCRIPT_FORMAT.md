@@ -7,3 +7,7 @@ Studied from four high-view shorts Kerry collected. Principles only; the transcr
 5. **They end by explaining how a thing works. We end by explaining how a PERSON works:** the second "You see" goes from the Bible story straight into something the viewer has done.
 6. The last line lands on the viewer.
 Ours stays: KJV quotes exact, nothing invented as fact, a life lesson nobody is preached at with.
+
+Kerry's corrections (25 December):
+- **Never open an action and leave it hanging.** "First, he asked the old men. You see, ..." breaks off before the answer. Say who they are FIRST ("You see, ..."), then the question and its answer in one go.
+- **The modern half names the whole habit, not one example.** The text to an ex was too narrow; the point is asking for advice with the decision already made, so the advice gets thrown away. Use two or three short examples from different lives.
