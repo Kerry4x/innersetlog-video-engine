@@ -14,7 +14,7 @@ L=[ # words, place, size, what happens
 ("grievous.","Shechem","CU","The worn wood; a hand with old marks lets go of it"),
 ("Make it lighter and we'll serve you.","Shechem","WS","Behind him farmers, a mother, workers look up. Hopeful, not angry"),
 ("He said, give me three days.","Shechem","MS","The king on the steps, three fingers. He is already half turned away"),
-("You see, his father was the wisest king in the world","Hall","WS","Memory, golden light: Solomon on the throne, WHITE beard, ivory and gold, never blue. Beside him the tall adviser, young, dark beard"),
+("You see, his father was the wisest king in the world","Hall","WS","Memory, golden light: Solomon on the throne, WHITE beard, green and gold (his colour; David purple, Rehoboam blue). Beside him the tall adviser, young, dark beard"),
 ("and the old men who had worked for him were still around.","Hall","MS","Same angle today: the throne is empty, cool light, the same adviser, white beard, a little stooped, the two others beside him"),
 ("So Rehoboam asked them first and they told him,","Hall","OTS","Over the king's shoulder: their eyes check each other one after the other, bodies still, then the tall one steps forward"),
 ("speak good words to these people","Hall","CU","The tall old man, warm, his hand on his heart"),

@@ -293,3 +293,10 @@ After four separate moustaches and one that ran into the beard, Kerry: "Forget i
 - Every bearded man gets the band beard with strands (`sculptBeard`), bald men with a slim wisp at the ear (`fringe`), long-haired men with `beardBand: true`. Different lengths and cheek lines per person (`v2` in `kit/cast_rehoboam.js`), never copies of one beard.
 - **A long beard rests on the robe that is really there** (shoulders included, `robeMap`), front and back moved together. Pushing single points flattened it and scrambled the strands.
 - A stray piece that stays after two fixes: stop guessing, print the rows of the mesh. It was a search limit that counted "very far" as "inside".
+
+### L109: A held thing lies INSIDE the hand (25 December, Kerry)
+Kerry on the rough video: "the hold man holding the scroll and its going through his hands."
+- Closing the fist more did not help: there is room for a stick of 13 mm radius in a closed fist, the scroll had 26. **Measure the room in the hand, then choose thing and grip together.** `curl: 'grip'` (kit/claychar.js) + `{ grip: true }` in `holds`: about 20 mm radius, solved for contact with palm and both finger links.
+- A pose never opens a hand that holds something (`grip` in film_hall.html).
+- **Each king has his colour:** David purple, Rehoboam blue, Solomon green and gold. One person at two ages = same face, other hair, beard and lids (`solomon`, `solomon_young`).
+- **One scene, one place:** the king never steps out of a palace door and stands somewhere else in the next picture.

@@ -13,7 +13,7 @@ TOP = from above, INS = a thing, CU / MS / WS = close, medium, wide.
 | 8 | 14.08 | 1.2 | grievous. | Shechem | CU | The worn wood; a hand with old marks lets go of it |
 | 9 | 15.32 | 2.1 | Make it lighter and we'll serve you. | Shechem | WS | Behind him farmers, a mother, workers look up. Hopeful, not angry |
 | 10 | 17.44 | 2.3 | He said, give me three days. | Shechem | MS | The king on the steps, three fingers. He is already half turned away |
-| 11 | 19.74 | 2.9 | You see, his father was the wisest king in the world | Hall | WS | Memory, golden light: Solomon on the throne, WHITE beard, ivory and gold, never blue. Beside him the tall adviser, young, dark beard |
+| 11 | 19.74 | 2.9 | You see, his father was the wisest king in the world | Hall | WS | Memory, golden light: Solomon on the throne, WHITE beard, green and gold (his colour; David purple, Rehoboam blue). Beside him the tall adviser, young, dark beard |
 | 12 | 22.64 | 2.4 | and the old men who had worked for him were still around. | Hall | MS | Same angle today: the throne is empty, cool light, the same adviser, white beard, a little stooped, the two others beside him |
 | 13 | 25.02 | 3.9 | So Rehoboam asked them first and they told him, | Hall | OTS | Over the king's shoulder: their eyes check each other one after the other, bodies still, then the tall one steps forward |
 | 14 | 28.94 | 1.6 | speak good words to these people | Hall | CU | The tall old man, warm, his hand on his heart |

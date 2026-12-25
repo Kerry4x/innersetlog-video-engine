@@ -343,7 +343,7 @@ function buildHand(skin, s, fine = false) { const Q1 = fine ? 14 : 8, Q2 = fine 
     const k = new THREE.Group(); k.position.y = -0.036; f.add(k); const b = M(new THREE.CapsuleGeometry(0.0138, 0.02 - Math.abs(i - 1.2) * 0.004, Q1, Q2), sk, k); b.position.y = -0.014;
     H.fingers.push({ f, k }); });
   H.thumb = new THREE.Group(); H.thumb.position.set(-0.015 * s, -0.005, 0.042); g.add(H.thumb); M(new THREE.CapsuleGeometry(0.016, 0.035, Q1, Q2), sk, H.thumb).position.y = -0.025;
-  H.set = (curl = 0.35, point = false) => { H.fingers.forEach(({ f, k }, i) => { const c = point && i === 0 ? 0.05 : (point ? 1 : curl); f.rotation.z = -s * c * 1.2; k.rotation.z = -s * c * 1.3; });
+  H.set = (curl = 0.35, point = false) => { if (curl === 'grip') { /* around something round of about 2 cm radius (L109): fingers behind it, thumb across the front. Angles solved for contact with palm and both finger links */ H.fingers.forEach(({ f, k }) => { f.rotation.z = -s * 0.82; k.rotation.z = -s * 0.86; }); H.thumb.rotation.set(0.1, 0, -s * 1.4); return; } H.fingers.forEach(({ f, k }, i) => { const c = point && i === 0 ? 0.05 : (point ? 1 : curl); f.rotation.z = -s * c * 1.2; k.rotation.z = -s * c * 1.3; });
     const tc = point ? 0.9 : curl; H.thumb.rotation.set(0.5 + 0.5 * tc, 0, -s * (0.5 + 0.6 * tc)); };
   H.set(); return H;
 }
