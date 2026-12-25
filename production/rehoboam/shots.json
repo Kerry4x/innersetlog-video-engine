@@ -112,7 +112,7 @@
 "text": "So Rehoboam asked them first and they told him,",
 "place": "Hall",
 "size": "OTS",
-"action": "Over the king's shoulder: the three look at each other, the tall one steps forward",
+"action": "Over the king's shoulder: their eyes check each other one after the other, bodies still, then the tall one steps forward",
 "t1": 28.94,
 "n": 13
 },
@@ -130,7 +130,7 @@
 "text": "and they'll be yours forever.",
 "place": "Hall",
 "size": "MS",
-"action": "The round one nods and smiles. The king's fingers start to tap on the armrest",
+"action": "The king's face stays polite. His fingers have started to tap on the armrest, his eyes drift to the right",
 "t1": 32.46,
 "n": 15
 },
@@ -292,7 +292,7 @@
 "text": "In our head, we've already made the decision.",
 "place": "Modern",
 "size": "INS",
-"action": "His thumb hovers over a message that is already typed",
+"action": "The phone, almost empty: one short message, already typed. His thumb over Send",
 "t1": 69.92,
 "n": 33
 },
@@ -337,7 +337,7 @@
 "text": "They tell us the truth",
 "place": "Modern",
 "size": "MS",
-"action": "The sister says it, kind and clear. Same open hand as the old man's",
+"action": "The sister, on the LEFT like the old men. She holds out the SCROLL to her, the same one",
 "t1": 76.22,
 "n": 38
 },
@@ -346,7 +346,7 @@
 "text": "and we say, yeah, you're right.",
 "place": "Modern",
 "size": "CU",
-"action": "The woman nods. Her eyes have already gone to her phone",
+"action": "She takes it and nods. Her eyes have already gone to the right",
 "t1": 78.54,
 "n": 39
 },
@@ -355,7 +355,7 @@
 "text": "And then we go ask somebody else",
 "place": "Modern",
 "size": "WS",
-"action": "She stands up, the mug stays behind, still steaming",
+"action": "She stands up and goes. The scroll stays behind next to the mug",
 "t1": 80.22,
 "n": 40
 },
@@ -364,7 +364,7 @@
 "text": "and somebody else",
 "place": "Modern",
 "size": "MS",
-"action": "Next chair, next face",
+"action": "The cafe: his friend holds out a scroll too. It ends up on the table with the others",
 "t1": 81.64,
 "n": 41
 },
@@ -373,7 +373,7 @@
 "text": "until somebody finally says yes.",
 "place": "Modern",
 "size": "CU",
-"action": "A friend throws both arms up: yes! Same grin as the loud friend",
+"action": "On the RIGHT a friend throws both arms up: yes! Same grin as the loud friend. No scroll",
 "t1": 84.9,
 "n": 42
 },
@@ -382,7 +382,7 @@
 "text": "So before you ask one more person,",
 "place": "Modern",
 "size": "CU",
-"action": "The man on the couch. His thumb stops",
+"action": "The man on the couch. His thumb stops. The scroll lies next to him",
 "t1": 87.48,
 "n": 43
 },

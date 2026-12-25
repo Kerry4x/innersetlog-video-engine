@@ -2,6 +2,7 @@
 """Shots of the Rehoboam short, each tied to the words that are spoken. python3 production/rehoboam/shots.py writes SHOTLIST.md and shots.json. Change a phrase or an action here, never a time."""
 import json,re,os
 D=os.path.dirname(os.path.abspath(__file__)); W=json.load(open(D+'/voice_words.json')); END=90.2; n=lambda s:re.sub(r"[^a-z']",'',s.lower())
+# Rules for all shots: whoever tells the truth stands LEFT, whoever says yes stands RIGHT, then and now. Listeners keep still, only the eyes move, one after the other. A phone shows one short message and lots of empty screen.
 L=[ # words, place, size, what happens
 ("A king asked for advice,","Hall","CU","The king leans forward and really listens. An old hand holds a scroll at the edge of the picture"),
 ("got the perfect answer,","Hall","MS","The tall old man finishes speaking, opens his hand, calm. That is it"),
@@ -15,9 +16,9 @@ L=[ # words, place, size, what happens
 ("He said, give me three days.","Shechem","MS","The king on the steps, three fingers. He is already half turned away"),
 ("You see, his father was the wisest king in the world","Hall","WS","Memory, golden light: Solomon on the great throne, seen from behind, the hall full"),
 ("and the old men who had worked for him were still around.","Hall","MS","Same place today: the light cools, the three old men are still standing there, older"),
-("So Rehoboam asked them first and they told him,","Hall","OTS","Over the king's shoulder: the three look at each other, the tall one steps forward"),
+("So Rehoboam asked them first and they told him,","Hall","OTS","Over the king's shoulder: their eyes check each other one after the other, bodies still, then the tall one steps forward"),
 ("speak good words to these people","Hall","CU","The tall old man, warm, his hand on his heart"),
-("and they'll be yours forever.","Hall","MS","The round one nods and smiles. The king's fingers start to tap on the armrest"),
+("and they'll be yours forever.","Hall","MS","The king's face stays polite. His fingers have started to tap on the armrest, his eyes drift to the right"),
 ("But he dropped that answer","Hall","INS","The scroll they gave him slides off the armrest and lands on the floor"),
 ("and went to the friends he grew up with","Hall","TOP","From above: he gets up, crosses the rug from the old men on one side to the friends on the other"),
 ("and he changed the question.","Hall","MS","The friends make room, a cup is pushed into his hand. First time he smiles"),
@@ -35,17 +36,17 @@ L=[ # words, place, size, what happens
 ("You see, he wasn't looking for advice.","Shechem","CU","His face. For the first time he is unsure"),
 ("He was shopping for a yes.","Hall","INS","Flash back: the friends' cups knock together. Yes"),
 ("And we still do the same thing.","Modern","MATCH","Same picture, same size, same light side: a man on a couch turns his head from one phone chat to another"),
-("In our head, we've already made the decision.","Modern","INS","His thumb hovers over a message that is already typed"),
+("In our head, we've already made the decision.","Modern","INS","The phone, almost empty: one short message, already typed. His thumb over Send"),
 ("But we ask anyway,","Modern","MS","He looks up and puts on a questioning face"),
 ("be honest with me.","Modern","CU","Kitchen table: a woman to her sister, both hands around a mug"),
 ("What would you do?","Modern","CU","Cafe: a man leans over to his friend"),
 ("Am I crazy?","Modern","CU","Car or bed, night: somebody whispers into a phone"),
-("They tell us the truth","Modern","MS","The sister says it, kind and clear. Same open hand as the old man's"),
-("and we say, yeah, you're right.","Modern","CU","The woman nods. Her eyes have already gone to her phone"),
-("And then we go ask somebody else","Modern","WS","She stands up, the mug stays behind, still steaming"),
-("and somebody else","Modern","MS","Next chair, next face"),
-("until somebody finally says yes.","Modern","CU","A friend throws both arms up: yes! Same grin as the loud friend"),
-("So before you ask one more person,","Modern","CU","The man on the couch. His thumb stops"),
+("They tell us the truth","Modern","MS","The sister, on the LEFT like the old men. She holds out the SCROLL to her, the same one"),
+("and we say, yeah, you're right.","Modern","CU","She takes it and nods. Her eyes have already gone to the right"),
+("And then we go ask somebody else","Modern","WS","She stands up and goes. The scroll stays behind next to the mug"),
+("and somebody else","Modern","MS","The cafe: his friend holds out a scroll too. It ends up on the table with the others"),
+("until somebody finally says yes.","Modern","CU","On the RIGHT a friend throws both arms up: yes! Same grin as the loud friend. No scroll"),
+("So before you ask one more person,","Modern","CU","The man on the couch. His thumb stops. The scroll lies next to him"),
 ("ask yourself","Modern","CU","He looks up, straight at us"),
 ("what was wrong with the first answer?","Hall","WS","The empty hall. The old man is still standing there. He picks up the scroll and holds it out, to us. Hold"),
 ]
