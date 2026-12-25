@@ -17,4 +17,4 @@ Kerry's corrections (25 December):
 2. The habit in general words, "we".
 3. Examples are tiny MOMENTS everybody knows (a look, a sentence people say), never topics (a job, money, an ex). That is how it is broad and still about you.
 4. The steps of the story happen again in our life.
-5. The last line is a short command made from the story's own thing.
+5. The last line: for us a QUESTION the viewer has to answer alone, not a command (Kerry chose "ask yourself what was wrong with the first answer" over "Go back to the answer you didn't like").
