@@ -303,3 +303,8 @@ Kerry on the rough video: "the hold man holding the scroll and its going through
 
 ### L110: Cloth has two sides (25 December)
 Cloaks were a sheet without a back: the shading pass saw through them and drew the feet behind onto the cloth. `thicken()` in kit/people.js gives every cloak of the sculpted cast 1.7 cm and a rim. Single sheets (DoubleSide) are never used for anything seen on screen.
+
+### L111: A surface built inside out shadows itself (25 December)
+Every modern sweater had a darker lower sleeve since video 1. Not the colour: the sleeve's points ran top-down, so its normals faced inward and the shadow offset pushed the wrong way. Lathe points always run bottom-up. When one part of a garment is darker than the rest, check its normals before changing its colour.
+- Taking a partner's file: take what it imports too (`grey_blockout.js` was missing, the page hung silently). `film_stills.mjs` now stops at once and names a missing file.
+- Two people at a table: turn both about 25 degrees toward us and film each face from the other's side. Straight across, we only see profiles.

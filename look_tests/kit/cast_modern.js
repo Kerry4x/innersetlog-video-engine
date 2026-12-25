@@ -13,5 +13,6 @@ export const MODERN = {
   night_caller: { ...LOOK, headScale: [0.82, 0.93, 0.87], sculpt: { cheek: 0.4, jaw: 0, brow: 0.5, lips: 0.6, nape: 1 }, eyeSink: 0.42, noseRoot: 0.05, noseFade: 0.085, nose: 0.48, browW: 1.0, lidTop: 0.33 /* above it the kit draws forehead lines */, mouthY: 0.11, skin: '#a86a48', hair: '#17120f', browC: '#17120f', bald: false, hairStyle: 'soft', hairline: 0.04, browArc: 0.5, lips: '#8d4a3e', armLen: 1.3, tunic: '#3d4a78', trim: '#2f3a60', pants: '#6a6a72', shoes: '#ece6da', face: { lid: 0.25, sad: 0.6, raise: 0.2, soft: 1, smile: 0.3 } },
 };
 /* one builder for every page: the king's sculpted hair and beard on a modern head (L102: laid on THIS skull) */
-export function buildModern(c) { const R = buildCharacter(c); if (c.sculptedHair || c.sculptedBeard) { useHead(c.headShape); if (c.sculptedHair) sculptHair(R, { hair: c.hair }); if (c.sculptedBeard) sculptBeard(R, { fringe: !!c.bald, len: c.beardLen, depth: c.beardDepth, cheek: 0.35, blend: 1 }); useHead(); } R.setFace({ look: [0, 0], ...c.face }); return R; }
+export function dressHead(R, c) { if (c.sculptedHair || c.sculptedBeard) { useHead(c.headShape); if (c.sculptedHair) sculptHair(R, { hair: c.hair }); if (c.sculptedBeard) sculptBeard(R, { fringe: !!c.bald, len: c.beardLen, depth: c.beardDepth, cheek: 0.35, blend: 1 }); useHead(); } return R; }
+export function buildModern(c) { const R = dressHead(buildCharacter(c), c); R.setFace({ look: [0, 0], ...c.face }); return R; }
 export const CAST = MODERN; /* turnaround.html?cast=modern&who=... */
