@@ -278,3 +278,8 @@ Kerry, with a circled close-up: the beard was slightly taller where they touch, 
 - One band along a path: down as the sideburn (same width, same flat section, same thickness), round the corner of the jaw, fuller toward the chin, strands all the way. `sculptBeard`, path `B`.
 - **Two surfaces that must look like one never END on each other.** Give them the same shape where they overlap and let one take over from the other at a flat angle: no ledge, no tip.
 - When Kerry describes a solution, say it back in one sentence as a SHAPE before building ("one band that bends round"), not as a measurement ("same height"): I had built the measurement and missed the shape.
+
+### L106: Hair grows out of the skin, it is not cut out and laid on (25 December, Kerry)
+Kerry: the round U was "too perfect", then the straight cheek line "is just like straight... placed onto his face".
+- **A hairline is never one geometric curve**, neither a perfect round nor a ruler line. Between its two ends it dips a little, the locks end at different heights, and the hair gets thinner toward the skin. `sculptBeard({ cheek: 0.4, blend: 1 })`.
+- The same strands run up to the edge; a smooth strip along the edge looks like a sticker.
