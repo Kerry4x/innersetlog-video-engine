@@ -252,3 +252,11 @@ The thumb was good, but four fingers clamped round the side: "No one holds a pho
 Kerry on the scrolling clip: "it works but its not something I want to pass across our style yet." **So:** `kit/phone_hand.js` stays for the phone shot. David, Nathan and everybody else keep their hands. No roll-out, no mounting on other characters, until Kerry says so. The three resting hands (proud, tired, ashamed) are kept as studies; their POSES may still guide the old hands. "It works" is not "this is our style": ask the second question separately.
 
 **Why it feels foreign (Antigravity's observation, a guess until Kerry confirms it):** David's face is about four big, plump volumes; a true hand has some twenty small ones on less space, and it tapers where nothing on him tapers. Alone with a phone it fits, thirty centimetres below his face two languages share one picture. If we ever change the hands: as few, as thick and as rounded as his nose and lids.
+
+### L102: What is learned on one character goes to the whole cast, and practice stops when it stops helping the next video (25 December, Kerry)
+Kerry: "why are we spending so much time on this David thing when we already did that video?" and "a lot things we have been working on hasn't been applied" to Rehoboam's world.
+- **Before starting work on a place or person: which coming video needs it?** Say so to Kerry unasked.
+- `buildPerson({ sculpted: true, ... })` (`kit/people.js`) now gives anybody the one-piece robe, hair, sideburns and beard, with their own belly and shoulders. Page: `hall.html?v2`.
+- **Hair and beard are laid on the person's own skull.** The kit went back to David's head shape after building each head, so hair made for David sat on a wider jaw: skin showed through, ends became points. Call `useHead(shape)` before sculpting on a finished head.
+- **A beard is one piece** along the jaw and up into the sideburns (`sculptBeard`), not a ball plus a strip whose ends stick out.
+- **Palace layout (Kerry's point):** the main entrance never sits beside the throne. It lies opposite, at the far end of a long hall, with a solid wall behind the king; the door beside him leads to his private rooms. Plan: `production/for_kerry/25_palace_floor_plan.png`. Draw the plan before building walls.
