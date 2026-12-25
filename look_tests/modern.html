@@ -15,7 +15,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { depthAwareDof } from './kit/dof.js';
-import { MODERN, dressHead } from './kit/cast_modern.js'; import { build as kitchenSet } from './world/kitchen_table.js';
+import { MODERN, dressHead } from './kit/cast_modern.js'; import { build as kitchenSet } from './world/kitchen_table.js'; import { build as cafeRoom } from './world/cafe_room.js'; import { bentwood, bistroTable } from './world/room_parts.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { seatedLegs, makeShoe } from './kit/sculpt.js';
 import { holdOwn } from './kit/own_hands.js';
 import { phoneInHand, PHONE as HPHONE } from './kit/phone_hand.js';
@@ -272,6 +272,7 @@ function buildKitchen() {
 function buildCafe() {
   scene.background = new THREE.Color('#1b130d');
   const BW = -3.2; /* back wall plane */
+  const ROOM2 = Q.has('room2'); /* the built cafe (ROOM_STANDARD.md); without it the painted one of video 1 */ if (ROOM2) { const pm = new THREE.PMREMGenerator(renderer); scene.add(cafeRoom({ BW, envMap: pm.fromScene(new RoomEnvironment(), 0.04).texture })); } else {
   /* floor: wood planks; a wall of plaster above green tile; ceiling */
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), mat(woodTex('#9b6c42', '#6d4524', 0.5, 12), { roughness: 0.6 })); fl.material.map.repeat.set(2, 2); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, -1); fl.receiveShadow = true; scene.add(fl);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), clay('#3a2a1e')); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 3.7, -1); scene.add(ceil);
@@ -308,17 +309,18 @@ function buildCafe() {
   /* background tables and a floor plant, out of focus */
   { const t2 = new THREE.Group(); const top = cyl(0.3, 0.3, 0.035, woodL, t2); top.position.y = 0.66; const st = cyl(0.03, 0.03, 0.66, woodD, t2, 12); st.position.y = 0.33; const bs = cyl(0.17, 0.17, 0.03, woodD, t2); bs.position.y = 0.015; t2.position.set(-1.8, 0, -1.9); scene.add(t2); const c2 = chair(); c2.position.set(-1.8, 0, -1.4); c2.rotation.y = Math.PI; scene.add(c2); const c3 = chair(); c3.position.set(-1.8, 0, -2.4); scene.add(c3); const cp = cup('#efe6d4', true, true, 0.75); cp.position.set(-1.8, 0.68, -1.9); cp.scale.setScalar(0.78); scene.add(cp);
     const fp = plant(2.6, '#a05a40', 26); fp.position.set(-2.95, 0, -2.45); /* leaves clear of the wall and the chair */ scene.add(fp); }
+  }
   /* ---- the table, chairs, cups ---- */
-  const TT = 0.70; const tbl = new THREE.Group(); { const top = cyl(0.37, 0.37, 0.04, woodL, tbl, 40); top.position.y = TT - 0.02; top.geometry = new THREE.CylinderGeometry(0.37, 0.37, 0.04, 48); const edge = M(new THREE.TorusGeometry(0.37, 0.012, 10, 48), woodL, tbl); edge.rotation.x = Math.PI / 2; edge.position.y = TT - 0.02;
+  const TT = 0.70; const tbl = ROOM2 ? bistroTable({ TT }) : new THREE.Group(); if (!ROOM2) { const top = cyl(0.37, 0.37, 0.04, woodL, tbl, 40); top.position.y = TT - 0.02; top.geometry = new THREE.CylinderGeometry(0.37, 0.37, 0.04, 48); const edge = M(new THREE.TorusGeometry(0.37, 0.012, 10, 48), woodL, tbl); edge.rotation.x = Math.PI / 2; edge.position.y = TT - 0.02;
     const stem = M(lathe([[0, 0], [0.1, 0], [0.1, 0.025], [0.06, 0.07], [0.035, 0.12], [0.035, TT - 0.05], [0.07, TT - 0.04], [0, TT - 0.04]], 32), woodD, tbl); }
   scene.add(tbl); prop(tbl);
   const X = 0.59, you = mk(0), fr = mk(1);
-  const chY = chair(), chF = chair(); scene.add(chY, chF); prop(chY); prop(chF);
+  const chY = ROOM2 ? bentwood({ S: SEATY }) : chair(), chF = ROOM2 ? bentwood({ S: SEATY }) : chair(); scene.add(chY, chF); prop(chY); prop(chF);
   const yaw = 1.1; you.root.position.set(-X, 0, 0.0); you.root.rotation.y = yaw; chY.position.copy(you.root.position); chY.rotation.y = yaw;
   fr.root.position.set(X, 0, 0.0); fr.root.rotation.y = -yaw; chF.position.copy(fr.root.position); chF.rotation.y = -yaw;
   sit(you, { S: SEATY, tl: 0.30, pants: cast[0].pants, shoe: cast[0].shoes }); sit(fr, { S: SEATY, tl: 0.30, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
   const cupY = cup('#efe6d4', true, true, 0.75); cupY.position.set(-0.04, TT, 0.08); cupY.scale.setScalar(1.05); const cupF = cup('#d8795a', true, true, 0.75); cupF.scale.setScalar(1.05); cupF.position.set(0.03, TT, -0.14); cupF.rotation.y = 2.4; scene.add(cupY, cupF); prop(cupY); prop(cupF);
-  const nap = M(new THREE.BoxGeometry(0.17, 0.004, 0.17), clay('#f4efe4', { roughness: 0.9, bumpScale: 0.4 })); nap.position.set(0.2, TT + 0.002, 0.1); nap.rotation.y = 0.4; scene.add(nap); prop(nap);
+  const nap = M(new THREE.BoxGeometry(0.17, 0.004, 0.17), clay('#f4efe4', { roughness: 0.9, bumpScale: 0.4 })); nap.position.set(0.2, TT + 0.002, 0.1); nap.rotation.y = 0.4; nap.visible = !ROOM2; /* white on white marble */ scene.add(nap); prop(nap);
   const ph = phoneObj('dark'); ph.rotation.x = -Math.PI / 2; ph.rotation.z = 0.5; ph.position.set(-0.185, TT + 0.007, -0.2); /* clear of the saucer */ ph.scale.setScalar(1.05); scene.add(ph); prop(ph);
   const sug = rbox(0.06, 0.05, 0.06, ceramic('#efe6d4'), 0.01); sug.position.set(0.1, TT + 0.025, -0.25); sug.visible = false; /* it stood in the saucer */ scene.add(sug); prop(sug);
   /* poses (L25 + stiffness pass): weight shifted, torsos twisted a little, heads tilted, one shoulder higher than the other, and every hand doing something:
@@ -350,17 +352,19 @@ function buildCafe() {
     palmDown(you, 'L', 0.40, -0.08, 3, { y: 0.062 }); cupHand(you, 'R', cupY, 2); palmDown(fr, 'R', ...(Q.get('hr') ? Q.get('hr').split(',').map(Number) : [0.40, 0.12]), +(Q.get('hs') || 6), !Q.has('oldhand') ? { y: 0.056, wf: 0, wn: 8, noflat: true, curl: 0.03, rx: 'spread' } : { y: 0.056, wf: 0, wn: 8, noflat: true, curl: 0.03 }); palmDown(fr, 'L', ...(Q.get('hlp') ? Q.get('hlp').split(',').map(Number) : [0.36, -0.10]), +(Q.get('hls') || 5), !Q.has('oldhand') ? { y: +(Q.get('hly') || 0.0), curl: 0.1, rx: 'spread', yaw: +(Q.get('hyaw') ?? 0.8), wf: 6, wn: 8, wrist: true, iters: 3500, fd: V(...(Q.get('hlfd') || '-1,0,0.25').split(',').map(Number)) } : { y: 0.056 }); }
   /* ---- light: warm pendant key with a narrow cone on the table, window rim, cool fill, low ambient ---- */
   scene.add(new THREE.HemisphereLight('#ffd9b0', '#2a1a10', 0.22));
-  const key = spot('#ffd9a0', 75, 12, 0.4, 0.9, [0, 2.3, 0.15], [0, 0.7, 0]); shadowify(key, 4096, 8);
-  const fillF = spot('#ffe6c8', 23, 9, 0.42, 1.0, [0.6, 1.9, 3.6], [0, 1.15, 0.0]); /* faces: soft front fill */
-  const rimW = spot('#ffd8a0', 70, 14, 0.5, 0.8, [-1.0, 2.6, -2.5], [0, 1.2, 0.2]);
+  const key = spot('#ffd9a0', Q.has('room2') ? 52 : 75, 12, Q.has('room2') ? 0.36 : 0.4, 0.9, [0, 2.3, 0.15], [0, 0.7, 0]); shadowify(key, 4096, 8);
+  const fillF = ROOM2 ? spot('#ffe6c8', 50, 13, 0.2, 1.0, [0.6, 1.75, 6.0], [0, 1.2, 0.0]) /* from further back: the faces, not the floor in front of the lens */ : spot('#ffe6c8', 23, 9, 0.42, 1.0, [0.6, 1.9, 3.6], [0, 1.15, 0.0]); if (ROOM2) { const wl = new THREE.PointLight('#ffbf7a', 2.6, 4.5, 1.5); wl.position.set(-2.1, 2.25, -2.0); const cl = new THREE.PointLight('#ffc98c', 3.2, 4.5, 1.5); cl.position.set(1.7, 2.2, -1.9); scene.add(wl, cl); } /* faces: soft front fill */
+  const rimW = ROOM2 ? spot('#ffd8a0', 30, 14, 0.34, 1, [-1.0, 2.6, -2.5], [0, 1.35, 0.1]) : spot('#ffd8a0', 70, 14, 0.5, 0.8, [-1.0, 2.6, -2.5], [0, 1.2, 0.2]);
   const coolF = spot('#9db4de', 8, 12, 0.7, 1.0, [3.2, 2.2, 2.8], [0, 1.2, 0]);
   if (mode === 'cafe_ms_him') { const hf = new THREE.PointLight('#ffd9b0', 1.6, 2.5, 1.5); hf.position.set(1.15, 1.55, 0.9); scene.add(hf); } /* G6: her half-seen face gets a kicker */
   const warmBack = new THREE.PointLight('#ffb36b', 1.2, 4, 1.6); warmBack.position.set(1.2, 2.2, -1.8); scene.add(warmBack);
   const warmC = new THREE.PointLight('#ffb36b', 0.6, 3, 1.6); warmC.position.set(1.7, 1.5, -2.2); scene.add(warmC);
   /* cameras (Bokeh focus = point in focus) */
   const cfg = (pos, look, fov, focus, ap, mb, ev) => ({ pos, look, fov, focus, ap, mb, ev });
+  if (ROOM2) window.ONSHOT = (k) => { for (const c of [you, fr]) c.root.visible = !k.startsWith('room_'); };
   SHOTS = { cafe_ws: cfg([0.2, 1.1, 5.3], [0.05, 0.95, 0], 36, [0, 1.0, 0], 0.0035, 0.03),
     cafe_ms_him: cfg([0.95, 1.45, 1.95], [-0.3, 1.12, 0.1], 44, [-0.62, 1.18, 0.08], 0.01, 0.04, 0.88),
+    ...(ROOM2 ? { room_all: cfg([0.35, 1.45, 4.6], [0.1, 1.25, -2.6], 52, [0.5, 1.2, -2.6], 0.0005, 0.004), room_counter: cfg([0.75, 1.5, -0.55], [1.55, 1.22, -2.75], 50, [1.4, 1.2, -2.6], 0.001, 0.008), room_seat: cfg([-1.25, 0.95, 1.35], [-0.18, 0.42, -0.05], 42, [-0.4, 0.5, 0], 0.002, 0.012) } : {}),
     cafe_ins_cups: cfg([-0.15, 1.1, 1.1], [0.1, 0.72, 0.05], 38, [0.1, 0.74, 0.03], 0.02, 0.05, 0.8) };
   { const hh = (c) => () => wpos(c.head).add(V(0, 0.3, 0)); for (let r = 0; r < 2; r++) { solveGaze(you, hh(fr), { turn: you.head.rotation.y, nod: you.head.rotation.x }); solveGaze(fr, hh(you), { turn: fr.head.rotation.y, nod: fr.head.rotation.x }); } }
 /* ===ANIM-CAFE-BEGIN=== */
