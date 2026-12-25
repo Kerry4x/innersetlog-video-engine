@@ -11,3 +11,10 @@ Ours stays: KJV quotes exact, nothing invented as fact, a life lesson nobody is 
 Kerry's corrections (25 December):
 - **Never open an action and leave it hanging.** "First, he asked the old men. You see, ..." breaks off before the answer. Say who they are FIRST ("You see, ..."), then the question and its answer in one go.
 - **The modern half names the whole habit, not one example.** The text to an ex was too narrow; the point is asking for advice with the decision already made, so the advice gets thrown away. Use two or three short examples from different lives.
+
+**The ending, learned from the two monks (S06; Kerry pointed to it):**
+1. "You see," + the hidden truth about the person in one short line (ours: "He wasn't looking for advice. He was shopping for a yes.").
+2. The habit in general words, "we".
+3. Examples are tiny MOMENTS everybody knows (a look, a sentence people say), never topics (a job, money, an ex). That is how it is broad and still about you.
+4. The steps of the story happen again in our life.
+5. The last line is a short command made from the story's own thing.
