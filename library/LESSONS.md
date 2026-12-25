@@ -314,3 +314,7 @@ Kerry: "the room looks a little tight too base on scaling and how close they are
 - Sizes that work (metres, floor = 0): seat 0.47, table top 0.76, table 1.1 long, seats 1.6 apart (roots), ceiling about 3.1, back wall about 3 behind the table. Two people at a table: at least two head widths of air between the noses.
 - Portrait: more space between people means the camera goes back; nobody touches the picture's edge.
 - Sets are always judged with the real characters in them, never with stand-ins.
+
+### L113: "Pass" with nothing checked is not a pass (26 December)
+The kitchen "passed" twice because the page had declared nobody (`window.__ref` was not set). With both women declared the check found 19 faults: backs in the chairs, shoes in the table legs. `gate.mjs` now FAILS a 3D page that declares nothing. Always read WHICH lines of the report say "n/a".
+- Seated at a table: hips straight on the chair, about 5 cm off its back; turn the upper body (`lean` twist about 0.25), never the whole person. A chair in use stands a few centimetres further out than one pushed in.

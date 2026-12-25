@@ -250,14 +250,15 @@ let SHOTS = {}, FOCUS = V(0, 1, 0), AP = 0.004, MAXB = 0.03, post;
 function buildKitchen() {
   const kit = kitchenSet(), A = kit.userData.anchor, F = A.floor; kit.position.y = -F;
   /* L112: the set is measured for our people (world/kitchen_table.js) */ kit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(kit); prop(kit); kit.updateMatrixWorld(true);
+  { const c = kit.children.find(o => o.isGroup && Math.abs(o.position.x - A.listener.seat[0]) < 0.02 && Math.abs(o.position.z - A.listener.seat[2]) < 0.02); c.position.x += 0.05; A.listener.seat[0] += 0.05; kit.updateMatrixWorld(true); } /* her chair is pulled out 5 cm: room for her between back and table (G1) */
   const TT = A.tableTop - F, SE = A.sister.seat[1] - F, at = (a) => V(a[0], a[1] - F, a[2]), mug = at(A.mug), scr = at(A.scroll), mode = SHOT;
-  const TURN = 0.42; /* both sit turned a little toward us: faces, not profiles */ const si = mk(SISTER), fr = mk(1); for (const [c, a] of [[si, A.sister], [fr, A.listener]]) { c.root.position.set(a.seat[0], 0, a.seat[2]); c.root.rotation.y = Math.atan2(a.facing[0], a.facing[2]) * (1 - TURN / 1.5708); }
+  const TURN = 0.14, FW = 0.055; /* faces, not profiles: the hips sit straight on the chair, 5 cm off its back, and the upper body turns toward us (lean's twist) */ const si = mk(SISTER), fr = mk(1); for (const [c, a] of [[si, A.sister], [fr, A.listener]]) { c.root.position.set(a.seat[0], 0, a.seat[2]); c.root.rotation.y = Math.atan2(a.facing[0], a.facing[2]) * (1 - TURN / 1.5708); c.root.position.x += Math.sign(a.facing[0]) * (c === fr ? 0.06 : FW); }
   sit(si, { S: SE, tl: 0.30, pants: MODERN.sister.pants, shoe: MODERN.sister.shoes }); sit(fr, { S: SE, tl: 0.30, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
-  lean(si, 0.1, { sway: 0.02, twist: 0.05 }); lean(fr, 0.2, { sway: -0.02, twist: -0.04 });
-  const rest = (ch, side, fwd, lat, seed) => { const P0 = ground(ch, fwd, lat, TT + 0.04); reach(ch, side, { pos: P0, pn: V(0, -1, 0), fd: ground(ch, 1, lat * 0.2, 0).sub(ground(ch, 0, 0, 0)).normalize(), curl: 0.1, rx: 'spread', seed, floor: TT, wp: 8, wn: 12, wf: 2, wrist: true, extra: (a) => Math.abs(V(0, -1, 0).transformDirection(a.wr.matrixWorld).y + 0.05) * 30 /* the hand lies flat on the wood */, iters: 3000, avoid: [{ p: mug.clone().setY(TT + 0.05), r: 0.06 }] }); };
-  rest(si, 'L', 0.36, -0.12, 3); rest(si, 'R', 0.38, 0.1, 4);
+  lean(si, 0.1, { sway: 0.02, twist: -0.24 }); lean(fr, 0.15, { sway: -0.02, twist: 0.26 });
+  const rest = (ch, side, fwd, lat, seed) => { const P0 = ground(ch, fwd, lat, TT + 0.052); reach(ch, side, { pos: P0, pn: V(0, -1, 0), fd: ground(ch, 1, lat * 0.2, 0).sub(ground(ch, 0, 0, 0)).normalize(), curl: 0.1, rx: 'spread', seed, floor: TT, wp: 8, wn: 12, wf: 2, wrist: true, extra: (a) => Math.abs(V(0, -1, 0).transformDirection(a.wr.matrixWorld).y + 0.05) * 30 /* the hand lies flat on the wood */, iters: 3000, avoid: [{ p: mug.clone().setY(TT + 0.05), r: 0.06 }] }); };
+  rest(si, 'L', 0.4, -0.2, 3); rest(si, 'R', 0.42, 0.08, 4);
   /* both hands round the mug: palms face each other across it, thumbs up */
-  { const fwd = ground(fr, 1, 0, 0).sub(ground(fr, 0, 0, 0)).normalize(), lat = ground(fr, 0, 1, 0).sub(ground(fr, 0, 0, 0)).normalize(); for (const side of ['L', 'R']) { const a = fr.arms[side === 'L' ? 0 : 1], sg = Math.sign(wpos(a.sh).sub(fr.root.position).dot(lat)); reach(fr, side, { pos: mug.clone().addScaledVector(lat, sg * 0.078).addScaledVector(fwd, -0.05).setY(TT + 0.05), pn: lat.clone().multiplyScalar(-sg), fd: fwd.clone(), curl: 0.42, seed: 5 + sg, floor: TT, wp: 6, wn: 8, wf: 3, wrist: true, iters: 3000 }); } }
+  { const fwd = ground(fr, 1, 0, 0).sub(ground(fr, 0, 0, 0)).normalize(), lat = ground(fr, 0, 1, 0).sub(ground(fr, 0, 0, 0)).normalize(); for (const side of ['L', 'R']) { const a = fr.arms[side === 'L' ? 0 : 1], sg = Math.sign(wpos(a.sh).sub(fr.root.position).dot(lat)); reach(fr, side, { pos: mug.clone().addScaledVector(lat, sg * 0.091).addScaledVector(fwd, -0.054).setY(TT + 0.068), pn: lat.clone().multiplyScalar(-sg), fd: fwd.clone(), curl: 0.42, seed: 5 + sg, floor: TT, wp: 6, wn: 8, wf: 3, wrist: true, iters: 3000 }); } }
   window.__dbg = () => ({ mug: mug.toArray().map(v => +v.toFixed(3)), fr: fr.arms.map(a => [wpos(a.sh), wpos(a.wr)].map(v => v.toArray().map(q => +q.toFixed(3)))), errs: window.ERRS });
   si.setHead({ turn: -0.1, nod: 0.05, tilt: -0.04 }); fr.setHead({ turn: 0.1, nod: 0.02, tilt: 0.08 });
   si.setFace({ lid: 0.05, raise: 0.35, soft: 1, smile: 0.62 }); fr.setFace({ lid: 0, raise: 0.3, sad: 0.7, soft: 1, smile: 0.3, open: 0.3 });
@@ -267,7 +268,7 @@ function buildKitchen() {
   const near = (c, sd) => { const h = hd(c); return { pos: [h[0] + sd * 1.3, h[1] + 0.03, h[2] + 1.5], look: [h[0] + sd * 0.04, h[1] - 0.2, h[2]], fov: 34, focus: h, ap: 0.006, mb: 0.02 }; };
   SHOTS = { kitchen_ws: { pos: [0.1, 1.4, 5.3], look: [0, 1.1, 0.29], fov: 44, focus: [0, 1.0, 0.29], ap: 0.002, mb: 0.012 }, kitchen_sister: near(si, 1), kitchen_fr: near(fr, -1), kitchen_empty: cam(C.empty, [0, TT, 0.29]) };
   window.ONSHOT = (k) => { fr.root.visible = k !== 'kitchen_empty'; }; window.ONSHOT(mode); /* 40: she has gone, her sister stays */
-  return { fr, si, tbl: kit }; }
+  return (window.__ref = { fr, si, tbl: kit }); }
 function buildCafe() {
   scene.background = new THREE.Color('#1b130d');
   const BW = -3.2; /* back wall plane */
