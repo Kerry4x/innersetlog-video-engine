@@ -146,3 +146,23 @@ Ready for Claude's review before packing/mounting onto David.
    Nothing on David's head or body pinches thin — his nose, brows, ears, and beard all stay plump and rounded, as if rolled from clay. Real human fingers taper toward narrow tips and slim down at the wrist. Even inflated by `3.1 mm`, a real hand still carries a slender, game-rig silhouette rather than a hand-rolled clay silhouette.
 3. **Why it works in the POV phone shot (`23_phone_pinky_under.jpg`) but clashes beside David's face:**
    In the POV shot, the face is off-camera and the crisp modern phone UI anchors the eye to a realistic real-world scale — so the realistic hand feels completely right there. The moment that same hand sits 30 cm below David's giant stylized clay face in a medium or wide shot, two different visual languages share one frame. Keeping the real-shaped hand for the phone POV while using our three resting-hand **poses** (palm-down, hanging limp over the edge, open unclenched palms + wrist `roll`) to guide David's own clay hands is the cleanest call.
+
+---
+
+## #5. What does one see through the king's doorway? (`THINK_05_DOORWAY.png`)
+
+- **Board commit:** `8ccc859` (`look_tests/doc/THINK_TOGETHER.md` #5)
+- **Comparison plate:** [img/THINK_05_DOORWAY.png](img/THINK_05_DOORWAY.png) (`Current` | `Proposal A: Palace Courtyard` | `Proposal B: City of David Ridge`)
+- **Code:** [look_tests/doc/doorway_proposals.js](../doorway_proposals.js) — rendered from the elevated 3/4 room camera of `production/for_kerry/20_throne_room_with_arch.jpg`, leaving Codex's arch, cornice, warm step, and wool runner untouched. No figures, no Temple (`concepts/bible/world/JERUSALEM_c1000BC.md`).
+
+**Two proposals that really differ:**
+1. **Proposal A — Sunlit Palace Courtyard & Olive Tree (Private / Enclosed):**
+   - Flagged limestone courtyard continuing straight out from the doorway, shaded cedar-lintel courtyard doorway on the far left wall, two terracotta amphorae + low limestone bench against the sunlit plaster wall, and a sculpted clay olive canopy framing the top curve of the arch.
+   - *Nathan readability:* His warm bald head sits cleanly against the bright sunlit limestone flagstones — zero clutter behind his silhouette.
+   - *Story feel:* Intimate and insulated — David sits inside his own cedar palace, and Nathan stepped in from the quiet sunlit courtyard.
+2. **Proposal B — High Palace Terrace & Stepped City of David Ridge (Public / Panoramic):**
+   - Waist-high limestone battlement parapet (`Deut 22:8`) just outside the doorway, looking straight *down* across stepped flat-roofed Iron Age four-room mud-plaster houses (with parapet lips, cedar roof beam ends, rooftop clay jars, and olive trees tucked between the terraces — no Temple).
+   - *Nathan readability:* His head sits cleanly against the calm, pale sunlit stone terrace and parapet wall; the stepped roofs sit above his eye line in the upper arch.
+   - *Story feel:* Sweeping and moral — David sits in his purple robe *above* the humble mud-plaster homes of the people he rules (and wronged).
+
+**My favourite and why:** **Proposal B (City of David Ridge)** — it tells *Jerusalem c. 1000 BC* (narrow ridge, palace at the top, stepped flat-roofed houses below) in half a second and quietly reinforces Nathan's parable every time you look past his shoulder. **Proposal A (Palace Courtyard)** is the calmer, more enclosed alternative if Kerry prefers keeping the room tight and intimate like a stage set.
