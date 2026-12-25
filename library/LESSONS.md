@@ -250,3 +250,5 @@ The thumb was good, but four fingers clamped round the side: "No one holds a pho
 
 ### L101 — The real-shaped hand is for the phone shot only, for now (25 December, Kerry's decision)
 Kerry on the scrolling clip: "it works but its not something I want to pass across our style yet." **So:** `kit/phone_hand.js` stays for the phone shot. David, Nathan and everybody else keep their hands. No roll-out, no mounting on other characters, until Kerry says so. The three resting hands (proud, tired, ashamed) are kept as studies; their POSES may still guide the old hands. "It works" is not "this is our style": ask the second question separately.
+
+**Why it feels foreign (Antigravity's observation, a guess until Kerry confirms it):** David's face is about four big, plump volumes; a true hand has some twenty small ones on less space, and it tapers where nothing on him tapers. Alone with a phone it fits, thirty centimetres below his face two languages share one picture. If we ever change the hands: as few, as thick and as rounded as his nose and lids.
