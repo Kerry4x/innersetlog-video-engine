@@ -300,3 +300,6 @@ Kerry on the rough video: "the hold man holding the scroll and its going through
 - A pose never opens a hand that holds something (`grip` in film_hall.html).
 - **Each king has his colour:** David purple, Rehoboam blue, Solomon green and gold. One person at two ages = same face, other hair, beard and lids (`solomon`, `solomon_young`).
 - **One scene, one place:** the king never steps out of a palace door and stands somewhere else in the next picture.
+
+### L110: Cloth has two sides (25 December)
+Cloaks were a sheet without a back: the shading pass saw through them and drew the feet behind onto the cloth. `thicken()` in kit/people.js gives every cloak of the sculpted cast 1.7 cm and a rim. Single sheets (DoubleSide) are never used for anything seen on screen.
