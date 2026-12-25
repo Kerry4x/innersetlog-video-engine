@@ -15,6 +15,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { depthAwareDof } from './kit/dof.js';
+import { MODERN, dressHead } from './kit/cast_modern.js'; import { build as kitchenSet } from './world/kitchen_table.js';
 import { seatedLegs, makeShoe } from './kit/sculpt.js';
 import { holdOwn } from './kit/own_hands.js';
 import { phoneInHand, PHONE as HPHONE } from './kit/phone_hand.js';
@@ -34,7 +35,7 @@ const SHOTMAP = { 34: ['cafe', 'cafe_cu', 52.44, 53.82, 'We still do this.'], 35
   46: ['cafe', 'cafe_ins_arms', 72.94, 75.08, "You don't know what I was dealing with."], 47: ['cafe', 'cafe_ws2', 75.08, 76.38, 'A direct accusation'], 48: ['cafe', 'cafe_ins_point', 76.38, 78.1, 'gives us something to fight.'], 54: ['cafe', 'cafe_ins_proof', 86.18, 87.64, 'Plenty of people are shown the truth'], 55: ['cafe', 'cafe_ms_shrug', 87.64, 89.68, 'and still make excuses.'] };
 const SM = ANIM ? SHOTMAP[K] : null; if (ANIM && !SM) throw new Error('modern.html?anim=full needs &k= one of ' + Object.keys(SHOTMAP));
 const SET = SM ? SM[0] : (Q.get('set') || 'cafe');
-const DEF = { cafe: 'cafe_ws', apartment: 'apt_ms', phone: 'phone_feed' }, SHOT = SM ? SM[1] : (Q.get('shot') || DEF[SET]);
+const DEF = { kitchen: 'kitchen_ws', cafe: 'cafe_ws', apartment: 'apt_ms', phone: 'phone_feed' }, SHOT = SM ? SM[1] : (Q.get('shot') || DEF[SET]);
 const W = 1080, H = 1920, SS = +(Q.get('ss') || 2), RS = +(Q.get('rs') || 1), RW = Math.round(W * SS * RS), RH = Math.round(H * SS * RS);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -225,7 +226,8 @@ const LOOK = { legLen: 0.13, chest: 0, chin: 1, muzzle: 1, eyeSink: 0.3, headSha
 const cast = [
   { ...LOOK, nose: 0.52, browW: 1.15, lidTop: 0.25, name: 'you', noseRoot: +(Q.get('nr') ?? 0.05), noseFade: +(Q.get('nf') ?? 0.085), /* L58 */ sculpt: { cheek: 0.6, jaw: 0, brow: 0.7, lips: 0.5, nape: 1 }, earArc: 1.2, earScale: 0.88, earZ: 0.02, skin: '#b9734a', hair: '#2a1c14', browC: '#2a1c14', bald: false, hairStyle: Q.get('hs0') || 'soft', hairline: 0.04, armLen: +(Q.get('al') || 1.3), lidStyle: 'flat', browArc: 0.45, eyeSink: 0.5, mouthY: 0.11, lips: '#9b4a3c', tunic: '#c9952e', trim: '#a87a22', pants: '#3b4b6d', shoes: '#ece6da', },
   { ...LOOK, bust: 0.035, waist: -0.035, hips: 0.03, shoulderIn: 0.03, skirt: { color: '#7d5570' }, legLen: 0.11, muzzle: 0.3, chin: 0.3, headScale: [0.95, 0.91, 0.9], lidTop: 0.24, lidTube: 0.3, browY: 0.075, mouthY: 0.1, sculpt: { cheek: 1.1, cheekY: 0.23, jaw: 0, brow: 0.3, lips: 1, nape: 1 }, earArc: 1.2, earScale: 0.8, earZ: 0.02, eyeR: 0.072, eyeX: 0.1, eyeSink: 0.32, noseRoot: 0.05, name: 'friend', lidStyle: 'flat', browArc: 0.5, skin: '#c4825a', hair: '#3a2418', browC: '#3a2418', bald: false, hairStyle: Q.get('hs1') || 'wavy', nose: 0.46, noseUp: 0.015, lips: '#b5525c', browW: 0.65, earrings: '#d6a640', face: { lid: -0.2 }, tunic: '#7c8f6a', trim: '#62744f', pants: '#c4825a', shoes: '#e9e0d0' }];
-const mk = (i, face = {}) => { const c = cast[i]; const ch = wrapFace(buildCharacter({ outfit: 'modern', noseStyle: Q.get('ns') || 'wedge', ...c })); ch.setArm('L', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setArm('R', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setFace({ lid: -0.08, raise: 0.4, soft: 1, smile: 1, look: [0, 0], ...(c.face || {}), ...face }); scene.add(ch.root); chars.push(ch); if (SET !== 'apartment') smoothHands(ch); else smoothHands(ch); return ch; };
+const SISTER = cast.push({ ...MODERN.sister, name: 'sister' }) - 1;
+const mk = (i, face = {}) => { const c = cast[i]; const ch = wrapFace(buildCharacter({ outfit: 'modern', noseStyle: Q.get('ns') || 'wedge', ...c })); ch.setArm('L', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setArm('R', { fwd: 0.05, out: 0.14, bend: 0.25, curl: 0.4 }); ch.setFace({ lid: -0.08, raise: 0.4, soft: 1, smile: 1, look: [0, 0], ...(c.face || {}), ...face }); dressHead(ch, c); scene.add(ch.root); chars.push(ch); if (SET !== 'apartment') smoothHands(ch); else smoothHands(ch); return ch; };
 /* ---------- renderer ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(RW, RH, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(Q.get('ev') || 1.1); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(35, W / H, 0.03, 60);
@@ -244,6 +246,35 @@ function solveGaze(ch, tgtFn, o = {}) { /* L22: the HEAD carries most of the ang
   window.GAZEFIT = (window.GAZEFIT || []).concat([[+best[5].toFixed(1), ...best.slice(1, 5).map(x => +x.toFixed(2)), 'lid', +lid.toFixed(2)]]); return best; }
 let SHOTS = {}, FOCUS = V(0, 1, 0), AP = 0.004, MAXB = 0.03, post;
 /* =========================================================== CAFE =========================================================== */
+/* ---------- Rehoboam: the sister's kitchen (shots 35, 38, 39, 40). Codex's world/kitchen_table.js, sunk so its floor is y = 0. The truth sits on the LEFT, like the old men ---------- */
+function buildKitchen() {
+  const kit = kitchenSet(), A = kit.userData.anchor, F = A.floor; kit.position.y = -F;
+  /* L112 (Kerry: the room is tight, they sit too close): the set was measured for thin stand-ins. Our people are larger, so the ROOM grows (walls, window, counter, ceiling, lamp), the table gets longer and the chairs move apart; seat and table height stay, they fit the legs */
+  { const K = +(Q.get('room') || 1.35), KY = 1.2, TX = 1.3, DX = 0.135, b = new THREE.Box3(), z = new THREE.Vector3(); for (const o of kit.children) { if (o.isLight) { o.position.y = F + (o.position.y - F) * KY; if (o.position.z < -1) o.position.z *= K; continue; }
+      if (o.isGroup) { if (Math.abs(o.position.x) > 0.5) o.position.x += Math.sign(o.position.x) * DX; continue; } if (!o.isMesh) continue; b.setFromObject(o).getSize(z); const c = b.getCenter(new THREE.Vector3());
+      const table = Math.abs(c.x) < 0.5 && c.z > -0.1 && c.z < 0.7 && b.max.y < 0.9 && b.min.y > 0.05; if (table) { if (z.x > 0.5) o.scale.x *= TX; else o.position.x *= TX * 1.06; continue; }
+      if (Math.abs(c.x) < 0.3 && c.z > 0 && c.y > 1.8 && z.x < 0.5) { o.position.y += (2.1 - F) * (KY - 1); o.scale.multiplyScalar(1.15); continue; } /* the lamp */
+      o.position.set(o.position.x * K, F + (o.position.y - F) * KY, o.position.z * K); if (z.x > 0.2) o.scale.x *= K; if (z.y > 0.2) o.scale.y *= KY; if (z.z > 0.2) o.scale.z *= K; }
+    for (const a of [A.sister, A.listener]) a.seat[0] += Math.sign(a.seat[0]) * DX; } kit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(kit); prop(kit); kit.updateMatrixWorld(true);
+  const TT = A.tableTop - F, SE = A.sister.seat[1] - F, at = (a) => V(a[0], a[1] - F, a[2]), mug = at(A.mug), scr = at(A.scroll), mode = SHOT;
+  const TURN = 0.42; /* both sit turned a little toward us: faces, not profiles */ const si = mk(SISTER), fr = mk(1); for (const [c, a] of [[si, A.sister], [fr, A.listener]]) { c.root.position.set(a.seat[0], 0, a.seat[2]); c.root.rotation.y = Math.atan2(a.facing[0], a.facing[2]) * (1 - TURN / 1.5708); }
+  { const m = kit.children.find(o => o.isGroup && Math.hypot(o.position.x - A.mug[0], o.position.y - A.mug[1], o.position.z - A.mug[2]) < 1e-4), g = ground(fr, 0.42, 0, TT); m.position.x = g.x; m.position.z = g.z; m.rotation.y = Math.PI * 0.82; mug.copy(g); kit.updateMatrixWorld(true); } /* the mug stands in front of the woman who drinks from it, handle away from her palms */
+  sit(si, { S: SE, tl: 0.30, pants: MODERN.sister.pants, shoe: MODERN.sister.shoes }); sit(fr, { S: SE, tl: 0.30, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
+  lean(si, 0.1, { sway: 0.02, twist: 0.05 }); lean(fr, 0.2, { sway: -0.02, twist: -0.04 });
+  const rest = (ch, side, fwd, lat, seed) => { const P0 = ground(ch, fwd, lat, TT + 0.04); reach(ch, side, { pos: P0, pn: V(0, -1, 0), fd: ground(ch, 1, lat * 0.2, 0).sub(ground(ch, 0, 0, 0)).normalize(), curl: 0.1, rx: 'spread', seed, floor: TT, wp: 8, wn: 12, wf: 2, wrist: true, extra: (a) => Math.abs(V(0, -1, 0).transformDirection(a.wr.matrixWorld).y + 0.05) * 30 /* the hand lies flat on the wood */, iters: 3000, avoid: [{ p: mug.clone().setY(TT + 0.05), r: 0.06 }] }); };
+  rest(si, 'L', 0.36, -0.12, 3); rest(si, 'R', 0.38, 0.1, 4);
+  /* both hands round the mug: palms face each other across it, thumbs up */
+  { const fwd = ground(fr, 1, 0, 0).sub(ground(fr, 0, 0, 0)).normalize(), lat = ground(fr, 0, 1, 0).sub(ground(fr, 0, 0, 0)).normalize(); for (const side of ['L', 'R']) { const a = fr.arms[side === 'L' ? 0 : 1], sg = Math.sign(wpos(a.sh).sub(fr.root.position).dot(lat)); reach(fr, side, { pos: mug.clone().addScaledVector(lat, sg * 0.078).addScaledVector(fwd, -0.05).setY(TT + 0.05), pn: lat.clone().multiplyScalar(-sg), fd: fwd.clone(), curl: 0.42, seed: 5 + sg, floor: TT, wp: 6, wn: 8, wf: 3, wrist: true, iters: 3000 }); } }
+  window.__dbg = () => ({ mug: mug.toArray().map(v => +v.toFixed(3)), fr: fr.arms.map(a => [wpos(a.sh), wpos(a.wr)].map(v => v.toArray().map(q => +q.toFixed(3)))), errs: window.ERRS });
+  si.setHead({ turn: -0.1, nod: 0.05, tilt: -0.04 }); fr.setHead({ turn: 0.1, nod: 0.02, tilt: 0.08 });
+  si.setFace({ lid: 0.05, raise: 0.35, soft: 1, smile: 0.62 }); fr.setFace({ lid: 0, raise: 0.3, sad: 0.7, soft: 1, smile: 0.3, open: 0.3 });
+  { const hh = (c) => () => wpos(c.head).add(V(0, 0.3, 0)); for (let q = 0; q < 2; q++) { solveGaze(si, hh(fr), { turn: si.head.rotation.y, nod: si.head.rotation.x }); solveGaze(fr, hh(si), { turn: fr.head.rotation.y, nod: fr.head.rotation.x }); } }
+  scene.add(new THREE.HemisphereLight('#ffe0bc', '#6a5038', 0.95)); { const wall = new THREE.PointLight('#ffc98a', 5, 7, 1.4); wall.position.set(0.3, 1.9, -0.9); scene.add(wall); } /* the lamp also reaches the wall behind them */ const key = spot('#ffd9a0', 13, 9, 0.75, 0.9, [0, 2.0, 0.5], [0, 0.7, 0.29]); shadowify(key, 4096, 8); spot('#ffe6c8', 22, 9, 0.5, 1, [0.1, 1.7, 3.9], [0, 1.1, 0.2]);
+  const C = kit.userData.cameras, cam = (c, f) => ({ pos: [c.position[0], c.position[1] - F, c.position[2]], look: [c.target[0], c.target[1] - F, c.target[2]], fov: c.fov, focus: f, ap: 0.003, mb: 0.02 }), hd = (c) => wpos(c.head).add(V(0, 0.27, 0)).toArray();
+  const near = (c, sd) => { const h = hd(c); return { pos: [h[0] + sd * 1.3, h[1] + 0.03, h[2] + 1.5], look: [h[0] + sd * 0.04, h[1] - 0.2, h[2]], fov: 34, focus: h, ap: 0.006, mb: 0.02 }; };
+  SHOTS = { kitchen_ws: { pos: [0.1, 1.4, 5.3], look: [0, 1.1, 0.29], fov: 44, focus: [0, 1.0, 0.29], ap: 0.002, mb: 0.012 }, kitchen_sister: near(si, 1), kitchen_fr: near(fr, -1), kitchen_empty: cam(C.empty, [0, TT, 0.29]) };
+  window.ONSHOT = (k) => { fr.root.visible = k !== 'kitchen_empty'; }; window.ONSHOT(mode); /* 40: she has gone, her sister stays */
+  return { fr, si, tbl: kit }; }
 function buildCafe() {
   scene.background = new THREE.Color('#1b130d');
   const BW = -3.2; /* back wall plane */
@@ -791,7 +822,7 @@ function buildPhone() {
   SHOTS = { phone_feed: 1, phone_dark: 1, phone_message: 1 }; return { dyn: true };
 }
 /* ---------- build ---------- */
-const B = SET === 'apartment' ? buildApt() : SET === 'phone' ? buildPhone() : buildCafe();
+const B = SET === 'apartment' ? buildApt() : SET === 'phone' ? buildPhone() : SET === 'kitchen' ? buildKitchen() : buildCafe();
 scene.updateMatrixWorld(true);
 const S = (() => { if (ANIM && window.__anim && window.__anim.cam) return window.__anim.cam(SM[2]); if (SET === 'phone') { const ph = window.__ph, c = wpos(ph), nrm = V(0, 0, 1).transformDirection(ph.matrixWorld), upv = V(0, 1, 0).transformDirection(ph.matrixWorld), rt = V(1, 0, 0).transformDirection(ph.matrixWorld); const dist = SHOT === 'phone_message' ? 0.66 : 0.7; const pos = c.clone().addScaledVector(nrm, dist).addScaledVector(rt, 0.14).addScaledVector(upv, -0.03); const look = c.clone().addScaledVector(upv, -0.04); return { up: upv.toArray(), pos: pos.toArray(), look: look.toArray(), fov: 30, focus: c.toArray(), ap: +(Q.get('ap') || 0.012), mb: 0.03, ev: 0.95 }; } return SHOTS[SHOT] || Object.values(SHOTS)[0]; })();
 if (ANIM && window.__anim && !window.__anim.cam) window.__anim.cam = camPath(SM[2], SM[3], S, { push: window.__anim.camPush || 0.012 });
@@ -877,5 +908,6 @@ if (!ANIM) window.seek = (t = 0) => { idle(t); scene.updateMatrixWorld(true); };
     g1: R.you ? { chars: chars.map(c => c.root).filter(r => r.visible), world, floorY: 0, tol: 0.006, holds: HOLDS() } : null, selfChecks: SELFCHECKS(), grips: GRIPS(), allowances: [] });
 }
 installGate();
+/* several cameras of one set in one load: tools/film_stills.mjs "modern.html?set=kitchen" OUT 1,2,3 */ window.SHOT = (n) => { const c = Object.values(SHOTS)[n - 1]; if (!c || !c.pos) return false; if (window.ONSHOT) window.ONSHOT(Object.keys(SHOTS)[n - 1]); applyCam(c); return true; };
 window.__scene = scene; window.__THREE = THREE; window.__charRoots = () => chars.map(c => c.root); window.EYECHARS = () => chars; /* set_audit.mjs */ window.__reach = reach; window.__Ray = THREE.Raycaster; window.__ground = ground; window.__lean = lean; window.__torsoProfile = torsoProfile; window.__V = V; window.__cupY = () => window.__ref && window.__ref.cupY; window.GAP = gap; window.REF = () => window.__ref; window.CH = chars; window.CAM = camera; window.READY = true;
 </script></body></html>
