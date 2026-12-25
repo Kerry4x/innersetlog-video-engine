@@ -20,3 +20,7 @@ Script, voice and shots are agreed: `SCRIPT.txt`, `SHOTLIST.md` (times come from
 
 ## Who is still missing
 Today: a sister, a cafe friend, the friend who says yes, somebody on the phone at night. We have a man, a woman and a second man. Things: scroll (have), yoke, mug, crown on a cloth.
+
+## Agreed from Antigravity's review (25 December)
+Poses and seconds per hard shot: `look_tests/doc/notes/rehoboam_exec_ag.md`. Taken over: hide every fall, every handover and every standing up behind a cut; same head size and same eye-then-head turn in 3 and 32; the scroll gets one bold red wax seal and is seen in shots 1 to 3; Solomon looks different at first glance.
+Outside: floor plan `production/for_kerry/36_outside_floor_plan.png`, waits for Kerry's yes.

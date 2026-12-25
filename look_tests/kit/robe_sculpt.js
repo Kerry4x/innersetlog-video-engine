@@ -70,7 +70,7 @@ export function sculptRobe(R, { tunic, sash, skin, h = 0.0068, trim = null, stan
 
 /* All the hair as ONE piece: under the crown, sideburns, around the ear, down to the nape. (Cap + back + strips laid on each other showed seams, knobs and ragged edges.)
    dist: signed distance to the skull seen as a turned profile, looked up from a table. low(th): the lower edge of the hair around the head, th = 0 at the face, PI at the back. */
-export function sculptHair(R, { hair, h = 0.0062, burn = 0.07 /* where the sideburns end; with a sculpted beard they end inside it */ }) {
+export function sculptHair(R, { hair, h = 0.0062, crown = false /* a crown sits on it: the hair is pressed flat under the ring */, burn = 0.07 /* where the sideburns end; with a sculpted beard they end inside it */ }) {
   const SZ = 0.94; let skull = null; R.head.traverse(o => { if (o.userData.skull) skull = o; }); const host = skull.parent;
   for (const o of host.children) if (o.isMesh && (o.userData.hair || (o.geometry.type === 'CapsuleGeometry' && Math.abs(o.position.y - 0.31) < 1e-6 && Math.abs(o.position.z - 0.05) < 1e-6))) { o.visible = false; o.userData.noQC = true; }
   const table = (r) => { const P = []; for (let y = -0.12; y <= 0.63; y += 0.01) P.push([r(y), y]); P.push([0, 0.632]); const NR = 110, NY = 220, st = 0.004, T = new Float32Array(NR * NY);
@@ -79,8 +79,8 @@ export function sculptHair(R, { hair, h = 0.0062, burn = 0.07 /* where the sideb
   const r0 = hr(0.17), D1 = table(y => hr(Math.max(0.02, Math.min(0.629, y)))), D2 = table(y => y < 0.17 ? r0 * (0.93 + 0.07 * sm((y - 0.02) / 0.15)) - 0.3 * Math.max(0, 0.05 - y) : hr(Math.min(0.629, y))); /* behind: the hair hangs on past the narrowing skull */
   const LOW = prof([[0, 0.455], [0.8, 0.452], [0.98, 0.4], [1.08, burn], [burn > 0.07 ? 1.18 : 1.24, burn - 0.01] /* with a beard its back corner stays inside the band */, [1.36, 0.33], [1.52, 0.352], [1.78, 0.335], [2.0, 0.05], [2.35, 0.012], [Math.PI, 0]].map(([a, y]) => [a, y])), lowA = (th) => LOW(th)[1];
   const f = (x, y, z) => { const rr = Math.hypot(x, z / SZ), th = Math.abs(Math.atan2(x, z / SZ)), bk = sm((th - 1.75) / 0.35), lk = th * 11 + 0.45 * Math.sin(y * 9 + th * 2);
-    let d = lerp(D1(rr, y), D2(rr, y), bk) - lerp(0.024, 0.034, bk * sm((0.42 - y) / 0.12)) ; if (d > 0.05) return d;
-    d += (burn > 0.07 ? 1 - win(th, 0.98, 1.06, 1.26, 1.36) * sm((0.34 - y) / 0.1) : 1) /* no line in the strip that runs on into the beard */ * lerp(0.009, 0.015, bk) * Math.pow(0.5 + 0.5 * Math.cos(lk), 4) * sm(rr / 0.09); /* broad rounded locks with one clear line between them, meeting at the crown of the head */
+    let d = lerp(D1(rr, y), D2(rr, y), bk) - lerp(0.024, 0.034, bk * sm((0.42 - y) / 0.12)) + (crown ? 0.0125 * win(y, 0.452, 0.485, 0.56, 0.6) : 0) ; if (d > 0.05) return d;
+    d += (crown ? 1 - win(y, 0.4, 0.45, 0.56, 0.6) : 1) * (burn > 0.07 ? 1 - win(th, 0.98, 1.06, 1.26, 1.36) * sm((0.34 - y) / 0.1) : 1) /* no line in the strip that runs on into the beard */ * lerp(0.009, 0.015, bk) * Math.pow(0.5 + 0.5 * Math.cos(lk), 4) * sm(rr / 0.09); /* broad rounded locks with one clear line between them, meeting at the crown of the head */
     const e = 0.02, g = (lowA(th + e) - lowA(Math.max(0, th - e))) / (2 * e) / Math.max(0.08, rr), lo = lowA(th) - 0.02 * bk * (0.5 - 0.5 * Math.cos(lk)); return smax(d, (lo - y) / Math.sqrt(1 + g * g), 0.026); };
   const m = M(sculpt(f, [-0.36, -0.06, -0.36], [0.36, 0.68, 0.36], h, (x, y, z) => [Math.atan2(x, z), y]), clay(hair, { roughness: 0.6, bumpScale: 0 /* the print texture has a seam where the angle jumps */ }), host); m.userData.hair = true; m.userData.part = 'hair'; return m; }
 
