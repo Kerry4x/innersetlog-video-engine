@@ -260,3 +260,9 @@ Kerry: "why are we spending so much time on this David thing when we already did
 - **Hair and beard are laid on the person's own skull.** The kit went back to David's head shape after building each head, so hair made for David sat on a wider jaw: skin showed through, ends became points. Call `useHead(shape)` before sculpting on a finished head.
 - **A beard is one piece** along the jaw and up into the sideburns (`sculptBeard`), not a ball plus a strip whose ends stick out.
 - **Palace layout (Kerry's point):** the main entrance never sits beside the throne. It lies opposite, at the far end of a long hall, with a solid wall behind the king; the door beside him leads to his private rooms. Plan: `production/for_kerry/25_palace_floor_plan.png`. Draw the plan before building walls.
+
+### L103: Cloth is not trousers, and a beard is one round shape (25 December, Kerry)
+Kerry on the new king: "you don't think the robe hug his legs too much? The beard also has a dent in it now and I feel like it would make sense for it to be a little more round."
+- **A seated robe lies ACROSS both thighs** and falls wide from the knees; no valley down to the seat. `sculptRobe({ loose: 1 })`, now the standard in `buildPerson`.
+- **Two forms joined by a small blend leave a dent.** The section along the jaw is one oval that gets slimmer toward the ear, and the moustache stays visible on top of it.
+- **Single bright pixels in a row** that do not move when the part under them changes belong to another part: hide the parts one by one and read the pixel. Here it was the side of the neck, seen edge-on (polygonOffset on the neck, `kit/people.js`).
