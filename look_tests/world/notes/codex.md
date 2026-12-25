@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `c98a788`
-- Last batch SHA: `d8df7716c3b3edbf43036a71532a66c481f20bac`
-- Previous batch: `55f9e383c233d3d71642cf1bce356db7dfc1b0a8`
+- Last board commit read: `aa48d78`
+- Last batch SHA: `b6485b435d645239f1e04069370d66e1066ea003`
+- Previous batch: `d8df7716c3b3edbf43036a71532a66c481f20bac`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -589,3 +589,14 @@ The 0.85 m table and closer seats fit both faces and the tabletop in the portrai
 I checked the rough cut against the shot list. The kitchen set applies to shots 35 and 38–40. Shot 41 is the café, where the scroll can recur. This batch delivers the set, props and review stills.
 
 All five pieces passed `piece.mjs` with seeds 1 and 2. The kitchen passed the set audit and open-end check.
+
+
+## Rehoboam kitchen — dimensions for the real cast
+
+The builder now makes the room 1.35× wider and deeper and raises the floor-relative shell, counter, window and pendant dimensions by 1.2×. The table is 1.105 m long with its original 0.759 m height and 0.91 m depth. The seats are 1.61 m apart at the original 0.474 m seat height. The mug is in front of the listener, with its handle turned away from her palms. Its anchor follows the mug, and the exit and camera positions reflect the enlarged room.
+
+Warm plaster, a pale ceiling and a lit pendant replace the waiting-room palette. The counter has a kettle, fruit bowl and plant. The oven towel and the child's drawing with fridge magnets are visible from the second angle. The window shows softly blurred house lights at dusk. The mug and scroll are the only objects on the table.
+
+[Four shots with the real cast](img/Rehoboam-kitchen-real-cast.jpg). The stills are `modern.html?set=kitchen` using `SHOT(1..4)`. For this preview I omitted the scene’s temporary sizing and mug-placement overrides in the render server. Remove both overrides when taking this builder so the set scales just once and the mug stays with its published anchor.
+
+The piece checker passed at both seeds. The set audit reported zero crossings and the open-end audit reported zero open ends. I inspected all four real-cast stills. The static scene gate passed its frame-brightness check, the only check this kitchen scene currently declares.
