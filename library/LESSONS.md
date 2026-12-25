@@ -288,3 +288,8 @@ Kerry: the round U was "too perfect", then the straight cheek line "is just like
 After four separate moustaches and one that ran into the beard, Kerry: "Forget it ill just stick with the old block." **Do not bring the moustache up again** unless Kerry does. The others stay in the kit unused (`stache: 'soft' | 'full' | 'droop' | 'curled' | 'merged'`).
 - Too many rounds on one small part wear out the person who has to judge them. After two rounds on a detail, offer to leave it and move on.
 - Before offering variants, ask whether the idea itself is right: four variants of a separate moustache were four times the same mistake on a thick beard.
+
+### L108: What the king taught, the six got from the start (25 December)
+- Every bearded man gets the band beard with strands (`sculptBeard`), bald men with a slim wisp at the ear (`fringe`), long-haired men with `beardBand: true`. Different lengths and cheek lines per person (`v2` in `kit/cast_rehoboam.js`), never copies of one beard.
+- **A long beard rests on the robe that is really there** (shoulders included, `robeMap`), front and back moved together. Pushing single points flattened it and scrambled the strands.
+- A stray piece that stays after two fixes: stop guessing, print the rows of the mesh. It was a search limit that counted "very far" as "inside".
