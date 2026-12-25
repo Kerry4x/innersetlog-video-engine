@@ -1,34 +1,36 @@
 import * as THREE from 'three';
-import { block, grey } from './grey_blockout.js';
+import { block } from './grey_blockout.js';
+import { mat } from './materials.js';
 
 export const SPEC = {
-  name: 'Grey blockout of the cloth and low crown stand',
+  name: 'Dark floor-length cloth over Solomon’s crown stand',
   role: 'stands on',
-  size: [0.68, 0.54, 0.62],
+  size: [0.78, 0.55, 0.71],
   source: 'GUESS: the cloth and low stand supporting Solomon’s crown in shot 5.',
   by: 'codex',
 };
 
 export function build() {
   const stand = new THREE.Group();
-  const timber = grey(0.46, 'Stand blockout');
+  const timber = mat('cedar_dark');
   for (const x of [-0.224, 0.224]) {
     for (const z of [-0.193, 0.193]) block(stand, [0.098, 0.454, 0.098], [x, 0.227, z], timber, 0.024);
   }
-  block(stand, [0.53, 0.080, 0.47], [0, 0.474, 0], timber, 0.027);
-  const shape = new THREE.BoxGeometry(0.65, 0.028, 0.60, 22, 1, 22);
+  block(stand, [0.54, 0.080, 0.48], [0, 0.474, 0], timber, 0.027);
+
+  const shape = new THREE.BoxGeometry(0.68, 0.018, 0.60, 32, 1, 32);
   const p = shape.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
-    const edge = Math.max(Math.abs(x) / 0.325, Math.abs(z) / 0.30);
-    const fold = THREE.MathUtils.smoothstep(edge, 0.84, 1);
-    p.setXYZ(i, x * (1 - 0.067 * fold), p.getY(i) - fold * (0.105 + 0.033 * Math.sin(x * 19 + z * 10)),
-      z * (1 - 0.048 * fold));
+    const edge = Math.max(Math.abs(x) / 0.34, Math.abs(z) / 0.30);
+    const fall = THREE.MathUtils.smoothstep(edge, 0.83, 1);
+    const fold = 0.5 + 0.5 * Math.cos(x * 24 + z * 8 + 0.55);
+    const pleat = fall * (0.012 + 0.037 * fold);
+    const y = THREE.MathUtils.lerp(0.526, 0.010, fall) + p.getY(i);
+    p.setXYZ(i, x + x / 0.34 * pleat, y, z + z / 0.30 * pleat);
   }
   shape.computeVertexNormals();
-  const cloth = new THREE.Mesh(shape, grey(0.19, 'Dark cloth blockout'));
-  cloth.position.y = 0.526;
-  stand.add(cloth);
-  stand.userData.anchor = { crown: [0, 0.540, 0] };
+  stand.add(new THREE.Mesh(shape, mat('indigo')));
+  stand.userData.anchor = { crown: [0, 0.535, 0] };
   return stand;
 }
