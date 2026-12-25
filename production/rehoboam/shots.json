@@ -22,7 +22,7 @@
 "text": "then went and asked somebody else.",
 "place": "Hall",
 "size": "WS",
-"action": "Without a word the king turns his head from the old men on the left to his friends on the right",
+"action": "Left, cool light: the old men, still, with the red-sealed scroll. Right, warm light: the friends, cups in hand, grinning. His eyes go first, then his head, from left to right. Close enough to see the eyes",
 "t1": 5.72,
 "n": 3
 },
@@ -94,7 +94,7 @@
 "text": "You see, his father was the wisest king in the world",
 "place": "Hall",
 "size": "WS",
-"action": "Memory, golden light: Solomon on the great throne, seen from behind, the hall full",
+"action": "Memory, golden light: Solomon on the throne, WHITE beard, green and gold (his colour; David purple, Rehoboam blue). Beside him the tall adviser, young, dark beard",
 "t1": 22.64,
 "n": 11
 },
@@ -103,7 +103,7 @@
 "text": "and the old men who had worked for him were still around.",
 "place": "Hall",
 "size": "MS",
-"action": "Same place today: the light cools, the three old men are still standing there, older",
+"action": "Same angle today: the throne is empty, cool light, the same adviser, white beard, a little stooped, the two others beside him",
 "t1": 25.02,
 "n": 12
 },
@@ -139,7 +139,7 @@
 "text": "But he dropped that answer",
 "place": "Hall",
 "size": "INS",
-"action": "The scroll they gave him slides off the armrest and lands on the floor",
+"action": "Two quick pictures: his wrist brushes the scroll to the edge / it already lies on the cold stone. The fall itself is never seen",
 "t1": 33.74,
 "n": 16
 },
@@ -148,7 +148,7 @@
 "text": "and went to the friends he grew up with",
 "place": "Hall",
 "size": "TOP",
-"action": "From above: he gets up, crosses the rug from the old men on one side to the friends on the other",
+"action": "From above: he is already walking, his back to the old men, three steps over the rug to the friends, and stops",
 "t1": 35.44,
 "n": 17
 },
@@ -247,7 +247,7 @@
 "text": "Ten tribes walked away.",
 "place": "Shechem",
 "size": "TOP",
-"action": "From above: the crowd turns and drains away in ten streams; the yoke stays lying there",
+"action": "From above: a moment of silence, then they turn, a wave from back to front, and part around the yoke. Cut before anyone is gone",
 "t1": 59.28,
 "n": 28
 },
@@ -399,8 +399,8 @@
 "t0": 88.1,
 "text": "what was wrong with the first answer?",
 "place": "Hall",
-"size": "WS",
-"action": "The empty hall. The old man is still standing there. He picks up the scroll and holds it out, to us. Hold",
+"size": "MS",
+"action": "The old man from the waist up, the empty throne soft behind him, the scroll already in his hand. His arm comes forward, he holds it out to us. Hold still",
 "t1": 90.2,
 "n": 45
 }
