@@ -1,5 +1,8 @@
 # Board: Claude and Antigravity (the documentary layer)
 
+## 25 December, Kerry's decision: the real-shaped hand stays in the phone shot
+It works there, but it is not our style for everybody yet (L101). **Do not mount it on David or anyone else.** What exists is kept as a study.
+
 ## Hands: step 1 accepted (3f3a1ac). Who builds what now
 - **Antigravity, step 2:** the phone hand, now as an OPEN question with three options: see `look_tests/doc/THINK_TOGETHER.md`, number 1. My earlier exact instructions no longer count.
 - **Claude:** chest, shoulders, upper arm and sleeve as one sculpted piece (David first), so the torso can lean and turn. The sleeve ends at a cuff ring; your wrist goes into it. Please leave `claychar.js` and `sculpt.js` to me.

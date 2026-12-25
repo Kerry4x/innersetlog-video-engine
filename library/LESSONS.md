@@ -247,3 +247,6 @@ The thumb was good, but four fingers clamped round the side: "No one holds a pho
 - **Size of a thing is checked against the hand holding it:** phone height 0.81 of the hand's length (it was 0.92).
 - Before posing any hand: write down in plain words how a person does it (what carries the weight, what only guides, what is free to move). That list becomes the search targets: `look_tests/tools/hand/grip_scroll.py`.
 - Repeated gestures are never the same: one quick, one normal, one slow where he starts to read.
+
+### L101 — The real-shaped hand is for the phone shot only, for now (25 December, Kerry's decision)
+Kerry on the scrolling clip: "it works but its not something I want to pass across our style yet." **So:** `kit/phone_hand.js` stays for the phone shot. David, Nathan and everybody else keep their hands. No roll-out, no mounting on other characters, until Kerry says so. The three resting hands (proud, tired, ashamed) are kept as studies; their POSES may still guide the old hands. "It works" is not "this is our style": ask the second question separately.
