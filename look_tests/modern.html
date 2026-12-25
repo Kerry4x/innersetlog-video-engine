@@ -248,10 +248,17 @@ let SHOTS = {}, FOCUS = V(0, 1, 0), AP = 0.004, MAXB = 0.03, post;
 /* =========================================================== CAFE =========================================================== */
 /* ---------- Rehoboam: the sister's kitchen (shots 35, 38, 39, 40). Codex's world/kitchen_table.js, sunk so its floor is y = 0. The truth sits on the LEFT, like the old men ---------- */
 function buildKitchen() {
-  const kit = kitchenSet(), A = kit.userData.anchor, F = A.floor; kit.position.y = -F; kit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(kit); prop(kit); kit.updateMatrixWorld(true);
+  const kit = kitchenSet(), A = kit.userData.anchor, F = A.floor; kit.position.y = -F;
+  /* L112 (Kerry: the room is tight, they sit too close): the set was measured for thin stand-ins. Our people are larger, so the ROOM grows (walls, window, counter, ceiling, lamp), the table gets longer and the chairs move apart; seat and table height stay, they fit the legs */
+  { const K = +(Q.get('room') || 1.35), KY = 1.2, TX = 1.3, DX = 0.135, b = new THREE.Box3(), z = new THREE.Vector3(); for (const o of kit.children) { if (o.isLight) { o.position.y = F + (o.position.y - F) * KY; if (o.position.z < -1) o.position.z *= K; continue; }
+      if (o.isGroup) { if (Math.abs(o.position.x) > 0.5) o.position.x += Math.sign(o.position.x) * DX; continue; } if (!o.isMesh) continue; b.setFromObject(o).getSize(z); const c = b.getCenter(new THREE.Vector3());
+      const table = Math.abs(c.x) < 0.5 && c.z > -0.1 && c.z < 0.7 && b.max.y < 0.9 && b.min.y > 0.05; if (table) { if (z.x > 0.5) o.scale.x *= TX; else o.position.x *= TX * 1.06; continue; }
+      if (Math.abs(c.x) < 0.3 && c.z > 0 && c.y > 1.8 && z.x < 0.5) { o.position.y += (2.1 - F) * (KY - 1); o.scale.multiplyScalar(1.15); continue; } /* the lamp */
+      o.position.set(o.position.x * K, F + (o.position.y - F) * KY, o.position.z * K); if (z.x > 0.2) o.scale.x *= K; if (z.y > 0.2) o.scale.y *= KY; if (z.z > 0.2) o.scale.z *= K; }
+    for (const a of [A.sister, A.listener]) a.seat[0] += Math.sign(a.seat[0]) * DX; } kit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(kit); prop(kit); kit.updateMatrixWorld(true);
   const TT = A.tableTop - F, SE = A.sister.seat[1] - F, at = (a) => V(a[0], a[1] - F, a[2]), mug = at(A.mug), scr = at(A.scroll), mode = SHOT;
   const TURN = 0.42; /* both sit turned a little toward us: faces, not profiles */ const si = mk(SISTER), fr = mk(1); for (const [c, a] of [[si, A.sister], [fr, A.listener]]) { c.root.position.set(a.seat[0], 0, a.seat[2]); c.root.rotation.y = Math.atan2(a.facing[0], a.facing[2]) * (1 - TURN / 1.5708); }
-  { const m = kit.children.find(o => o.isGroup && Math.hypot(o.position.x - A.mug[0], o.position.y - A.mug[1], o.position.z - A.mug[2]) < 1e-4), g = ground(fr, 0.43, 0, TT); m.position.x = g.x; m.position.z = g.z; m.rotation.y = Math.PI * 0.82; mug.copy(g); kit.updateMatrixWorld(true); } /* the mug stands in front of the woman who drinks from it, handle away from her palms */
+  { const m = kit.children.find(o => o.isGroup && Math.hypot(o.position.x - A.mug[0], o.position.y - A.mug[1], o.position.z - A.mug[2]) < 1e-4), g = ground(fr, 0.42, 0, TT); m.position.x = g.x; m.position.z = g.z; m.rotation.y = Math.PI * 0.82; mug.copy(g); kit.updateMatrixWorld(true); } /* the mug stands in front of the woman who drinks from it, handle away from her palms */
   sit(si, { S: SE, tl: 0.30, pants: MODERN.sister.pants, shoe: MODERN.sister.shoes }); sit(fr, { S: SE, tl: 0.30, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
   lean(si, 0.1, { sway: 0.02, twist: 0.05 }); lean(fr, 0.2, { sway: -0.02, twist: -0.04 });
   const rest = (ch, side, fwd, lat, seed) => { const P0 = ground(ch, fwd, lat, TT + 0.04); reach(ch, side, { pos: P0, pn: V(0, -1, 0), fd: ground(ch, 1, lat * 0.2, 0).sub(ground(ch, 0, 0, 0)).normalize(), curl: 0.1, rx: 'spread', seed, floor: TT, wp: 8, wn: 12, wf: 2, wrist: true, extra: (a) => Math.abs(V(0, -1, 0).transformDirection(a.wr.matrixWorld).y + 0.05) * 30 /* the hand lies flat on the wood */, iters: 3000, avoid: [{ p: mug.clone().setY(TT + 0.05), r: 0.06 }] }); };
@@ -262,10 +269,10 @@ function buildKitchen() {
   si.setHead({ turn: -0.1, nod: 0.05, tilt: -0.04 }); fr.setHead({ turn: 0.1, nod: 0.02, tilt: 0.08 });
   si.setFace({ lid: 0.05, raise: 0.35, soft: 1, smile: 0.62 }); fr.setFace({ lid: 0, raise: 0.3, sad: 0.7, soft: 1, smile: 0.3, open: 0.3 });
   { const hh = (c) => () => wpos(c.head).add(V(0, 0.3, 0)); for (let q = 0; q < 2; q++) { solveGaze(si, hh(fr), { turn: si.head.rotation.y, nod: si.head.rotation.x }); solveGaze(fr, hh(si), { turn: fr.head.rotation.y, nod: fr.head.rotation.x }); } }
-  scene.add(new THREE.HemisphereLight('#ffe0bc', '#3a2a20', 0.5)); const key = spot('#ffd9a0', 13, 9, 0.75, 0.9, [0, 2.0, 0.5], [0, 0.7, 0.29]); shadowify(key, 4096, 8); spot('#ffe6c8', 17, 9, 0.5, 1, [0.1, 1.7, 3.9], [0, 1.1, 0.2]);
+  scene.add(new THREE.HemisphereLight('#ffe0bc', '#6a5038', 0.95)); { const wall = new THREE.PointLight('#ffc98a', 5, 7, 1.4); wall.position.set(0.3, 1.9, -0.9); scene.add(wall); } /* the lamp also reaches the wall behind them */ const key = spot('#ffd9a0', 13, 9, 0.75, 0.9, [0, 2.0, 0.5], [0, 0.7, 0.29]); shadowify(key, 4096, 8); spot('#ffe6c8', 22, 9, 0.5, 1, [0.1, 1.7, 3.9], [0, 1.1, 0.2]);
   const C = kit.userData.cameras, cam = (c, f) => ({ pos: [c.position[0], c.position[1] - F, c.position[2]], look: [c.target[0], c.target[1] - F, c.target[2]], fov: c.fov, focus: f, ap: 0.003, mb: 0.02 }), hd = (c) => wpos(c.head).add(V(0, 0.27, 0)).toArray();
   const near = (c, sd) => { const h = hd(c); return { pos: [h[0] + sd * 1.3, h[1] + 0.03, h[2] + 1.5], look: [h[0] + sd * 0.04, h[1] - 0.2, h[2]], fov: 34, focus: h, ap: 0.006, mb: 0.02 }; };
-  SHOTS = { kitchen_ws: { pos: [0.12, 1.28, 3.85], look: [0, 0.98, 0.29], fov: 47, focus: [0, 1.0, 0.29], ap: 0.002, mb: 0.012 }, kitchen_sister: near(si, 1), kitchen_fr: near(fr, -1), kitchen_empty: cam(C.empty, [0, TT, 0.29]) };
+  SHOTS = { kitchen_ws: { pos: [0.1, 1.4, 5.3], look: [0, 1.1, 0.29], fov: 44, focus: [0, 1.0, 0.29], ap: 0.002, mb: 0.012 }, kitchen_sister: near(si, 1), kitchen_fr: near(fr, -1), kitchen_empty: cam(C.empty, [0, TT, 0.29]) };
   window.ONSHOT = (k) => { fr.root.visible = k !== 'kitchen_empty'; }; window.ONSHOT(mode); /* 40: she has gone, her sister stays */
   return { fr, si, tbl: kit }; }
 function buildCafe() {

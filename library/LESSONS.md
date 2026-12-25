@@ -308,3 +308,9 @@ Cloaks were a sheet without a back: the shading pass saw through them and drew t
 Every modern sweater had a darker lower sleeve since video 1. Not the colour: the sleeve's points ran top-down, so its normals faced inward and the shadow offset pushed the wrong way. Lathe points always run bottom-up. When one part of a garment is darker than the rest, check its normals before changing its colour.
 - Taking a partner's file: take what it imports too (`grey_blockout.js` was missing, the page hung silently). `film_stills.mjs` now stops at once and names a missing file.
 - Two people at a table: turn both about 25 degrees toward us and film each face from the other's side. Straight across, we only see profiles.
+
+### L112: A room is measured for OUR people (25 December, Kerry)
+Kerry: "the room looks a little tight too base on scaling and how close they are sitting." The kitchen was measured for thin stand-ins; our people are wider and have big heads.
+- Sizes that work (metres, floor = 0): seat 0.47, table top 0.76, table 1.1 long, seats 1.6 apart (roots), ceiling about 3.1, back wall about 3 behind the table. Two people at a table: at least two head widths of air between the noses.
+- Portrait: more space between people means the camera goes back; nobody touches the picture's edge.
+- Sets are always judged with the real characters in them, never with stand-ins.
