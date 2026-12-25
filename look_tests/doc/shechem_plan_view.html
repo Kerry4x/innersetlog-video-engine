@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><title>Shechem Palace Outside — Grey-Box 4 Cameras</title>
+<style>body{margin:0;background:#222}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { buildGreybox } from './shechem_palace_plan.js';
+
+const W = 540, H = 960; // 9:16 vertical frame (our real video aspect!)
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#c8d8e4');
+scene.fog = new THREE.Fog('#d8d2c6', 58, 165);
+
+scene.add(new THREE.HemisphereLight('#f2f6fa', '#8a8278', 0.95));
+const sun = new THREE.DirectionalLight('#fff2dc', 2.0);
+sun.position.set(-28, 36, 18);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -35, right: 35, top: 45, bottom: -25, near: 5, far: 120 });
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const gbCrowd = buildGreybox({ showCrowd: true });
+const gbEmpty = buildGreybox({ showCrowd: false });
+scene.add(gbCrowd);
+scene.add(gbEmpty);
+gbEmpty.visible = false;
+
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.2, 260);
+
+const CAMS = {
+  // 1. TOP: crowds stream in from all sides (6) and leave in ten streams (28)
+  cam1_top: { pos: [0, 68, 20.5], look: [0, 0, 20.0], fov: 48, crowd: true },
+  // 2. WS from behind the crowd to the king on the steps, palace front behind him
+  cam2_ws_king: { pos: [0.0, 3.0, 26.5], look: [0, 2.3, 8.2], fov: 40, crowd: true },
+  // 3. MS of the king from the front, slightly from below: what is behind his head?
+  cam3_ms_king: { pos: [0.55, 1.45, 12.65], look: [0, 2.15, 9.5], fov: 36, crowd: true },
+  // 4. WS from the king's side over the people to the old gate and the two mountains
+  cam4_ws_gate: { pos: [-2.8, 3.15, 10.5], look: [0.2, 2.3, 34.0], fov: 50, crowd: true },
+  // Bonus: Shot 29 check — empty square from behind, king small on the steps
+  cam_empty: { pos: [0.0, 3.2, 27.5], look: [0, 1.8, 9.5], fov: 42, crowd: false },
+};
+
+window.renderCam = (name) => {
+  const c = CAMS[name];
+  gbCrowd.visible = c.crowd;
+  gbEmpty.visible = !c.crowd;
+  cam.fov = c.fov;
+  cam.updateProjectionMatrix();
+  cam.position.set(...c.pos);
+  cam.lookAt(...c.look);
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.READY = true;
+</script>
