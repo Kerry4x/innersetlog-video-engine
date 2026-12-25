@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><title>Resting Hand Lab: six sides alone (L96)</title><style>body{margin:0;background:#222}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+/* L96: a resting hand judged alone, from six sides, before it goes on David.
+   ?f=rest_proud.json&prop=armrest | ?f=rest_tired.json&prop=edge | ?f=rest_ashamed.json&prop=none */
+import * as THREE from 'three';
+const Q = new URLSearchParams(location.search);
+const file = Q.get('f') || 'rest_proud.json';
+const prop = Q.get('prop') || 'armrest';
+const D = await (await fetch('../cache/' + file)).json();
+
+const W = 1500, H = 1040;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setScissorTest(true); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+
+const s = new THREE.Scene();
+s.background = new THREE.Color('#cfc6b8');
+
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3));
+g.setIndex(D.i);
+g.computeVertexNormals();
+const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: '#c8784e', roughness: 0.56, side: THREE.DoubleSide }));
+m.castShadow = m.receiveShadow = true;
+s.add(m);
+
+const woodMat = new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: 0.72 });
+if (prop === 'armrest') {
+  // Exact match to PROUD_LO=[-0.19,-0.08,-0.055], PROUD_HI=[+0.15,0,+0.055]
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.11), woodMat);
+  bar.position.set(-0.02, -0.04, 0.0);
+  bar.castShadow = bar.receiveShadow = true;
+  s.add(bar);
+} else if (prop === 'edge') {
+  // Exact match to TIRED_LO=[-0.035,-0.08,-0.055], TIRED_HI=[+0.18,0,+0.055]
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.215, 0.08, 0.11), woodMat);
+  bar.position.set(0.0725, -0.04, 0.0);
+  bar.castShadow = bar.receiveShadow = true;
+  s.add(bar);
+}
+
+s.add(new THREE.HemisphereLight('#fff4e6', '#7a5a48', 1.15));
+const cam = new THREE.PerspectiveCamera(26, (W / 3) / (H / 2), 0.01, 5);
+const L = new THREE.DirectionalLight('#fff0dc', 2.5);
+L.castShadow = true; L.shadow.mapSize.set(2048, 2048);
+Object.assign(L.shadow.camera, { left: -0.25, right: 0.25, top: 0.25, bottom: -0.25, near: 0.05, far: 2 });
+L.shadow.bias = -0.0004;
+s.add(L, L.target);
+
+// Six clear views around the hand (centered on [-0.03, 0.0, 0.0]):
+// 0: 3/4 top-front   1: top-down       2: front-low (fingertips & contact)
+// 3: outer side      4: inner/thumb    5: palm / underside 3/4
+const LOOK = prop === 'none' ? [-0.03, 0.00, 0.0] : [-0.02, -0.01, 0.0];
+const VIEW = [
+  [-0.36, 0.28,  0.34],
+  [-0.02, 0.56,  0.08],
+  [-0.54, 0.08,  0.04],
+  [-0.02, 0.06, -0.52],
+  [-0.02, 0.08,  0.52],
+  prop === 'none' ? [-0.26, -0.34, 0.26] : [-0.30, 0.16, -0.36],
+];
+
+VIEW.forEach((v, k) => {
+  const x = (k % 3) * (W / 3);
+  const y = (1 - Math.floor(k / 3)) * (H / 2);
+  r.setViewport(x, y, W / 3, H / 2);
+  r.setScissor(x, y, W / 3 - 4, H / 2 - 4);
+  cam.position.set(...v);
+  cam.lookAt(...LOOK);
+  L.position.copy(cam.position).add(new THREE.Vector3(-0.25, 0.45, 0.15));
+  r.render(s, cam);
+});
+
+window.READY = true;
+window.drawFrame = () => r.domElement.toDataURL('image/png');
+</script>
