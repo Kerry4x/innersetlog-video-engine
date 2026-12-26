@@ -361,3 +361,10 @@ Kerry: "what about something going through something like hair and ears and what
 - First result: hair stood in the ear on ALMOST EVERYONE (2 to 5 cm), not on two. All hairlines now run around the ear with room behind it.
 - The bald men's hair ring is new (`wreath` in `sculptHair`): lies close, thins out at the top, bottom and temple. Strand grooves must fade out where hair is thin, or the edge gets notches like a castle wall.
 - It does not cover scene poses (hand on chest, cup at mouth): that is what `gate.mjs` G1 is for, per shot. The modern people are not in this tool yet.
+
+### L121: A solution, not a detour: hair feels the ear (26 December, Kerry)
+Kerry: "I wouldn't say we are finding real solutions with these and they are more like shortcuts. How can we ever have ears and hair exist where they can touch without the ears being an issue. They aren't looking right because its just a big gap on the side of their head."
+- L120 only kept hair away from ears. Now `earField()` in kit/robe_sculpt.js gives the sculptor the ear as a solid: hair and beard lie against its surface, 3 mm away, wherever the hairline runs. No hairline needs a safety gap.
+- Styles that all work: all around the ear and into the beard (king, `join: true` for bald men), cut short above it (elder_tall), tucked behind it with glasses (sister), short cut, curls, covering it (`longHair`).
+- Under a wrap or hat the hair runs INTO the cloth (`under`), never ends below it. Look from behind.
+- **When two things collide, do not move one away. Teach one the shape of the other** (as the sleeves know the throne, the long beard the chest, the neck the head). A gap is a new fault.
