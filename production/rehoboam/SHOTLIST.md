@@ -54,3 +54,4 @@ TOP = from above, INS = a thing, CU / MS / WS = close, medium, wide.
 - 18, 20, 21, 22, 23, 31: one low round table, four stools, wine on it. King at the back in the middle, the loud one on his left hand, the other two on the right. No old men in the room. Staging: `SIT()` in `kit/film_hall.js`, first pictures 920 (all four) and 921 (king and loud friend).
 - 19: the old men stay as the comparison: he stands apart from them, he sits among the friends.
 - The old men's silent reaction (was in the back of 23) needs a new place: a short look back into the empty hall, or it goes.
+- Place (Kerry): the king's private room at the back of the palace, through the door beside the throne (plan: `production/for_kerry/25_palace_floor_plan.png`). Codex builds `world/private_room.js`. In 17 the king walks to that door.
