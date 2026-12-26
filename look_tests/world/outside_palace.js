@@ -118,28 +118,58 @@ export function build({ seed = 1 } = {}) {
   mDadoWarm.roughness = 0.86;
   mDadoWarm.name = 'palace_ashlar_warm';
 
-  // Sunlit warm light-sand square surface (LIGHTER than the steps, warm sunlit sand — never chalky white or dark brown)
+  // Sun-warmed golden Mediterranean sand (lit ground is warm and lighter than the steps; cast shadows stay cool!)
   const mSquareSand = mat('plaster', { repeat: [8, 8] }).clone();
-  mSquareSand.color.set('#f3dfb6');
+  mSquareSand.color.set('#f8d59a');
   mSquareSand.roughness = 0.96;
-  mSquareSand.bumpScale = 0.35;
+  mSquareSand.bumpScale = 0.32;
   mSquareSand.vertexColors = false;
   mSquareSand.name = 'square_light_sand';
 
   const mPlainSand = mat('plaster', { repeat: [16, 16] }).clone();
-  mPlainSand.color.set('#ebd4a4');
+  mPlainSand.color.set('#edc584');
   mPlainSand.roughness = 0.97;
-  mPlainSand.bumpScale = 0.30;
+  mPlainSand.bumpScale = 0.28;
   mPlainSand.vertexColors = false;
   mPlainSand.name = 'plain_warm_sand';
 
-  // Worn sunlit paving slabs nestled into the light sand (slightly warmer weathered limestone, low profile)
+  // Worn sun-warmed limestone paving slabs nestled into the warm sand
   const mSlabA = mat('ashlar').clone();
-  mSlabA.color.set('#e4cfa9');
+  mSlabA.color.set('#f1ce94');
   mSlabA.roughness = 0.90;
   const mSlabB = mat('limestone').clone();
-  mSlabB.color.set('#dac298');
+  mSlabB.color.set('#e5be80');
   mSlabB.roughness = 0.92;
+
+  // Same warm hill-country limestone as the palace, just older & patched, for the Shechem gate and town wall
+  const mGateLime = mat('limestone').clone();
+  mGateLime.color.set('#f6e3be');
+  mGateLime.roughness = 0.88;
+  const mGateAshlar = mat('ashlar').clone();
+  mGateAshlar.color.set('#faebcb');
+  mGateAshlar.roughness = 0.84;
+  const mGateDark = mat('limestone_dark').clone();
+  mGateDark.color.set('#e0c290');
+  mGateDark.roughness = 0.92;
+  const mGatePatch = mat('fieldstone').clone();
+  mGatePatch.color.set('#d4af7c');
+  mGatePatch.roughness = 0.94;
+
+  function warmGateStone(root) {
+    root.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const swap = (m) => {
+        if (!m || !m.name) return m;
+        if (m.name === 'limestone') return mGateLime;
+        if (m.name === 'ashlar') return mGateAshlar;
+        if (m.name === 'limestone_dark') return mGateDark;
+        if (m.name === 'fieldstone') return mGatePatch;
+        return m;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    });
+    return root;
+  }
 
   const topY = GROUND_Y + PLINTH_H; // 0.66 m = palace floor & porch landing height
 
@@ -377,12 +407,13 @@ export function build({ seed = 1 } = {}) {
   }
 
   // 5b. Old patched Shechem twin-tower gate & town wall closing the south end of the square (z = +30.5)
-  setPiece('Old Shechem town gate', gate({ seed: seed + 2 }), 0, 30.5, Math.PI);
+  //     Same warm limestone as the palace, just older and patched (repair holes stay!)
+  setPiece('Old Shechem town gate', warmGateStone(gate({ seed: seed + 2 })), 0, 30.5, Math.PI);
   for (const s of [-1, 1]) {
     const side = s < 0 ? 'west' : 'east';
     for (let i = 0; i < 4; i++) {
       setPiece(`Old town wall ${side} ${i + 1}`,
-        wallBay({ seed: seed + 40 + i + (s > 0 ? 12 : 0) }),
+        warmGateStone(wallBay({ seed: seed + 40 + i + (s > 0 ? 12 : 0) })),
         s * (6.49 + 4.0 * i), 30.5, Math.PI);
     }
     setPiece(`House beyond gate ${side}`,
@@ -390,19 +421,20 @@ export function build({ seed = 1 } = {}) {
       s * 15.8, 38.5, s * 0.25 + Math.PI);
   }
 
-  // 5c. Olive trees framing the square edges — cast long soft shadows across the light-sand square in Shot 29!
-  addLot('Square olive west', tree({ seed: seed + 16 }), -9.6, 10.0, -0.35);
-  addLot('Square olive east', tree({ seed: seed + 17 }),  9.0, 11.4, 0.55);
+  // 5c. Olive trees tucked cleanly beside house fronts (NEVER blocking the 6 alley mouths at z = 9.2, 16.2, 23.2!)
+  //     East olive at (10.0, 12.2) stays in front of East House 2 while casting dappled shadows across Shot 29!
+  addLot('Square olive west', tree({ seed: seed + 16 }), -10.4, 5.8, -0.35);
+  addLot('Square olive east', tree({ seed: seed + 17 }),  10.0, 12.2, 0.55);
   setPiece('Gate road olive west', tree({ seed: seed + 18 }), -8.8, 41.5, 0.40);
   setPiece('Gate road olive east', tree({ seed: seed + 19 }), 10.2, 44.0, -0.25);
 
-  // 5d. Lived-in square edge props (tucked near house fronts, completely clear of crowd & 10 streams)
-  addLot('Square stone well', well({ seed: seed + 21 }), -9.6, 17.8, 0.18);
-  addLot('Basket by well', basket({ seed: seed + 22 }), -8.8, 18.8, 0.35);
-  addLot('West waiting bench', bench({ seed: seed + 23 }), -9.8, 6.2, Math.PI / 2 - 0.12);
-  addLot('East waiting bench', bench({ seed: seed + 24 }), 9.8, 6.4, -Math.PI / 2 + 0.10);
-  addLot('East grain sack', sack({ seed: seed + 25 }), 10.4, 15.0, 0.4);
-  addLot('East clay jar', jar({ seed: seed + 26 }), 9.9, 15.8, -0.2);
+  // 5d. Lived-in square edge props tucked strictly in front of houses (all 6 alleys & gate lane 100% unobstructed!)
+  addLot('Square stone well', well({ seed: seed + 21 }), -10.5, 19.6, 0.18);
+  addLot('Basket by well', basket({ seed: seed + 22 }), -9.8, 20.6, 0.35);
+  addLot('West waiting bench', bench({ seed: seed + 23 }), -10.6, 12.6, Math.PI / 2 - 0.08);
+  addLot('East waiting bench', bench({ seed: seed + 24 }), 10.6, 5.6, -Math.PI / 2 + 0.08);
+  addLot('East grain sack', sack({ seed: seed + 25 }), 10.6, 19.2, 0.4);
+  addLot('East clay jar', jar({ seed: seed + 26 }), 10.2, 20.0, -0.2);
 
   // 5e. Mount Gerizim & Mount Ebal rising beyond the old Shechem gate (reverse view Shots 24, 27, 28)
   const hillsSouth = setPiece('Gerizim and Ebal', mountains({ seed }), 0, 96, Math.PI, GROUND_Y - 0.002);
@@ -498,7 +530,7 @@ export function build({ seed = 1 } = {}) {
     shot25: { position: [0.25, 2.08, kingZ + 6.9], target: [0.0, 2.15, kingZ], fov: 46 },
     shot26: { position: [-0.38, 1.88, kingZ + 2.45], target: [0.02, 2.06, kingZ], fov: 36 },
     shot27: { position: [-0.55, 2.02, kingZ + 0.85], target: [0.15, 1.50, kingZ + 3.8], fov: 40 },
-    shot28: { position: [0.0, 29.0, kingZ + 24.5], target: [0.0, 0.2, kingZ + 12.2], fov: 50 },
+    shot28: { position: [0.0, 37.5, kingZ + 27.0], target: [0.0, 0.2, kingZ + 13.5], fov: 53 },
     shot29: { position: [0.55, 2.35, kingZ + 11.4], target: [0.0, 1.72, kingZ + 0.8], fov: 44 },
   };
 

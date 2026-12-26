@@ -368,3 +368,10 @@ Kerry: "I wouldn't say we are finding real solutions with these and they are mor
 - Styles that all work: all around the ear and into the beard (king, `join: true` for bald men), cut short above it (elder_tall), tucked behind it with glasses (sister), short cut, curls, covering it (`longHair`).
 - Under a wrap or hat the hair runs INTO the cloth (`under`), never ends below it. Look from behind.
 - **When two things collide, do not move one away. Teach one the shape of the other** (as the sleeves know the throne, the long beard the chest, the neck the head). A gap is a new fault.
+
+### L122: Plan first, and measure the plan on the person (26 December, Kerry)
+Kerry: "Why the couch so small? Scaling still off? ... table too and things around. Even the window in the back going through the board. The lamp stands in the middle of the window. We skipped a few steps."
+- I had given Codex the sizes of video 1's couch, which was too small already, and had dropped the plan altogether after "the layout itself doesn't matter" (that was about approval, not about having one).
+- `ROOM_STANDARD.md` step 1 is the plan again, with a table of sizes for OUR people. A stretched object is no repair: the couch was rebuilt with its own numbers.
+- Check of a finished room, from the front: does the back reach the shoulder blades? does anything stand in front of the window? does any edge run into another (sill, panel, curtain)? why does each thing stand where it stands?
+- Every light goes where the story wants the eye: the lamp now lights the free seat with the scroll.
