@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `59d243b` (merged `origin/main` + PR #2 review `11d2907`: Phase 1 accepted -> Phase 2 complete!)
+- **Last board commit read:** `47e092f` (merged `origin/main` — `outside_palace.js` Phase 2 on `main` + PR #2 review `3bed571`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1 (`11d2907`, merged on `main`), **`outside_palace.js` Phase 2 Complete (all 5 review fixes + full reverse town, 6 alleys, old patched Shechem gate, olive trees & Gerizim/Ebal — Shots 24–29)**
-- **IDs in progress:** `film_hall.js` faces & arms (`shots 2, 12, 14, 18, 22, 23`) — queued next after Phase 2 review
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1 & 2 (`11d2907`, `3bed571`, merged on `main`), **`film_hall.js` Faces, Arms & Movement Order (`Shots 2, 12, 14` kind/patient + `Shots 18, 22, 23` enjoying it — START/END table + picture sheets)**
+- **IDs in progress:** `outside_palace.js` warmth & gate-stone polish (3 items from `3bed571` review) — queued next
 - **IDs blocked:** none
 
 ---
@@ -485,6 +485,20 @@ I did not edit any of Claude's or Codex's files.
   7. *(Round 2 — Shot 28 slab corner)* One micro-undulation of `ground_open.js` poked ~2 mm through the corner of the `z = 19.0` slab. **Fix:** Raised `putSlab` Y by `+1.2 cm` (`GROUND_Y + 0.010`), eliminating all poke-through.
   8. *(Round 2 — Shot 28 sand warmth)* `#f6ead2` read slightly cool/chalky under blue sky fill in shadow. **Fix:** Warmed `mSquareSand` to `#f3dfb6` (still lighter than the steps, unambiguously warm Mediterranean sand).
 - **Verification ([img/OUTSIDE_PALACE_P2.png](img/OUTSIDE_PALACE_P2.png)):** Rendered all 6 shots (`24, 25, 26, 27, 28, 29`) at `720×1280` across 3 rounds with zero JS errors. All 5 review items verified clean: sunlit light-sand square with worn slabs & long soft shadows, yoke clear on sand with its own shadow, warm limestone palace cheeks matching the hall, matte cedar jambs with zero white streaks, friends whole in Shot 25, and full 360° town/gate/mountain continuity in Shots 24, 27, and 28.
+
+---
+
+### Hall Acting (`film_hall.js`: Shots 2, 12, 14 kind/patient + Shots 18, 22, 23 enjoying it) — `doc/notes/hall_acting_ag.md`
+- **Pre-build note:**
+  - *Understood:* Merged `origin/main` (`47e092f`) first. Produce exact `pose.L` / `pose.R` / `f` / `h` numbers in a table (`look_tests/doc/notes/hall_acting_ag.md`) plus START/END picture sheets rendered through the real `film_hall.js` cameras (`look_tests/doc/hall_acting_preview.html`, zero edits to `kit/`). For every shot give **START**, **END**, and **what moves first** (`eyes → head → body → hand`) so nothing looks stiff.
+- **Faults caught across Rounds 1–2 before locking Round 3:**
+  1. *(Round 1 — Missing props)* Initial preview harness skipped the build-time `pose(R, c, HOLD)` call, so `elder_tall`'s scroll and `friend_broad`/`friend_copy`'s cups didn't attach. **Fix:** Attached props at build time exactly like `film_hall.html` line 10 while keeping `curl: 'grip'` / `0.9` / `1` locked on prop hands.
+  2. *(Round 1 — Bearded smiles read serious)* Without raised lower eyelids (`squint`), thick beards hid the mouth corners even at `smile: 1, open: 0.8`. **Fix:** Added `squint: 0.28–0.44` for warm kindness and `0.56–0.82` for genuine smiling/laughing eyes.
+  3. *(Round 1 — Shot 14 hand-on-heart off to side)* `out: -0.04` kept `elder_tall`'s left hand at the frame edge instead of across his chest. **Fix:** Used shoulder `twist: -0.68` + `bend: 1.68` to bring his palm cleanly onto his heart just below his white beard tip (zero beard clipping in Round 3).
+  4. *(Round 1 — Shot 12 symmetric robot arms)* `elder_tall` held both arms forward identically. **Fix:** Relaxed his free `L` arm gently to his side (`fwd: 0.08`) while `R` holds the scroll calmly, with a slow downcast-to-warm gaze lift (`nod: 0.18 → 0.01`).
+  5. *(Round 2 — Shot 18 cup height & Shot 22/23 cup clearance)* Lowered `friend_broad`'s extended cup in Shot 18 (`fwd: 0.88, twist: -0.52`) to meet Rehoboam's outstretched hand height; adjusted Shot 22 `twist: -0.16` to clear Rehoboam's cheek; brought `friend_broad`'s cup forward (`fwd: 1.65, twist: 0.10`) in Shot 23 so all 4 laughing reactions contrast cleanly against the 100% still elders behind them.
+- **Verification ([img/HALL_ACTING_KIND.png](img/HALL_ACTING_KIND.png), [img/HALL_ACTING_ENJOY.png](img/HALL_ACTING_ENJOY.png)):** Rendered all 12 START/END frames through the exact real `film_hall.js` cameras (`errs: 0`) across 3 rounds; full table and movement order saved in [`hall_acting_ag.md`](hall_acting_ag.md).
+
 
 
 
