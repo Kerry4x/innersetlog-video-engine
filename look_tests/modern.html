@@ -250,7 +250,6 @@ let SHOTS = {}, FOCUS = V(0, 1, 0), AP = 0.004, MAXB = 0.03, post;
 function buildKitchen() {
   const kit = kitchenSet(), A = kit.userData.anchor, F = A.floor; kit.position.y = -F;
   /* L112: the set is measured for our people (world/kitchen_table.js) */ kit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(kit); prop(kit); kit.updateMatrixWorld(true);
-  { const c = kit.children.find(o => o.isGroup && Math.abs(o.position.x - A.listener.seat[0]) < 0.02 && Math.abs(o.position.z - A.listener.seat[2]) < 0.02); c.position.x += 0.05; A.listener.seat[0] += 0.05; kit.updateMatrixWorld(true); } /* her chair is pulled out 5 cm: room for her between back and table (G1) */
   const TT = A.tableTop - F, SE = A.sister.seat[1] - F, at = (a) => V(a[0], a[1] - F, a[2]), mug = at(A.mug), scr = at(A.scroll), mode = SHOT;
   const TURN = 0.14, FW = 0.055; /* faces, not profiles: the hips sit straight on the chair, 5 cm off its back, and the upper body turns toward us (lean's twist) */ const si = mk(SISTER), fr = mk(1); for (const [c, a] of [[si, A.sister], [fr, A.listener]]) { c.root.position.set(a.seat[0], 0, a.seat[2]); c.root.rotation.y = Math.atan2(a.facing[0], a.facing[2]) * (1 - TURN / 1.5708); c.root.position.x += Math.sign(a.facing[0]) * (c === fr ? 0.06 : FW); }
   sit(si, { S: SE, tl: 0.30, pants: MODERN.sister.pants, shoe: MODERN.sister.shoes }); sit(fr, { S: SE, tl: 0.30, skirtCol: cast[1].skirt.color, shin: cast[1].pants, shoe: cast[1].shoes });
