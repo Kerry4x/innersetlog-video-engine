@@ -354,3 +354,10 @@ Kerry: "Whats this hair glitch that keep on happening on different characters?" 
 - Beards on robes: length above 0.05 rests cleanly on the chest; around 0.0 to 0.03 on a narrow head it ripples at the collar.
 - Dotted lines on floors: broken pixels again; `kit/heal.js` right after the RenderPass in every film page.
 - Kerry asked why only one person was bald: a feature that sets one person apart needs a reason in the story.
+
+### L120: Body parts are measured against each other, on everybody (26 December, Kerry)
+Kerry: "what about something going through something like hair and ears and whatever else around their bodies. I can see two old men with the hair and ears issue. For other parts of their bodies idk."
+- `node look_tests/tools/body_audit.mjs "back_test.html?who=a,b" OUT 1`: every part (ear, hair, beard, headwear, robe, cloak, hands, feet, held things) against every other, head straight, turned both ways with a nod, and tilted up. Five people at a time. Must say "clean" for every new or changed person. `ALL=1` also shows what is covered on purpose.
+- First result: hair stood in the ear on ALMOST EVERYONE (2 to 5 cm), not on two. All hairlines now run around the ear with room behind it.
+- The bald men's hair ring is new (`wreath` in `sculptHair`): lies close, thins out at the top, bottom and temple. Strand grooves must fade out where hair is thin, or the edge gets notches like a castle wall.
+- It does not cover scene poses (hand on chest, cup at mouth): that is what `gate.mjs` G1 is for, per shot. The modern people are not in this tool yet.

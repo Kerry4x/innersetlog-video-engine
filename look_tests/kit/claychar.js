@@ -161,7 +161,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
         m.geometry.dispose(); m.geometry = ridge(pts, { on: onHeight(surf), r, sink: 0.3, flat: 1.25, taper: s > 0 ? [0.05, 0.6] : [0.6, 0.05], S: 24 }); m.geometry.computeBoundingSphere(); bg.userData.top = Math.max(...pts.map(q => q.y)) + r; } return bg.userData.top; }; bg.userData.lay(); } }
     R.brows.push({ g: bg, s, y0: bg.position.y });
     const ear = new THREE.Group(); ear.position.set(hr(0.25) * 0.97 * s, 0.25 - (earScale - 1) * 0.03, -0.01 + earZ); ear.scale.setScalar(earScale); ear.rotation.y = 0.25 * s; g.add(ear);
-    const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
+    ear.name = 'ear'; const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
     const rim = M(arcTube(0.052, 0.017, 12, 32, Math.PI * earArc), sk, ear); rim.rotation.set(0, Math.PI / 2, Math.PI * 0.72); rim.position.x = 0.012 * s;
   }
   const n0 = V(0, eY + 0.03, surf(0, eY + 0.03) - 0.015), n1 = V(0, 0.185 + 0.03 * (1 - nose), surf(0, 0.185) + (noseStyle === 'wedge' ? 0.1 : 0.046) * nose); /* L67 (Kerry's fix): the round nose is pushed straight back until the ball sits IN the face: only its depth changed, so the front view is the same and there is no gap from the side */ /* nose < 1: smaller, less protruding */
