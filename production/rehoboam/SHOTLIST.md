@@ -48,3 +48,9 @@ TOP = from above, INS = a thing, CU / MS / WS = close, medium, wide.
 | 43 | 84.90 | 2.6 | So before you ask one more person, | Modern | CU | The man on the couch. His thumb stops. The scroll lies next to him |
 | 44 | 87.48 | 0.6 | ask yourself | Modern | CU | He looks up, straight at us |
 | 45 | 88.10 | 2.1 | what was wrong with the first answer? | Hall | MS | The old man from the waist up, the empty throne soft behind him, the scroll already in his hand. His arm comes forward, he holds it out to us. Hold still |
+
+## Changed 26 December (Kerry): the friends SIT together, without the old men
+- 17: the king leaves the old men in the hall and walks to his friends ("went to the friends").
+- 18, 20, 21, 22, 23, 31: one low round table, four stools, wine on it. King at the back in the middle, the loud one on his left hand, the other two on the right. No old men in the room. Staging: `SIT()` in `kit/film_hall.js`, first pictures 920 (all four) and 921 (king and loud friend).
+- 19: the old men stay as the comparison: he stands apart from them, he sits among the friends.
+- The old men's silent reaction (was in the back of 23) needs a new place: a short look back into the empty hall, or it goes.

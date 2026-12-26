@@ -387,3 +387,9 @@ A dark ragged patch on the friend's robe looked like a stain. Taken for his bear
 - Shadow in the wrong place: shoot a ray from the spot to each light that casts shadows and read the first thing it hits. Then change that light.
 - Front key lights get soft, light shadows (`shadow.intensity` about 0.35). Only the sun draws hard ones.
 - A repair filter is checked on real patterns too: the first sharper one nibbled at the carpet's corners.
+
+### L125: A group needs a reason to stand where it stands (26 December, Kerry)
+Kerry: "Why is the King standing with them? The friend arm is also going through the King. Something is glitching through the bottom of that friend robe... it would make sense for the king to go somewhere to meet up his friends... and they are sitting together."
+- Four people squeezed shoulder to shoulder: a raised arm ran through the king's neck, and the loud friend stood IN the wine tray (jug through his robe). Moving the actors after dressing the room was never checked against the props.
+- First ask what the people are doing there (sitting, drinking, asking), then place seats, then people, then the camera. `production/rehoboam/WORLD.md` had it right from the start: "stands apart from the old men, sits among his friends". Read the plan again before each scene.
+- Before ANY moving clip goes out: the still check (gate, set audit, zoom at the feet) at its first, middle and last frame. This clip went out without it.
