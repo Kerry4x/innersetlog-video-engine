@@ -332,3 +332,7 @@ Kerry: "the sister hair and glasses touching near her ear bothering me." Her bob
 - `sculptHair({ tucked: true })`: tucked behind the ear, no strand in front. For anyone with glasses.
 - The arm of the glasses is one bent piece, laid on the real head by raycast, over the ear and hooked behind it (`claychar.js`), clear of the eyelid's corner.
 - Anything taken from another character (hair, beard) is looked at from the side again on the new head.
+
+### L117: A bearded face laughs with moustache, cheeks and lower lids (26 December)
+Friends who were "all laughing" looked worried: `smile` does nothing under a beard, and a drawn mouth was rejected by Kerry. `setFace({ joy: 0..1 })` lifts the moustache's ends (it already hung on two hinges), raises the cheeks and pushes the lower lids up. 0 = the face as approved. Use 0.4 for a kind smile, 1 with `open` for laughter. Test page: `joy_test.html?who=...`.
+Judge acting by covering the caption: does the face still say it?
