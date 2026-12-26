@@ -314,3 +314,15 @@ Kerry: "the room looks a little tight too base on scaling and how close they are
 - Sizes that work (metres, floor = 0): seat 0.47, table top 0.76, table 1.1 long, seats 1.6 apart (roots), ceiling about 3.1, back wall about 3 behind the table. Two people at a table: at least two head widths of air between the noses.
 - Portrait: more space between people means the camera goes back; nobody touches the picture's edge.
 - Sets are always judged with the real characters in them, never with stand-ins.
+
+### L113: "Pass" with nothing checked is not a pass (26 December)
+The kitchen "passed" twice because the page had declared nobody (`window.__ref` was not set). With both women declared the check found 19 faults: backs in the chairs, shoes in the table legs. `gate.mjs` now FAILS a 3D page that declares nothing. Always read WHICH lines of the report say "n/a".
+- Seated at a table: hips straight on the chair, about 5 cm off its back; turn the upper body (`lean` twist about 0.25), never the whole person. A chair in use stands a few centimetres further out than one pushed in.
+
+### L114: A room is built from parts, not from painted boxes (26 December, Kerry)
+"I see basic shapes and everything is soft which is the basic when it comes to code." I had approved the kitchen after checking warmth, scale and props, and missed that it was a coloured blockout (it still imported `grey_blockout.js`). Every room now follows `library/ROOM_STANDARD.md`; compare every new set side by side with the palace hall before showing it.
+
+### L115: Light walls for dark wood; a broken pixel takes its neighbour's colour (26 December)
+- Kerry on the built cafe: "the room feels a little dark with all the tones that are used." Floor, counter, ceiling and beams were all dark. Now only the wood is; walls and ceiling are light, and soft light fills the room (middle brightness 91 to 117).
+- Black dots on the marble: three guesses were wrong (shadow, brass band, corner shading). Testing one suspect at a time and asking the scene what is at that pixel found it: pixels broken by the lighting were painted nearly black in `kit/dof.js`. They now take the nearest healthy colour.
+- A level is passed on with numbers, a reference and questions, not with "make it better" (`ROOM_STANDARD.md`, `tools/room_level.mjs`).

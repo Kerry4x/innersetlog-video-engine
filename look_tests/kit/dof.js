@@ -8,8 +8,10 @@ export function depthAwareDof(pass, W, H) {
     uniform float maxblur; uniform float aperture; uniform float nearClip; uniform float farClip; uniform float focus; uniform float aspect;
     #include <packing>
     float vz( const in vec2 p ) { return - perspectiveDepthToViewZ( unpackRGBAToDepth( texture2D( tDepth, p ) ), nearClip, farClip ); }
-    vec3 safe( const in vec2 p ) { vec3 c = texture2D( tColor, p ).rgb; return ( dot( c, vec3( 1.0 ) ) >= 0.0 && dot( c, vec3( 1.0 ) ) < 90.0 ) ? c : vec3( 0.05 ); } /* a broken pixel (NaN / infinity from the lighting or AO pass) would spread into a white speck */
-    uniform vec2 px; float near( const in vec2 p ) { return min( vz( p ), min( min( vz( p + vec2( px.x, 0. ) ), vz( p - vec2( px.x, 0. ) ) ), min( vz( p + vec2( 0., px.y ) ), vz( p - vec2( 0., px.y ) ) ) ) ); } /* edge pixels hold a mix of both colours: treat them as the nearer object */
+    uniform vec2 px; bool okc( const in vec3 c ) { return dot( c, vec3( 1.0 ) ) >= 0.0 && dot( c, vec3( 1.0 ) ) < 90.0; }
+    /* a broken pixel (NaN / infinity from the lighting or AO pass) would spread into a white speck; painted dark it was a black dot on white marble (L115). It takes the colour of the nearest healthy neighbour */
+    vec3 safe( const in vec2 p ) { vec3 c = texture2D( tColor, p ).rgb; if ( okc( c ) ) return c; for ( int k = 1; k < 5; k ++ ) { float f = float( k ) * 1.5; vec2 d = px * f; c = texture2D( tColor, p + vec2( 0., d.y ) ).rgb; if ( okc( c ) ) return c; c = texture2D( tColor, p - vec2( 0., d.y ) ).rgb; if ( okc( c ) ) return c; c = texture2D( tColor, p + vec2( d.x, 0. ) ).rgb; if ( okc( c ) ) return c; } return vec3( 0.05 ); }
+    float near( const in vec2 p ) { return min( vz( p ), min( min( vz( p + vec2( px.x, 0. ) ), vz( p - vec2( px.x, 0. ) ) ), min( vz( p + vec2( 0., px.y ) ), vz( p - vec2( 0., px.y ) ) ) ) ); } /* edge pixels hold a mix of both colours: treat them as the nearer object */
     float coc( const in float z ) { return min( abs( focus - z ) * aperture, maxblur ) * 0.4; }
     void main() {
       float z0 = vz( vUv ), c0 = coc( z0 ); vec3 sum = safe( vUv ); float w = 1.0; vec2 asp = vec2( 1.0, aspect );
