@@ -375,3 +375,9 @@ Kerry: "Why the couch so small? Scaling still off? ... table too and things arou
 - `ROOM_STANDARD.md` step 1 is the plan again, with a table of sizes for OUR people. A stretched object is no repair: the couch was rebuilt with its own numbers.
 - Check of a finished room, from the front: does the back reach the shoulder blades? does anything stand in front of the window? does any edge run into another (sill, panel, curtain)? why does each thing stand where it stands?
 - Every light goes where the story wants the eye: the lamp now lights the free seat with the scroll.
+
+### L123: Only the king looks like the king (26 December, Kerry)
+Kerry: "That one friend looks too much like the king. He got like his own mini crown and the same clothes as him." The idea (he copies the king in everything) was in my head, on the screen there were two kings.
+- Nobody else wears anything on the head that could be a crown, and nobody in the same scene has the main person's colour or cloak.
+- A character joke must be readable without knowing it. Behaviour may copy the king (he lifts his cup when the king does), clothes may not.
+- New group of people: put them side by side, small, and name each one in half a second.
