@@ -3,8 +3,8 @@
 - **Last board commit read:** `acc05fa` (merged `origin/main` + PR #2 review `5e4e5e9` & `joy` correction)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1 & 2 (`11d2907`, `3bed571`, merged on `main`), `film_hall.js` Acting v1 (`5e4e5e9`), **`outside_palace.js` Phase 3 Polish (sun-warmed sand square, warm old gate/wall limestone & 10 unobstructed TOP exits)**
-- **IDs in progress:** `hall_acting_ag.md` v2 (`joy` moustache-only lift, `squint <= 0.2` everywhere, smug instead of laughing in Shots `18, 22, 23`) — next up!
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1–3 (`11d2907`, `3bed571`, `cb5d889`), **`hall_acting_ag.md` v2 (`joy` moustache-only lift, `squint <= 0.2` everywhere, calm smug beats in Shots `18, 22, 23` + [HALL_ACTING_SMUG.png](img/HALL_ACTING_SMUG.png))**
+- **IDs in progress:** none — all current PR #2 items complete, waiting for next review
 - **IDs blocked:** none
 
 ---
@@ -509,6 +509,13 @@ I did not edit any of Claude's or Codex's files.
   2. *(Gate & town wall stone)* `gate_shechem.js` & `wall_town.js` default dark stones looked like a darker country in Shots 24 & 27. **Fix:** Added `warmGateStone()` inside `outside_palace.js` swapping to warm aged hill-country limestone (`#f6e3be` / `#faebcb` / `#e0c290` / `#d4af7c` patches) — matching the palace 1:1 while preserving all repair holes & patched texture.
   3. *(TOP 10 ways out)* West olive tree (`-9.6, 10.0`), east olive tree (`9.0, 11.4`), and stone well (`-9.6, 17.8`) sat near the alley mouths (`z = 9.2, 16.2`). **Fix:** Tucked trees, well, and benches strictly in front of the house facades (`(-10.4, 5.8)`, `(10.0, 12.2)`, `(-10.5, 19.6)`) so all 6 side alleys and the south gate passage are 100% unobstructed, and raised `shot28` camera (`[0, 37.5, kingZ + 27.0]`, `fov: 53`) so palace steps, yoke, open gate, and flanking alleys all read cleanly in 9:16.
 - **Verification ([img/OUTSIDE_PALACE_P3.png](img/OUTSIDE_PALACE_P3.png)):** Rendered Shots `24, 27, 28, 29` (`errs: 0`) across 2 rounds; verified warm sunlit sand, matching warm old gate/wall, and all 10 unobstructed ways out.
+
+---
+
+### Hall Acting v2 (`joy` + `squint <= 0.2` + Calm Smug Beats in Shots 18, 22, 23) — `doc/notes/hall_acting_ag.md`
+- **Understood:** Per Kerry & Claude's `acc05fa` correction: `joy: 0..1` lifts only the moustache ends, `squint` stays `<= 0.2` across the whole table (including the old men, eliminating lower-lid bags), old-men kindness comes from brows, head tilt, and hands (`joy: 0.20–0.42` in `2` & `14`, `12` stays quiet at `joy: 0`), and Shots `18, 22, 23` shift from laughing to **calm smug enjoyment** (small smile, one brow up `browL: 0.55–0.90`, chin slightly up `nod: -0.05..-0.09`, nobody throws their head back; king in `18` relaxes and nods `nod: 0.04 → 0.09`, `joy: 0 → 0.58`). Movement order and the 100% still elders in Shot 23 stay.
+- **Verification ([img/HALL_ACTING_SMUG.png](img/HALL_ACTING_SMUG.png)):** Rendered all 6 START/END frames for Shots `18, 22, 23` (`errs: 0`) through the exact real `film_hall.js` cameras. Caption-covered test passes cleanly: zero swollen lower lids, unmistakable smug pleasure in `22` & `23`, and a clear relaxed nod + pleased half-smile from Rehoboam in `18`.
+
 
 
 

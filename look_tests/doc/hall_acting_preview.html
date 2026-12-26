@@ -90,80 +90,85 @@ cp.addPass(ao); cp.addPass(new OutputPass());
 const out = document.getElementById('out'); out.width = W; out.height = H;
 const BASE_SHOTS = SHOTS({ f: f0, py: py0, FL, len: A.len, THREE, HOLD });
 
-// Refined Round 2 START & END acting beats (with squint for real bearded smiles/laughs & twist for heart/cup reach!)
+// Acting v2: joy (moustache-only lift), squint <= 0.2 everywhere (no lower-lid bags),
+// kindness from brows/head tilt/hands (2, 12, 14), and calm SMUG enjoyment (one brow up, chin a little up,
+// king relaxes & nods in 18, nobody throws head back, elders 100% still in 23).
 const ACTING = {
   2: {
     start: {
-      elder_tall:  { pose: { L: { fwd: 0.78, out: 0.24, twist: 0.15, bend: 1.05, wrist: 0.25, curl: 0.15 }, R: { fwd: 0.42, out: 0.18, bend: 1.38, curl: 'grip' } }, f: { lid: 0.04, squint: 0.28, sad: 0.15, smile: 0.85, soft: 1, open: 0.28, look: [0.08, 0.02] }, h: { nod: -0.02, tilt: 0.04, turn: 0.04 } },
-      elder_round: { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.48, curl: 0.48 }, R: { fwd: 0.26, out: 0.14, bend: 1.32, curl: 0.52 } }, f: { lid: 0.0, squint: 0.28, sad: 0.12, smile: 0.85, soft: 1, look: [-0.28, 0.02] }, h: { turn: -0.10, nod: 0.0 } },
-      elder_bent:  { pose: { L: { fwd: 0.18, out: 0.16, bend: 0.48, curl: 0.42 }, R: { fwd: 0.72, out: 0.20, bend: 0.95, curl: 1 } }, f: { lid: 0.26, squint: 0.15, sad: 0.42, smile: 0.6, soft: 1, look: [0.10, 0.0] }, h: { nod: -0.12, tilt: -0.04 } },
+      elder_tall:  { pose: { L: { fwd: 0.78, out: 0.24, twist: 0.15, bend: 1.05, wrist: 0.25, curl: 0.15 }, R: { fwd: 0.42, out: 0.18, bend: 1.38, curl: 'grip' } }, f: { lid: 0.04, squint: 0.10, sad: 0, joy: 0.28, raise: 0.25, soft: 1, open: 0.22, look: [0.08, 0.02] }, h: { nod: -0.02, tilt: 0.05, turn: 0.04 } },
+      elder_round: { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.48, curl: 0.48 }, R: { fwd: 0.26, out: 0.14, bend: 1.32, curl: 0.52 } }, f: { lid: 0.02, squint: 0.12, sad: 0, joy: 0.30, raise: 0.28, soft: 1, look: [-0.28, 0.02] }, h: { turn: -0.10, nod: 0.0 } },
+      elder_bent:  { pose: { L: { fwd: 0.18, out: 0.16, bend: 0.48, curl: 0.42 }, R: { fwd: 0.72, out: 0.20, bend: 0.95, curl: 1 } }, f: { lid: 0.22, squint: 0.08, sad: 0, joy: 0.20, raise: 0.15, soft: 1, look: [0.10, 0.0] }, h: { nod: -0.12, tilt: -0.04 } },
     },
     end: {
-      elder_tall:  { pose: { L: { fwd: 0.52, out: 0.20, twist: 0.25, bend: 0.80, wrist: 0.35, curl: 0.06 }, R: { fwd: 0.36, out: 0.16, bend: 1.42, curl: 'grip' } }, f: { lid: 0.08, squint: 0.40, sad: 0.18, smile: 1.0, soft: 1, open: 0.0, look: [0.04, 0.0] }, h: { nod: 0.10, tilt: 0.06, turn: 0.02 } },
-      elder_round: { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.48, curl: 0.48 }, R: { fwd: 0.26, out: 0.14, bend: 1.32, curl: 0.52 } }, f: { lid: 0.06, squint: 0.38, sad: 0.12, smile: 1.0, soft: 1, look: [0.05, 0.0] }, h: { turn: 0.02, nod: 0.11 } },
-      elder_bent:  { pose: { L: { fwd: 0.18, out: 0.16, bend: 0.48, curl: 0.42 }, R: { fwd: 0.72, out: 0.20, bend: 0.95, curl: 1 } }, f: { lid: 0.28, squint: 0.24, sad: 0.36, smile: 0.8, soft: 1, look: [0.05, 0.0] }, h: { nod: -0.04, tilt: -0.02 } },
+      elder_tall:  { pose: { L: { fwd: 0.52, out: 0.20, twist: 0.25, bend: 0.80, wrist: 0.35, curl: 0.06 }, R: { fwd: 0.36, out: 0.16, bend: 1.42, curl: 'grip' } }, f: { lid: 0.08, squint: 0.15, sad: 0, joy: 0.40, raise: 0.32, soft: 1, open: 0.0, look: [0.04, 0.0] }, h: { nod: 0.10, tilt: 0.08, turn: 0.02 } },
+      elder_round: { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.48, curl: 0.48 }, R: { fwd: 0.26, out: 0.14, bend: 1.32, curl: 0.52 } }, f: { lid: 0.06, squint: 0.15, sad: 0, joy: 0.40, raise: 0.32, soft: 1, look: [0.05, 0.0] }, h: { turn: 0.02, nod: 0.11 } },
+      elder_bent:  { pose: { L: { fwd: 0.18, out: 0.16, bend: 0.48, curl: 0.42 }, R: { fwd: 0.72, out: 0.20, bend: 0.95, curl: 1 } }, f: { lid: 0.24, squint: 0.10, sad: 0, joy: 0.30, raise: 0.20, soft: 1, look: [0.05, 0.0] }, h: { nod: -0.04, tilt: -0.02 } },
     },
   },
   12: {
     start: {
-      elder_tall:  { pose: { L: { fwd: 0.08, out: 0.14, bend: 0.38, curl: 0.35 }, R: { fwd: 0.42, out: 0.16, bend: 1.42, curl: 'grip' } }, f: { lid: 0.20, squint: 0.12, sad: 0.48, smile: 0.50, soft: 1, look: [-0.08, -0.18] }, h: { nod: 0.18, tilt: 0.02 } },
-      elder_round: { pose: { L: { fwd: 0.38, out: 0.20, bend: 1.52, curl: 0.50 }, R: { fwd: 0.28, out: 0.18, bend: 1.38, curl: 0.50 } }, f: { lid: 0.06, squint: 0.15, sad: 0.36, smile: 0.65, soft: 1, look: [-0.15, -0.10] }, h: { turn: -0.08, nod: 0.10 } },
-      elder_bent:  { pose: { L: { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.45 }, R: { fwd: 0.74, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.34, squint: 0.10, sad: 0.58, smile: 0.40, soft: 1, look: [0.0, -0.14] }, h: { nod: -0.18, tilt: -0.05 } },
+      elder_tall:  { pose: { L: { fwd: 0.08, out: 0.14, bend: 0.38, curl: 0.35 }, R: { fwd: 0.42, out: 0.16, bend: 1.42, curl: 'grip' } }, f: { lid: 0.18, squint: 0.05, sad: 0.42, joy: 0, soft: 1, look: [-0.08, -0.18] }, h: { nod: 0.18, tilt: 0.02 } },
+      elder_round: { pose: { L: { fwd: 0.38, out: 0.20, bend: 1.52, curl: 0.50 }, R: { fwd: 0.28, out: 0.18, bend: 1.38, curl: 0.50 } }, f: { lid: 0.06, squint: 0.05, sad: 0.34, joy: 0, soft: 1, look: [-0.15, -0.10] }, h: { turn: -0.08, nod: 0.10 } },
+      elder_bent:  { pose: { L: { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.45 }, R: { fwd: 0.74, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.30, squint: 0.05, sad: 0.52, joy: 0, soft: 1, look: [0.0, -0.14] }, h: { nod: -0.18, tilt: -0.05 } },
     },
     end: {
-      elder_tall:  { pose: { L: { fwd: 0.14, out: 0.15, bend: 0.48, curl: 0.32 }, R: { fwd: 0.48, out: 0.16, bend: 1.36, curl: 'grip' } }, f: { lid: 0.06, squint: 0.30, sad: 0.28, smile: 0.88, soft: 1, look: [0.02, 0.02] }, h: { nod: 0.01, tilt: 0.05 } },
-      elder_round: { pose: { L: { fwd: 0.38, out: 0.20, bend: 1.52, curl: 0.50 }, R: { fwd: 0.28, out: 0.18, bend: 1.38, curl: 0.50 } }, f: { lid: -0.02, squint: 0.34, sad: 0.22, smile: 0.92, soft: 1, look: [0.0, 0.02] }, h: { turn: 0.02, nod: 0.0 } },
-      elder_bent:  { pose: { L: { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.45 }, R: { fwd: 0.74, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.24, squint: 0.22, sad: 0.44, smile: 0.70, soft: 1, look: [0.06, 0.02] }, h: { nod: -0.08, tilt: -0.02 } },
+      elder_tall:  { pose: { L: { fwd: 0.14, out: 0.15, bend: 0.48, curl: 0.32 }, R: { fwd: 0.48, out: 0.16, bend: 1.36, curl: 'grip' } }, f: { lid: 0.06, squint: 0.10, sad: 0.24, joy: 0, raise: 0.18, soft: 1, look: [0.02, 0.02] }, h: { nod: 0.01, tilt: 0.06 } },
+      elder_round: { pose: { L: { fwd: 0.38, out: 0.20, bend: 1.52, curl: 0.50 }, R: { fwd: 0.28, out: 0.18, bend: 1.38, curl: 0.50 } }, f: { lid: 0.0, squint: 0.10, sad: 0.20, joy: 0, raise: 0.22, soft: 1, look: [0.0, 0.02] }, h: { turn: 0.02, nod: 0.0 } },
+      elder_bent:  { pose: { L: { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.45 }, R: { fwd: 0.74, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.22, squint: 0.08, sad: 0.38, joy: 0, raise: 0.12, soft: 1, look: [0.06, 0.02] }, h: { nod: -0.08, tilt: -0.02 } },
     },
   },
   14: {
     start: {
-      elder_tall: { pose: { L: { fwd: 0.45, out: 0.10, twist: -0.32, bend: 1.32, wrist: -0.10, curl: 0.22 }, R: { fwd: 0.24, out: 0.20, bend: 0.82, curl: 'grip' } }, f: { lid: 0.06, squint: 0.26, sad: 0.22, smile: 0.85, soft: 1, open: 0.18, look: [0.04, 0.02] }, h: { tilt: 0.03, nod: 0.05 } },
+      elder_tall: { pose: { L: { fwd: 0.45, out: 0.10, twist: -0.32, bend: 1.32, wrist: -0.10, curl: 0.22 }, R: { fwd: 0.24, out: 0.20, bend: 0.82, curl: 'grip' } }, f: { lid: 0.06, squint: 0.10, sad: 0, joy: 0.28, raise: 0.28, soft: 1, open: 0.16, look: [0.04, 0.02] }, h: { tilt: 0.04, nod: 0.05 } },
     },
     end: {
-      elder_tall: { pose: { L: { fwd: 0.56, out: 0.04, twist: -0.68, bend: 1.68, wrist: -0.10, curl: 0.15 }, R: { fwd: 0.20, out: 0.22, bend: 0.72, curl: 'grip' } }, f: { lid: 0.02, squint: 0.44, sad: 0.18, smile: 1.0, soft: 1, open: 0.34, look: [0.0, 0.02] }, h: { tilt: 0.09, nod: -0.02 } },
+      elder_tall: { pose: { L: { fwd: 0.56, out: 0.04, twist: -0.68, bend: 1.68, wrist: -0.10, curl: 0.15 }, R: { fwd: 0.20, out: 0.22, bend: 0.72, curl: 'grip' } }, f: { lid: 0.04, squint: 0.16, sad: 0, joy: 0.42, raise: 0.38, soft: 1, open: 0.26, look: [0.0, 0.02] }, h: { tilt: 0.10, nod: -0.02 } },
     },
   },
   18: {
     start: {
-      walk:         { pose: { L: { fwd: 0.36, out: 0.14, bend: 1.42, curl: 0.48 }, R: { fwd: 0.14, out: 0.18, bend: 0.42, curl: 0.42 } }, f: { lid: 0.22, squint: 0.0, smile: 0.10, soft: 0.6, look: [0.42, -0.06] }, h: { turn: 0.12, nod: 0.04 } },
-      friend_broad: { pose: { L: { fwd: 0.75, out: 0.24, twist: -0.22, bend: 1.15, curl: 0.9 }, R: { fwd: 0.15, out: 0.26, bend: 0.55, curl: 0.45 } }, f: { lid: -0.04, squint: 0.45, smile: 1.0, raise: 0.55, soft: 0.7, open: 0.35, look: [-0.28, 0.0] }, h: { turn: -0.16, tilt: -0.05 } },
-      friend_copy:  { pose: { L: { fwd: 0.58, out: 0.30, bend: 1.32, curl: 0.9 }, R: { fwd: 0.12, out: 0.22, bend: 0.42, curl: 0.40 } }, f: { lid: -0.06, squint: 0.35, smile: 0.85, raise: 0.65, soft: 1, look: [0.35, 0.0] }, h: { turn: 0.16, tilt: 0.04 } },
-      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.36, squint: 0.25, smile: 0.80, browL: 0.65, look: [-0.15, 0.0] }, h: { tilt: 0.08, turn: 0.12 } },
+      walk:         { pose: { L: { fwd: 0.36, out: 0.14, bend: 1.42, curl: 0.48 }, R: { fwd: 0.14, out: 0.18, bend: 0.42, curl: 0.42 } }, f: { lid: 0.22, squint: 0.0, sad: 0, joy: 0.0, soft: 0.6, look: [0.42, -0.06] }, h: { turn: 0.12, nod: 0.04 } },
+      friend_broad: { pose: { L: { fwd: 0.72, out: 0.22, twist: -0.22, bend: 1.15, curl: 0.9 }, R: { fwd: 0.14, out: 0.24, bend: 0.52, curl: 0.45 } }, f: { lid: 0.06, squint: 0.12, sad: 0, joy: 0.45, browL: 0.45, soft: 0.5, look: [-0.28, 0.0] }, h: { turn: -0.16, tilt: -0.04, nod: -0.02 } },
+      friend_copy:  { pose: { L: { fwd: 0.56, out: 0.28, bend: 1.32, curl: 0.9 }, R: { fwd: 0.12, out: 0.20, bend: 0.42, curl: 0.40 } }, f: { lid: 0.04, squint: 0.10, sad: 0, joy: 0.40, browL: 0.35, soft: 0.7, look: [0.35, 0.0] }, h: { turn: 0.16, tilt: 0.03, nod: -0.02 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.34, squint: 0.10, sad: 0, joy: 0.45, smile: 0.85, browL: 0.65, look: [-0.15, 0.0] }, h: { tilt: 0.08, turn: 0.12 } },
     },
     end: {
-      walk:         { pose: { L: { fwd: 0.24, out: 0.16, bend: 1.12, curl: 0.40 }, R: { fwd: 0.82, out: 0.18, twist: 0.22, bend: 0.92, curl: 0.28 } }, f: { lid: 0.0, squint: 0.56, smile: 1.0, raise: 0.42, soft: 1.0, open: 0.22, look: [0.22, 0.02] }, h: { turn: 0.24, tilt: -0.06, nod: -0.04 } },
-      friend_broad: { pose: { L: { fwd: 0.88, out: 0.14, twist: -0.52, bend: 0.85, curl: 0.9 }, R: { fwd: 0.38, out: 0.36, bend: 0.85, curl: 0.22 } }, f: { lid: -0.06, squint: 0.66, smile: 1.0, raise: 0.75, soft: 0.6, open: 0.65, look: [-0.20, 0.02] }, h: { turn: -0.24, tilt: -0.08, nod: -0.06 } },
-      friend_copy:  { pose: { L: { fwd: 0.92, out: 0.32, bend: 1.15, curl: 0.9 }, R: { fwd: 0.28, out: 0.26, bend: 0.75, curl: 0.32 } }, f: { lid: -0.08, squint: 0.58, smile: 1.0, raise: 0.85, soft: 1, open: 0.32, look: [0.28, 0.02] }, h: { turn: 0.22, tilt: 0.07, nod: -0.06 } },
-      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.30, squint: 0.42, smile: 1.0, browL: 0.85, look: [0.05, 0.02] }, h: { tilt: 0.14, turn: 0.04, nod: 0.06 } },
+      // King relaxes and nods, hearing what he wanted to hear (small satisfied smile, calm hand rising to meet cup)
+      walk:         { pose: { L: { fwd: 0.20, out: 0.15, bend: 0.88, curl: 0.38 }, R: { fwd: 0.78, out: 0.18, twist: 0.20, bend: 0.92, curl: 0.28 } }, f: { lid: 0.10, squint: 0.14, sad: 0, joy: 0.58, browL: 0.25, soft: 0.8, look: [0.20, 0.02] }, h: { turn: 0.22, tilt: -0.04, nod: 0.09 } },
+      friend_broad: { pose: { L: { fwd: 0.88, out: 0.14, twist: -0.52, bend: 0.85, curl: 0.9 }, R: { fwd: 0.28, out: 0.30, bend: 0.72, curl: 0.30 } }, f: { lid: 0.10, squint: 0.16, sad: 0, joy: 0.75, browL: 0.65, soft: 0.5, look: [-0.18, 0.02] }, h: { turn: -0.22, tilt: -0.06, nod: -0.06 } },
+      friend_copy:  { pose: { L: { fwd: 0.76, out: 0.30, bend: 1.22, curl: 0.9 }, R: { fwd: 0.22, out: 0.22, bend: 0.62, curl: 0.35 } }, f: { lid: 0.08, squint: 0.14, sad: 0, joy: 0.70, browL: 0.55, soft: 0.7, look: [0.26, 0.02] }, h: { turn: 0.20, tilt: 0.05, nod: -0.05 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.30, squint: 0.16, sad: 0, joy: 0.75, smile: 1.0, browL: 0.85, look: [0.05, 0.02] }, h: { tilt: 0.12, turn: 0.04, nod: -0.05 } },
     },
   },
   22: {
     start: {
-      friend_broad: { pose: { L: { fwd: 1.45, out: 0.18, twist: -0.15, bend: 1.15, curl: 0.9 }, R: { fwd: 0.28, out: 0.26, bend: 0.72, curl: 0.55 } }, f: { lid: -0.04, squint: 0.48, smile: 1.0, raise: 0.60, soft: 0.6, open: 0.50, look: [-0.18, 0.02] }, h: { tilt: -0.04, turn: -0.10, nod: 0.04 } },
+      friend_broad: { pose: { L: { fwd: 1.38, out: 0.18, twist: -0.14, bend: 1.15, curl: 0.9 }, R: { fwd: 0.22, out: 0.24, bend: 0.65, curl: 0.48 } }, f: { lid: 0.08, squint: 0.12, sad: 0, joy: 0.50, browL: 0.50, soft: 0.4, look: [-0.18, 0.02] }, h: { tilt: -0.04, turn: -0.10, nod: -0.02 } },
     },
     end: {
-      friend_broad: { pose: { L: { fwd: 1.82, out: 0.14, twist: -0.16, bend: 1.02, curl: 0.9 }, R: { fwd: 0.56, out: 0.34, bend: 1.08, curl: 0.72 } }, f: { lid: -0.08, squint: 0.78, smile: 1.0, raise: 0.88, soft: 0.6, open: 0.85, look: [-0.08, 0.04] }, h: { tilt: -0.12, turn: -0.04, nod: -0.12 } },
+      // Calm smug enjoyment: small smile (joy: 0.9), one brow up (browL: 0.82), chin slightly up (nod: -0.08), cup raised calmly
+      friend_broad: { pose: { L: { fwd: 1.78, out: 0.14, twist: -0.16, bend: 1.04, curl: 0.9 }, R: { fwd: 0.34, out: 0.28, bend: 0.85, curl: 0.45 } }, f: { lid: 0.14, squint: 0.18, sad: 0, joy: 0.90, browL: 0.82, soft: 0.4, look: [-0.06, 0.03] }, h: { tilt: -0.09, turn: -0.04, nod: -0.08 } },
     },
   },
   23: {
     start: {
-      walk:         { pose: { L: { fwd: 0.40, out: 0.20, bend: 1.35, curl: 0.45 }, R: { fwd: 0.25, out: 0.26, bend: 0.68, curl: 0.35 } }, f: { lid: 0.0, squint: 0.48, smile: 1.0, raise: 0.52, open: 0.45 }, h: { nod: -0.04, tilt: 0.03 } },
-      friend_broad: { pose: { L: { fwd: 1.18, out: 0.28, bend: 1.02, curl: 0.9 }, R: { fwd: 0.20, out: 0.24, bend: 0.55, curl: 0.50 } }, f: { lid: -0.04, squint: 0.55, smile: 1.0, raise: 0.70, open: 0.58 }, h: { nod: -0.06, tilt: -0.06 } },
-      friend_copy:  { pose: { L: { fwd: 1.05, out: 0.34, bend: 1.10, curl: 0.9 }, R: { fwd: 0.18, out: 0.24, bend: 0.50, curl: 0.38 } }, f: { lid: -0.04, squint: 0.50, smile: 1.0, raise: 0.75, open: 0.42 }, h: { nod: -0.04, tilt: 0.05 } },
-      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.32, squint: 0.32, smile: 1.0, browL: 0.80, open: 0.12 }, h: { tilt: 0.10, turn: -0.05 } },
-      elder_tall:   { pose: { L: { fwd: 0.12, out: 0.14, bend: 0.45, curl: 0.40 }, R: { fwd: 0.42, out: 0.16, bend: 1.40, curl: 'grip' } }, f: { lid: 0.22, squint: 0, sad: 0.85, soft: 1, open: 0 }, h: { nod: 0.12 } },
-      elder_round:  { pose: { L: { fwd: 0.38, out: 0.18, bend: 1.50, curl: 0.50 }, R: { fwd: 0.32, out: 0.18, bend: 1.44, curl: 0.50 } }, f: { lid: 0.14, squint: 0, sad: 0.90, soft: 1, open: 0 }, h: { nod: 0.10 } },
-      elder_bent:   { pose: { L: { fwd: 0.16, out: 0.16, bend: 0.45, curl: 0.45 }, R: { fwd: 0.72, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.32, squint: 0, sad: 0.85, soft: 1, open: 0 }, h: { nod: -0.08 } },
+      walk:         { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.35, curl: 0.45 }, R: { fwd: 0.20, out: 0.22, bend: 0.58, curl: 0.38 } }, f: { lid: 0.12, squint: 0.10, sad: 0, joy: 0.45, browL: 0.35 }, h: { nod: -0.02, tilt: 0.02 } },
+      friend_broad: { pose: { L: { fwd: 1.12, out: 0.26, bend: 1.05, curl: 0.9 }, R: { fwd: 0.18, out: 0.22, bend: 0.52, curl: 0.48 } }, f: { lid: 0.10, squint: 0.12, sad: 0, joy: 0.60, browL: 0.55 }, h: { nod: -0.03, tilt: -0.05 } },
+      friend_copy:  { pose: { L: { fwd: 0.95, out: 0.30, bend: 1.15, curl: 0.9 }, R: { fwd: 0.16, out: 0.22, bend: 0.48, curl: 0.38 } }, f: { lid: 0.08, squint: 0.10, sad: 0, joy: 0.55, browL: 0.45 }, h: { nod: -0.02, tilt: 0.04 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.32, squint: 0.12, sad: 0, joy: 0.55, smile: 0.90, browL: 0.75 }, h: { tilt: 0.09, turn: -0.05 } },
+      elder_tall:   { pose: { L: { fwd: 0.12, out: 0.14, bend: 0.45, curl: 0.40 }, R: { fwd: 0.42, out: 0.16, bend: 1.40, curl: 'grip' } }, f: { lid: 0.22, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: 0.12 } },
+      elder_round:  { pose: { L: { fwd: 0.38, out: 0.18, bend: 1.50, curl: 0.50 }, R: { fwd: 0.32, out: 0.18, bend: 1.44, curl: 0.50 } }, f: { lid: 0.14, squint: 0, sad: 0.90, joy: 0, soft: 1, open: 0 }, h: { nod: 0.10 } },
+      elder_bent:   { pose: { L: { fwd: 0.16, out: 0.16, bend: 0.45, curl: 0.45 }, R: { fwd: 0.72, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.32, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: -0.08 } },
     },
     end: {
-      walk:         { pose: { L: { fwd: 0.52, out: 0.26, bend: 1.48, curl: 0.52 }, R: { fwd: 0.85, out: 0.56, bend: 0.78, curl: 0.18 } }, f: { lid: -0.06, squint: 0.76, smile: 1.0, raise: 0.80, open: 0.78 }, h: { nod: -0.15, tilt: 0.08 } },
-      friend_broad: { pose: { L: { fwd: 1.65, out: 0.35, twist: 0.10, bend: 0.85, curl: 0.9 }, R: { fwd: 0.35, out: 0.42, bend: 1.25, curl: 0.65 } }, f: { lid: -0.10, squint: 0.82, smile: 1.0, raise: 0.95, open: 0.90 }, h: { nod: -0.18, tilt: -0.12 } },
-      friend_copy:  { pose: { L: { fwd: 1.75, out: 0.30, bend: 0.72, curl: 0.9 }, R: { fwd: 0.48, out: 0.40, bend: 0.75, curl: 0.20 } }, f: { lid: -0.10, squint: 0.75, smile: 1.0, raise: 0.95, open: 0.74 }, h: { nod: -0.14, tilt: 0.10 } },
-      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.26, squint: 0.48, smile: 1.0, browL: 0.90, open: 0.32 }, h: { tilt: 0.14, nod: -0.08, turn: -0.02 } },
-      elder_tall:   { pose: { L: { fwd: 0.12, out: 0.14, bend: 0.45, curl: 0.40 }, R: { fwd: 0.42, out: 0.16, bend: 1.40, curl: 'grip' } }, f: { lid: 0.22, squint: 0, sad: 0.85, soft: 1, open: 0 }, h: { nod: 0.12 } },
-      elder_round:  { pose: { L: { fwd: 0.38, out: 0.18, bend: 1.50, curl: 0.50 }, R: { fwd: 0.32, out: 0.18, bend: 1.44, curl: 0.50 } }, f: { lid: 0.14, squint: 0, sad: 0.90, soft: 1, open: 0 }, h: { nod: 0.10 } },
-      elder_bent:   { pose: { L: { fwd: 0.16, out: 0.16, bend: 0.45, curl: 0.45 }, R: { fwd: 0.72, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.32, squint: 0, sad: 0.85, soft: 1, open: 0 }, h: { nod: -0.08 } },
+      // Calm smug pleasure: small smiles, one brow up, chins slightly up, relaxed raised cups; elders 100% STILL behind
+      walk:         { pose: { L: { fwd: 0.42, out: 0.20, bend: 1.42, curl: 0.45 }, R: { fwd: 0.48, out: 0.34, bend: 0.78, curl: 0.24 } }, f: { lid: 0.16, squint: 0.16, sad: 0, joy: 0.80, browL: 0.65 }, h: { nod: -0.07, tilt: 0.05 } },
+      friend_broad: { pose: { L: { fwd: 1.52, out: 0.30, twist: 0.08, bend: 0.90, curl: 0.9 }, R: { fwd: 0.24, out: 0.28, bend: 0.88, curl: 0.48 } }, f: { lid: 0.16, squint: 0.18, sad: 0, joy: 0.95, browL: 0.85 }, h: { nod: -0.09, tilt: -0.08 } },
+      friend_copy:  { pose: { L: { fwd: 1.38, out: 0.28, bend: 0.95, curl: 0.9 }, R: { fwd: 0.30, out: 0.26, bend: 0.68, curl: 0.30 } }, f: { lid: 0.14, squint: 0.16, sad: 0, joy: 0.85, browL: 0.72 }, h: { nod: -0.07, tilt: 0.06 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.28, squint: 0.18, sad: 0, joy: 0.85, smile: 1.0, browL: 0.90 }, h: { tilt: 0.12, nod: -0.06, turn: -0.02 } },
+      elder_tall:   { pose: { L: { fwd: 0.12, out: 0.14, bend: 0.45, curl: 0.40 }, R: { fwd: 0.42, out: 0.16, bend: 1.40, curl: 'grip' } }, f: { lid: 0.22, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: 0.12 } },
+      elder_round:  { pose: { L: { fwd: 0.38, out: 0.18, bend: 1.50, curl: 0.50 }, R: { fwd: 0.32, out: 0.18, bend: 1.44, curl: 0.50 } }, f: { lid: 0.14, squint: 0, sad: 0.90, joy: 0, soft: 1, open: 0 }, h: { nod: 0.10 } },
+      elder_bent:   { pose: { L: { fwd: 0.16, out: 0.16, bend: 0.45, curl: 0.45 }, R: { fwd: 0.72, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.32, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: -0.08 } },
     },
   },
 };
