@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `acc05fa`
-- Last batch SHA: `2de137e9468b1ce36210ad3fe6afcb9bdeb24b95`
-- Previous batch: `2a0c93bed4867bf9a7952c92104bc498e544d8ef`
+- Last board commit read: `af6906c`
+- Last batch SHA: `6df89829203dae8bd7565fe271846deece39a8a8`
+- Previous batch: `2de137e9468b1ce36210ad3fe6afcb9bdeb24b95`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -636,3 +636,18 @@ The kitchen window follow-up splits the backsplash around the opening and stops 
 With the real cast, `room_level.mjs` measured 308 visible parts, 11 roughness classes and 37 / 135 / 186 brightness in the medium. The room overview measured 520 parts, 11 classes and 35 / 118 / 177. The tool counts boards and tiles in its visible-part total because the strips and 38 sill tiles are individual meshes. Shown beside the café, the apartment has comparable detail in the joinery and floor, with a quieter face background, a paneled lower wall and its own slate, oak and rust palette.
 
 The set, lamp, couch and coffee table passed their piece checks, including a set seed with the scroll present. The set audit had zero crossings and open ends, and the static seated-cast gate passed. Close-view review caught a clipped hairline and a hard shadow on the plaster. I reframed the close-up, softened the room shadow and checked that the seal reads against the cushion. The phone still uses the existing UI as a framing aid.
+
+
+## Rehoboam’s private room — shots 18, 20–23 and 31
+
+Rehoboam uses the room as a retreat from court. His friends come here often enough that the cups, cushions and lamp stands have their places.
+
+The four living-room files now match the revised versions on main. The private room follows the dimensions confirmed in the PR: king (0, −1.16), loud friend (1.10, −0.40), small friend (−0.84, −1.05), quiet friend (−1.30, 0.13). Seat tops are 0.54 m above the floor. A 0.52 m table radius and 0.60 m of radial space leave 4 cm of extra clearance at the king and about 5 cm at the loud friend. The pedestal table stays at 0.41 m. The left doorway is x −2.20, the right opening is x 1.60 with stepped stone starting above 2.07 m, and the wide lens is 52°. Oil lamps remain below the faces and out of the walk, with the right lamp in the gap between the king and loud friend. The jar sits on a shelf and the jug and cups stay on the table.
+
+The build exposes `userData.anchor.seats`, `tableTop`, `door` and `lamps` plus the wide and close cameras. The hall doorway and roof beams use the existing palace builders. Pale plaster, low cedar panels, laid limestone, wool and two clay lamps continue the palace materials. The review stills use the real Rehoboam cast in static seated poses and temporary review lighting.
+
+[Wide camera](img/Rehoboam-private-wide.jpg) · [Close camera](img/Rehoboam-private-close.jpg)
+
+I inspected table and stool from two angles and the room from both requested cameras. I moved the visible right lamp into the gap between the seated figures so its flame reads in both views. The stools and both room seeds passed the piece check. The table’s radial boards stop inside the outer rim. The piece checker flags the corners of their bounding boxes in its poke heuristic. The tray jug and reserve jar have two inherited open handle tube ends buried in their joins. The room’s set and open-end audits report zero crossings and zero visible openings.
+
+The wide view measured 565 parts, 11 surface classes and brightness percentiles 30 / 124 / 193. The close view measured 308 parts, 11 classes and 67 / 128 / 200. The close shadow percentile is above the wide-view reference range. Dressed floor stones are separate meshes and count under parts.
