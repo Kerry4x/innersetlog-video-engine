@@ -4,6 +4,7 @@ Faceless YouTube shorts: a KJV Bible story, then the same human nature today. Cl
 
 ## Before building or changing any scene
 1. Read `library/LESSONS.md` (every mistake already made, with its fix) and `library/PRODUCTION_LOOP.md` (how a scene is briefed, built, checked and reviewed).
+   Any room or place: `library/ROOM_STANDARD.md` (built from real parts like the palace, each material its own edge).
 2. Reuse the kit. Do not rebuild what exists:
    - `look_tests/kit/claychar.js`: characters, faces, hair, the one-piece talking mouth
    - `look_tests/kit/sculpt.js`: one-piece seated bodies, jeans, skirt, shoes, creases
