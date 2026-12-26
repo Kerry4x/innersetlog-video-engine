@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `aa48d78`
-- Last batch SHA: `b6485b435d645239f1e04069370d66e1066ea003`
-- Previous batch: `d8df7716c3b3edbf43036a71532a66c481f20bac`
+- Last board commit read: `9dfba21`
+- Last batch SHA: `2a0c93bed4867bf9a7952c92104bc498e544d8ef`
+- Previous batch: `b6485b435d645239f1e04069370d66e1066ea003`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -600,3 +600,22 @@ Warm plaster, a pale ceiling and a lit pendant replace the waiting-room palette.
 [Four shots with the real cast](img/Rehoboam-kitchen-real-cast.jpg). The stills are `modern.html?set=kitchen` using `SHOT(1..4)`. For this preview I omitted the scene’s temporary sizing and mug-placement overrides in the render server. Remove both overrides when taking this builder so the set scales just once and the mug stays with its published anchor.
 
 The piece checker passed at both seeds. The set audit reported zero crossings and the open-end audit reported zero open ends. I inspected all four real-cast stills. The static scene gate passed its frame-brightness check, the only check this kitchen scene currently declares.
+
+
+## Rehoboam kitchen — constructed room
+
+The truth-telling sister keeps a tidy kitchen that gets used, from the kettle near the fridge to the dish brush by the sink. A child leaves drawings on the freezer and someone puts a chair cushion back on after dinner.
+
+The fitted kitchen now has separate framed cabinet doors, drawer pulls, a recessed toe kick, worktops, a sink under the sash window, and a cooker with hob plates, oven glass and rail. Its oak floor uses staggered boards. The work wall is tiled in a running bond in muted celadon. The table uses five oak boards over an apron and inset legs. The chairs use slats, stretchers and tied cushions. The sill and cotton valance break up the window outline without filling the area behind faces.
+
+The room keeps its existing lighting positions, table height, cup and scroll blocking, and camera setup. The listener seat anchor and chair include the extra 5 cm of clearance. The review server strips only the temporary 5 cm chair adjustment from `modern.html`; remove that one adjustment when taking this revision.
+
+[Four real-cast shots](img/Rehoboam-kitchen-constructed.jpg) · [Nine components, two angles each](img/Rehoboam-kitchen-components.jpg)
+
+The before/after wide-view medians from `room_level.mjs` are 132 and 135. The rebuilt wide view has 627 visible parts, 265 instanced boards, 12 surface classes, and luminance percentiles of 65 / 135 / 213. Shot 4 has 329 parts, 265 instanced boards, 10 surface classes, and luminance of 58 / 124 / 208. The individual backsplash tiles are counted under visible parts. The wide view’s darkest tenth stays at the approved kitchen’s 65, five points above the café baseline range.
+
+I inspected the real cast in all four shots and the nine components from two sides. The close-ups caught floor glare and a reflection that obscured the window view. I made the oak satin and reduced the pane’s direct reflection. The drawing and fridge magnets now rest against the new door. The chair’s rear uprights intentionally extend above the top slat, and the window sill projects beyond its casing. Both seeds passed the assembled piece check, with no crossings or open ends in the set audits.
+
+Next to the café and palace references, this keeps the construction visible at each scale. The residential kitchen is quieter behind the faces, with ordinary oak boards, sage-painted frames, and a narrow splashback instead of café shelving and a commercial counter.
+
+The real-cast wide shot also passed the static scene gate with the temporary chair override omitted. The gate confirmed the subjects fit the frame, thigh-to-seat contact within 2 mm, and the seat height within the knee-height ratio.
