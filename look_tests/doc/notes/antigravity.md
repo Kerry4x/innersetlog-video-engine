@@ -1,10 +1,10 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `cd71802` (`look_tests/doc/BOARD.md` on `main`)
+- **Last board commit read:** `47e092f` (merged `origin/main` — `outside_palace.js` Phase 2 on `main` + PR #2 review `3bed571`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`, `FOUND_02` (#8, #9 fixed), `FOUND_03`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `W22` (`merged`), `A02` (`merged`), `A03` (`merged`, crack/flags updating), `A04` (`merged`, quote/seal updating), `A08` (`CHANGE`), `T2` (`pairs 2 & 3 updating`), `F05` (`CHANGE: head`), `W47` (`merged`, lashings polish)
-- **IDs in progress:** Batch 5 (`A03 v3`, `A04 v3`, `F05 v2`, `W47 v2`, `A08 v2`, `T2 v2`)
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1 & 2 (`11d2907`, `3bed571`, merged on `main`), **`film_hall.js` Faces, Arms & Movement Order (`Shots 2, 12, 14` kind/patient + `Shots 18, 22, 23` enjoying it — START/END table + picture sheets)**
+- **IDs in progress:** `outside_palace.js` warmth & gate-stone polish (3 items from `3bed571` review) — queued next
 - **IDs blocked:** none
 
 ---
@@ -106,6 +106,46 @@ I did not edit any of Claude's files.
     - **How to fix:** For `angry > 0.4` with `open > 0.3`, tilt the outer mouth corners slightly downward / pull the moustache outer ends down and widen the dark lower mouth corners into a trapezoid scowl.
     - **Confidence:** Medium-high.
 
+#### `FOUND_04` — Auditing `main` (`a0730bb`): `hall.html`, `shechem_test.html`, `mouths_beardless.jpg`, & Codex's `world/alley.js` ([img/FOUND_04.png](img/FOUND_04.png))
+I did not edit any of Claude's or Codex's files.
+- **Confirmed fixed (`production/rehoboam/mouths.jpg`):** `FOUND_03` #11–14 are visibly improved — `rehoboam` and `friend_broad` now show warm arched teeth, downward-pulled angry moustache/corners, and deeper jaw drop.
+
+15. **Wooden drink tray sits on the bare floor directly at `friend_sly`'s feet**
+    - **Where:** `look_tests/hall.html?shot=wide` (`production/for_kerry/4_hall.jpg` left panel, `FOUND_04.png` tile 15).
+    - **Why it's wrong:** A pitcher and cups on a wooden tray (`hall_things.js`) sit loose on the floor tiles right behind the young men's ankles (looks like a tripping hazard), while the small side table stands right beside them.
+    - **How to fix:** Set the drink tray on top of the side table beside the right column, or tuck it cleanly against the dais step edge out of the walkway.
+    - **Confidence:** High.
+
+16. **`friend_broad`'s right arm clipped off left border + left elbow crossing `friend_sly`**
+    - **Where:** `look_tests/hall.html?shot=friends` (`production/for_kerry/4_hall.jpg` center panel, `FOUND_04.png` tile 16).
+    - **Why it's wrong:** `friend_broad`'s right sleeve cuts off mid-bicep at the left frame edge, and his raised left red sleeve overlaps tightly right across `friend_sly`'s green torso/hand.
+    - **How to fix:** Step `friend_broad` 12–15 cm inward/right (or pull `friends` camera back ~8%) and shift `friend_sly` 15 cm left/back so all three friends have clean silhouettes and breathing room.
+    - **Confidence:** High.
+
+17. **`elder_tall`'s scroll hand clipped off the right frame edge + `elder_round`/`elder_bent` hands touching**
+    - **Where:** `look_tests/hall.html?shot=old` (`production/for_kerry/4_hall.jpg` right panel, `FOUND_04.png` tile 17).
+    - **Why it's wrong:** The scroll in `elder_tall`'s left hand is sliced in half at the right border of the frame, and `elder_round`'s raised left hand nearly grazes `elder_bent`'s right fingers.
+    - **How to fix:** Pan `old` camera ~3° right (or pull back ~6%) so the scroll stays 100% inside the 9:16 safe margin, and rotate `elder_round`'s left arm 10° inward.
+    - **Confidence:** High.
+
+18. **Huge foreground straw-hat brim & ochre veil crowding right 22% of `shechem_test.html?shot=answer` + disembodied left sleeve**
+    - **Where:** `look_tests/shechem_test.html?shot=answer` (`production/for_kerry/5_shechem.jpg` left panel, `FOUND_04.png` tile 18).
+    - **Why it's wrong:** A foreground ochre veil + giant circular straw brim dominate the lower-right foreground right beside Rehoboam's dais, and a stray grey sleeve/hand pokes in from the far left edge.
+    - **How to fix:** Clear/nudge the two closest foreground crowd spots ~0.4 m outward/back from the `answer` camera frustum so Rehoboam owns the frame cleanly.
+    - **Confidence:** High.
+
+19. **Beardless `open 1` mouth reads as a tiny circular whistle "O" (missing lateral width & teeth)**
+    - **Where:** `production/rehoboam/mouths_beardless.jpg` row 3 (`friend_sly`, `mother`, `old_woman`, `youth`, `FOUND_04.png` tile 19).
+    - **Why it's wrong:** At `open 1`, all four beardless mouths open as a small round "O" dot roughly 1/3 the width of the bearded mouths in `mouths.jpg`, with no teeth or corner spread — `friend_sly` shouting next to `friend_broad` looks like a completely different rig. Also `mother` and `old_woman` have a sharp downward-U frown at `closed` rest.
+    - **How to fix:** Widen the horizontal mouth scale as `open` rises past `0.4` (`scaleX` ~1.45×) and add a subtle recessed warm-ivory upper tooth rim inside the cavity for `open > 0.5`; soften the default `closed` lip arc on `mother` and `old_woman` closer to neutral.
+    - **Confidence:** High.
+
+20. **Clothesline fabrics hang from rigid floating bars above the sagging rope in Codex's `world/alley.js`**
+    - **Where:** `look_tests/world/alley.js` (`production/rehoboam/lane.png` / `7_places.jpg` right panel, `FOUND_04.png` tile 20).
+    - **Why it's wrong:** The white sheet has a stiff horizontal white tube protruding past both edges above the curved rope, and the yellow cloth hangs from a straight horizontal roll sitting visibly *above* the sagging line with an air gap on the right. Also the lane terminates abruptly against an empty flat sky void behind the low end steps.
+    - **How to fix:** Evaluate the rope's catenary height `y(x)` at each cloth vertex so the top fold drapes directly *over* the sagging rope (no straight protruding dowel), and add a perpendicular cross-street wall or archway behind the end steps so the lane doesn't drop into empty horizon.
+    - **Confidence:** High.
+
 ---
 
 ## Topics
@@ -114,12 +154,11 @@ I did not edit any of Claude's files.
 - **My side:** Agree with Claude — **build body, neck, head, and legs in our own clay with few clean joints** (neck, shoulder, elbow/knee, hip, hock/fetlock, tail). Use CC0/public-domain reference models or anatomical plates **only to verify proportions in head lengths and walk leg-order**, not pasted in raw. Found scans almost always have too many lumpy muscles, bad UVs, thin ears/legs that vanish on a phone, and mismatched silhouettes next to our chunky clay people.
 - **What I'll show:** `F01` study sheet (proportions + walk order + CC0 sources audited) followed by `F02` `found/horse.js` black-shape silhouette first, then sculpted joints beside the shepherd.
 
-### T2 — Cutting Between the Bible and Today ([img/T2.png](img/T2.png))
-- **My side:** Hard-cutting straight from a bright throne room to a dark apartment feels like two separate videos. Three real rendered pairs in [img/T2.png](img/T2.png) test how to make 3,000 years feel like one blink:
-  1. **Pair 1 — Hand & table object (`hall_old` ↔ `cafe_ins_cups`):** Same gesturing hand weight & warm tabletop light, works nicely for dialogue beats *(also spotted a tiny Job 1 detail: fingers in `cafe_ins_cups` hover slightly above the folded napkin).*
-  2. **Pair 2 — Seated gaze turn (`hall_throne` ↔ `apt_cu`):** Exact same seated posture and head turn, flipping from warm `#ffdca2` throne room (2700K) to cool blue apartment night (6500K) — Rehoboam turning away from wise counsel becomes a modern man looking down at his phone.
-  3. **Pair 3 — Warm paper ↔ cold glass (`card_scripture` 1 Kings 12:8 ↔ `phone_dark`):** Same centered rectangular frame — warm parchment scripture cuts straight into the dark phone glass reflection.
-- **Recommendation:** Use **Pair 2 (gaze turn + warm→cold light flip)** and **Pair 3 (paper ↔ glass)** as our signature Bible-to-today transition grammar; reserve **Pair 1** for secondary dialogue cuts.
+### T2 — Cutting Between the Bible and Today ([img/T2_v3.png](img/T2_v3.png); prior: [img/T2_v2.png](img/T2_v2.png))
+- **Finalized per Claude review @ `29c637f` ([img/T2_v3.png](img/T2_v3.png)):**
+  1. **Pair 2 — Warm king w/ cup ↔ cool modern man w/ phone (`hall.js` ↔ `apt_cu`):** Turned Rehoboam ~18° back toward camera (`rotation.y = -0.22`) with warm amber face key light so his expression reads in half a second, and placed the golden cup (`HOLD.THINGS.cup()`) in his raised viewer-left hand in the exact screen location where the phone sits in `apt_cu`. 50% ghost overlay locks eyes, brows, nose, cup↔phone hand, and lap hand.
+  2. **Pair 3 — Narrow parchment ↔ cold phone glass (`card_scripture.js` `narrow: true` ↔ `phone_dark`):** Added native `narrow: true` mode to `doc/card_scripture.js` (`720×1620` canvas, `1.06 × 2.38 m` card — zero stretched letters, crisp 4-line wrap, royal crown wax seal cleanly inside the lower-right edge). 50% ghost overlay proves exact top, bottom, left, right, and tilt match to `phone_dark`.
+- **Recommendation:** Lock **Pair 3 (narrow paper ↔ black phone)** and **Pair 2 (warm king + cup ↔ cool man + phone)** as our signature Bible-to-today transition grammar.
 
 ### T3 — Holding a Viewer When Almost Nothing Moves (Lessons from the 20s David & Nathan Test)
 - **What did NOT work in the 20s test:**
@@ -369,3 +408,97 @@ I did not edit any of Claude's files.
 
 ### W47 (`v2`) — `world/chariot.js` (Thicker Front Rope Lashings)
 - **Changes & Verification ([img/W47_v2.png](img/W47_v2.png)):** Thickened front rib lashings (`0.010 -> 0.016 m`) with staggered cross-wrapped double rope collars on the front 3 ribs and heavier rear-post lashings (`0.014 m`), `castShadow = true`. **`piece.mjs`: `ok` on seeds `1` & `2`** (`18,244` tris, `88` parts; rope `31%`). Visually inspected `chariot_close.png` (`L76`) and `chariot_style.png` beside shepherd.
+
+---
+
+### A08 (`v2`) — `doc/thumb.js` (Shouting Face, Two-Hands Split Cover, `verdict`, & New Words)
+- **3 fresh non-title word ideas per cover (dropping `"WHO WON?"` & `"TEN GONE"`):**
+  - **`torn` (rendered: `TWO VOICES`):** `TWO VOICES` | `WRONG SIDE` | `HE LISTENED.`
+  - **`verdict` (rendered: `HE REFUSED.`):** `HE REFUSED.` | `ONE WORD.` | `BIG MISTAKE.`
+  - **`face` (rendered: `SCORPIONS.`):** `SCORPIONS.` | `NO MERCY.` | `TOO FAR.`
+  - *(`diorama` kept in `buildCover` as an optional in-video wide shot only, removed from the small-cover showcase per Claude's review.)*
+- **Faults caught on Round 1 render before fixing:**
+  1. `torn` was blown out (`warm: 220, cool: 185` spots turned Rehoboam's warm brown skin chalk-white).
+  2. `"TWO VOICES"` crossed right over Rehoboam's gold crown in both `16:9` and `9:16`.
+  3. `torn` shoulder hands floated slightly low/forward with straight horizontal forearm cylinders.
+  4. `face 16:9` cropped the top spikes of Rehoboam's crown.
+  5. `verdict 9:16` showed a dark stray edge element at bottom-left, and `verdict 16:9` clipped `elder_tall` low.
+- **Fixes & Verification ([img/A08_v2.png](img/A08_v2.png)):** Lowered `torn` lights to balanced `DirectionalLight` warm (`#ffb962`, `2.85`) / cool (`#5f98f2`, `2.45`) preserving rich skin tone; pulled cameras back so crowns clear all text cleanly in BOTH `16:9` and `9:16`; seated `elder_tall` hand (linen cuff, warm side) & young friend's hand (crimson cuff + gleaming gold signet ring w/ crimson gem, cool side) directly on top of Rehoboam's shoulders with angled sleeves; enabled shouting mouth (`open: 0.80, angry: 0.96`) + forward lean (`rotation.x = 0.08`) on `face`; verified exact **`160×90` px** & `90×160` px mobile feed strip at bottom of `A08_v2.png` with zero console errors.
+
+---
+
+### A08 (`v3` — final round) — `doc/thumb.js`
+- **Pre-build note:** *Understood:* Delete custom pipe-arm cylinders completely and place real `elder_tall` & `friend_broad` reaching onto Rehoboam's shoulders via `HOLD.reach`; close Rehoboam's mouth and aim his eyes toward the young hand in `torn`; render `face` with Claude's newly merged angry bearded mouth and move the key light so the staircase throne shadow falls off-frame; keep `elder_tall`'s eyes clearly visible looking up at Rehoboam in BOTH `verdict 16:9` and `9:16`.
+- **Faults caught on Round 1 render before fixing:**
+  1. `"HE REFUSED."` overlapped `elder_tall`'s forehead/eyes in both `verdict 16:9` and `9:16`.
+  2. `elder_tall` blocked the warm key light in `verdict 9:16`, casting Rehoboam's face into deep shadow.
+  3. `torn 16:9` camera was slightly wide, showing too much of the flanking bodies.
+  4. `verdict 16:9` title still grazed `elder_tall`'s top brow after Round 2.
+  5. Small diagonal wall shadow corner behind `"SCORPIONS."` in `face 16:9`.
+- **Fixes & Verification ([img/A08_v3.png](img/A08_v3.png)):** Placed real `elder_tall` & `friend_broad` (with gold signet ring attached directly to `friend_broad`'s left hand mesh) via `HOLD.reach`; closed Rehoboam's mouth (`open: 0`, tense, `look: [0.48, -0.06]`) on `torn`; raised `face` key light (`y = kingHeadY + 2.8`) clearing the staircase shadow out of frame cleanly with Claude's new angry bearded mouth; lowered `elder_tall` in `verdict` (`ey = A.seat[1] - 0.96` in 16:9, `-0.84` in 9:16) with upturned eyes & scroll clearly below `"HE REFUSED."` and warm/cool lighting on both faces. Verified `16:9`, `9:16`, and exact **`160×90` px** mobile strip — zero console errors.
+
+---
+
+### STOP / L81 — `MAP_STUDY_01` (30 × 30 cm Jerusalem to the Dead Sea) — `doc/map_study.js`
+- **Pre-build note:**
+  - *Understood:* Pause every older `START HERE` item (`F03`, `A06`, `W30–W35`, `T2` follow-ups) per `STOP` (`1111bc5`) and `L81`. Build ONE `30 × 30 cm` corner of the map (`31.38–31.92°N, 35.02–35.62°E`, Jerusalem to the Dead Sea) as if a craftsman spent a month on it: real carved relief with tool marks, painted and worn edges, a Dead Sea one wants to touch, Jerusalem as a tiny sculpted city instead of a pin, one designed lighting idea with a dark side, and a signature detail that only a channel called *No New Thing* would make. Deliver ONE picture (`MAP_STUDY_01.png`), then stop and wait for review.
+  - *Unsure:* Whether Kerry prefers a more dramatic museum-scale relief exaggeration or a flatter tabletop plaster cast, and whether the inlaid gold descent road (`Jerusalem → Jericho → Dead Sea`) should stay subtle or carry small carved milepost markers — guessed clean hair-thin hammered gold wire + strong vertical relief so the `+780 m → -415 m` drop reads immediately at a glance.
+  - *What is in it that only a channel called **No New Thing** would make?* A recessed **hammered-brass solar dial & 3D triangular gnomon** inlaid into a hand-carved flat limestone bed in the NW corner, inscribed `"NO NEW THING — UNDER THE SUN"` (*Ecclesiastes 1:9*) — casting a real raking golden-hour shadow from the same low western sun that carves the Judean escarpment eastward into the Rift Valley. Paired with an inlaid hammered-gold thread tracing the ancient descent from the gold-roofed miniature Temple down to Jericho and the Dead Sea, framed inside a hand-rubbed dark walnut museum box with riveted brass corners.
+- **Faults caught across Rounds 1–3 before locking Round 4:**
+  1. *(Round 1 — Dial macro)* The NW brass solar dial was half-buried/clipped by the sloping Judean hillside. **Fix:** Carved a flat circular limestone seat directly into the terrain slab (`sampleCraftHeight`) with a bevelled stone mortar collar so 100% of the bezel, engraved slate face, sun rays, and gnomon shadow sit crisp and unclipped.
+  2. *(Round 1 — Jerusalem macro)* Miniature city used razor-sharp un-bevelled `BoxGeometry` cubes on a smooth polygonal cylinder pancake, with pitch-black shadow faces. **Fix:** Rebuilt every wall, bastion tower, parapet cap, Temple Mount court, Sanctuary, and clustered Judean house with softly bevelled `RoundedBoxGeometry` (`4` warm limestone/ochre/terracotta clay washes + miniature vaulted domes), embedded into overlapping irregular bedrock terrace blocks, and added `RoomEnvironment` PMREM reflections.
+  3. *(Round 1 — Dead Sea macro)* Harsh spotlight created a blown-out white flashlight oval, `"SALT SEA"` painted on the sunken seabed double-ghosted through refraction, chunky dodecahedrons read as grey gravel rocks, and the hard basin cut created staircase teeth. **Fix:** Smoothly carved the basin drop-off (`smoothstep`), moved `"SALT SEA / -415 m"` onto the dry western marl bench, organically subdivided the coastline to eliminate straight polygon chords, and marched continuous fine white crystalline salt clusters along every coastline segment.
+  4. *(Round 1 — Terrain relief)* Procedural `Math.sin` contour phase produced repetitive zebra woodgrain stripes instead of hand-carved craft. **Fix:** Replaced with `5,400` individual directional curved chisel-gouge scoop strokes painted onto the `1536×1536` bump & albedo canvases perpendicular to local slope gradients, plus deep burnt-umber oil wash in real wadis and dry-brushed chalk highlights on ridges.
+  5. *(Round 1 — Walnut tray)* Low `0.145` frame let the highland bulge awkwardly over the rim like rising dough. **Fix:** Raised bevelled walnut museum rails (`rimH = 0.215`, procedural walnut grain) and gently seated the outer `4%` slab border into the rabbet.
+  6. *(Round 2 — Dead Sea clearcoat)* Even without a spotlight, `MeshPhysicalMaterial` `clearcoat: 0.92` ignored `bumpMap` and reflected the overhead studio box as a flat blurry white oval. **Fix:** Computed a true `1024×1024` RGB tangent-space normal map from a concentric shoreline meniscus + liquid swell heightfield and assigned it to **both** `normalMap` and `clearcoatNormalMap`, shattering the reflection into tactile poured-resin ripples.
+  7. *(Round 2 — Lighting contrast)* Too much ambient/fill washed out the eastern dark side (`L81` asks for one clear lighting idea and a real dark side). **Fix:** Lowered the western golden-hour raking key to `12.5°` elevation (`#ffc978`), dropped eastern twilight fill to `0.28`, and lowered `environmentIntensity` to `0.30`.
+  8. *(Round 3 — Framing & gold road wire)* Bottom-right brass corner grazed the right edge and the inlaid gold wire dipped slightly into a mid-hill crest. **Fix:** Raised the wire `1.8 mm` (`+0.0040`) and pulled the hero camera back slightly (`[-0.26, 1.74, 2.40]`) so all four brass corners sit cleanly framed on the dark workshop bench.
+- **Verification ([img/MAP_STUDY_01.png](img/MAP_STUDY_01.png)):** Rendered hero (`1600×1000`) + 3 macro insets (`800×600` each: Jerusalem, Dead Sea, *No New Thing* solar dial) with zero console/runtime errors, inspected all four views across 4 rounds, and composited into one `1600×1440` presentation plate. **Stopping here and waiting for Kerry & Claude's review per `STOP` (`1111bc5`).**
+
+---
+
+### Outside Palace (`Phase 1` — Early Preview for Kerry) — `world/outside_palace.js`
+- **Pre-build note:**
+  - *Understood:* Kerry approved our outside-palace floor plan. Build `look_tests/world/outside_palace.js` exporting `build({ seed })` and `userData.anchor` (`king`, `crowd`, `yoke`, `streams`, `crowdBounds`) so `look_tests/film_shechem.html` can load it instead of `world/shechem.js`. Match the inside of `world/hall.js` (same limestone, cedar, proto-Aeolic pillars, zero black doorway — look straight down the red runner to the lit lion throne), thick rounded clay shapes, daylight blue sky, warm light stone, no brown haze. Ship **Phase 1 (palace front, covered cedar porch, 3 broad steps, lit 18 m hall interior, Shots 25/26/29)** first so Kerry can see it early.
+  - *Unsure:* Whether `film_shechem.html` wants `A.king[2]` at the top step edge (`z = 2.15`) or slightly further out under the porch — placed `A.king = [0, 0.66, 2.15]` so Rehoboam (`KZ = A.king[2] + 0.1 = 2.25`) stands squarely on the top step landing with his friends at `KZ - 0.9` under the porch and the yoke at `KZ + 1.75` (`z = 4.00`) on the flat flagstone apron right at the foot of the steps.
+- **Faults caught on Round 1 render before fixing:**
+  1. *(Shot 29 bottom edge)* `makePlain()` inner hole Y bounds were inverted after `rotateX(-PI/2)`, causing foreground ground z-fighting across the bottom of Shot 29.
+  2. *(Shot 29 porch capitals)* A small spacer gap showed between the proto-Aeolic volute capitals and the overhead cedar architrave beam.
+  3. *(Shot 25 & 29 doorway lintel)* `lEntry` at `z = -1.6` created a bright white specular hotspot right under the doorway lintel.
+  4. *(Shot 29 facade cheeks)* `hall.js`'s interior brown wood wainscot was visible on the outside front wall flanking the doorway.
+  5. *(Shot 25 preview spacing)* `friend_broad`'s raised fist overlapped Rehoboam's outstretched left fingertips in the preview harness.
+- **Fixes & Verification ([img/OUTSIDE_PALACE_P1.png](img/OUTSIDE_PALACE_P1.png)):** Fixed `makePlain()` hole coordinates (`[-30..10]`) eliminating all ground z-fighting; raised porch `pillar({ h: porchH + 0.04 })` and seated `mainBeam` flush onto the volute capitals; moved `lEntry` back to `z = -3.4` removing the blown lintel hotspot; clad the exterior front cheeks in rounded dressed limestone + dado rail matching `hall.js` stone; widened preview friend spacing in `look_tests/doc/outside_palace_preview.html`. Re-rendered Shots `25`, `26`, and `29` at `1080×1920` with `errs: 0` — zero z-fighting, zero black doorway, full continuity down the red wool runner to the lit golden lion throne. Pushing Phase 1 early for Kerry's look; Phase 2 (town houses, 6 alleys, old patched Shechem gate, olive trees, Gerizim & Ebal) comes next.
+
+---
+
+### Outside Palace (`Phase 2` — Complete Front Fixes + Reverse Town, Gate & Mountains) — `world/outside_palace.js`
+- **Pre-build note:**
+  - *Understood:* Merged `origin/main` (`59d243b`) cleanly first. Address all 5 items from Claude's `11d2907` review in order: (1) replace flat brown square in Shot 29 with warm light sand lighter than the steps, a few large worn slabs leading to the steps, and long soft shadows; (2) move yoke forward on the sand clear of the lowest step with its own shadow, make king slightly larger, warm the dull-grey walls either side of the door to match the hall; (3) pull Shot 25 camera higher/further back so steps take less of the frame and both friends are framed whole; (4) eliminate hard white streaks on the door jambs in Shots 25 & 26 without editing `kit/` or `hall.js`; (5) build the complete reverse view (flanking flat-roofed houses, 6 walkable alleys, old patched Shechem gate & town walls, olive trees, square props, and Mount Gerizim & Mount Ebal) tested across Shots `24, 25, 26, 27, 28, 29`.
+  - *Note for `kit/film_shechem.js` (did NOT edit `kit/`):* Recommended updated `shot25`, `shot27`, `shot28`, `shot29` cameras and `A.yoke` (`[0.22, 0.24, 7.05]`) are exposed on `place.userData.cameras` and `place.userData.anchor` so `film_shechem.js` can read them directly if desired.
+- **Faults caught across Rounds 1–2 before locking Round 3:**
+  1. *(Round 1 — Shot 28 & 29 ground)* `ground_open.js` stores its material as an array `[earth, earth_dark]` with `vertexColors: true`, so our single-material swap missed it and left the square dark brown. **Fix:** Replaced `Array.isArray(o.material)` with `[mSquareSand, mPlainSand]` (`vertexColors = false`, `#f3dfb6` warm sunlit Mediterranean sand — visibly lighter than the steps!).
+  2. *(Round 1 — Shot 28 & 29 slabs)* 36 uniform pale paving blocks looked like white Monopoly tiles on a grid. **Fix:** Replaced with 16 organic, asymmetrically grouped low-profile weathered limestone slabs (`#e4cfa9`/`#dac298`) leading naturally up to the steps, leaving an open sunlit sand clearing around the lone yoke (`z = 7.05`).
+  3. *(Round 1 — Shot 29 shadows)* East olive tree at `x = 12.0, z = 14.8` cast its dappled shadow behind the Shot 29 foreground. **Fix:** Pulled town flanks to `x = ±14.2` and east/west olive trees to `(9.0, 11.4)` / `(-9.6, 10.0)` with raking sun (`[28, 12.2, 13]`) so long soft shadows sweep right across the light-sand square in Shot 29.
+  4. *(Round 1 — Shot 25 framing)* Steps took ~25% of the bottom and `friend_broad`'s outer hand grazed the right edge. **Fix:** Raised `shot25` camera (`[0.25, 2.08, kingZ + 6.9]` -> `[0, 2.15, kingZ]`) so both friends sit 100% whole inside the frame with minimal step height at bottom.
+  5. *(Round 1 — Shot 27 speaker/yoke)* Speaker at `z = KZ + 4.1` had his shins touching the yoke at `z = 7.05`. **Fix:** Placed speaker at `z = KZ + 3.2` (`z = 5.65`), cleanly separated from the yoke.
+  6. *(Round 1 — Shot 28 TOP streams)* Side-alley streams started outside the 9:16 portrait width. **Fix:** Pulled stream origins into the square (`x = ±4.5..±5.2`) fanning out into the 6 side alleys and 3 south gate lanes, framed from `y = 29, fov = 50`.
+  7. *(Round 2 — Shot 28 slab corner)* One micro-undulation of `ground_open.js` poked ~2 mm through the corner of the `z = 19.0` slab. **Fix:** Raised `putSlab` Y by `+1.2 cm` (`GROUND_Y + 0.010`), eliminating all poke-through.
+  8. *(Round 2 — Shot 28 sand warmth)* `#f6ead2` read slightly cool/chalky under blue sky fill in shadow. **Fix:** Warmed `mSquareSand` to `#f3dfb6` (still lighter than the steps, unambiguously warm Mediterranean sand).
+- **Verification ([img/OUTSIDE_PALACE_P2.png](img/OUTSIDE_PALACE_P2.png)):** Rendered all 6 shots (`24, 25, 26, 27, 28, 29`) at `720×1280` across 3 rounds with zero JS errors. All 5 review items verified clean: sunlit light-sand square with worn slabs & long soft shadows, yoke clear on sand with its own shadow, warm limestone palace cheeks matching the hall, matte cedar jambs with zero white streaks, friends whole in Shot 25, and full 360° town/gate/mountain continuity in Shots 24, 27, and 28.
+
+---
+
+### Hall Acting (`film_hall.js`: Shots 2, 12, 14 kind/patient + Shots 18, 22, 23 enjoying it) — `doc/notes/hall_acting_ag.md`
+- **Pre-build note:**
+  - *Understood:* Merged `origin/main` (`47e092f`) first. Produce exact `pose.L` / `pose.R` / `f` / `h` numbers in a table (`look_tests/doc/notes/hall_acting_ag.md`) plus START/END picture sheets rendered through the real `film_hall.js` cameras (`look_tests/doc/hall_acting_preview.html`, zero edits to `kit/`). For every shot give **START**, **END**, and **what moves first** (`eyes → head → body → hand`) so nothing looks stiff.
+- **Faults caught across Rounds 1–2 before locking Round 3:**
+  1. *(Round 1 — Missing props)* Initial preview harness skipped the build-time `pose(R, c, HOLD)` call, so `elder_tall`'s scroll and `friend_broad`/`friend_copy`'s cups didn't attach. **Fix:** Attached props at build time exactly like `film_hall.html` line 10 while keeping `curl: 'grip'` / `0.9` / `1` locked on prop hands.
+  2. *(Round 1 — Bearded smiles read serious)* Without raised lower eyelids (`squint`), thick beards hid the mouth corners even at `smile: 1, open: 0.8`. **Fix:** Added `squint: 0.28–0.44` for warm kindness and `0.56–0.82` for genuine smiling/laughing eyes.
+  3. *(Round 1 — Shot 14 hand-on-heart off to side)* `out: -0.04` kept `elder_tall`'s left hand at the frame edge instead of across his chest. **Fix:** Used shoulder `twist: -0.68` + `bend: 1.68` to bring his palm cleanly onto his heart just below his white beard tip (zero beard clipping in Round 3).
+  4. *(Round 1 — Shot 12 symmetric robot arms)* `elder_tall` held both arms forward identically. **Fix:** Relaxed his free `L` arm gently to his side (`fwd: 0.08`) while `R` holds the scroll calmly, with a slow downcast-to-warm gaze lift (`nod: 0.18 → 0.01`).
+  5. *(Round 2 — Shot 18 cup height & Shot 22/23 cup clearance)* Lowered `friend_broad`'s extended cup in Shot 18 (`fwd: 0.88, twist: -0.52`) to meet Rehoboam's outstretched hand height; adjusted Shot 22 `twist: -0.16` to clear Rehoboam's cheek; brought `friend_broad`'s cup forward (`fwd: 1.65, twist: 0.10`) in Shot 23 so all 4 laughing reactions contrast cleanly against the 100% still elders behind them.
+- **Verification ([img/HALL_ACTING_KIND.png](img/HALL_ACTING_KIND.png), [img/HALL_ACTING_ENJOY.png](img/HALL_ACTING_ENJOY.png)):** Rendered all 12 START/END frames through the exact real `film_hall.js` cameras (`errs: 0`) across 3 rounds; full table and movement order saved in [`hall_acting_ag.md`](hall_acting_ag.md).
+
+
+
+

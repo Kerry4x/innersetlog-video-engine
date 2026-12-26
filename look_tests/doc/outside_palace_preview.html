@@ -1,0 +1,222 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Preview page for look_tests/world/outside_palace.js (Phase 2 Complete: palace front, porch, steps,
+   lit 18 m hall interior, sunlit light-sand & worn-slab square, flanking town houses + 6 alleys,
+   old patched Shechem gate, olive trees, and Mount Gerizim & Mount Ebal).
+   Tests ALL SIX shots: 24 (walkout from hall), 25 (MS on steps), 26 (CU), 27 (speaker reverse),
+   28 (TOP ten tribes parting), and 29 (WS empty square + yoke). */
+import * as THREE from 'three';
+import { build } from '../world/outside_palace.js';
+import { mat } from '../world/materials.js';
+import { build as sky } from '../world/sky_clay.js';
+import { loadCrowd } from '../kit/crowd.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import { buildPerson, pose } from '../kit/people.js';
+import * as HOLD from '../kit/hold.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 720, H = 1280; // crisp 9:16
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8fc4e2');
+scene.fog = new THREE.Fog('#d9e4dc', 75, 420);
+
+// Exact daylight lift from film_shechem.html (V2 = true, no brown haze)
+const lift = (n, c, k) => { try { mat(n).color.lerp(new THREE.Color(c), k); } catch (e) {} };
+lift('earth', '#f0cf98', 0.62);
+lift('earth_dark', '#d9b27a', 0.55);
+lift('limestone', '#f6e6c4', 0.42);
+lift('ashlar', '#f3dfb8', 0.36);
+lift('hill_near', '#9fb05c', 0.45);
+lift('hill_far', '#a9bd84', 0.40);
+
+const place = build({ seed: 1 });
+scene.add(place);
+const A = place.userData.anchor;
+const C = place.userData.cameras;
+const GY = A.crowd[1];
+const KY = A.king[1];
+const KZ = A.king[2];
+
+// Clay cloud banks both behind the palace (-Z) and beyond the mountains (+Z) for 360-degree reverse shots!
+for (const [cx, cy, cz, ry] of [[0, 34, -120, 0], [0, 42, 165, Math.PI]]) {
+  const clouds = sky({ mode: 'noon', time: 'noon' });
+  clouds.position.set(cx, cy, cz);
+  clouds.rotation.y = ry;
+  clouds.traverse(o => { if (o.isMesh) o.userData.noShadow = true; });
+  scene.add(clouds);
+}
+
+scene.traverse(o => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = true; });
+
+// Hero cast + real baked crowd from kit/crowd.js
+const KEY = {};
+const addP = (k) => {
+  const c0 = CAST[k];
+  const c = { ...c0, ...(c0.hem > 0.3 ? {} : { sculpted: true, ...(c0.v2 || {}) }) };
+  const R = buildPerson(c); R.c = c; R.root.visible = false;
+  R.root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  scene.add(R.root); KEY[k] = R; return R;
+};
+for (const k of ['rehoboam', 'friend_broad', 'friend_copy', 'speaker']) addP(k);
+
+const crowdLib = await loadCrowd(CAST, {});
+const PL = new THREE.Group();
+scene.add(PL);
+
+// Wooden yoke prop placed clearly forward on sunlit light sand (A.yoke) with its own crisp shadow
+const yoke = new THREE.Group();
+{
+  const w = mat('cedar');
+  const c = new THREE.CatmullRomCurve3([[-0.68, 0, 0], [-0.4, 0.09, 0], [0, 0.02, 0], [0.4, 0.09, 0], [0.68, 0, 0]].map(p => new THREE.Vector3(...p)));
+  yoke.add(new THREE.Mesh(new THREE.TubeGeometry(c, 50, 0.072, 16), w));
+  for (const e of [-0.68, 0.68]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), w); m.position.set(e, 0, 0); yoke.add(m); }
+  for (const x0 of [-0.4, 0.4]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.026, 12, 32, Math.PI), mat('rope')); b.rotation.z = Math.PI; b.position.set(x0, 0.05, 0); yoke.add(b); }
+  yoke.position.set(...A.yoke);
+  yoke.rotation.set(-1.25, 0.14, 0, 'YXZ');
+  yoke.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  scene.add(yoke);
+}
+
+// Raking daylight sun casting long soft shadows across the sunlit light-sand square
+const sun = new THREE.DirectionalLight('#fff0d2', 3.9);
+sun.position.set(28, 12.2, 13);
+sun.target.position.set(0, 0, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.normalBias = 0.05;
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 120 });
+scene.add(sun, sun.target, new THREE.HemisphereLight('#d8ebfa', '#c8a678', 1.25));
+
+const cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 600);
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false);
+rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping; rn.toneMappingExposure = 1.04;
+
+const cp = new EffectComposer(rn, new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }));
+cp.setSize(W, H);
+cp.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({ radius: 0.4, samples: 16 });
+cp.addPass(ao); cp.addPass(new OutputPass());
+
+const out = document.getElementById('out'); out.width = W; out.height = H;
+const low = { fwd: 0.12, out: 0.18, bend: 0.35, curl: 0.4 };
+const wide = { fwd: 0.75, out: 0.95, bend: 0.5, curl: 0.1 };
+
+// Crowd builders matching kit/film_shechem.js
+const makeCrowd = (n = 48, near = 5.4) => {
+  let q = 777;
+  const r = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [];
+  for (let i = 0; i < n; i++) {
+    const g = i % 10, a = -1.15 + 2.3 * (g + 0.5) / 10 + (r() - 0.5) * 0.2;
+    const d = near + r() * 11.0;
+    const x = Math.sin(a) * d, z = KZ + Math.cos(a) * d;
+    if (Math.abs(x) > 9.4 || z > 25.5) continue;
+    if (L.some(p => Math.hypot(p.x - x, p.z - z) < 0.78)) continue;
+    if (Math.abs(x) < 1.1 && d < 6.8) continue;
+    L.push({ x, z, yaw: Math.atan2(-x, KZ - z) + (r() - 0.5) * 0.35 });
+  }
+  return L;
+};
+
+const makePartingStreams = (per = 10) => {
+  let q = 4711;
+  const r = () => (q = (q * 16807) % 2147483647) / 2147483647, L = [];
+  for (const st of A.streams) {
+    const dx = st.from[0] - st.to[0], dz = st.from[1] - st.to[1];
+    const yaw = Math.atan2(dx, dz);
+    for (let i = 0; i < per; i++) {
+      const t = 0.0 + (i / per) * 0.92 + (r() - 0.5) * 0.05;
+      const spread = (r() - 0.5) * 1.2;
+      const len = Math.hypot(dx, dz) || 1;
+      const nx = -dz / len, nz = dx / len;
+      const x = st.to[0] + dx * t + nx * spread;
+      const z = st.to[1] + dz * t + nz * spread;
+      if (Math.hypot(x - A.yoke[0], z - A.yoke[2]) < 1.9) continue;
+      if (L.some(p => Math.hypot(p.x - x, p.z - z) < 0.70)) continue;
+      L.push({ x, z, yaw: yaw + (r() - 0.5) * 0.3 });
+    }
+  }
+  return L;
+};
+
+const SHOTS = {
+  // Shot 24: From inside the hall looking out (+Z) as Rehoboam walks down the runner into daylight & Shechem!
+  24: {
+    who: {
+      rehoboam: { at: [0, -3.2], y: KY, yaw: 0, pose: { L: low, R: low } },
+    },
+    crowd: makeCrowd(55, 6.2),
+    yoke: true,
+    cam: [C.shot24.position, C.shot24.target, C.shot24.fov],
+  },
+  // Shot 25: Up on the steps, arms wide, friends WHOLE behind him, steps compact, warm limestone, matte jambs!
+  25: {
+    who: {
+      rehoboam: { at: [0, KZ], y: KY, yaw: 0, pose: { L: wide, R: wide }, f: { lid: 0.05, raise: 0.5, open: 0.6 }, h: { nod: -0.1 } },
+      friend_broad: { at: [1.14, KZ - 1.15], y: KY, yaw: 0, f: { smile: 1, lid: 0 } },
+      friend_copy: { at: [-1.14, KZ - 1.15], y: KY, yaw: 0, f: { smile: 1, lid: 0 } },
+    },
+    yoke: false,
+    cam: [C.shot25.position, C.shot25.target, C.shot25.fov],
+  },
+  // Shot 26: Close behind head — zero jamb white streaks, red runner & lit throne visible!
+  26: {
+    who: {
+      rehoboam: { at: [0, KZ], y: KY, yaw: 0.08, pose: { L: low, R: low }, f: { lid: 0.22, angry: 0.9, open: 0.3 }, h: { nod: 0.04 } },
+    },
+    yoke: false,
+    cam: [C.shot26.position, C.shot26.target, C.shot26.fov],
+  },
+  // Shot 27: Reverse view looking (+Z) at the speaker & crowd, flanked by town houses, old gate & Gerizim/Ebal!
+  27: {
+    who: {
+      speaker: { at: [0.12, KZ + 3.2], y: GY, to: [0, KZ], f: { lid: 0.05, sad: 1, raise: 0.2, soft: 1 }, pose: { L: low, R: low } },
+    },
+    crowd: makeCrowd(45, 6.4),
+    yoke: true,
+    cam: [C.shot27.position, C.shot27.target, C.shot27.fov],
+  },
+  // Shot 28: High TOP view — ten tribes parting around the yoke across the sunlit light-sand square into alleys & gate!
+  28: {
+    who: {
+      rehoboam: { at: [0, KZ], y: KY, yaw: 0, pose: { L: low, R: low } },
+    },
+    crowd: makePartingStreams(9),
+    yoke: true,
+    cam: [C.shot28.position, C.shot28.target, C.shot28.fov],
+  },
+  // Shot 29: Empty sunlit light-sand & worn-slab square, yoke clearly forward with its own shadow, warm palace front!
+  29: {
+    who: {
+      rehoboam: { at: [0, KZ], y: KY, yaw: 0, pose: { L: low, R: low }, h: { nod: 0.1 } },
+    },
+    yoke: true,
+    cam: [C.shot29.position, C.shot29.target, C.shot29.fov],
+  },
+};
+
+window.renderShot = (n) => {
+  const T = SHOTS[n];
+  for (const k in KEY) KEY[k].root.visible = false;
+  PL.clear();
+  for (const k in T.who) {
+    const w = T.who[k], R = KEY[k], c = R.c;
+    R.root.visible = true;
+    R.root.position.set(w.at[0], w.y, w.at[1]);
+    R.root.rotation.y = w.to ? Math.atan2(w.to[0] - w.at[0], w.to[1] - w.at[1]) : (w.yaw || 0);
+    pose(R, { ...c, holds: {}, pose: { ...c.pose, ...(w.pose || {}) }, face: { ...c.face, look: [0, 0], ...(w.f || {}) }, head: { ...(c.head || {}), ...(w.h || {}) } }, HOLD);
+  }
+  if (T.crowd) PL.add(crowdLib.place(T.crowd, { y: GY - 0.012, taken: [] }));
+  yoke.visible = T.yoke;
+  cam.position.set(...T.cam[0]); cam.lookAt(...T.cam[1]); cam.fov = T.cam[2]; cam.updateProjectionMatrix();
+  cp.render();
+  out.getContext('2d').drawImage(rn.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+window.READY = true;
+</script></body></html>
