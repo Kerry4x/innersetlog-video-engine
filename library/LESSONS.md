@@ -339,3 +339,9 @@ Friends who were "all laughing" looked worried, because nothing moved under a be
 - Do not use high `squint` for smiles either: it rolls the lower lid up into the same bag (keep it at 0.2 or less).
 - No separate lumps on a face, ever: whatever swells must be part of the one skin.
 - A new expression is shown to Kerry only after zooming in on eyes, mouth and cheeks, and with a sentence saying what it is for.
+
+### L118: Necks from behind, hair that never touches the robe (26 December, Kerry)
+Kerry: "the friend with the long hair got a couple glitches when it comes to his hair going through his shoulders and like his ears. Also the characters head don't be connecting to their bodies when see a back angle so they probably need necks."
+- `napeOf()` in kit/people.js: the back of the skull curves up to the nape, a neck comes out of the collar and bends with the head (bottom fixed, top follows). From the front nothing changes. Hair at the back is cut 6 cm higher.
+- `longHair: true`: thick, over the ears, ends above the shoulders. Hair that hangs lower cuts through the robe as soon as the head turns.
+- Every new character is looked at from 0, 70, 120 and 180 degrees, also turned and nodding: `back_test.html?who=a,b&turn=0.5&nod=0.25`. The first neck stood out behind the head like a post, and only the nod showed it.
