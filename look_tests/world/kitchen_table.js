@@ -86,7 +86,13 @@ export function build({ seed = 1 } = {}) {
   moulding(kitchen, SKIRTING, 5.96, trim, -2.265 * plan, floorY, 0, Math.PI / 2);
   moulding(kitchen, CROWN, 5.96, trim, -2.265 * plan, raised(2.625) - 0.130, 0, Math.PI / 2);
   const surfaceY = raised(0.9555);
-  add(wallTiles({ width: 5.30, height: 0.590, seed }), 0.08, surfaceY - 0.008, wallFace + 0.017);
+  // Stop the tiles below the window sill and keep the taller field at the sides.
+  for (const [left, right, top] of [[-2.57, -1.12, surfaceY + 0.582],
+    [-1.12, 1.43, raised(1.075) - 0.012], [1.43, 2.73, surfaceY + 0.582]]) {
+    const bottom = surfaceY - 0.008;
+    add(wallTiles({ width: right - left, height: top - bottom, seed }),
+      (left + right) / 2, bottom, wallFace + 0.017);
+  }
 
   const baseZ = -1.821 * plan;
   const unitH = surfaceY - floorY;
