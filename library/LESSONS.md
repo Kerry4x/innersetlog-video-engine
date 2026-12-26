@@ -333,6 +333,9 @@ Kerry: "the sister hair and glasses touching near her ear bothering me." Her bob
 - The arm of the glasses is one bent piece, laid on the real head by raycast, over the ear and hooked behind it (`claychar.js`), clear of the eyelid's corner.
 - Anything taken from another character (hair, beard) is looked at from the side again on the new head.
 
-### L117: A bearded face laughs with moustache, cheeks and lower lids (26 December)
-Friends who were "all laughing" looked worried: `smile` does nothing under a beard, and a drawn mouth was rejected by Kerry. `setFace({ joy: 0..1 })` lifts the moustache's ends (it already hung on two hinges), raises the cheeks and pushes the lower lids up. 0 = the face as approved. Use 0.4 for a kind smile, 1 with `open` for laughter. Test page: `joy_test.html?who=...`.
-Judge acting by covering the caption: does the face still say it?
+### L117: Under the eyes nothing swells; a bearded man smiles with the moustache only (26 December, Kerry)
+Friends who were "all laughing" looked worried, because nothing moved under a beard. My first fix pushed the lower lids up and added cheeks. Kerry: "they don't look right. You don't see how under their eyes look": swollen double bags, extra lumps that did not grow out of the face. I had shown it as finished without zooming in on the eyes.
+- `setFace({ joy: 0..1 })` now only lifts the moustache's ends (hinges that were already there). Lids and the area under the eyes stay as approved. It reads as a small smug smile, not as laughter.
+- Do not use high `squint` for smiles either: it rolls the lower lid up into the same bag (keep it at 0.2 or less).
+- No separate lumps on a face, ever: whatever swells must be part of the one skin.
+- A new expression is shown to Kerry only after zooming in on eyes, mouth and cheeks, and with a sentence saying what it is for.
