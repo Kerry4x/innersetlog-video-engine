@@ -326,3 +326,9 @@ The kitchen "passed" twice because the page had declared nobody (`window.__ref` 
 - Kerry on the built cafe: "the room feels a little dark with all the tones that are used." Floor, counter, ceiling and beams were all dark. Now only the wood is; walls and ceiling are light, and soft light fills the room (middle brightness 91 to 117).
 - Black dots on the marble: three guesses were wrong (shadow, brass band, corner shading). Testing one suspect at a time and asking the scene what is at that pixel found it: pixels broken by the lighting were painted nearly black in `kit/dof.js`. They now take the nearest healthy colour.
 - A level is passed on with numbers, a reference and questions, not with "make it better" (`ROOM_STANDARD.md`, `tools/room_level.mjs`).
+
+### L116: Glasses lie on the skin, hair does not hang through them (26 December, Kerry)
+Kerry: "the sister hair and glasses touching near her ear bothering me." Her bob came from the king's hair with his sideburn strand, and the arm of the glasses ran straight through it.
+- `sculptHair({ tucked: true })`: tucked behind the ear, no strand in front. For anyone with glasses.
+- The arm of the glasses is one bent piece, laid on the real head by raycast, over the ear and hooked behind it (`claychar.js`), clear of the eyelid's corner.
+- Anything taken from another character (hair, beard) is looked at from the side again on the new head.
