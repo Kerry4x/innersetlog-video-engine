@@ -393,3 +393,10 @@ Kerry: "Why is the King standing with them? The friend arm is also going through
 - Four people squeezed shoulder to shoulder: a raised arm ran through the king's neck, and the loud friend stood IN the wine tray (jug through his robe). Moving the actors after dressing the room was never checked against the props.
 - First ask what the people are doing there (sitting, drinking, asking), then place seats, then people, then the camera. `production/rehoboam/WORLD.md` had it right from the start: "stands apart from the old men, sits among his friends". Read the plan again before each scene.
 - Before ANY moving clip goes out: the still check (gate, set audit, zoom at the feet) at its first, middle and last frame. This clip went out without it.
+
+### L126: The robe is as wide as its wearer, and a resting hand rests (26 December, Kerry)
+Kerry: "the King robe is tight around his legs so on the sides where it comes down is two little things that's outwards. You should also watch out for the King and friend hand that's on his side so they don't touch or go through each other."
+- Every seated robe had David's lap. On a broad man the hips ended in a corner left and right of it. `sculptRobe` now widens lap and skirt with the hips of the person (`R.lapWide`), one line from belt to hem.
+- Hands: `window.NEAR()` (film_friends) measures every hand against everybody else in all shots, START and END. At least 6 cm.
+- "Hand on the thigh" was a number, not a contact: the ray hit hidden old legs, then the sleeve, and the arms were too short for the place. Now the place is reachable and the hand is lowered until its own points lie 2 to 4 mm over the cloth (`R.lapMesh`).
+- The gate passed all of this. It finds what goes INTO something, not what floats above it: look at every hand.

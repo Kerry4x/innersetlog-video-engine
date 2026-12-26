@@ -28,7 +28,7 @@ const PANEL_TOP = 0.79;
 const FURNITURE = {
   king: { x: 0, z: -1.16, facing: [0, 0, 1], wool: 'indigo' },
   loud: { x: 1.10, z: -0.40, facing: [-0.936, 0, 0.351], wool: 'crimson' },
-  small: { x: -0.84, z: -1.05, facing: [0.625, 0, 0.781], wool: 'ochre' },
+  small: { x: -0.97, z: -0.98, facing: [0.625, 0, 0.781], wool: 'ochre' },
   quiet: { x: -1.30, z: 0.13, facing: [0.995, 0, -0.100], wool: 'indigo' },
 };
 

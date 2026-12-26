@@ -6,7 +6,7 @@ const CAMS = { wide: [[0.1, 1.95, 5.45], [-0.13, 1.06, -0.35], 52], king: [[0.05
 export const FRIENDS = {
   /* and he changed the question: he leans in, they turn to him */
   18: { cam: CAMS.wide, who: {
-    rehoboam: [['lap', 'lap', { lid: 0.22, look: [0, 0] }, { nod: 0.04 }], ['lap', small, { lid: 0.08, joy: 0.5, soft: 0.6, look: [0.35, 0] }, { turn: 0.28, nod: 0.02 }]],
+    rehoboam: [['lap', 'lap', { lid: 0.22, look: [0, 0] }, { nod: 0.04 }], ['lap', small, { lid: 0, joy: 0.75, raise: 0.5, soft: 0.8, look: [0.35, 0] }, { turn: 0.28, nod: 0.02 }]],
     friend_broad: [[cup, 'lap', calm, { turn: -0.1 }], [cup, 'lap', { ...calm, joy: 0.6, browL: 0.35 }, { turn: -0.1, nod: -0.03 }]],
     friend_copy: [[cup, 'lap', { ...calm, look: [0.3, 0] }, { turn: 0.1 }], [cup, 'lap', { ...calm, raise: 0.4, look: [0.5, 0] }, { turn: 0.4 }]],
     friend_sly: [['lap', 'lap', calm, { nod: 0.05 }], ['lap', 'lap', { ...calm, lid: 0.25 }, { turn: 0.18 }]] } },
@@ -27,8 +27,10 @@ export const FRIENDS = {
     friend_copy: [[cup, 'lap', calm, { turn: 0.35 }], [cup, 'lap', calm, { turn: 0.4 }]], friend_sly: [['lap', 'lap', calm, {}], ['lap', 'lap', calm, {}]] } },
   /* worse than your father: all pleased, the small one lifts his cup a moment after the loud one */
   23: { cam: CAMS.all, who: {
-    rehoboam: [['lap', 'lap', { lid: 0.1, joy: 0.4, look: [0.5, 0] }, { turn: 0.4 }], ['lap', 'lap', { lid: 0.08, joy: 0.85, raise: 0.25, soft: 0.6, look: [0.1, 0] }, { turn: 0.12, nod: -0.05 }]],
+    rehoboam: [['lap', 'lap', { lid: 0.04, joy: 0.55, raise: 0.3, soft: 0.6, look: [0.5, 0] }, { turn: 0.4 }], ['lap', 'lap', { lid: 0, joy: 1, raise: 0.6, soft: 0.9, look: [0.1, 0] }, { turn: 0.12, nod: -0.05 }]],
     friend_broad: [[cupUp, small, { lid: 0.06, joy: 0.85, browL: 0.7, soft: 0.5, look: [-0.4, 0] }, { turn: -0.28, nod: -0.04 }], [cupUp, 'lap', { lid: 0.12, joy: 0.9, browL: 0.5, soft: 0.6, look: [-0.2, 0] }, { turn: -0.12, nod: -0.07 }]],
     friend_copy: [[cup, 'lap', { ...calm, look: [0.5, 0] }, { turn: 0.35 }], [cupUp, 'lap', { ...calm, joy: 0.8, raise: 0.5, look: [0.4, 0] }, { turn: 0.3, nod: -0.05 }]],
     friend_sly: [['lap', 'lap', calm, { turn: 0.1 }], ['lap', small, { lid: 0.25, joy: 0.7, soft: 0.6 }, { turn: 0.2, nod: 0.05 }]] } },
 };
+/* looking at the seated robes from other sides: 41 front left, 42 from above, 43 side */
+for (const [n, c] of [[41, [[-0.95, 1.25, 1.7], [0.02, 0.62, -0.85], 40]], [42, [[0.0, 3.1, 0.5], [0.0, 0.55, -0.75], 44]], [43, [[2.9, 1.2, 0.6], [0.05, 0.62, -0.75], 34]]]) FRIENDS[n] = { cam: c, who: FRIENDS[20].who };
