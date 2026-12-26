@@ -161,7 +161,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
         m.geometry.dispose(); m.geometry = ridge(pts, { on: onHeight(surf), r, sink: 0.3, flat: 1.25, taper: s > 0 ? [0.05, 0.6] : [0.6, 0.05], S: 24 }); m.geometry.computeBoundingSphere(); bg.userData.top = Math.max(...pts.map(q => q.y)) + r; } return bg.userData.top; }; bg.userData.lay(); } }
     R.brows.push({ g: bg, s, y0: bg.position.y });
     const ear = new THREE.Group(); ear.position.set(hr(0.25) * 0.97 * s, 0.25 - (earScale - 1) * 0.03, -0.01 + earZ); ear.scale.setScalar(earScale); ear.rotation.y = 0.25 * s; g.add(ear);
-    const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
+    ear.name = 'ear'; const lobe = M(new THREE.SphereGeometry(0.06, 24, 18), sk, ear); lobe.scale.set(0.35, 1, 0.75);
     const rim = M(arcTube(0.052, 0.017, 12, 32, Math.PI * earArc), sk, ear); rim.rotation.set(0, Math.PI / 2, Math.PI * 0.72); rim.position.x = 0.012 * s;
   }
   const n0 = V(0, eY + 0.03, surf(0, eY + 0.03) - 0.015), n1 = V(0, 0.185 + 0.03 * (1 - nose), surf(0, 0.185) + (noseStyle === 'wedge' ? 0.1 : 0.046) * nose); /* L67 (Kerry's fix): the round nose is pushed straight back until the ball sits IN the face: only its depth changed, so the front view is the same and there is no gap from the side */ /* nose < 1: smaller, less protruding */
@@ -386,7 +386,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     const lapDrape = M(folds(lathe([[0, 0.0], [0.29, 0.0], [0.28, 0.1], [0.25, 0.14], [0, 0.15]], 56), 0.01, 8, 0, 0.15), tm, R.body); lapDrape.scale.set(1, 1, 1.3); lapDrape.position.set(0, 0.56, 0.12); /* stays behind the skirt top: poking through made a dark notch */
     R.feet = [-1, 1].map(sd => { const ft = M(new THREE.SphereGeometry(0.075, 24, 16), clay('#8a5a34'), root); ft.scale.set(0.85, 0.5, 1.5); ft.position.set(0.12 * sd, 0.058, 0.58); /* toes show past the hem, resting on the floor */ return ft; });
   }
-  const neck = M(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 28), clay(skin), R.body); neck.position.y = 1.33;
+  const neck = M(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 28), clay(skin), R.body); neck.position.y = 1.33; if (modern) { const st = M(new THREE.CylinderGeometry(0.115, 0.152, 0.1, 48, 1, true), tm, R.body); st.position.set(0, 1.288, -0.004); st.rotation.x = -0.12; st.userData.part = 'collar'; } /* L118: the sweater runs up to its collar; from behind a strip of neck showed BELOW it */
   const col = M(new THREE.TorusGeometry(0.12, 0.024, 14, 40), clay(trim), R.body); col.userData.part = 'collar'; col.rotation.x = Math.PI / 2 + 0.25; col.position.set(0, 1.3, 0.015);
   if (!modern) { const belt = M(new THREE.TorusGeometry(0.232, 0.028, 14, 56), clay(sash), R.body); belt.rotation.x = Math.PI / 2; belt.position.y = 0.72;
   const knot = M(new THREE.SphereGeometry(0.038, 16, 12), clay(sash), R.body); knot.position.set(0.07, 0.71, 0.222);
@@ -422,8 +422,10 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   // ---------- posing API (all angles in radians) ----------
   R.setBody = ({ lean = 0, sway = 0, twist = 0, bob = 0, breathe = 0 } = {}) => { R.body.rotation.set(lean, twist, sway); R.body.position.y = bob; R.robe.scale.set(1 + breathe * 0.008, 1, 1 + breathe * 0.012); }; /* breathing moves the chest only: hands resting on things stay planted */
   R.setHead = ({ nod = 0, turn = 0, tilt = 0 } = {}) => R.head.rotation.set(nod, turn, tilt);
+  R.joy = (j) => { (R.stache || []).forEach(([pv, s]) => { pv.rotation.z = s * 0.5 * j; pv.position.y = (pv.userData.y0 ??= pv.position.y) + 0.004 * j; }); /* the area under the eyes is left alone: raised cheeks and lids looked like swollen double bags (Kerry, L117) */ };
   // lid: + closes (1 = shut), - widens; squint raises the lower lid; brows: raise (up/down), angry (inner down), sad (inner up)
-  R.setFace = ({ lid = 0, blink = 0, look = [0, 0], squint = 0, raise = 0, angry = 0, sad = 0, open = 0, browL = 0, soft = 0, smile = 0 } = {}) => {
+  R.setFace = ({ lid = 0, blink = 0, look = [0, 0], squint = 0, raise = 0, angry = 0, sad = 0, open = 0, browL = 0, soft = 0, smile = 0, joy = 0 /* L117: a smile under a beard without a drawn mouth: only the moustache's ends go up. 0 = every face as it was */ } = {}) => {
+    if (joy || R.joyOn) { R.joyOn = true; R.joy(joy); }
     R.faceState = { blink, lid }; /* read by the gate (G13 closed-lid integrity) */
     const close = Math.max(lid >= 0 ? lid * 0.75 : lid * 0.6, blink * 1.35); // expression lids stay readable; only a blink fully shuts
     const shut = close > 0.95, pk = Math.min(1, Math.max(0, (close - 0.3) / 0.5)); /* pk: the pupil sinks back into the eyeball as the lid passes over it */
@@ -436,7 +438,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
       shutG.visible = crease.visible = shut; for (const m of top.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; for (const m of bot.children) if (m.geometry.type === 'TorusGeometry') m.visible = !shut; { const u = Math.min(1, Math.max(0, (close - 0.3) / 0.25)), k = 1 - 0.38 * u * u * (3 - 2 * u); for (const m of top.userData.sides) m.scale.setScalar(k); } shutG.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0);
       aim.rotation.set(-look[1] * 0.4, look[0] * 0.45, 0);
       top.rotation.set(0.1 + tilt + close + angry * 0.1 + sad * 0.12, 0, 0.12 * s * (1 - Math.min(1, soft)) + sad * 0.15 * s); /* soft also levels the lids: their inward tilt is what reads stern */
-      bot.rotation.set(Math.PI - 0.1 - squint * 0.35 - blink * 0.2, 0, -0.12 * s);
+      bot.rotation.set(Math.PI - 0.1 - squint * 0.35 * (1 - joy) - blink * 0.2, 0, -0.12 * s);
       if (wrap) { const st = { topX: 0.1 + tilt + Math.min(close, 0.3) + angry * 0.1 + sad * 0.12, topZ: top.rotation.z, lowX: bot.rotation.x, lowZ: bot.rotation.z, drop: Math.max(0, close - 0.3), shut, thin: Math.min(1, Math.max(0, (close - 0.3) / 0.4)) };
         /* L72: the upper lid follows the gaze, as a real one does. Pupil radius 16 deg; outside a blink at least 60% of its height stays in sight (Nathan looked up under a heavy lid and only two black specks were left) */
         const az = look[0] * 0.45, phi = look[1] * 0.4 * 57.3, seen = () => (wrap.visibleTop(st, az) - (phi - 16)) / 32; if (!blink) { for (let q = 0; q < 24 && seen() < 0.6; q++) { if (st.drop > 0) st.drop = Math.max(0, st.drop - 0.03); else st.topX -= 0.03; } }
