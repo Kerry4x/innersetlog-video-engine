@@ -90,7 +90,7 @@ export function build({ seed = 1 } = {}) {
 
   const seats = {};
   for (const [id, { x, z, facing, wool }] of Object.entries(FURNITURE)) {
-    const seat = stool({ height: SEAT_TOP - RUG_TOP, textile: wool, rotation: 0.15 });
+    const seat = stool({ height: SEAT_TOP - RUG_TOP - (id === 'small' ? 0.032 : 0.016) /* the robe lies on the cushion, not in the wood */, textile: wool, rotation: 0.15 });
     seat.position.set(x, RUG_TOP, z);
     seat.rotation.y = Math.atan2(facing[0], facing[2]);
     room.add(seat);
