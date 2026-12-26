@@ -3,7 +3,7 @@ import { box } from './room_parts.js';
 import { timber } from './kitchen_finish.js';
 
 export const SPEC = {
-  name: 'Oak coffee table with a lower magazine shelf', role: 'stands on', size: [0.9, 0.27, 0.5],
+  name: 'Oak coffee table with a lower magazine shelf', role: 'stands on', size: [1.25, 0.40, 0.62],
   source: 'GUESS: a narrow repairable low table in the modern apartment.', by: 'codex',
 };
 
@@ -20,5 +20,6 @@ export function build() {
   }
   for (const z of [-0.191, 0.191]) box(table, 0.767, 0.047, 0.026, oak, 0, 0.223, z, 0.004);
   for (let i = 0; i < 7; i++) box(table, 0.776, 0.017, 0.040, shelf, 0, 0.087, (i - 3) * 0.051, 0.003);
+  table.scale.set(1.39, 1.48, 1.24); /* as high as the seat (L122) */
   return table;
 }

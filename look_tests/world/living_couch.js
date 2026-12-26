@@ -3,7 +3,7 @@ import { box, turn } from './room_parts.js';
 import { enamel, roundBar, timber } from './kitchen_finish.js';
 
 export const SPEC = {
-  name: 'Two-seat living-room couch', role: 'stands on', size: [2.09, 0.70, 0.68],
+  name: 'Three-seat living-room couch, measured on the man (L122)', role: 'stands on', size: [2.78, 1.05, 0.84],
   source: 'GUESS: a well-kept secondhand couch in the modern apartment.', by: 'codex',
 };
 
@@ -17,26 +17,26 @@ export function build() {
   const selvedge = enamel('woven hem', '#746b5f', 0.91);
 
   // Centre, left and right seat cushions occupy indices 4 through 6 for buildApt's seat gauge.
-  box(couch, 1.91, 0.092, 0.650, body, 0, 0.169, -0.137, 0.028);
-  box(couch, 1.89, 0.448, 0.135, body, 0, 0.386, -0.390, 0.027);
-  for (const x of [-0.893, 0.893]) {
-    box(couch, 0.197, 0.365, 0.651, cloth, x, 0.293, -0.153, 0.046);
+  box(couch, 2.52, 0.125, 0.770, body, 0, 0.228, -0.185, 0.028);
+  box(couch, 2.50, 0.735, 0.150, body, 0, 0.610, -0.505, 0.030);
+  for (const x of [-1.215, 1.215]) {
+    box(couch, 0.240, 0.510, 0.780, cloth, x, 0.395, -0.190, 0.052);
   }
-  for (const x of [-0.525, 0, 0.525]) {
-    const seat = box(couch, 0.517, 0.106, 0.580, cloth, x, 0.247, -0.090, 0.038);
+  for (const x of [-0.727, 0, 0.727]) {
+    const seat = box(couch, 0.719, 0.140, 0.600, cloth, x, 0.330, -0.090, 0.044);
     seat.name = 'Seat cushion';
     seat.userData.contact = 'seat';
   }
-  for (const x of [-0.525, 0, 0.525]) {
-    welt(couch, x, 0.239, -0.090, 0.512, 0.570, 0.05, seam);
-    const back = box(couch, 0.511, 0.401, 0.150, cloth, x, 0.498, -0.310, 0.043);
+  for (const x of [-0.727, 0, 0.727]) {
+    welt(couch, x, 0.322, -0.090, 0.714, 0.592, 0.055, seam);
+    const back = box(couch, 0.711, 0.640, 0.190, cloth, x, 0.722, -0.336, 0.056);
     back.rotation.x = -0.051;
-    for (const dx of [-0.220, 0.220]) roundBar(couch, [[x + dx, 0.322, -0.247],
-      [x + dx * 1.06, 0.51, -0.236], [x + dx, 0.669, -0.238]], 0.0038, seam);
+    for (const dx of [-0.306, 0.306]) roundBar(couch, [[x + dx, 0.440, -0.2585],
+      [x + dx * 1.03, 0.73, -0.2415], [x + dx, 0.985, -0.2335]], 0.0040, seam);
   }
-  box(couch, 1.818, 0.070, 0.567, wood, 0, 0.103, -0.148, 0.007);
-  for (const x of [-0.812, 0.812]) for (const z of [-0.354, 0.103]) {
-    turn(couch, [[0, 0], [0.026, 0], [0.028, 0.008], [0.036, 0.085], [0, 0.085]],
+  box(couch, 2.42, 0.078, 0.680, wood, 0, 0.130, -0.190, 0.007);
+  for (const x of [-1.10, 1.10]) for (const z of [-0.460, 0.085]) {
+    turn(couch, [[0, 0], [0.026, 0], [0.028, 0.008], [0.038, 0.096], [0, 0.096]],
       wood, x, 0, z, 20);
   }
 
@@ -47,14 +47,14 @@ export function build() {
     const u = p.getX(i);
     const z = p.getZ(i);
     const hanging = THREE.MathUtils.smoothstep(u, 0.054, 0.155);
-    p.setXYZ(i, 0.940 + u,
-      0.485 + p.getY(i) - 0.272 * hanging, -0.055 + z + 0.009 * hanging * Math.sin(z * 78));
+    p.setXYZ(i, 1.262 + u,
+      0.660 + p.getY(i) - 0.330 * hanging, -0.090 + z + 0.009 * hanging * Math.sin(z * 78));
   }
   throwShape.computeVertexNormals();
   couch.add(new THREE.Mesh(throwShape, linen));
-  for (const x of [0.813, 0.833]) {
-    roundBar(couch, [[x, 0.494, -0.247], [x + 0.002, 0.494, -0.05],
-      [x, 0.494, 0.139]], 0.0028, selvedge);
+  for (const x of [1.135, 1.155]) {
+    roundBar(couch, [[x, 0.669, -0.282], [x + 0.002, 0.669, -0.085],
+      [x, 0.669, 0.104]], 0.0028, selvedge);
   }
   return couch;
 }

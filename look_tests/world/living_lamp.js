@@ -3,8 +3,8 @@ import { turn } from './room_parts.js';
 import { enamel, hardware, timber } from './kitchen_finish.js';
 
 export const SPEC = {
-  name: 'Brass reading lamp with a sewn linen shade', role: 'stands on', size: [0.39, 1.69, 0.39],
-  source: 'GUESS: a single living-room light on the man’s left.', by: 'codex',
+  name: 'Brass reading lamp with a sewn linen shade', role: 'stands on', size: [0.44, 1.93, 0.44],
+  source: 'GUESS: a single living-room light on the man’s right, over the free seat.', by: 'codex',
 };
 
 export function build() {
@@ -35,5 +35,6 @@ export function build() {
     binding.position.y = y;
     lamp.add(binding);
   }
+  lamp.scale.setScalar(1.14);
   return lamp;
 }

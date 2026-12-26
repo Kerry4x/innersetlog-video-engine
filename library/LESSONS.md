@@ -368,3 +368,28 @@ Kerry: "I wouldn't say we are finding real solutions with these and they are mor
 - Styles that all work: all around the ear and into the beard (king, `join: true` for bald men), cut short above it (elder_tall), tucked behind it with glasses (sister), short cut, curls, covering it (`longHair`).
 - Under a wrap or hat the hair runs INTO the cloth (`under`), never ends below it. Look from behind.
 - **When two things collide, do not move one away. Teach one the shape of the other** (as the sleeves know the throne, the long beard the chest, the neck the head). A gap is a new fault.
+
+### L122: Plan first, and measure the plan on the person (26 December, Kerry)
+Kerry: "Why the couch so small? Scaling still off? ... table too and things around. Even the window in the back going through the board. The lamp stands in the middle of the window. We skipped a few steps."
+- I had given Codex the sizes of video 1's couch, which was too small already, and had dropped the plan altogether after "the layout itself doesn't matter" (that was about approval, not about having one).
+- `ROOM_STANDARD.md` step 1 is the plan again, with a table of sizes for OUR people. A stretched object is no repair: the couch was rebuilt with its own numbers.
+- Check of a finished room, from the front: does the back reach the shoulder blades? does anything stand in front of the window? does any edge run into another (sill, panel, curtain)? why does each thing stand where it stands?
+- Every light goes where the story wants the eye: the lamp now lights the free seat with the scroll.
+
+### L123: Only the king looks like the king (26 December, Kerry)
+Kerry: "That one friend looks too much like the king. He got like his own mini crown and the same clothes as him." The idea (he copies the king in everything) was in my head, on the screen there were two kings.
+- Nobody else wears anything on the head that could be a crown, and nobody in the same scene has the main person's colour or cloak.
+- A character joke must be readable without knowing it. Behaviour may copy the king (he lifts his cup when the king does), clothes may not.
+- New group of people: put them side by side, small, and name each one in half a second.
+
+### L124: Measure what makes a shadow before changing it (26 December, own check)
+A dark ragged patch on the friend's robe looked like a stain. Taken for his beard's shadow, the sun was softened, lightened and the head taken out: three renders, no change. One ray from the chest to every light gave the answer: his own raised hand with the cup, in the front key light.
+- Shadow in the wrong place: shoot a ray from the spot to each light that casts shadows and read the first thing it hits. Then change that light.
+- Front key lights get soft, light shadows (`shadow.intensity` about 0.35). Only the sun draws hard ones.
+- A repair filter is checked on real patterns too: the first sharper one nibbled at the carpet's corners.
+
+### L125: A group needs a reason to stand where it stands (26 December, Kerry)
+Kerry: "Why is the King standing with them? The friend arm is also going through the King. Something is glitching through the bottom of that friend robe... it would make sense for the king to go somewhere to meet up his friends... and they are sitting together."
+- Four people squeezed shoulder to shoulder: a raised arm ran through the king's neck, and the loud friend stood IN the wine tray (jug through his robe). Moving the actors after dressing the room was never checked against the props.
+- First ask what the people are doing there (sitting, drinking, asking), then place seats, then people, then the camera. `production/rehoboam/WORLD.md` had it right from the start: "stands apart from the old men, sits among his friends". Read the plan again before each scene.
+- Before ANY moving clip goes out: the still check (gate, set audit, zoom at the feet) at its first, middle and last frame. This clip went out without it.

@@ -14,21 +14,23 @@ export const SPEC = {
   source: 'GUESS: apartment for shots 32–34 and 43–44, built to the existing seated pose.', by: 'codex',
 };
 
+/* PLAN (L122), everything measured on the man, who is 2.05 m tall in this world (real sizes x 1.17). Left to right along the back wall: window (its sill clear above the wainscot rail and the couch), the couch in front of the wall,
+   the lamp beside its right arm so that it lights the free seat with the scroll, then the bookshelf. Nothing stands in front of the window */
 export function build({ seed = 1, showScroll = false } = {}) {
   const room = new THREE.Group();
   const width = 6.50;
   const depth = 6.50;
-  const wallZ = -3.12;
-  const ceilingY = 3.12;
+  const wallZ = -2.66;
+  const ceilingY = 3.30;
   const couchZ = -1.95;
-  const tableZ = -1.05;
-  const lamp = [-1.15, 1.399, -2.46];
+  const tableZ = -0.98;
+  const lamp = [1.63, 1.59, -2.28];
   const oak = timber('apartment floor oak', '#b59a7b', 0.63);
   oak.specularIntensity = 0.22;
-  const plaster = enamel('soft taupe plaster', '#a49683', 0.94);
+  const plaster = enamel('soft taupe plaster', '#c9b99f', 0.94);
   const ceiling = enamel('painted ceiling', '#d8cabb', 0.87);
   const trim = enamel('cream joinery', '#c0b4a0', 0.53);
-  const wainscot = enamel('mushroom wainscot', '#a69b8d', 0.48);
+  const wainscot = enamel('mushroom wainscot', '#c2b5a2', 0.48);
   const random = seeded(seed);
   layFloor(room, width, depth, wallZ, oak, random);
   box(room, width, 0.065, depth, ceiling, 0, ceilingY + 0.0325, wallZ + depth / 2, 0.003);
@@ -41,7 +43,7 @@ export function build({ seed = 1, showScroll = false } = {}) {
   }
 
   // The asymmetrical window leaves uninterrupted plaster behind the actor.
-  const win = { left: -2.65, right: -0.77, bottom: 1.028, top: 2.61 };
+  const win = { left: -2.42, right: -0.74, bottom: 1.30, top: 2.72 };
   const wall = new THREE.Shape();
   wall.moveTo(-width / 2, 0);
   wall.lineTo(width / 2, 0);
@@ -69,7 +71,11 @@ export function build({ seed = 1, showScroll = false } = {}) {
       { stile: 0.045, deep: 0.010 });
   }
   frameWindow(room, win, wallZ, trim);
-  bookshelf(room, 1.83, wallZ, random);
+  const shelf = new THREE.Group();
+  bookshelf(shelf, 0, 0, random);
+  shelf.scale.setScalar(1.18);
+  shelf.position.set(2.48, 0, wallZ + 0.01);
+  room.add(shelf);
 
   const couch = couchUnit();
   couch.name = 'Living room couch';
@@ -85,7 +91,7 @@ export function build({ seed = 1, showScroll = false } = {}) {
   fixture.position.set(lamp[0], 0, lamp[2]);
   room.add(fixture);
 
-  const scrollSpot = [0.61, 0.300, -1.955];
+  const scrollSpot = [0.70, 0.400, -1.965];
   if (showScroll) {
     const scroll = scrollAnswer();
     scroll.position.fromArray(scrollSpot);
@@ -96,26 +102,26 @@ export function build({ seed = 1, showScroll = false } = {}) {
   const practical = new THREE.PointLight('#ffd5a4', 6.6, 5, 1.7);
   practical.position.fromArray(lamp);
   const key = new THREE.SpotLight('#ffd3a4', 18, 7, 0.72, 0.9);
-  key.position.set(lamp[0] - 0.05, 1.95, -0.32);
+  key.position.set(lamp[0] - 0.12, 2.15, -0.10);
   key.target.position.set(0, 0.92, couchZ);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.normalBias = 0.012;
   key.shadow.intensity = 0.48;
   key.shadow.radius = 4;
-  const windowLight = new THREE.SpotLight('#a0baff', 9, 6, 0.83, 0.92);
+  const windowLight = new THREE.SpotLight('#b4c4f0', 2.6, 6, 0.83, 0.92);
   windowLight.position.set(-1.90, 2.10, wallZ + 0.16);
   windowLight.target.position.set(-0.26, 0.70, couchZ + 0.43);
   room.add(practical, key, key.target, windowLight, windowLight.target,
-    new THREE.HemisphereLight('#f4e6d6', '#7b6e65', 1.04));
+    new THREE.HemisphereLight('#f8e8d4', '#8a7868', 1.42));
 
   room.userData.anchor = {
-    floor: 0, couchSeat: [0, 0.30, couchZ], scrollSpot, tableTop: [0, 0.27, tableZ], lamp,
+    floor: 0, couchSeat: [0, 0.40, couchZ], scrollSpot, tableTop: [0, 0.40, tableZ], lamp,
   };
   room.userData.cameras = {
-    medium: { position: [0.35, 1.0, 1.85], target: [0, 0.78, couchZ], fov: 38, aspect: 9 / 16 },
-    close: { position: [0.82, 1.37, 0.48], target: [-0.065, 1.15, couchZ + 0.09], fov: 32, aspect: 9 / 16 },
-    seat: { position: [0.67, 0.92, -0.67], target: [0.46, 0.54, couchZ], fov: 40, aspect: 9 / 16 },
+    medium: { position: [0.38, 1.28, 2.25], target: [0.10, 1.10, couchZ], fov: 36, aspect: 9 / 16 },
+    close: { position: [0.82, 1.47, 0.48], target: [-0.065, 1.25, couchZ + 0.09], fov: 32, aspect: 9 / 16 },
+    seat: { position: [1.02, 1.12, -0.35], target: [0.62, 0.60, couchZ], fov: 40, aspect: 9 / 16 },
   };
   return room;
 }
@@ -297,18 +303,20 @@ function bookshelf(room, x, wallZ, random) {
 function readingThings(room, tableZ) {
   const mug = coffeeMug();
   mug.name = 'Living room mug';
-  mug.position.set(-0.248, 0.270, tableZ + 0.07);
+  mug.position.set(-0.36, 0.400, tableZ + 0.09);
+  mug.scale.setScalar(1.15);
   mug.rotation.y = 0.5;
   room.add(mug);
   const coaster = enamel('satin ceramic coaster', '#a58569', 0.15, { clearcoat: 0.20 });
   turn(room, [[0, 0], [0.063, 0], [0.065, 0.0018], [0.061, 0.0038], [0, 0.0038]],
-    coaster, mug.position.x - 0.001, 0.27, mug.position.z, 28);
+    coaster, mug.position.x - 0.001, 0.40, mug.position.z, 28);
   mug.position.y += 0.0038;
   const cover = enamel('notebook waxed cover', '#7f8065', 0.34);
   const paper = enamel('notebook pages', '#c3b59c', 0.87);
   const journal = new THREE.Group();
   journal.name = 'Closed notebook';
-  journal.position.set(0.194, 0.270, tableZ + 0.023);
+  journal.position.set(0.27, 0.400, tableZ + 0.03);
+  journal.scale.setScalar(1.15);
   journal.rotation.y = -0.092;
   for (const y of [0.004, 0.031]) box(journal, 0.232, 0.008, 0.153, cover, 0, y, 0, 0.003);
   box(journal, 0.222, 0.023, 0.144, paper, 0, 0.018, -0.002, 0.002);
@@ -323,7 +331,7 @@ function entryRunner(room) {
   canvas.width = 640;
   canvas.height = 384;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#8e695b';
+  ctx.fillStyle = '#a9705a';
   ctx.fillRect(0, 0, 640, 384);
   for (const [y, width, color] of [[30, 10, '#a58b77'], [45, 3, '#b3a18f'], [61, 8, '#705f5b'],
     [314, 8, '#705f5b'], [331, 3, '#b3a18f'], [344, 10, '#a58b77']]) {
@@ -339,12 +347,12 @@ function entryRunner(room) {
   weave.colorSpace = THREE.SRGBColorSpace;
   const fabric = enamel('woven entry runner', '#ccc0ae', 0.98, { map: weave, sheen: 0.28 });
   const binding = enamel('runner rolled binding', '#857366', 0.81, { sheen: 0.33 });
-  box(room, 1.95, 0.009, 0.992, fabric, 0, 0.0055, -0.285, 0.004);
+  /* L122: a rug belongs to the seat: under the table and the couch's front feet */ box(room, 2.95, 0.004, 1.72, fabric, 0, 0.0021, -0.98, 0.0015);
   for (const side of [-1, 1]) {
-    box(room, 1.944, 0.006, 0.015, binding, 0, 0.005, -0.285 + side * 0.489, 0.0026);
-    for (let i = 0; i < 24; i++) {
+    box(room, 2.944, 0.004, 0.016, binding, 0, 0.0024, -0.98 + side * 0.853, 0.0015);
+    for (let i = 0; i < 36; i++) {
       box(room, 0.031, 0.0033, 0.036 + (i % 4) * 0.003, binding,
-        (i - 11.5) * 0.080, 0.0027, -0.285 + side * 0.51, 0.0013);
+        (i - 17.5) * 0.080, 0.0022, -0.98 + side * 0.878, 0.0013);
     }
   }
 }
