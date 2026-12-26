@@ -63,7 +63,8 @@ const addP = (k) => {
 };
 for (const k of ['rehoboam', 'friend_broad', 'friend_copy', 'speaker']) addP(k);
 
-const crowdLib = await loadCrowd(CAST, {});
+const SKIP_CROWD = new URLSearchParams(location.search).has('nocrowd');
+const crowdLib = SKIP_CROWD ? null : await loadCrowd(CAST, {});
 const PL = new THREE.Group();
 scene.add(PL);
 
@@ -211,7 +212,7 @@ window.renderShot = (n) => {
     R.root.rotation.y = w.to ? Math.atan2(w.to[0] - w.at[0], w.to[1] - w.at[1]) : (w.yaw || 0);
     pose(R, { ...c, holds: {}, pose: { ...c.pose, ...(w.pose || {}) }, face: { ...c.face, look: [0, 0], ...(w.f || {}) }, head: { ...(c.head || {}), ...(w.h || {}) } }, HOLD);
   }
-  if (T.crowd) PL.add(crowdLib.place(T.crowd, { y: GY - 0.012, taken: [] }));
+  if (T.crowd && crowdLib) PL.add(crowdLib.place(T.crowd, { y: GY - 0.012, taken: [] }));
   yoke.visible = T.yoke;
   cam.position.set(...T.cam[0]); cam.lookAt(...T.cam[1]); cam.fov = T.cam[2]; cam.updateProjectionMatrix();
   cp.render();
