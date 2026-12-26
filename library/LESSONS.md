@@ -345,3 +345,12 @@ Kerry: "the friend with the long hair got a couple glitches when it comes to his
 - `napeOf()` in kit/people.js: the back of the skull curves up to the nape, a neck comes out of the collar and bends with the head (bottom fixed, top follows). From the front nothing changes. Hair at the back is cut 6 cm higher.
 - `longHair: true`: thick, over the ears, ends above the shoulders. Hair that hangs lower cuts through the robe as soon as the head turns.
 - Every new character is looked at from 0, 70, 120 and 180 degrees, also turned and nodding: `back_test.html?who=a,b&turn=0.5&nod=0.25`. The first neck stood out behind the head like a post, and only the nod showed it.
+
+### L119: A glitch on one character is searched on ALL characters (26 December, Kerry)
+Kerry: "Whats this hair glitch that keep on happening on different characters?" It was one old hairstyle (`swept`: loose strands over a ribbed cap) on four people, and the old two-band beard on the whole crowd. I had repaired single people each time.
+- `hairStyle: 'swept'` and `'wavy'` are not used for new people. One-piece hair: `crop: true` (short, fuller on one side), `curl: 0..1`, `longHair`, `tucked`, or full length.
+- Every robed person, the crowd included, is built with `sculpted: true` (kit/crowd.js does it): one body, neck, one-piece beard. Knee tunics work through `hem`.
+- After fixing something on one person: `grep` the cast for the same setting before showing it.
+- Beards on robes: length above 0.05 rests cleanly on the chest; around 0.0 to 0.03 on a narrow head it ripples at the collar.
+- Dotted lines on floors: broken pixels again; `kit/heal.js` right after the RenderPass in every film page.
+- Kerry asked why only one person was bald: a feature that sets one person apart needs a reason in the story.
