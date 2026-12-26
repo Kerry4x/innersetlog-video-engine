@@ -381,3 +381,9 @@ Kerry: "That one friend looks too much like the king. He got like his own mini c
 - Nobody else wears anything on the head that could be a crown, and nobody in the same scene has the main person's colour or cloak.
 - A character joke must be readable without knowing it. Behaviour may copy the king (he lifts his cup when the king does), clothes may not.
 - New group of people: put them side by side, small, and name each one in half a second.
+
+### L124: Measure what makes a shadow before changing it (26 December, own check)
+A dark ragged patch on the friend's robe looked like a stain. Taken for his beard's shadow, the sun was softened, lightened and the head taken out: three renders, no change. One ray from the chest to every light gave the answer: his own raised hand with the cup, in the front key light.
+- Shadow in the wrong place: shoot a ray from the spot to each light that casts shadows and read the first thing it hits. Then change that light.
+- Front key lights get soft, light shadows (`shadow.intensity` about 0.35). Only the sun draws hard ones.
+- A repair filter is checked on real patterns too: the first sharper one nibbled at the carpet's corners.
