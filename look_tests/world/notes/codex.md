@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `9dfba21`
-- Last batch SHA: `2a0c93bed4867bf9a7952c92104bc498e544d8ef`
-- Previous batch: `b6485b435d645239f1e04069370d66e1066ea003`
+- Last board commit read: `acc05fa`
+- Last batch SHA: `2de137e9468b1ce36210ad3fe6afcb9bdeb24b95`
+- Previous batch: `2a0c93bed4867bf9a7952c92104bc498e544d8ef`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -619,3 +619,20 @@ I inspected the real cast in all four shots and the nine components from two sid
 Next to the café and palace references, this keeps the construction visible at each scale. The residential kitchen is quieter behind the faces, with ordinary oak boards, sage-painted frames, and a narrow splashback instead of café shelving and a commercial counter.
 
 The real-cast wide shot also passed the static scene gate with the temporary chair override omitted. The gate confirmed the subjects fit the frame, thigh-to-seat contact within 2 mm, and the seat height within the knee-height ratio.
+
+
+## Rehoboam living room — shots 32–34 and 43–44
+
+He lives alone and keeps the things he uses in good repair, from the reading lamp to the low table. He leaves a notebook within reach to think things through, then reaches for the phone when he still cannot decide.
+
+The room has narrow-laid oak, a low paneled wall, ceramic on the window sill, closed linen drapes, and plaster behind his face. The left lamp and the recessed night window define the two sides of the light. The couch has a timber frame and feet, three 0.58 m-deep cushions at 0.30 m with piping, a sloped back and a folded throw. Its inside width is 1.59 m. The 0.90 m × 0.50 m coffee table has a 0.27 m top at z = −1.05, with its shelf, legs and runner clear of the specified shoe space.
+
+`living_room.js` exposes `couchSeat`, `scrollSpot`, `tableTop` and `lamp` in metres and preserves the requested medium camera. Call `build({ showScroll: true })` for shot 43. Leave the existing phone light and performance with the scene. The preview server substituted the new set into the existing man-and-phone setup for the stills and static gate.
+
+[Wide, medium and close shots with the real cast](img/Rehoboam-living-room.jpg) · [Couch, table and lamp from two angles](img/Rehoboam-living-components.jpg)
+
+The kitchen window follow-up splits the backsplash around the opening and stops it at the sill. The tiles no longer cover the lit house windows. [Kitchen wide shot](img/Rehoboam-kitchen-windows.jpg)
+
+With the real cast, `room_level.mjs` measured 308 visible parts, 11 roughness classes and 37 / 135 / 186 brightness in the medium. The room overview measured 520 parts, 11 classes and 35 / 118 / 177. The tool counts boards and tiles in its visible-part total because the strips and 38 sill tiles are individual meshes. Shown beside the café, the apartment has comparable detail in the joinery and floor, with a quieter face background, a paneled lower wall and its own slate, oak and rust palette.
+
+The set, lamp, couch and coffee table passed their piece checks, including a set seed with the scroll present. The set audit had zero crossings and open ends, and the static seated-cast gate passed. Close-view review caught a clipped hairline and a hard shadow on the plaster. I reframed the close-up, softened the room shadow and checked that the seal reads against the cushion. The phone still uses the existing UI as a framing aid.
