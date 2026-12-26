@@ -326,3 +326,45 @@ The kitchen "passed" twice because the page had declared nobody (`window.__ref` 
 - Kerry on the built cafe: "the room feels a little dark with all the tones that are used." Floor, counter, ceiling and beams were all dark. Now only the wood is; walls and ceiling are light, and soft light fills the room (middle brightness 91 to 117).
 - Black dots on the marble: three guesses were wrong (shadow, brass band, corner shading). Testing one suspect at a time and asking the scene what is at that pixel found it: pixels broken by the lighting were painted nearly black in `kit/dof.js`. They now take the nearest healthy colour.
 - A level is passed on with numbers, a reference and questions, not with "make it better" (`ROOM_STANDARD.md`, `tools/room_level.mjs`).
+
+### L116: Glasses lie on the skin, hair does not hang through them (26 December, Kerry)
+Kerry: "the sister hair and glasses touching near her ear bothering me." Her bob came from the king's hair with his sideburn strand, and the arm of the glasses ran straight through it.
+- `sculptHair({ tucked: true })`: tucked behind the ear, no strand in front. For anyone with glasses.
+- The arm of the glasses is one bent piece, laid on the real head by raycast, over the ear and hooked behind it (`claychar.js`), clear of the eyelid's corner.
+- Anything taken from another character (hair, beard) is looked at from the side again on the new head.
+
+### L117: Under the eyes nothing swells; a bearded man smiles with the moustache only (26 December, Kerry)
+Friends who were "all laughing" looked worried, because nothing moved under a beard. My first fix pushed the lower lids up and added cheeks. Kerry: "they don't look right. You don't see how under their eyes look": swollen double bags, extra lumps that did not grow out of the face. I had shown it as finished without zooming in on the eyes.
+- `setFace({ joy: 0..1 })` now only lifts the moustache's ends (hinges that were already there). Lids and the area under the eyes stay as approved. It reads as a small smug smile, not as laughter.
+- Do not use high `squint` for smiles either: it rolls the lower lid up into the same bag (keep it at 0.2 or less).
+- No separate lumps on a face, ever: whatever swells must be part of the one skin.
+- A new expression is shown to Kerry only after zooming in on eyes, mouth and cheeks, and with a sentence saying what it is for.
+
+### L118: Necks from behind, hair that never touches the robe (26 December, Kerry)
+Kerry: "the friend with the long hair got a couple glitches when it comes to his hair going through his shoulders and like his ears. Also the characters head don't be connecting to their bodies when see a back angle so they probably need necks."
+- `napeOf()` in kit/people.js: the back of the skull curves up to the nape, a neck comes out of the collar and bends with the head (bottom fixed, top follows). From the front nothing changes. Hair at the back is cut 6 cm higher.
+- `longHair: true`: thick, over the ears, ends above the shoulders. Hair that hangs lower cuts through the robe as soon as the head turns.
+- Every new character is looked at from 0, 70, 120 and 180 degrees, also turned and nodding: `back_test.html?who=a,b&turn=0.5&nod=0.25`. The first neck stood out behind the head like a post, and only the nod showed it.
+
+### L119: A glitch on one character is searched on ALL characters (26 December, Kerry)
+Kerry: "Whats this hair glitch that keep on happening on different characters?" It was one old hairstyle (`swept`: loose strands over a ribbed cap) on four people, and the old two-band beard on the whole crowd. I had repaired single people each time.
+- `hairStyle: 'swept'` and `'wavy'` are not used for new people. One-piece hair: `crop: true` (short, fuller on one side), `curl: 0..1`, `longHair`, `tucked`, or full length.
+- Every robed person, the crowd included, is built with `sculpted: true` (kit/crowd.js does it): one body, neck, one-piece beard. Knee tunics work through `hem`.
+- After fixing something on one person: `grep` the cast for the same setting before showing it.
+- Beards on robes: length above 0.05 rests cleanly on the chest; around 0.0 to 0.03 on a narrow head it ripples at the collar.
+- Dotted lines on floors: broken pixels again; `kit/heal.js` right after the RenderPass in every film page.
+- Kerry asked why only one person was bald: a feature that sets one person apart needs a reason in the story.
+
+### L120: Body parts are measured against each other, on everybody (26 December, Kerry)
+Kerry: "what about something going through something like hair and ears and whatever else around their bodies. I can see two old men with the hair and ears issue. For other parts of their bodies idk."
+- `node look_tests/tools/body_audit.mjs "back_test.html?who=a,b" OUT 1`: every part (ear, hair, beard, headwear, robe, cloak, hands, feet, held things) against every other, head straight, turned both ways with a nod, and tilted up. Five people at a time. Must say "clean" for every new or changed person. `ALL=1` also shows what is covered on purpose.
+- First result: hair stood in the ear on ALMOST EVERYONE (2 to 5 cm), not on two. All hairlines now run around the ear with room behind it.
+- The bald men's hair ring is new (`wreath` in `sculptHair`): lies close, thins out at the top, bottom and temple. Strand grooves must fade out where hair is thin, or the edge gets notches like a castle wall.
+- It does not cover scene poses (hand on chest, cup at mouth): that is what `gate.mjs` G1 is for, per shot. The modern people are not in this tool yet.
+
+### L121: A solution, not a detour: hair feels the ear (26 December, Kerry)
+Kerry: "I wouldn't say we are finding real solutions with these and they are more like shortcuts. How can we ever have ears and hair exist where they can touch without the ears being an issue. They aren't looking right because its just a big gap on the side of their head."
+- L120 only kept hair away from ears. Now `earField()` in kit/robe_sculpt.js gives the sculptor the ear as a solid: hair and beard lie against its surface, 3 mm away, wherever the hairline runs. No hairline needs a safety gap.
+- Styles that all work: all around the ear and into the beard (king, `join: true` for bald men), cut short above it (elder_tall), tucked behind it with glasses (sister), short cut, curls, covering it (`longHair`).
+- Under a wrap or hat the hair runs INTO the cloth (`under`), never ends below it. Look from behind.
+- **When two things collide, do not move one away. Teach one the shape of the other** (as the sleeves know the throne, the long beard the chest, the neck the head). A gap is a new fault.
