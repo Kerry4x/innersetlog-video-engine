@@ -430,3 +430,8 @@ Kerry on the old men: "its the group of old men he asks but only one move forwar
 - The voice says "asked THEM": then all of them act. One leads, the others follow a beat later, nobody stands there as decoration.
 - People below a throne look UP at it: `look: [0, 0.28]`, lids open, head back a little. With the camera above them, a level gaze already reads as looking at the floor.
 - `faces: { who: [[second, face, head], ...] }` in a shot row gives a face more than two states (listen, look at each other, answer).
+
+### L132: Look at a shot moving, then at every still part in it (27 December, own check)
+- An arm nobody gave a key kept the pose of the character sheet: the king's fist hung before his chest through a whole shot. Every arm in a shot has a key, even if it only rests.
+- A flat pattern seen at a low angle turns into spikes when a person covers half of it. Small patterns under and behind people, or none.
+- A lifted hand between sun and chest throws a dark patch: put it beside the body.

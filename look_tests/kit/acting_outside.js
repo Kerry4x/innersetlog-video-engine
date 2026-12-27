@@ -93,3 +93,10 @@ export const ARMS_OUT = {
   rehoboam: { L: [[0, low]], R: [[0, low]] },
 },
 };
+
+/* corrections after seeing them move (Claude): people below LOOK UP at him, also when they plead (L131); a hand without a key rests low, it does not keep the pose of the character sheet (L132) */
+const up = (f, n) => { f[2].look = [f[2].look ? f[2].look[0] : 0, 0.34]; f[2].lid = Math.min(f[2].lid ?? 0, -0.06); f[2].raise = Math.max(f[2].raise || 0, 0.35); f[3].nod = n; };
+up(ACT_OUT[7].speaker[0], 0.0); up(ACT_OUT[7].speaker[1], -0.1); for (const w in ACT_OUT[9]) { up(ACT_OUT[9][w][0], -0.04); up(ACT_OUT[9][w][1], -0.12); }
+for (const n of [10, 25, 26, 30]) { const A = (ARMS_OUT[n] ||= {}).rehoboam ||= {}; A.L ||= [[0, low]]; A.R ||= [[0, low]]; }
+/* three days: the hand beside him, not before his chest (it threw a dark patch on the robe) */ { const t3 = { fwd: 0.78, out: 0.5, bend: 1.25, curl: 0.08 }; ARMS_OUT[10].rehoboam.R = [[0, low], [0.55, low], [1.05, t3], [1.5, t3], [2.15, low]]; }
+/* arms wide, but clear of his friends */ { const wL = { ...wideL, out: 0.72, bend: 0.72 }, wR = { ...wideR, out: 0.7, bend: 0.74 }; ARMS_OUT[25].rehoboam = { L: [[0, low], [0.65, low], [1.35, wL], [1.9, wL], [2.55, low]], R: [[0, low], [0.72, low], [1.42, wR], [1.95, wR], [2.58, low]] }; }

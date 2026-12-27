@@ -78,11 +78,12 @@ function buildWoolRunner(len = 15.2) {
   const count = Math.floor(len / 1.5);
   for (let i = 0; i < count; i++) {
     const z = -len / 2 + 1.0 + i * 1.45;
-    const dia = rbox(0.54, 0.042, 0.54, blue, 0.012);
+    // small: at 0.54 their tips stood out beside a person like spikes (L132)
+    const dia = rbox(0.30, 0.042, 0.30, blue, 0.012);
     dia.rotation.y = Math.PI / 4;
     dia.position.set(0, 0.021, z);
     g.add(dia);
-    const core = rbox(0.24, 0.046, 0.24, gold, 0.008);
+    const core = rbox(0.13, 0.046, 0.13, gold, 0.008);
     core.rotation.y = Math.PI / 4;
     core.position.set(0, 0.023, z);
     g.add(core);
