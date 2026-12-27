@@ -2,11 +2,11 @@
 // CAST_TOWN[shot] = who stands where, nearest to the camera first. TOWN_ACT[shot](who, i) = { faces, bodies, arms } in the format of kit/move_people.js.
 export const CAST_TOWN = {
   7: ['baker', 'young_mother', 'potter', 'tall_youth', 'old_aunt', 'shepherd', 'weaver', 'stonecutter'],
-  9: ['grandfather', 'weaver', 'stonecutter', 'water_girl', 'baker', 'tall_youth', 'young_mother', 'potter', 'shepherd', 'old_aunt', 'herdsman'],
+  9: ['weaver', 'old_aunt', 'water_girl', 'baker', 'grandfather', 'shepherd', 'tall_youth', 'potter', 'stonecutter', 'young_mother', 'herdsman'],
   27: ['potter', 'stonecutter', 'weaver', 'young_mother', 'grandfather', 'youth'],
 };
 /* where they stand, measured from the steps (x to the right of the king, z away from him): in the gaps between the three in front, two loose rows, so that every bow is seen */
-export const SPOTS = { 9: [[1.75, 5.0], [0.12, 5.5], [-1.42, 5.35], [0.98, 6.0], [-0.62, 6.3], [-2.25, 6.2], [2.35, 6.5], [0.45, 7.3], [1.62, 7.6], [-0.3, 7.9], [-1.55, 7.5]] };
+export const SPOTS = { 9: [[1.08, 5.55], [0.42, 5.75], [-0.22, 5.5], [-0.88, 5.7], [-1.52, 5.6], [1.42, 7.4], [0.8, 7.25], [0.14, 7.5], [-0.52, 7.3], [-1.2, 7.45], [-1.86, 7.3]] };
 const up = [0, 0.26], ease = { soft: 1 };
 /* one bow: from .. down .. hold .. up. depth of the body, nod of the head, how long it takes */
 const bow = (t0, { depth = 0.18, nod = 0.42, down = 0.36, hold = 0.3, rise = 0.4, look = 0, lid = 1.32, side = 0, before = {} } = {}) => ({

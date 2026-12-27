@@ -500,3 +500,12 @@ In the king's close-up the shadow of his beard ended in fine stair steps on the 
 
 ### L141: A solved hand must be solved smoothly
 `followPole` searched the arm anew in every frame by trial steps. In the picture it looked perfect; in motion the farmer's arm twitched for one frame, because a second arm position fits almost as well. Now least squares from the commanded pose: neighbouring frames get neighbouring answers. Measured in `bow_test.html` (DBG=1): largest kink 0.002 rad through a whole bow, a twitch is seen from about 0.05. Anything solved per frame (hands, feet, cloth) gets this measurement, and single frames are laid side by side before a clip is sent.
+
+### L142: Everybody who is seen acts, and fingers touch what they hold (27 December, Kerry)
+"There's still two of the same guy in the back, one is just skinnier." "The farmer and the lady hand wasn't done right." "Why does only the 3 people in the front react? and bow"
+- **Whoever is in the picture is a real person** from the kit with a small part of their own (`kit/acting_town.js`: `CAST_TOWN`, `SPOTS`, `TOWN_ACT`). Baked figures only outside the picture or very far away. Tilting a frozen figure is not a reaction.
+- **A crowd reacts one by one:** different start, depth, speed, and two or three with an idea (the girl peeks at the king, the boy is late, the stonecutter keeps his eyes open).
+- **Different means different at a glance:** same beard + same colour + same pose = the same man, also with a hat. At most one bald man, one curly head in a picture. Cast by hand, not by chance.
+- **Fingers close until they touch** (`touch`, `poleAt`, curl 'pole' in kit/claychar.js; `cradle` closes every finger on the real basket). Before, they bent by a fixed angle. `onHeart`: a flat hand on the chest, not a fist before it.
+- **Look at hands from two sides in close-up** (`bow_test.html`, shots 4x to 9x) before a scene is rendered. From far away these were called right twice, and they were not.
+- **Rows behind a front row:** compute where the heads land in the picture. A camera at the height of who looks at them (the king on his steps) frees the back rows.
