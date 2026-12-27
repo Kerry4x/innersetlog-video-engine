@@ -1,5 +1,7 @@
 // Rehoboam, the hall: who stands where, how, and from where we look. Numbers of the shots as in production/rehoboam/SHOTLIST.md. Truth on the left (x < 0), yes on the right.
 // who: { seat | walk (the king) | elder_* | friend_* : { at: [x, z], to: [x, z] looks there, pose, f (face), h (head) } }
+import { build as crownStand } from './crown_stand.js';
+export const CROWN = { z: 1.2, top: 0.86, tick: null };
 export const SHOTS = ({ f, py, FL, len, THREE, HOLD, EXTRA, ground }) => { const king = [0, f - 1.6], open1 = { fwd: 0.8, out: 0.35, bend: 0.95, curl: 0.05 }, low = { fwd: 0.12, out: 0.16, bend: 0.35, curl: 0.4 }, belly = { fwd: 0.42, out: 0.12, bend: 1.5, curl: 0.5 }, heart = { fwd: 0.75, out: -0.02, bend: 1.95, curl: 0.25 }, up = { fwd: 1.45, out: 0.62, bend: 0.95, curl: 0.9 }, high = { fwd: 2.35, out: 0.3, bend: 0.35, curl: 0.95 };
   const kind = { lid: 0.02, sad: 0.25, smile: 1, soft: 1 }, grin = { lid: 0, smile: 1, open: 0.55, raise: 0.7, soft: 0.6 }, scroll = (g, x, y, z, ry = 0, flat = true) => { const s = HOLD.THINGS.scroll(); s.position.set(x, y, z); if (flat) s.rotation.set(0, ry, Math.PI / 2); g.add(s); return s; };
   const old = (o = {}) => ({ elder_tall: { at: [-1.45, f + 0.6], to: king, pose: { L: belly, R: belly }, f: kind, ...(o.tall || {}) }, elder_round: { at: [-1.28, f + 1.95], to: king, pose: { L: belly, R: belly }, f: kind, ...(o.round || {}) }, elder_bent: { at: [-2.3, f + 1.45], to: king, pose: { L: belly, R: low }, f: kind, ...(o.bent || {}) } });
@@ -14,9 +16,11 @@ export const SHOTS = ({ f, py, FL, len, THREE, HOLD, EXTRA, ground }) => { const
     /* then went and asked somebody else: he is already on his way to his own door, the old men look after him (Kerry, 27 December: no friends in this room) */
     3: { who: { walk: { at: [-1.2, f + 0.34], to: [-3.4, f - 2.6], running: true, leaving: true, path: LEAVE(0) }, ...old({ tall: { ...AWAY.tall, at: [-2.02, f + 1.62] }, round: { ...AWAY.round, at: [-0.02, f + 1.5] }, bent: { at: [0.82, f + 0.92], to: [-2.0, f - 1.2] } }) }, cam: [[1.1, 2.05, f + 7.0], [-1.12, 1.18, f + 0.2], 44] },
     4: { who: { seat: { f: { lid: 0.28, raise: 0.2 }, h: { nod: -0.12 } } }, cam: [[0.3, py + 0.55, f + 2.1], [0, py + 1.0, f - 1.7], 44] },
-    5: { who: {}, extra: g => { const { M, clay, crown } = HOLD.PARTS(THREE); crown(g, 0, 0, 0); }, at: 1, cam: [[0.7, 1.75, 4.9], [0, 0.98, 2.6], 30] },
-    11: { who: { seat: { f: { lid: 0.1, smile: 1 } }, ...old() }, cam: [[-0.9, 3.4, f + 10.4], [0, 1.3, f - 0.6], 44], note: 'Solomon, golden light, full hall' },
-    12: { who: { ...old({ tall: { at: [-1.35, f + 0.95], to: [0.1, f - 1] }, round: { at: [-0.55, f + 1.75], to: [0.1, f - 1] }, bent: { at: [-2.35, f + 1.3], to: [0.1, f - 1] } }) }, cam: [[0.35, 1.75, f - 1.7], [-1.25, 1.2, f + 1.5], 52] },
+    /* the crown lies alone; two hands take it. His face stays outside the picture (its top edge cuts at his chin) */
+    5: { who: { walk: { at: [0, CROWN.z - 0.42], yaw: 0, h: { nod: 0.1 }, f: { lid: 0.2 } } }, extra: g => { const c = crownStand({ height: CROWN.top }); c.group.position.set(0, FL, CROWN.z); g.add(c.group); g.userData.crown = c.crown; }, tick: (t, FK) => CROWN.tick && CROWN.tick(t, FK, EXTRA.userData.crown), cam: [[0.34, FL + 1.46, CROWN.z + 1.7], [0, FL + 0.8, CROWN.z], 36] },
+    /* one picture twice (11, 12): the throne with Solomon in gold, then the same throne empty and grey. The three stand where they stood */
+    11: { light: 'gold', who: { seat_solomon: { f: { lid: 0.02, smile: 1, joy: 0.4, raise: 0.4 } }, ...old({ tall: { at: [-1.2, f + 1.7], drop: true }, round: { at: [1.2, f + 2.1] }, bent: { at: [1.42, f + 0.75] } }) }, cam: [[0.4, 2.35, f + 8.3], [0.02, 1.4, f - 0.9], 40] },
+    12: { light: 'grey', who: { ...old({ tall: { at: [-1.2, f + 1.7], to: [0.3, f + 2.6], drop: true }, round: { at: [1.2, f + 2.1], to: [-0.4, f + 3.0] }, bent: { at: [1.42, f + 0.75], to: [-0.2, f + 1.6] } }) }, cam: [[0.4, 2.35, f + 8.3], [0.02, 1.4, f - 0.9], 40] },
     /* he asks ALL of them, so all of them answer: awake, eyes up to the king, a look at each other, then all three step forward, one after the other (Kerry, 27 December) */
     13: { who: { seat: { f: { look: [-0.4, 0] }, h: { turn: -0.45 } }, ...old({ tall: { at: [-1.5, f + 1.15], to: king, keepYaw: true, keepArms: true, ground, path: [[1.75, -1.5, f + 1.15], [2.85, -1.33, f + 0.45]] }, round: { at: [-1.28, f + 2.1], to: king, keepYaw: true, keepArms: true, ground, path: [[2.0, -1.28, f + 2.1], [3.05, -1.1, f + 1.4]] }, bent: { at: [-0.98, f + 3.15], to: king, keepYaw: true, keepArms: true, ground, step: 0.6, path: [[2.2, -0.98, f + 3.15], [3.35, -0.84, f + 2.45]] } }) },
       faces: {
@@ -34,7 +38,7 @@ export const SHOTS = ({ f, py, FL, len, THREE, HOLD, EXTRA, ground }) => { const
     17: { noRoof: true, who: { walk: { at: [-0.6, f + 0.35], to: [-3.4, f - 2.6], running: true, leaving: true, path: LEAVE(-0.25) }, ...old(AWAY) }, cam: [[-1.5, 9.0, f + 3.6], [-1.65, 0, f - 0.75], 40] },
     /* with the old men it was: what should I say? He sits high and alone, they stand far below: a lot of empty floor */
     19: { who: { seat: {}, ...old({ tall: { at: [-0.75, f + 2.9], drop: true }, round: { at: [0.25, f + 3.35] }, bent: { at: [-1.75, f + 3.3] } }) }, arms: { seat: { R: [[0, 'lap'], [1.35, 'lap'], [1.75, { fwd: 0.5, out: 0.3, bend: 1.15, curl: 0.15 }], [2.15, { fwd: 0.5, out: 0.3, bend: 1.15, curl: 0.15 }], [2.7, 'lap']] } }, cam: [[1.9, 2.5, f + 7.4], [-0.3, 1.05, f + 0.4], 46] },
-    24: { who: { walk: { at: [0, 3.4], to: [0, 30], pose: { L: { ...low, fwd: 0.35 }, R: { ...low, fwd: -0.3 } } } }, cam: [[0, 2.15, -1.6], [0, 1.55, len / 2], 40] },
+    24: { crowd: true, who: { walk: { at: [0, 1.2], running: true, leaving: true, step: 0.56, ground, path: [[0, 0, 1.2], [3.6, 0, 4.4]] } }, cam: [[0.25, 2.3, -2.9], [0, 1.5, len / 2], 40] },
     901: { who: { solomon: { at: [-0.55, f + 2.4], yaw: 0.12 }, solomon_young: { at: [0.6, f + 2.4], yaw: -0.12 } }, cam: [[0, 1.6, f + 7.4], [0, 1.02, f + 2.4], 36] },
     902: { who: { solomon: { at: [0, f + 2.4], yaw: 0 } }, cam: [[0.75, 1.95, f + 4.6], [0, 1.62, f + 2.4], 28] },
     903: { who: { solomon_young: { at: [0, f + 2.4], yaw: 0 } }, cam: [[-0.75, 1.9, f + 4.6], [0, 1.58, f + 2.4], 28] },
