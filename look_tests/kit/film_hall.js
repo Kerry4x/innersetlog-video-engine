@@ -9,7 +9,7 @@ export const SHOTS = ({ f, py, FL, len, THREE, HOLD, EXTRA }) => { const king = 
     1: { who: { seat: { f: { lid: 0.05, raise: 0.5, look: [-0.45, 0] }, h: { turn: -0.4, tilt: 0.06, nod: 0.05 } }, ...old() }, cam: [[-0.62, py + 1.62, f + 0.55], [0, py + 1.4, f - 1.7], 32] },
     2: { who: { ...old({ tall: { pose: { L: open1, R: { fwd: 0.42, out: 0.2, bend: 1.3, curl: 0.95 } }, f: { ...kind, open: 0.3 } } }) }, cam: [[-0.1, 1.85, f - 1.25], [-1.5, 1.42, f + 0.9], 46] },
     /* then went and asked somebody else: he is already on his way to his own door, the old men look after him (Kerry, 27 December: no friends in this room) */
-    3: { who: { walk: { at: [-1.0, f], to: [-3.4, f - 2.6], running: true, leaving: true, path: LEAVE(0) }, ...old({ tall: { ...AWAY.tall, at: [-2.02, f + 1.62] }, round: { ...AWAY.round, at: [-0.02, f + 1.5] }, bent: { at: [0.68, f + 0.95], to: [-2.0, f - 1.2] } }) }, cam: [[1.1, 2.05, f + 7.0], [-1.12, 1.18, f + 0.2], 44] },
+    3: { who: { walk: { at: [-1.0, f], to: [-3.4, f - 2.6], running: true, leaving: true, path: LEAVE(0) }, ...old({ tall: { ...AWAY.tall, at: [-2.02, f + 1.62] }, round: { ...AWAY.round, at: [-0.02, f + 1.5] }, bent: { at: [0.82, f + 0.92], to: [-2.0, f - 1.2] } }) }, cam: [[1.1, 2.05, f + 7.0], [-1.12, 1.18, f + 0.2], 44] },
     4: { who: { seat: { f: { lid: 0.28, raise: 0.2 }, h: { nod: -0.12 } } }, cam: [[0.3, py + 0.55, f + 2.1], [0, py + 1.0, f - 1.7], 44] },
     5: { who: {}, extra: g => { const { M, clay, crown } = HOLD.PARTS(THREE); crown(g, 0, 0, 0); }, at: 1, cam: [[0.7, 1.75, 4.9], [0, 0.98, 2.6], 30] },
     11: { who: { seat: { f: { lid: 0.1, smile: 1 } }, ...old() }, cam: [[-0.9, 3.4, f + 10.4], [0, 1.3, f - 0.6], 44], note: 'Solomon, golden light, full hall' },

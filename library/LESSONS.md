@@ -416,3 +416,6 @@ Kerry: "since David video that got worked around and never a proper fix is fire.
 - A thing for the hand is built ROUND the fist: a rolled thing of about 20 mm radius in `curl: 'grip'`, a slim stem of 13 mm in `curl: 'stem'` with the thumb ACROSS it. Our fingers are too short to go round either; without the thumb the hand is open on its inner side. Longer than the fist is wide, wider parts only above the thumb and below the little finger. Look at the hand from six sides (`fire_test.html`, shots 20 to 25). The scroll (L109) and the cup now follow this.
 - A full cup stays level: `levelCup` bends the wrist.
 - Something Kerry has named once and I "worked around" goes on the open list until it is really built.
+
+### L129: Every opening looks out on something (27 December, Kerry)
+Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edges were. The speckled grey between the bars was the ambient-shadow pass running into empty space. Behind every window and door stands a real surface (sky, wall, passage). Judge a doubtful spot at FULL resolution (`ss = 1`) before blaming the test size.
