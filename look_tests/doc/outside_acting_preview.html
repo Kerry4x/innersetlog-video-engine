@@ -1,0 +1,140 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Real-camera START / PEAK (widest moment) / END preview for outside acting Shots 7, 25, 27.
+   Uses world/outside_palace.js, kit/film_shechem.js cameras & daylight lighting (no edits to kit/). */
+import * as THREE from 'three';
+import { build } from '../world/outside_palace.js';
+import { mat } from '../world/materials.js';
+import { build as sky } from '../world/sky_clay.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import { buildPerson, pose } from '../kit/people.js';
+import * as HOLD from '../kit/hold.js';
+import { SHOTS } from '../kit/film_shechem.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 540, H = 960;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8fc4e2');
+scene.fog = new THREE.Fog('#d9e4dc', 75, 420);
+
+const lift = (n, c, k) => { try { mat(n).color.lerp(new THREE.Color(c), k); } catch (e) {} };
+lift('earth', '#f0cf98', 0.62); lift('earth_dark', '#d9b27a', 0.55);
+lift('limestone', '#f6e6c4', 0.40); lift('ashlar', '#f3dfb8', 0.35);
+lift('hill_near', '#9fb05c', 0.45); lift('hill_far', '#a9bd84', 0.40);
+
+const place = build({ seed: 1 });
+scene.add(place);
+const A = place.userData.anchor, C = place.userData.cameras;
+const GY = A.crowd[1], K = A.king[2], KY = A.king[1], KZ = 4.2;
+
+for (const [cx, cy, cz, ry] of [[0, 31, -122, 0], [0, 42, 165, Math.PI]]) {
+  const cl = sky({ mode: 'noon', time: 'noon' });
+  cl.position.set(cx, cy, cz); cl.rotation.y = ry;
+  cl.traverse(o => { if (o.isMesh) o.userData.noShadow = true; });
+  scene.add(cl);
+}
+scene.traverse(o => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = true; });
+
+const KEY = {};
+for (const k of ['rehoboam', 'speaker', 'friend_broad', 'friend_copy']) {
+  const c0 = CAST[k], c = { ...c0, sculpted: true, ...(c0.v2 || {}) };
+  const R = buildPerson(c); R.c = c;
+  pose(R, { ...c, face: { ...c.face }, head: { ...(c.head || {}) } }, HOLD);
+  R.root.visible = false;
+  R.root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  scene.add(R.root); KEY[k] = R;
+}
+
+const sun = new THREE.DirectionalLight('#fff0d2', 3.9);
+sun.position.set(28, 12.2, 13); sun.target.position.set(0, 0, 6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05;
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 110 });
+scene.add(sun, sun.target, new THREE.HemisphereLight('#d8ebfa', '#b98f5e', 1.25));
+
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 600);
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false); rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping; rn.toneMappingExposure = 1.04;
+const cp = new EffectComposer(rn, new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }));
+cp.setSize(W, H); cp.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({ radius: 0.4, samples: 16 });
+cp.addPass(ao); cp.addPass(new OutputPass());
+
+const out = document.getElementById('out'); out.width = W; out.height = H;
+const EXTRA = new THREE.Group(); scene.add(EXTRA);
+const BASE = SHOTS({ GY, KZ, K, KY, C, Y: A.yoke, THREE, HOLD, mat });
+
+// Named poses matching outside_acting_ag.md
+const rest     = { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.38 };
+const pleadL   = { fwd: 0.72, out: 0.24, twist: 0.18, bend: 0.92, wrist: 0.30, curl: 0.10 };
+const pleadR   = { fwd: 0.64, out: 0.20, twist: 0.14, bend: 0.86, wrist: 0.28, curl: 0.12 };
+const ease     = { fwd: 0.30, out: 0.18, bend: 0.60, wrist: 0.10, curl: 0.28 };
+const low      = { fwd: 0.12, out: 0.18, bend: 0.38, curl: 0.40 };
+const wideL    = { fwd: 0.74, out: 0.88, twist: 0.15, bend: 0.52, wrist: 0.10, curl: 0.12 };
+const wideR    = { fwd: 0.70, out: 0.82, twist: 0.12, bend: 0.58, wrist: 0.10, curl: 0.14 };
+const lowCup   = { fwd: 0.38, out: 0.22, bend: 1.38, curl: 0.90 };
+const pleadLow = { fwd: 0.42, out: 0.22, bend: 0.82, wrist: 0.15, curl: 0.22 };
+const sink     = { fwd: 0.06, out: 0.14, bend: 0.22, wrist: 0.0,  curl: 0.48 };
+
+// 3 beats per shot: start, peak (widest moment), end
+const BEATS = {
+  7: {
+    start: { speaker: { pose: { L: rest, R: rest },     f: { lid: 0.14, squint: 0.06, sad: 0.72, soft: 1, open: 0.15, look: [0, 0.12] }, h: { nod: 0.22, tilt: 0.03 } } },
+    peak:  { speaker: { pose: { L: pleadL, R: pleadR }, f: { lid: 0.06, squint: 0.08, sad: 0.82, soft: 1, open: 0.26, look: [0, 0.16] }, h: { nod: 0.11, tilt: 0.09 } } },
+    end:   { speaker: { pose: { L: ease, R: ease },     f: { lid: 0.04, squint: 0.10, sad: 0.85, soft: 1, open: 0.20, look: [0, 0.18] }, h: { nod: 0.08, tilt: 0.11 } } },
+  },
+  25: {
+    start: {
+      rehoboam:     { pose: { L: low, R: low },       f: { lid: 0.12, squint: 0.08, sad: 0, joy: 0.35, browL: 0.25, open: 0.12 }, h: { nod: 0.0, tilt: 0.0 } },
+      friend_broad: { pose: { L: lowCup, R: low },    f: { lid: 0.12, squint: 0.12, sad: 0, joy: 0.50, browL: 0.45 }, h: { nod: -0.02, tilt: -0.04 } },
+      friend_copy:  { pose: { L: lowCup, R: low },    f: { lid: 0.10, squint: 0.10, sad: 0, joy: 0.48, browL: 0.40 }, h: { nod: -0.02, tilt: 0.04 } },
+    },
+    peak: {
+      rehoboam:     { pose: { L: wideL, R: wideR },   f: { lid: 0.08, squint: 0.14, sad: 0, joy: 0.72, browL: 0.55, open: 0.32 }, h: { nod: -0.08, tilt: 0.03 } },
+      friend_broad: { pose: { L: lowCup, R: low },    f: { lid: 0.12, squint: 0.15, sad: 0, joy: 0.75, browL: 0.70 }, h: { nod: -0.05, tilt: -0.06 } },
+      friend_copy:  { pose: { L: lowCup, R: low },    f: { lid: 0.10, squint: 0.14, sad: 0, joy: 0.72, browL: 0.65 }, h: { nod: -0.05, tilt: 0.06 } },
+    },
+    end: {
+      rehoboam:     { pose: { L: low, R: low },       f: { lid: 0.10, squint: 0.16, sad: 0, joy: 0.75, browL: 0.60, open: 0.18 }, h: { nod: -0.06, tilt: 0.02 } },
+      friend_broad: { pose: { L: lowCup, R: low },    f: { lid: 0.12, squint: 0.16, sad: 0, joy: 0.82, browL: 0.78 }, h: { nod: -0.06, tilt: -0.07 } },
+      friend_copy:  { pose: { L: lowCup, R: low },    f: { lid: 0.10, squint: 0.15, sad: 0, joy: 0.78, browL: 0.72 }, h: { nod: -0.06, tilt: 0.07 } },
+    },
+  },
+  27: {
+    start: { speaker: { pose: { L: pleadLow, R: pleadLow }, f: { lid: 0.04, squint: 0.06, sad: 0.55, soft: 1, open: 0.0, look: [0, 0.08] }, h: { nod: 0.04, tilt: 0.06 } } },
+    peak:  { speaker: { pose: { L: ease, R: ease },         f: { lid: 0.00, squint: 0.0,  sad: 0.80, soft: 1, open: 0.0, look: [0, 0.05] }, h: { nod: 0.08, tilt: 0.02 } } },
+    end:   { speaker: { pose: { L: sink, R: sink },         f: { lid: 0.24, squint: 0.0,  sad: 0.95, soft: 1, open: 0.0, look: [0, -0.04] }, h: { nod: 0.15, tilt: 0.0 } } },
+  },
+};
+
+window.renderBeat = (n, phase) => {
+  const T = BASE[n], ov = BEATS[n][phase] || {};
+  for (const k in KEY) KEY[k].root.visible = false;
+  EXTRA.clear(); if (T.extra) T.extra(EXTRA);
+  EXTRA.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  for (const k in T.who) {
+    const w = T.who[k], o = ov[k] || {}, R = KEY[k], c = R.c;
+    R.root.visible = true;
+    R.root.position.set(w.at[0], w.y ?? GY, w.at[1]);
+    R.root.rotation.y = w.to ? Math.atan2(w.to[0] - w.at[0], w.to[1] - w.at[1]) : (w.yaw || 0);
+    const mergedPose = { ...c.pose, ...(w.pose || {}), ...(o.pose || {}) };
+    const grip = {};
+    for (const s of ['L', 'R']) if ((c.holds || {})[s] && mergedPose[s]) grip[s] = { ...mergedPose[s], curl: c.pose[s].curl };
+    pose(R, {
+      ...c, holds: {},
+      pose: { ...mergedPose, ...grip },
+      face: { ...c.face, look: [0, 0], ...(w.f || {}), ...(o.f || {}) },
+      head: { ...(c.head || {}), ...(w.h || {}), ...(o.h || {}) },
+    }, HOLD);
+  }
+  cam.position.set(...T.cam[0]); cam.lookAt(...T.cam[1]); cam.fov = T.cam[2]; cam.updateProjectionMatrix();
+  cp.render();
+  out.getContext('2d').drawImage(rn.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+window.READY = true;
+</script></body></html>
