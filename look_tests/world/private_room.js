@@ -194,11 +194,7 @@ function windowFrame(room, { x, half, bottom, top }, stone) {
     box(room, 0.055, top - bottom - 0.082, 0.080, stone, x + dx, (bottom + top) / 2,
       BACK - 0.107, 0.003);
   }
-  // Deep, open reveal. A return catches daylight past it, beyond the slits.
-  box(room, 1.10, 1.03, 0.075, enamel('sunlit court limewash', '#f4dfab', 0.92,
-    { emissive: '#e6c58b', emissiveIntensity: 0.26 }), x, 2.395, BACK - 0.57, 0.003);
-  for (const side of [-1, 1]) box(room, 0.13, 0.998, 0.39, stone,
-    x + side * 0.52, 2.39, BACK - 0.38, 0.003);
+  // Open to the sky (film_friends.html sets it): a dark return wall half a metre behind the bars filled up with ambient-shadow noise (L129).
 }
 
 function doorReturn(room, plaster, stone) {

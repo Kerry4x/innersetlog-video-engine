@@ -418,4 +418,4 @@ Kerry: "since David video that got worked around and never a proper fix is fire.
 - Something Kerry has named once and I "worked around" goes on the open list until it is really built.
 
 ### L129: Every opening looks out on something (27 December, Kerry)
-Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edges were. The speckled grey between the bars was the ambient-shadow pass running into empty space. Behind every window and door stands a real surface (sky, wall, passage). Judge a doubtful spot at FULL resolution (`ss = 1`) before blaming the test size.
+Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edges were. The speckled grey between the bars was a dark wall half a metre behind the window, full of ambient-shadow noise. (First guess, "nothing there", was wrong: the full-size picture showed it.) Behind a window is a bright sky far away, behind a door a lit passage; no unlit surface close behind bars or slits. Judge a doubtful spot at FULL resolution (`ss = 1`) before blaming the test size.
