@@ -424,3 +424,9 @@ Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edge
 The speaker pleads for his people and looked furious, the more the sadder he was set. In the kit `sad` tilted the upper lids TOWARD the nose, the same way as stern. Now the outer corners go down (`claychar.js`), for everybody.
 - Every mood is checked by itself on a face test page (`joy_test.html?ex=sad&who=...`) and named by someone who does not know the setting.
 - A head wrap or hat must leave the brows free (`lift`): under a beard the brows and lids are the whole face.
+
+### L131: Everybody who is asked reacts (27 December, Kerry)
+Kerry on the old men: "its the group of old men he asks but only one move forward while the others in the back looking passive. They all should move forward... In the first shot they are just looking down."
+- The voice says "asked THEM": then all of them act. One leads, the others follow a beat later, nobody stands there as decoration.
+- People below a throne look UP at it: `look: [0, 0.28]`, lids open, head back a little. With the camera above them, a level gaze already reads as looking at the floor.
+- `faces: { who: [[second, face, head], ...] }` in a shot row gives a face more than two states (listen, look at each other, answer).
