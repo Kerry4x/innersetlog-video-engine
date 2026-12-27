@@ -24,7 +24,8 @@ export const SHOTS = ({ f, py, FL, len, THREE, HOLD, EXTRA }) => { const king = 
         s.position.set(A[0] + 0.02 + 0.05 * Math.max(0, Math.min(1, u / 0.6)), y, z); s.rotation.set((z - z0) / 0.02, 0.12 + 0.3 * Math.max(0, Math.min(1, (u - F) / 0.4)), Math.PI / 2 + (u > 0 && u < F ? 0.3 * Math.sin(u / F * Math.PI) : 0), 'YXZ'); },
       cam: [[1.55, py + 0.95, f + 0.95], [0.5, py + 0.32, f - 0.85], 40] },
     17: { noRoof: true, who: { walk: { at: [-0.6, f + 0.35], to: [-3.4, f - 2.6], running: true, leaving: true, path: LEAVE(-0.25) }, ...old(AWAY) }, cam: [[-1.5, 9.0, f + 3.6], [-1.65, 0, f - 0.75], 40] },
-    19: { who: { walk: { at: [0.75, f + 2.3], to: [-1.6, f + 1.6], pose: { L: low, R: low }, f: { lid: 0.3 } }, ...old({ tall: { at: [-1.2, f + 1.3], to: [1, f + 2.3] }, round: { at: [-1.25, f + 2.7], to: [1, f + 2.3] }, bent: { at: [-1.75, f + 0.4], to: [1, f + 2.3] } }) }, cam: [[-0.35, 2.0, f + 9.2], [-0.35, 1.0, f + 2.0], 42] },
+    /* with the old men it was: what should I say? He sits high and alone, they stand far below: a lot of empty floor */
+    19: { who: { seat: {}, ...old({ tall: { at: [-0.75, f + 2.9], drop: true }, round: { at: [0.25, f + 3.35] }, bent: { at: [-1.75, f + 3.3] } }) }, arms: { seat: { R: [[0, 'lap'], [1.35, 'lap'], [1.75, { fwd: 0.5, out: 0.3, bend: 1.15, curl: 0.15 }], [2.15, { fwd: 0.5, out: 0.3, bend: 1.15, curl: 0.15 }], [2.7, 'lap']] } }, cam: [[1.9, 2.5, f + 7.4], [-0.3, 1.05, f + 0.4], 46] },
     24: { who: { walk: { at: [0, 3.4], to: [0, 30], pose: { L: { ...low, fwd: 0.35 }, R: { ...low, fwd: -0.3 } } } }, cam: [[0, 2.15, -1.6], [0, 1.55, len / 2], 40] },
     901: { who: { solomon: { at: [-0.55, f + 2.4], yaw: 0.12 }, solomon_young: { at: [0.6, f + 2.4], yaw: -0.12 } }, cam: [[0, 1.6, f + 7.4], [0, 1.02, f + 2.4], 36] },
     902: { who: { solomon: { at: [0, f + 2.4], yaw: 0 } }, cam: [[0.75, 1.95, f + 4.6], [0, 1.62, f + 2.4], 28] },

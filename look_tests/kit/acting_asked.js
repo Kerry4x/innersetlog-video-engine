@@ -14,5 +14,10 @@ export const ASKED = {
     elder_bent: [[low, staff, { lid: 0.2, soft: 1, look: [0.6, 0.1] }, { turn: 0.3 }], [null, null, { lid: 0.22, joy: 0.2, soft: 1, look: [0.2, 0] }, { turn: 0.1, nod: 0.1 }]] },
   /* yours for ever: his face stays polite, his eyes are already at the door */
   15: { seat: [['lap', 'lap', { lid: 0.16, joy: 0.25, look: [-0.12, -0.05] }, { turn: -0.1, nod: 0.06 }], ['lap', 'lap', { lid: 0.3, joy: 0, browL: 0.25, look: [-0.75, 0.05] }, { turn: -0.26, nod: -0.03, tilt: -0.03 }]] },
+  /* what should I say: asked from above, politely, at a distance. They look up to him and wait */
+  19: { seat: [['lap', 'lap', { lid: 0.15, look: [0, -0.1] }, { nod: 0.06 }], ['lap', 'lap', { lid: 0.08, raise: 0.25, look: [-0.05, -0.12] }, { nod: 0.1, tilt: 0.05 }]],
+    elder_tall: [[belly, low, { lid: 0.05, soft: 1, look: [0, 0.15] }, { nod: -0.05 }], [null, null, { lid: 0.05, soft: 1, raise: 0.2, look: [0, 0.15] }, { nod: 0.04 }]],
+    elder_round: [[belly, belly, { soft: 1, look: [0, 0.15] }, { nod: -0.08 }], [null, null, { soft: 1, raise: 0.2, look: [0, 0.15] }, { nod: 0.02, tilt: 0.05 }]],
+    elder_bent: [[low, staff, { lid: 0.2, soft: 1, look: [0, 0.15] }, { nod: -0.06 }], [null, null, { lid: 0.2, soft: 1, look: [0, 0.15] }, { nod: 0 }]] },
   16: { seat: [['lap', 'lap', { lid: 0.3, look: [-0.6, 0] }, { turn: -0.4 }], ['lap', 'lap', { lid: 0.25, look: [-0.6, 0] }, { turn: -0.5 }]] },
 };
