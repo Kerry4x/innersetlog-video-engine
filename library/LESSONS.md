@@ -448,3 +448,12 @@ The yoke is what the whole nation complains about. It was a plain red tube ("a s
 - Reactions need size: friends were moved in and the camera closer until their eyes could be read.
 - What a person carries is put into their hands on every page (`pose(R, c, HOLD)` once). The mother had been holding up two empty fists.
 - Yoke: `world/yoke.js`, second version after a photo of an old yoke Kerry found (used for the construction, the photo itself is not in the repository).
+
+### L135: Stone is hard, and nothing is one colour (27 December, Kerry)
+Kerry: "the outside scene feels soft. Just the way everything looks out there. Even rocks that are made are soft unlike real rocks." And, before I had thought of it: "multi colors... like how an artist will use a bunch of colors and like layers until something doesn't have that soft look."
+- All our stone was one blurred light/dark pattern on boxes with round edges. `kit/stone.js` is the standard now:
+  `harden(place, { ground })` gives a whole built place hewn blocks (sharp edges, broken corners, no two alike) and a surface with pits, chisel strokes and cracks in WORLD size; `shards()` lays loose rock on the ground; sand has grain and small stones.
+- **Broken colour (layers):** each stone has its own tone; inside it ochre, cool grey, rose and pale lie over each other; pits and cracks are brown, not black; broken edges are pale fresh stone; dust at the foot of the wall. Use this for wood, cloth of the poor, clay jars and plants as well.
+- A king's house is cut finer and broken less (materials named `palace_*`).
+- The people stay smooth clay. Hard ground behind them makes them stand out: contrast of surfaces, not realism.
+- A photo of the real thing makes the object right at the first try (the yoke). Ask Kerry for one, or look for one, before building a key object.

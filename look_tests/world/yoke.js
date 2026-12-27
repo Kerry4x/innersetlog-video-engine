@@ -12,8 +12,8 @@ export const SPEC = {
 /* Built standing upright (beam along x, bows hanging down), then laid on the ground with the bows toward +z. */
 export function build() {
   const out = new THREE.Group(), g = new THREE.Group();
-  const wood = mat('cedar_dark').clone(); wood.color = new THREE.Color('#7f5030'); wood.roughness = 0.55;
-  const bow = mat('cedar_dark').clone(); bow.color = new THREE.Color('#946239'); bow.roughness = 0.5;
+  const wood = mat('cedar_dark').clone(); wood.color = new THREE.Color('#5a3620'); wood.roughness = 0.55;
+  const bow = mat('cedar_dark').clone(); bow.color = new THREE.Color('#6f4628'); bow.roughness = 0.5;
   const iron = new THREE.MeshPhysicalMaterial({ color: '#3b3734', roughness: 0.42, metalness: 0.75 });
   const add = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
   const sm = THREE.MathUtils.smoothstep, NECK = 0.40, L = 0.72;

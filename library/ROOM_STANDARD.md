@@ -89,3 +89,6 @@ Kerry: "the room feels a little dark with all the tones that are used."
 3. What did you see when you zoomed in on each picture, and what did you repair?
 4. The numbers from `room_level.mjs`.
 5. Side by side with the cafe: which of the two looks simpler? If it is yours, keep going.
+
+## Surfaces (added 27 December, Kerry: "the outside feels soft")
+Stone, sand and plaster go through `look_tests/kit/stone.js` (`harden(place, { ground })`, `shards(...)`). Nothing in a set is ONE colour: at least three tones lie over each other, dark and brown in the pits, pale on worn edges, dust at the foot. Reference pictures: `production/for_kerry/68_hard_stone.jpg`.
