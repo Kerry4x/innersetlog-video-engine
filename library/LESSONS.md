@@ -400,3 +400,4 @@ Kerry: "the King robe is tight around his legs so on the sides where it comes do
 - Hands: `window.NEAR()` (film_friends) measures every hand against everybody else in all shots, START and END. At least 6 cm.
 - "Hand on the thigh" was a number, not a contact: the ray hit hidden old legs, then the sleeve, and the arms were too short for the place. Now the place is reachable and the hand is lowered until its own points lie 2 to 4 mm over the cloth (`R.lapMesh`).
 - The gate passed all of this. It finds what goes INTO something, not what floats above it: look at every hand.
+- Dots in moving shots: `look_tests/tools/clean_dots.py IN OUT` on the frames of each shot before joining. It takes only specks that last one or two frames; patterns, pins and glints stay. Part of every final render.
