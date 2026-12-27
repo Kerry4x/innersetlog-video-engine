@@ -10,6 +10,7 @@ import { build as hallThing } from './hall_things.js';
 import { build as jar } from './jar_clay.js';
 import { build as tableUnit } from './private_table.js';
 import { build as stool } from './private_stool.js';
+import { flame } from '../kit/fire.js';
 
 export const SPEC = {
   name: 'Rehoboam’s private gathering room', role: 'ground', size: [6.88, 3.34, 9.57],
@@ -270,13 +271,8 @@ function lampStation(room, x, z, top, yaw, cedar) {
   burnishedClay.roughness = 0.42;
   oil.children[0].material = burnishedClay;
   station.add(oil);
-  const flameMaterial = enamel('lit oil wick', '#ffaf59', 0.86, {
-    emissive: '#ffa342', emissiveIntensity: 2.2,
-  });
-  const flame = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), flameMaterial);
-  flame.scale.set(0.012, 0.021, 0.010);
-  flame.position.set(0, top + 0.068, 0.109);
-  flame.rotation.z = 0.22;
-  station.add(flame);
+  const fire = flame({ h: 0.105, w: 0.046, seed: x * 3 + 5 });
+  fire.position.copy(oil.userData.wick); // on the wick of the lamp itself
+  oil.add(fire);
   return [Math.sin(yaw) * 0.109 + x, top + 0.073, Math.cos(yaw) * 0.109 + z];
 }

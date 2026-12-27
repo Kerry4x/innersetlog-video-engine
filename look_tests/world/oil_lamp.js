@@ -30,5 +30,6 @@ export function build() {
   wick.rotation.x = Math.PI / 2 - 0.11;
   wick.position.set(0, 0.052, 0.099);
   lamp.add(wick);
+  lamp.userData.wick = new THREE.Vector3(0, 0.0545, 0.1185); // the burning end: kit/fire.js puts the flame here
   return lamp;
 }

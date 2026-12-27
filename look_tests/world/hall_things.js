@@ -1,3 +1,4 @@
+import { flame } from '../kit/fire.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mat, seeded } from './materials.js';
@@ -116,6 +117,9 @@ export function build({ kind = 'footstool', seed = 1, span = 2.6 } = {}) {
       const light = lamp();
       light.position.y = 1.271;
       light.rotation.y = -0.21;
+      const fire = flame({ h: 0.105, w: 0.046, seed: 2 + seed });
+      fire.position.copy(light.userData.wick);
+      light.add(fire);
       object.add(light);
       break;
     }

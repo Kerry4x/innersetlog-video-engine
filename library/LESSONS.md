@@ -407,3 +407,11 @@ Kerry on the first moving line: "The way they hold their arms. The friend just h
 - A gesture had a start and an end, and the end stayed. Every arm now has its own keys in seconds (`arms` in `kit/film_friends.js`, run by `kit/move_people.js`): rest, go out on the word that needs it, small beat, come back. Nobody holds an arm in the air longer than about one second.
 - Resting place first: a cup rests low before the belly, an empty hand on the thigh. Two people never move their arms at the same moment.
 - **What Kerry liked, do it on purpose:** "It starts with him lifting up his arms and then switch to a closer shot and his arms are lowered. Its nice." Wide or medium shot = the gesture; cut on the word that matters; close shot = arms down, only the face works. For every line that matters.
+
+### L128: Fire and things in the hand are built, not hinted (27 December, Kerry)
+Kerry: "since David video that got worked around and never a proper fix is fire... The fix was just something flat that wasn't even in place." And: "the man holding the wine have the cup small and it glitches through his hand."
+- `kit/fire.js` is THE fire: `flame` (on a wick), `blaze` (campfire), `torch` (stick, bronze ring, burning cloth head with the fire around it). A solid shape, bright inside and orange at the rim from every side, bending in waves (`fireTick(scene, t)`). It stands on a named point of the thing that burns (`oil_lamp.userData.wick`), never on a guessed number. Test page `fire_test.html`. The old David pages (`throne.html`, `palace.html`) still have the stand-in: swap before either set is used again.
+- Size and place of an object belong in the object (scale, position), never only in its shader: the ambient-shadow pass uses its own shader and painted one-metre flames on the wall. The gate did not see it, the zoom did.
+- A thing for the hand is built ROUND the fist: stem radius 18 to 19 mm (the hollow of `curl: 'grip'`), longer than the fist is wide, wider parts only above the thumb and below the little finger. The scroll (L109) and the cup now follow this.
+- A full cup stays level: `levelCup` bends the wrist.
+- Something Kerry has named once and I "worked around" goes on the open list until it is really built.
