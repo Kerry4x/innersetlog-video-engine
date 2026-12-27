@@ -100,7 +100,7 @@ export function build({ seed = 1 } = {}) {
 
   const lamps = [
     lampStation(room, -1.29, -2.59, 0.747, 0.45, cedar),
-    lampStation(room, 0.78, -2.51, 0.888, -0.51, cedar),
+    lampStation(room, 0.55, -2.51, 0.888, -0.51, cedar),
   ];
   const shelf = new THREE.Group();
   shelf.position.set(2.79, 0, -2.26);
