@@ -51,10 +51,10 @@ export function build({ height = 0.41 } = {}) {
     }
     boundary.closePath();
     const plank = new THREE.Mesh(new THREE.ExtrudeGeometry(boundary, {
-      depth: 0.049, bevelEnabled: false,
+      depth: 0.042, bevelEnabled: true, bevelSize: 0.0035, bevelThickness: 0.0035, bevelOffset: -0.0035, bevelSegments: 1, // each board has its own cut edge
     }), cedar);
     plank.rotation.x = -Math.PI / 2;
-    plank.position.y = height - 0.049;
+    plank.position.y = height - 0.0455;
     table.add(plank);
   }
   // One continuous fine line: twenty short ticks read as broken pixels in the picture.

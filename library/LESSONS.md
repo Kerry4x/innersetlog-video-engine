@@ -483,3 +483,4 @@ Kerry circled the steps: "You see how bad the gaps are and the way the front of 
 - When a word is unclear ("landing"), say which place in the picture is meant.
 - `craft_test.html` shows yoke, tools and beams in seconds.
 - **How much, for the carpet (Kerry: "too much, we can make it smoother"):** thick ribs looked like corduroy and pulled the eye down. Fine flat ribs, half as many diamonds. The same measure as for the ground (L135): the eye goes to the people first.
+- **Columns, panels, private room (same day):** `shaft`, `timberOnce`, `twin`, `plainWood` in `kit/craft.js`; `wall_bay`, `pillar_cedar`, `beam_cedar` use them, so every hall gets it. Printed wood grain, the mottle picture on plaster (dirty streaks) and the canvas picture of a rug are gone. Plaster walls that meet in a corner keep closed edges (`harden(..., { plasterEdges: false })`), or a bright line shows. Round clay is drawn with a round line (`softly`), or its outline has corners.

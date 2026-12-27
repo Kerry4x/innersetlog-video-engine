@@ -11,6 +11,8 @@ import { build as jar } from './jar_clay.js';
 import { build as tableUnit } from './private_table.js';
 import { build as stool } from './private_stool.js';
 import { flame } from '../kit/fire.js';
+import { royalFloor, harden } from '../kit/stone.js';
+import { woolRunner, timbers, plainWood } from '../kit/craft.js';
 
 export const SPEC = {
   name: 'Rehoboam’s private gathering room', role: 'ground', size: [6.88, 3.34, 9.57],
@@ -115,6 +117,9 @@ export function build({ seed = 1 } = {}) {
   reserve.position.set(0.035, 0.508, -0.057);
   shelf.add(reserve);
 
+  harden(room, { ground: -9, plasterEdges: false }); // stone and plaster carved and matte, all cedar worked (L138)
+  timbers(room);
+  plainWood(room);
   room.userData.anchor = {
     floor: 0, seats, tableTop: [0, TABLE_TOP, 0],
     door: { position: [-2.20, 0, BACK], inward: [0, 0, 1], width: 1.50, height: 2.75 },
@@ -127,34 +132,11 @@ export function build({ seed = 1 } = {}) {
   return room;
 }
 
-function slabFloor(room, random) {
-  const mortar = enamel('stone joints', '#a48c6f', 0.91);
-  box(room, 6.62, 0.001, FRONT - BACK + 0.63, mortar, 0, 0.0005,
-    (FRONT + BACK) / 2 - 0.315, 0.0003);
-  const finishes = Array.from({ length: 11 }, (_, i) => enamel('dressed floor limestone',
-    new THREE.Color('#dac4a2').offsetHSL((i % 3 - 1) * 0.014, 0, (i - 5) * 0.011), 0.77));
-  const courses = 32;
-  const start = BACK - 0.63;
-  const course = (FRONT - start) / courses;
-  const stone = 0.392;
-  const geometries = new Map();
-  for (let row = 0; row < courses; row++) {
-    let left = -3.31;
-    const shift = [0.50, 0.85, 0.25, 0.72][row % 4];
-    for (let next = left + stone * shift; left < 3.307; next += stone) {
-      const right = Math.min(next, 3.31);
-      const width = +(right - left - 0.0033).toFixed(5);
-      let geometry = geometries.get(width);
-      if (!geometry) {
-        geometry = new RoundedBoxGeometry(width, 0.0038, course - 0.0042, 1, 0.00125);
-        geometries.set(width, geometry);
-      }
-      const tile = new THREE.Mesh(geometry, finishes[Math.floor(random() * finishes.length)]);
-      tile.position.set((left + right) / 2, 0.0021, start + (row + 0.5) * course);
-      room.add(tile);
-      left = right;
-    }
-  }
+function slabFloor(room) {
+  // The palace floor (L138), top at 4 mm like the small tiles before it.
+  const floor = royalFloor(6.62, FRONT - BACK + 0.63, { top: 0.004, seed: 6, row: 0.62, length: 0.95 });
+  floor.position.z = (FRONT + BACK) / 2 - 0.315;
+  room.add(floor);
 }
 
 function cedarRun(group, a, b, z, wood, field, stone) {
@@ -207,44 +189,11 @@ function doorReturn(room, plaster, stone) {
 }
 
 function addRug(room) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 840;
-  canvas.height = 650;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#7b4536';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  for (const [inset, color, thickness] of [[12, '#c7a26b', 16], [37, '#313f57', 25],
-    [58, '#bc9d74', 7], [68, '#a36c50', 8]]) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = thickness;
-    ctx.strokeRect(inset, inset, canvas.width - 2 * inset, canvas.height - 2 * inset);
-  }
-  for (let row = 0; row < 3; row++) for (let column = 0; column < 5; column++) {
-    const x = 121 + column * 149;
-    const y = 160 + row * 162;
-    for (const [r, color] of [[40, '#ab7955'], [25, '#533d3e'], [11, '#b79b70']]) {
-      ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x, y - r * 0.68);
-      ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 0.68); ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-  }
-  const random = seeded(106);
-  for (let i = 0; i < 2800; i++) {
-    ctx.fillStyle = i % 3 ? 'rgba(244,213,162,0.14)' : 'rgba(38,24,18,0.19)';
-    ctx.fillRect(random() * 840, random() * 650, 3 + random() * 12, 1);
-  }
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const textile = enamel('private room woven wool', '#e8c9a7', 0.98, { map, sheen: 0.26 });
-  box(room, 3.58, 0.008, 3.38, textile, -0.01, 0.008, -0.536, 0.0034);
-  const wool = mat('rope');
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 35; i++) {
-      box(room, 0.046, 0.0048, 0.075 + i % 3 * 0.003, wool,
-        -0.01 + (i - 17) * 0.100, 0.005, -0.536 + side * 1.705, 0.0018);
-    }
-  }
+  // Really woven; it was a flat printed picture. Same height as before, feet and seats stay where they are.
+  const rug = woolRunner(3.58, 3.38, { red: '#6f3a2d', gold: '#b38f58', blue: '#2c3a52', h: RUG_TOP - 0.004, rib: 0.02, cell: 0.055, frame: true });
+  rug.name = 'private rug';
+  rug.position.set(-0.01, 0.004, -0.536);
+  room.add(rug);
 }
 
 function lampStation(room, x, z, top, yaw, cedar) {
