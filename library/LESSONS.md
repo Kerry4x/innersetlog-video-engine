@@ -528,3 +528,9 @@ Shot 5, the crown. Four tries, each looked right from a distance and wrong up cl
 - A face that should stay out: look from above, not lower. The empty cushion with its dent at the end says more than a face.
 - **Lining:** between wrist and cuff one saw through the sleeve to the floor. Every sleeve has a dark lining now (kit/robe_sculpt.js).
 - **Same picture twice** (11 and 12): only the light and the person on the throne change (`light: 'gold' | 'grey'`).
+
+### L146: A thing that is picked up moves by what the hand has moved
+The crown snapped 1 to 2 cm in one frame when the lift began: it was set from the hands' absolute place, and that never matches the resting place exactly.
+- At the moment of the grip, remember where the hands are. From then on: resting place + (hands now - hands at the grip). Same for the tilt.
+- Several solved poses are joined by one curve and one timing. Two pieces with different speeds show as a jerk where they meet.
+- Clip check: list the difference between neighbouring frames. A single high value at the start of a movement is a snap.
