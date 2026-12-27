@@ -520,3 +520,11 @@ Seen from behind for the first time (shot 28, the tribes leave), the back leg ca
 - **Shot 31, the cups:** in an insert only what is in the frame counts. The two friends sit nearer (`move`), what is outside is put away (`away`), and the cups are solved on themselves (`HOLD.cupTo`): bowls touch exactly on the word "yes" (1.12 s), then spring back a finger's width.
 - **On a word:** find the second of the word in `voice_words.json` first, then place the action.
 - **Solve and show the same pose:** the cups were solved for bodies that sit still, the mover then leaned both friends forward by 2 degrees, and one cup stood 3 cm in the other while the calculation said 1 mm. Measure in the pose that is shown (`window.CUPS()`), and look at the contact enlarged.
+
+### L145: Two hands lift a thing
+Shot 5, the crown. Four tries, each looked right from a distance and wrong up close.
+- Close behind a stand his feet and sash were in the stone; a step back and the hands did not reach; bending over it pushed the belly through the crown. What works: the thing at chest height (1.0 m), he stands 0.69 m behind and leans 0.2, and **he brings it toward himself** while he straightens up. Arms are solved for every height with the lean of that moment.
+- **Measure the hand to the thing** (`crown_miss_mm`), then look at the contact enlarged.
+- A face that should stay out: look from above, not lower. The empty cushion with its dent at the end says more than a face.
+- **Lining:** between wrist and cuff one saw through the sleeve to the floor. Every sleeve has a dark lining now (kit/robe_sculpt.js).
+- **Same picture twice** (11 and 12): only the light and the person on the throne change (`light: 'gold' | 'grey'`).
