@@ -435,3 +435,8 @@ Kerry on the old men: "its the group of old men he asks but only one move forwar
 - An arm nobody gave a key kept the pose of the character sheet: the king's fist hung before his chest through a whole shot. Every arm in a shot has a key, even if it only rests.
 - A flat pattern seen at a low angle turns into spikes when a person covers half of it. Small patterns under and behind people, or none.
 - A lifted hand between sun and chest throws a dark patch: put it beside the body.
+
+### L133: A key object is recognised in one second, or it is not in the film (27 December, own check)
+The yoke is what the whole nation complains about. It was a plain red tube ("a sausage"), and its own close-up pointed at empty sand, because the place had moved with the new square.
+- Every key object (scroll, yoke, crown, cup, phone) uses its built model from `world/`, never a stand-in from a shot file, and is looked at alone in its shot: would somebody who does not hear the voice name it?
+- Cameras of insert shots are aimed at the object's own position, not at numbers.
