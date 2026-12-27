@@ -368,3 +368,54 @@ Kerry: "I wouldn't say we are finding real solutions with these and they are mor
 - Styles that all work: all around the ear and into the beard (king, `join: true` for bald men), cut short above it (elder_tall), tucked behind it with glasses (sister), short cut, curls, covering it (`longHair`).
 - Under a wrap or hat the hair runs INTO the cloth (`under`), never ends below it. Look from behind.
 - **When two things collide, do not move one away. Teach one the shape of the other** (as the sleeves know the throne, the long beard the chest, the neck the head). A gap is a new fault.
+
+### L122: Plan first, and measure the plan on the person (26 December, Kerry)
+Kerry: "Why the couch so small? Scaling still off? ... table too and things around. Even the window in the back going through the board. The lamp stands in the middle of the window. We skipped a few steps."
+- I had given Codex the sizes of video 1's couch, which was too small already, and had dropped the plan altogether after "the layout itself doesn't matter" (that was about approval, not about having one).
+- `ROOM_STANDARD.md` step 1 is the plan again, with a table of sizes for OUR people. A stretched object is no repair: the couch was rebuilt with its own numbers.
+- Check of a finished room, from the front: does the back reach the shoulder blades? does anything stand in front of the window? does any edge run into another (sill, panel, curtain)? why does each thing stand where it stands?
+- Every light goes where the story wants the eye: the lamp now lights the free seat with the scroll.
+
+### L123: Only the king looks like the king (26 December, Kerry)
+Kerry: "That one friend looks too much like the king. He got like his own mini crown and the same clothes as him." The idea (he copies the king in everything) was in my head, on the screen there were two kings.
+- Nobody else wears anything on the head that could be a crown, and nobody in the same scene has the main person's colour or cloak.
+- A character joke must be readable without knowing it. Behaviour may copy the king (he lifts his cup when the king does), clothes may not.
+- New group of people: put them side by side, small, and name each one in half a second.
+
+### L124: Measure what makes a shadow before changing it (26 December, own check)
+A dark ragged patch on the friend's robe looked like a stain. Taken for his beard's shadow, the sun was softened, lightened and the head taken out: three renders, no change. One ray from the chest to every light gave the answer: his own raised hand with the cup, in the front key light.
+- Shadow in the wrong place: shoot a ray from the spot to each light that casts shadows and read the first thing it hits. Then change that light.
+- Front key lights get soft, light shadows (`shadow.intensity` about 0.35). Only the sun draws hard ones.
+- A repair filter is checked on real patterns too: the first sharper one nibbled at the carpet's corners.
+
+### L125: A group needs a reason to stand where it stands (26 December, Kerry)
+Kerry: "Why is the King standing with them? The friend arm is also going through the King. Something is glitching through the bottom of that friend robe... it would make sense for the king to go somewhere to meet up his friends... and they are sitting together."
+- Four people squeezed shoulder to shoulder: a raised arm ran through the king's neck, and the loud friend stood IN the wine tray (jug through his robe). Moving the actors after dressing the room was never checked against the props.
+- First ask what the people are doing there (sitting, drinking, asking), then place seats, then people, then the camera. `production/rehoboam/WORLD.md` had it right from the start: "stands apart from the old men, sits among his friends". Read the plan again before each scene.
+- Before ANY moving clip goes out: the still check (gate, set audit, zoom at the feet) at its first, middle and last frame. This clip went out without it.
+
+### L126: The robe is as wide as its wearer, and a resting hand rests (26 December, Kerry)
+Kerry: "the King robe is tight around his legs so on the sides where it comes down is two little things that's outwards. You should also watch out for the King and friend hand that's on his side so they don't touch or go through each other."
+- Every seated robe had David's lap. On a broad man the hips ended in a corner left and right of it. `sculptRobe` now widens lap and skirt with the hips of the person (`R.lapWide`), one line from belt to hem.
+- Hands: `window.NEAR()` (film_friends) measures every hand against everybody else in all shots, START and END. At least 6 cm.
+- "Hand on the thigh" was a number, not a contact: the ray hit hidden old legs, then the sleeve, and the arms were too short for the place. Now the place is reachable and the hand is lowered until its own points lie 2 to 4 mm over the cloth (`R.lapMesh`).
+- The gate passed all of this. It finds what goes INTO something, not what floats above it: look at every hand.
+- Dots in moving shots: `look_tests/tools/clean_dots.py IN OUT` on the frames of each shot before joining. It takes only specks that last one or two frames; patterns, pins and glints stay. Part of every final render.
+
+### L127: Arms go out for a reason and come back (27 December, Kerry)
+Kerry on the first moving line: "The way they hold their arms. The friend just has his arm up and the others got them out still."
+- A gesture had a start and an end, and the end stayed. Every arm now has its own keys in seconds (`arms` in `kit/film_friends.js`, run by `kit/move_people.js`): rest, go out on the word that needs it, small beat, come back. Nobody holds an arm in the air longer than about one second.
+- Resting place first: a cup rests low before the belly, an empty hand on the thigh. Two people never move their arms at the same moment.
+- **What Kerry liked, do it on purpose:** "It starts with him lifting up his arms and then switch to a closer shot and his arms are lowered. Its nice." Wide or medium shot = the gesture; cut on the word that matters; close shot = arms down, only the face works. For every line that matters.
+
+### L128: Fire and things in the hand are built, not hinted (27 December, Kerry)
+Kerry: "since David video that got worked around and never a proper fix is fire... The fix was just something flat that wasn't even in place." And: "the man holding the wine have the cup small and it glitches through his hand."
+- `kit/fire.js` is THE fire: `flame` (on a wick), `blaze` (campfire), `torch` (stick, bronze ring, burning cloth head with the fire around it). A solid shape, bright inside and orange at the rim from every side, bending in waves (`fireTick(scene, t)`). It stands on a named point of the thing that burns (`oil_lamp.userData.wick`), never on a guessed number. Test page `fire_test.html`. The old David pages (`throne.html`, `palace.html`) still have the stand-in: swap before either set is used again.
+- Size and place of an object belong in the object (scale, position), never only in its shader: the ambient-shadow pass uses its own shader and painted one-metre flames on the wall. The gate did not see it, the zoom did.
+- Kerry again, after the first try: "The fire in the small pot still off. The only one you fixed was the torch." The flame stood on the tip of the spout, in front of the pot. It now rises from a wick standing in the oil INSIDE the bowl. Look at every burning thing by itself, from the front, the side and in the real scene, before saying fire is fixed.
+- A thing for the hand is built ROUND the fist: a rolled thing of about 20 mm radius in `curl: 'grip'`, a slim stem of 13 mm in `curl: 'stem'` with the thumb ACROSS it. Our fingers are too short to go round either; without the thumb the hand is open on its inner side. Longer than the fist is wide, wider parts only above the thumb and below the little finger. Look at the hand from six sides (`fire_test.html`, shots 20 to 25). The scroll (L109) and the cup now follow this.
+- A full cup stays level: `levelCup` bends the wrist.
+- Something Kerry has named once and I "worked around" goes on the open list until it is really built.
+
+### L129: Every opening looks out on something (27 December, Kerry)
+Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edges were. The speckled grey between the bars was a dark wall half a metre behind the window, full of ambient-shadow noise. (First guess, "nothing there", was wrong: the full-size picture showed it.) Behind a window is a bright sky far away, behind a door a lit passage; no unlit surface close behind bars or slits. Judge a doubtful spot at FULL resolution (`ss = 1`) before blaming the test size.

@@ -5,7 +5,20 @@ Kerry (26 December), about the kitchen: "we will need to treat these rooms the s
 The palace works because it is CONSTRUCTED: slabs with joints, panels in frames, pillars with base and capital, beams that carry the roof. The kitchen was one painted box per thing, all edges equally round. Modern rooms get the same treatment.
 
 ## Order
-1. **Layout:** decide it yourself, sensibly (doors, paths, who uses what, cameras). Kerry does not need to approve it: "the layout itself doesn't matter, everything looks basic and they didn't get enough effort put into them." The effort goes into HOW things are made.
+1. **Plan, before anything is built** (the builder makes it, Kerry does not need to approve it, but it must exist as a table in the comment): from left to right along each wall, what stands where and WHY there; what may never stand in front of what (window, door, face); the size of every large thing compared with the person who uses it.
+   Skipping this produced a couch that ended at the middle of his back, a lamp in front of the window and a window that ran into the wall panels. Kerry (26 December): "We skipped a few steps."
+   **Sizes.** Our people are about 2.05 m tall: real size x 1.17.
+
+   | Thing | Height | Other |
+   |---|---|---|
+   | couch | seat 0.40, back 1.0 to 1.05 (shoulder blades), arms 0.65 | 0.72 per person, against a wall |
+   | chair at a table | seat 0.47, back 1.0 | |
+   | dining table | 0.76 | |
+   | coffee table | 0.40, never higher than the seat | about half the couch's length |
+   | floor lamp | 1.9 | BESIDE a seat, never in front of a window |
+   | window | sill above the wall panel AND above the furniture in front of it | curtains end above the panel or reach the floor |
+   | ceiling | 3.1 to 3.3 | |
+   | rug | | lies under the seat and the table, not alone |
 2. **Who lives here:** two sentences. Every thing in the room follows from them.
 3. **Pieces**, one file each, each looked at alone from two sides, then the room put together from the pieces.
 4. Real characters in it, all cameras, then the checks.

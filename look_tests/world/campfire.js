@@ -1,3 +1,4 @@
+import { blaze } from '../kit/fire.js';
 import * as THREE from 'three';
 import { mat, seeded } from './materials.js';
 
@@ -73,36 +74,8 @@ export function build({ seed = 1 } = {}) {
   fuel.position.set(0, 0.1065, -0.061);
   fire.add(fuel);
 
-  const orange = mat('terracotta').clone();
-  orange.color.lerp(mat('ochre').color, 0.17);
-  const gold = mat('ochre').clone();
-  gold.color.lerp(mat('wool_cream').color, 0.20);
-  for (const [material, light] of [[orange, 0.24], [gold, 0.42]]) {
-    material.emissive.copy(material.color);
-    material.emissiveIntensity = light;
-  }
-  // Seven solid tongues share a bed of fuel.
-  for (let i = 0; i < 7; i++) {
-    const inner = i >= 5;
-    const angle = i * 2.399;
-    const distance = inner ? 0.025 : 0.056;
-    const height = inner ? 0.34 + 0.07 * random() : 0.20 + 0.13 * random();
-    const width = inner ? 0.057 : 0.058;
-    const profile = [[0, 0], [0.80, 0.006], [1.0, 0.17], [0.99, 0.30], [0.81, 0.52],
-      [0.62, 0.72], [0.39, 0.89], [0.22, 0.97], [0, 1]];
-    const geometry = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x * width, y * height)), 18);
-    const positions = geometry.attributes.position;
-    for (let j = 0; j < positions.count; j++) {
-      const v = positions.getY(j) / height;
-      const drift = -0.115 * v + 0.036 * Math.sin(2 * Math.PI * v + angle) * v;
-      positions.setXYZ(j, positions.getX(j) + drift, positions.getY(j),
-        positions.getZ(j) * 0.93 + 0.026 * Math.sin(v * 5 + angle) * v);
-    }
-    geometry.computeVertexNormals();
-    const tongue = new THREE.Mesh(geometry, inner ? gold : orange);
-    tongue.rotation.y = -angle;
-    tongue.position.set(distance * Math.cos(angle), 0.148, -0.061 + distance * Math.sin(angle));
-    fire.add(tongue);
-  }
+  const burning = blaze({ h: 0.44, r: 0.105, n: 7, seed: 3 });
+  burning.position.set(0, 0.13, -0.06); // in the bed of fuel
+  fire.add(burning);
   return fire;
 }
