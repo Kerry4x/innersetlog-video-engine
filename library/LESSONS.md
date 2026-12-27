@@ -472,3 +472,13 @@ Kerry circled the steps: "You see how bad the gaps are and the way the front of 
 - **An edge** is a clean narrow bevel, a little paler, and the light must catch it: top brightest, bevel lit, front a clear step darker. Too flat a sun, or a stone too bright, and the edge is gone and everything looks soft.
 - **A joint** is a narrow even groove with mortar 12 mm behind the faces. Never an open slit with darkness in it. No joint above another joint, stones of different length.
 - Royal work has no slanted cuts and no folded fronts. Rough cuts are for the old town wall.
+
+### L138: Everything is made by hand, not only the stone (27 December, Kerry)
+"Carry this principle across different things like the actual buildings where they don't look realistic but just enough so they don't look too plastic... tools... even like the yoke", and: "The landing inside the palace hasn't gotten any work done. Even the carpet."
+- `kit/craft.js` is the workshop. `work()` takes real tool cuts out of a shape (only inward, so hands and holes keep fitting) and makes worn edges paler. `stick`, `timber`, `band`, `ring`, `blade` are made with it; `timbers(root)` turns every cedar box of a building into a worked beam (far ones coarse, or the page loads for minutes).
+- Floors: `royalFloor()` in `kit/stone.js`, laid like the steps. Carpets: `woolRunner()`, ribs, twisted side cords, stepped diamonds of coloured thread, tassels; `path` lays it over steps. One builder each, inside and outside.
+- A carpet seen low and half behind a person has no diamonds (L132 came back once more). A carpet far away has flat ribs, or it flickers.
+- Sand has an even tooth, no printed rings and cracks.
+- A cut must only touch its own surface: on a bent thing the other limb lies in the same plane and was torn (the bows of the yoke).
+- When a word is unclear ("landing"), say which place in the picture is meant.
+- `craft_test.html` shows yoke, tools and beams in seconds.
