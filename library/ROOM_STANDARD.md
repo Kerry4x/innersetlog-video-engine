@@ -91,4 +91,4 @@ Kerry: "the room feels a little dark with all the tones that are used."
 5. Side by side with the cafe: which of the two looks simpler? If it is yours, keep going.
 
 ## Surfaces (added 27 December, Kerry: "the outside feels soft")
-Stone, sand and plaster go through `look_tests/kit/stone.js` (`harden(place, { ground })`, `shards(...)`). Nothing in a set is ONE colour: at least three tones lie over each other, dark and brown in the pits, pale on worn edges, dust at the foot. Reference pictures: `production/for_kerry/68_hard_stone.jpg`.
+Stone, sand and plaster go through `look_tests/kit/stone.js` (`harden(place, { ground })`, `shards(...)`). Nothing in a set is ONE colour: at least three tones lie over each other, dark and brown in the pits, pale on worn edges, dust at the foot. Approved level: `production/for_kerry/69_stone_calm.jpg` (68 was too much: loud colours, wide gaps). The eye must go to the people first.

@@ -75,7 +75,7 @@ function buildWoolRunner(len = 15.2) {
   field.position.y = 0.018;
   g.add(field);
 
-  const count = Math.floor(len / 1.5);
+  const count = 0; /* no pattern on this one: seen low from outside, half behind a person, its tips read as spikes (L132) */
   for (let i = 0; i < count; i++) {
     const z = -len / 2 + 1.0 + i * 1.45;
     // small: at 0.54 their tips stood out beside a person like spikes (L132)
@@ -349,7 +349,7 @@ export function build({ seed = 1 } = {}) {
     const bw = st.w / st.blocks;
     for (let i = 0; i < st.blocks; i++) {
       const matB = (i + si) % 3 === 0 ? mLime : mAshlar;
-      const blk = rbox(bw - 0.025, st.h, st.d, matB, 0.032);
+      const blk = rbox(bw - 0.006, st.h, st.d, matB, 0.032);
       blk.position.set(-st.w / 2 + bw * (i + 0.5), GROUND_Y + st.h / 2, st.z);
       place.add(blk);
     }

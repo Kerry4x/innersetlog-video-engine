@@ -457,3 +457,4 @@ Kerry: "the outside scene feels soft. Just the way everything looks out there. E
 - A king's house is cut finer and broken less (materials named `palace_*`).
 - The people stay smooth clay. Hard ground behind them makes them stand out: contrast of surfaces, not realism.
 - A photo of the real thing makes the object right at the first try (the yoke). Ask Kerry for one, or look for one, before building a key object.
+- **How much (Kerry, after the first version):** "a little too extreme... we don't want to get too extreme cuz of how the characters look. Even like the stone step is too extreme with all those big gaps which cause more harm than good." The values in `kit/stone.js` are now the approved level: fine grain, a breath of colour (`layers` 0.1 to 0.2), tight joints, nearly straight edges, hardly a crack on a palace. Measure: the eye goes to the people first. If it stops at the ground, it is too much.
