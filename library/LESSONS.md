@@ -458,3 +458,10 @@ Kerry: "the outside scene feels soft. Just the way everything looks out there. E
 - The people stay smooth clay. Hard ground behind them makes them stand out: contrast of surfaces, not realism.
 - A photo of the real thing makes the object right at the first try (the yoke). Ask Kerry for one, or look for one, before building a key object.
 - **How much (Kerry, after the first version):** "a little too extreme... we don't want to get too extreme cuz of how the characters look. Even like the stone step is too extreme with all those big gaps which cause more harm than good." The values in `kit/stone.js` are now the approved level: fine grain, a breath of colour (`layers` 0.1 to 0.2), tight joints, nearly straight edges, hardly a crack on a palace. Measure: the eye goes to the people first. If it stops at the ground, it is too much.
+
+### L136: One language for form and surface (27 December, Kerry)
+Kerry on the second stone: "You see how the stone looks fake and real at the same time. Its soft and hard at once. I don't really want realism but at the same time I don't want soft fake looking plastic or like a fake looking flat image."
+- The surface spoke photo (scratches, pits, cracks printed on), the form spoke lump (waves, soft edges). Our people are the measure: simple clear shapes, matte, every detail SHAPED and never printed on.
+- Stone is CARVED (`carved()` in `kit/stone.js`): a box from which planes are cut. Flat faces, clean narrow bevels that are never quite parallel, now and then a knocked-off corner, a quiet tone of its own per stone, an even fine tooth as the only surface. No scratches, no pits, no cracks, no waves.
+- The same question for every material (wood, clay, cloth, leaves): is this detail a shape or a picture of a shape? Pictures of shapes go.
+- `stone_test.html` shows steps, wall and sand beside our people in 25 seconds. Surfaces are found there, not in the big scene.
