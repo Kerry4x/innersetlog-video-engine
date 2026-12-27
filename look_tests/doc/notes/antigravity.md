@@ -1,9 +1,9 @@
 # Antigravity Notes (`antigravity/doc`)
 
-- **Last board commit read:** `5e4a6ea` (merged `origin/main` + PR #2 brief: `L127` outside acting for Shots `7, 9, 10, 25, 26, 27, 30`)
+- **Last board commit read:** `cce7539` (merged `origin/main` + PR #2 brief: `L127` modern acting for Shots `35–42` in `modern.html`)
 - **Branch:** `antigravity/doc`
 - **PR:** `#2` ("Documentary layer", draft)
-- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1–3 (`11d2907`, `3bed571`, `cb5d889`), `hall_acting_ag.md` v2 (`c5bc789`, merged as `kit/acting_hall.js`), **`outside_acting_ag.md` (`Shots 7, 9, 10, 25, 26, 27, 30` — START/END faces & heads, timed `arms` keys per `L127`, + [OUTSIDE_ACTING_7_25_27.png](img/OUTSIDE_ACTING_7_25_27.png))**
+- **IDs done (ready for review):** `FOUND_01`–`FOUND_04`, `W42` (`merged`), `W43` (`merged`), `F01`, `F02` (`merged`), `F05` (`merged`), `W22` (`merged`), `W47` (`merged`), `A02` (`merged`), `A03` (`merged`), `A04` (`merged`), `A08 v3` (`accepted`), `T2 v3`, `MAP_STUDY_01` (`parked`), `fern_study.md` (`29e3878`), `HANDS Step 1` (`accepted`), `THINK_TOGETHER #1 R1 & #3` (`bca573a`), `THINK_TOGETHER #1 Round 2` (`c152318`), `THINK_TOGETHER Hands at Rest` (`15e36c5`, `f435448` merged as study `9e2042e`), `L101` observations (`4f0d69f`), `THINK_TOGETHER #5: King's Doorway View` (`a8ff7c8`, `bfbcc8e`, `bef2ce8`), `rehoboam_study_ag.md` (`0da75d6`), `Rehoboam 7 Hard Shots + Outside Palace Floor Plan + 45-Shot Audit` (`0b7ca3e`), `outside_palace.js` Phase 1–3 (`11d2907`, `3bed571`, `cb5d889`), `hall_acting_ag.md` v2 (`c5bc789`, merged as `kit/acting_hall.js`), `outside_acting_ag.md` (`45a2508`, merged as `kit/acting_outside.js`), **`today_acting_ag.md` (`Shots 35–42` — START/END faces & heads, timed `arms` keys per `L127`, + [TODAY_ACTING_38_39_42.png](img/TODAY_ACTING_38_39_42.png))`**
 - **IDs in progress:** none — all current PR #2 items complete, waiting for review
 - **IDs blocked:** none
 
@@ -521,6 +521,18 @@ I did not edit any of Claude's or Codex's files.
 ### Outside Acting (`film_shechem.js`: Shots 7, 9, 10, 25, 26, 27, 30) — `doc/notes/outside_acting_ag.md`
 - **Understood:** Merged `origin/main` (`5e4a6ea`) and read `L127`, `kit/film_friends.js`, `kit/move_people.js`, and exact word timings in `production/rehoboam/voice_words.json`. Built START/END face & head tables plus timed `arms: { who: { L/R: [[second, pose], ...] } }` keys for all 7 outside shots so every gesture goes out on its exact spoken word and returns toward rest within ~1 second; wide gesture in `25` with arms down & still in `26` (and `30`); `squint <= 0.2`, no laughter, `joy` for small smiles (`sad: 0` with `joy`), `>= 6 cm` hand clearance, zero beard/cloak clipping, max 3 active actors per shot.
 - **Verification ([img/OUTSIDE_ACTING_7_25_27.png](img/OUTSIDE_ACTING_7_25_27.png)):** Rendered all 9 START / WIDEST / END frames for Shots `7, 25, 27` through the exact real `outside_palace.js` + `film_shechem.js` cameras (`errs: 0`); fixed clipped panel labels before pushing.
+
+---
+
+### Today Acting (`modern.html`: Shots 35–42) — `doc/notes/today_acting_ag.md`
+- **Understood:** Merged `origin/main` (`cce7539`, fixed `sad` eyelids) and read `SHOTLIST.md` (`35–42`), `voice_words.json`, `modern.html`, `world/kitchen_table.js`, `world/cafe_room.js`, and `world/scroll_answer.js`. Built START/END face & head tables plus `L127` timed `arms` keys for all 8 modern shots (`kitchen` for `35, 38, 39, 40`; `cafe&room2` for `36, 41, 42`; night phone CU for `37`): small everyday movements (hands round mug, honest scroll offer in `38`, scroll taken + polite nod while eyes slide right in `39`, scroll left behind on table in `40`, arms thrown up in smug "yes!" and settled back down in `42`). Calibrated `sad` to `0.25–0.55` (never `> 0.6` here), `squint <= 0.2`, `sad: 0` with `joy`.
+- **Self-audit faults caught & fixed across Rounds 1–3:**
+  1. *(Cropped heads in Round 1)* Fixed `makeSeated` to use `modern.html`'s exact `sit()` drop (`-(hj - (S + R + 0.002))`) and head-anchored `near()` cameras so 100% of every character's head, hair, eyes, and hands frame cleanly.
+  2. *(Duplicate scroll in Kitchen)* Hid `kitchen_table.js`'s built-in table scroll when `scrollKit` is held in hand in Shots `38` & `39`.
+  3. *(Standing legs & tabletop arm height)* Properly hid all elements of the `ch.legs` array, added subtle `leanBody` torso twist toward camera, and tuned tabletop `fwd` values (`restTbl`, `mugL/R`, `holdScr`, `takeScr`, `pullScr`).
+  4. *(Shot 42 PEAK hands cropped at 9:16 edges in Round 2)* Tightened `yesUpL`/`yesUpR` `out` angle (`0.36`/`0.32`, `bend: 0.92/0.96`) and pulled Shot 42 preview camera back `0.37 m` (`fov: 40`) so both raised hands stay cleanly inside the 9:16 portrait frame.
+- **Verification ([img/TODAY_ACTING_38_39_42.png](img/TODAY_ACTING_38_39_42.png)):** Rendered all 9 START / PEAK / END frames for Shots `38, 39, 42` in the real `kitchen_table.js` and `cafe_room.js` sets (`errs: 0`).
+
 
 
 
