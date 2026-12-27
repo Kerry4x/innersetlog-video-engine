@@ -26,10 +26,20 @@ export function build() {
   body.computeVertexNormals();
   lamp.add(new THREE.Mesh(body, mat('terracotta')));
 
-  const wick = new THREE.Mesh(new THREE.CapsuleGeometry(0.0035, 0.032, 4, 8), mat('cedar_dark'));
-  wick.rotation.x = Math.PI / 2 - 0.11;
-  wick.position.set(0, 0.052, 0.099);
-  lamp.add(wick);
-  lamp.userData.wick = new THREE.Vector3(0, 0.0545, 0.1185); // the burning end: kit/fire.js puts the flame here
+  // Kerry: the fire has to come OUT of the pot. Oil stands in the bowl; the wick lies in the oil, leans on the inner side of the
+  // spout and stands up above the rim; the flame sits on its burning end, over the bowl, never out in front of the spout.
+  const oilSurface = new THREE.Mesh(new THREE.CircleGeometry(0.069, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshPhysicalMaterial({ color: '#5a3512', roughness: 0.12, clearcoat: 0.6 }));
+  oilSurface.position.set(0, 0.048, -0.019);
+  lamp.add(oilSurface);
+  const path = new THREE.CatmullRomCurve3([[0, 0.044, -0.012], [0, 0.049, 0.012], [0, 0.056, 0.03], [0, 0.068, 0.037], [0, 0.084, 0.038]]
+    .map(q => new THREE.Vector3(...q)));
+  const linen = mat('rope').clone();
+  linen.color.set('#c9b48c');
+  lamp.add(new THREE.Mesh(new THREE.TubeGeometry(path, 30, 0.0055, 10), linen));
+  const burnt = new THREE.Mesh(new THREE.CapsuleGeometry(0.0062, 0.007, 6, 12), mat('cedar_dark'));
+  burnt.position.set(0, 0.0845, 0.038);
+  lamp.add(burnt);
+  lamp.userData.wick = new THREE.Vector3(0, 0.0835, 0.038); // the burning end: kit/fire.js puts the flame here
   return lamp;
 }

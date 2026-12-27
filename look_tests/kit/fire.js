@@ -4,7 +4,7 @@
 //   const t = torch(); wall.add(t)                                                          stick, bronze ring, burning cloth head, fire AROUND the head
 //   fireTick(scene, seconds)   once per frame: every flame below that object moves, its light flickers with it. Same second = same picture.
 import * as THREE from 'three'; import { mat } from '../world/materials.js';
-const PROF = [[0.0, 0.0], [0.27, 0.03], [0.42, 0.1], [0.5, 0.21], [0.48, 0.33], [0.39, 0.47], [0.27, 0.62], [0.15, 0.78], [0.06, 0.91], [0, 1]];
+const PROF = [[0.0, 0.0], [0.15, 0.025], [0.3, 0.085], [0.45, 0.17], [0.5, 0.25], [0.48, 0.33], [0.39, 0.47], [0.27, 0.62], [0.15, 0.78], [0.06, 0.91], [0, 1]];
 let GEO = null; const geo = () => { if (GEO) return GEO; const c = new THREE.SplineCurve(PROF.map(p => new THREE.Vector2(...p))), P = c.getPoints(56).map(p => new THREE.Vector2(Math.max(0, p.x), p.y)); P[0].x = P[P.length - 1].x = 0; GEO = new THREE.LatheGeometry(P, 36); GEO.computeVertexNormals(); return GEO; };
 const VS = `uniform float t, seed, wild; varying vec3 vN, vE; varying float vY;
   void main() { vec3 p = position; float y = p.y; vY = y; float k = y * y;

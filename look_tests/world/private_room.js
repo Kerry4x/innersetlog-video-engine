@@ -271,7 +271,7 @@ function lampStation(room, x, z, top, yaw, cedar) {
   burnishedClay.roughness = 0.42;
   oil.children[0].material = burnishedClay;
   station.add(oil);
-  const fire = flame({ h: 0.105, w: 0.046, seed: x * 3 + 5 });
+  const fire = flame({ h: 0.125, w: 0.05, seed: x * 3 + 5 });
   fire.position.copy(oil.userData.wick); // on the wick of the lamp itself
   oil.add(fire);
   return [Math.sin(yaw) * 0.109 + x, top + 0.073, Math.cos(yaw) * 0.109 + z];
