@@ -514,3 +514,8 @@ In the king's close-up the shadow of his beard ended in fine stair steps on the 
 ### L143: A leg swings from the hip
 Seen from behind for the first time (shot 28, the tribes leave), the back leg came out through the tunic and the women's heels through their robes: `R.stride` slid the feet, and the shin went along like a post. Now the foot turns about its ball (heel up behind, toes up in front), the top of the shin stays under the cloth, and the hem of the robe gives way at each foot (`reachOf` in kit/robe_sculpt.js). Long robes take short steps (0.5 m a pair), tunics 0.74. A tool is carried a hand above the ground while walking. Look: `bow_test.html` shots 1xx (from behind) and 2xx (from the side), xx = percent of a pair of steps.
 - **Same picture, other meaning:** the bow and the leaving are shot from the same place. What people did there before is still in the viewer's eye.
+
+### L144: Matte skin, and an insert is built for its frame
+- **Shine:** foreheads and noses had bright discs in the noon sun (gate G6 reported them for weeks). Skin is at least 0.8 rough now (`buildPerson`), one place for everybody.
+- **Shot 31, the cups:** in an insert only what is in the frame counts. The two friends sit nearer (`move`), what is outside is put away (`away`), and the cups are solved on themselves (`HOLD.cupTo`): bowls touch exactly on the word "yes" (1.12 s), then spring back a finger's width.
+- **On a word:** find the second of the word in `voice_words.json` first, then place the action.

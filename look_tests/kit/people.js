@@ -63,6 +63,8 @@ export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem 
   if (headwear) R.headwear = headwear.type === 'wrap' ? wrapHat(R, headwear) : headwear.type === 'circlet' ? circlet(R) : headwear.type === 'straw' ? straw(R) : headcloth(R, headwear);
   if (headwear) hideHair(R, headwear);
   if (R.headwear && (headwear.type === 'cloth' || headwear.type === 'veil' || !['wrap', 'circlet', 'straw'].includes(headwear.type))) drape(R);
+  /* L144: matte skin. The noon sun made bright discs on foreheads and noses (gate G6); a face of clay has a soft shine, no lamp in it */
+  { const hex = new THREE.Color(c.skin || '#c8784e').getHexString(); R.root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color && m.color.getHexString() === hex) { m.roughness = Math.max(m.roughness, 0.8); if ('sheen' in m) m.sheen = Math.min(m.sheen, 0.03); } }); }
   R.root.scale.setScalar(tall); if (stoop) { R.setBody && R.setBody({ lean: stoop }); }
   if (staff) { const W = new THREE.Group(), h = staff.h || 1.5; R.root.add(W); M(stick([[0, 0.0168], [h * 0.5, 0.0172], [h, 0.0195]], { seed: h * 3 }), WOOD('#6b4a2c'), W); R.staff = W; }
   return R; }
