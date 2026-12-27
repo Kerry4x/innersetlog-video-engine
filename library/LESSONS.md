@@ -482,3 +482,4 @@ Kerry circled the steps: "You see how bad the gaps are and the way the front of 
 - A cut must only touch its own surface: on a bent thing the other limb lies in the same plane and was torn (the bows of the yoke).
 - When a word is unclear ("landing"), say which place in the picture is meant.
 - `craft_test.html` shows yoke, tools and beams in seconds.
+- **How much, for the carpet (Kerry: "too much, we can make it smoother"):** thick ribs looked like corduroy and pulled the eye down. Fine flat ribs, half as many diamonds. The same measure as for the ground (L135): the eye goes to the people first.
