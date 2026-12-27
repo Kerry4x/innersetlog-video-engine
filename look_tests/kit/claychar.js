@@ -501,6 +501,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     for (const a of R.arms) { // push the arm outward until it clears the body (at most ~0.6 rad)
       let pen = armPen(a), k = 0;
       while (on && pen > 0.008 && k < 15) /* light contact allowed: hands can rest on the robe */ { if (a.front) a.sh.rotation.x -= 0.04; else a.sh.rotation.z += 0.04 * a.s; /* hands in front come forward; arms at the side move out */ a.sh.updateMatrixWorld(true); pen = armPen(a); k++; }
+      if (k) { /* the last step back until it just touches: whole steps of 0.04 made an arm jump 2 cm between two frames (L141) */ let lo = 0, hi = 0.04; const turn = d => { if (a.front) a.sh.rotation.x += d; else a.sh.rotation.z -= d * a.s; a.sh.updateMatrixWorld(true); }; for (let n = 0; n < 5; n++) { const mid = (lo + hi) / 2; turn(mid); if (armPen(a) > 0.008) hi = mid; else lo = mid; turn(-mid); } turn(lo); pen = armPen(a); }
       report = Math.max(report, pen);
     }
     (R.beardMeshes || []).forEach((m) => { /* drape the SHAPE onto the chest, then cut the strands back in so the texture is the same everywhere */
