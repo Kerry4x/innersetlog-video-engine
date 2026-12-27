@@ -419,3 +419,8 @@ Kerry: "since David video that got worked around and never a proper fix is fire.
 
 ### L129: Every opening looks out on something (27 December, Kerry)
 Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edges were. The speckled grey between the bars was a dark wall half a metre behind the window, full of ambient-shadow noise. (First guess, "nothing there", was wrong: the full-size picture showed it.) Behind a window is a bright sky far away, behind a door a lit passage; no unlit surface close behind bars or slits. Judge a doubtful spot at FULL resolution (`ss = 1`) before blaming the test size.
+
+### L130: Sad looked angry (27 December, own find on Antigravity's sheet)
+The speaker pleads for his people and looked furious, the more the sadder he was set. In the kit `sad` tilted the upper lids TOWARD the nose, the same way as stern. Now the outer corners go down (`claychar.js`), for everybody.
+- Every mood is checked by itself on a face test page (`joy_test.html?ex=sad&who=...`) and named by someone who does not know the setting.
+- A head wrap or hat must leave the brows free (`lift`): under a beard the brows and lids are the whole face.
