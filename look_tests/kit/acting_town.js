@@ -6,7 +6,9 @@ export const CAST_TOWN = {
   27: ['potter', 'stonecutter', 'weaver', 'young_mother', 'grandfather', 'youth'],
 };
 /* where they stand, measured from the steps (x to the right of the king, z away from him): in the gaps between the three in front, two loose rows, so that every bow is seen */
-export const SPOTS = { 9: [[1.12, 5.55], [0.2, 5.55], [-0.68, 5.75], [-1.55, 5.6], [1.62, 7.4], [0.88, 7.25], [0.2, 7.5], [-0.5, 7.3], [-1.3, 7.5], [-2.12, 7.3], [0.5, 8.7]] } /* never closer than 0.75: veils are wide */;
+/* how much room somebody needs, as a radius: broad shoulders, a hammer or a staff need more */
+export const ROOM = { stonecutter: 0.62, shepherd: 0.6, grandfather: 0.5, herdsman: 0.5 };
+export const SPOTS = { 9: [[1.12, 5.55], [0.2, 5.55], [-0.68, 5.75], [-1.55, 5.6], [2.0, 7.5], [0.86, 7.2], [0.18, 8.45], [-0.42, 7.2], [-1.55, 7.3], [-2.5, 7.3], [-0.95, 8.6]] } /* never closer than 0.75: veils are wide */;
 const up = [0, 0.26], ease = { soft: 1 };
 /* one bow: from .. down .. hold .. up. depth of the body, nod of the head, how long it takes */
 const bow = (t0, { depth = 0.18, nod = 0.42, down = 0.36, hold = 0.3, rise = 0.4, look = 0, lid = 1.32, side = 0, before = {} } = {}) => ({
