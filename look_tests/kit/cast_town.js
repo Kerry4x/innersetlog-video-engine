@@ -16,3 +16,5 @@ export const TOWN = {
 };
 /* who stands in the crowd. Not one of them is a main character */
 export const CROWD_WHO = [...Object.keys(TOWN), 'stonecutter', 'youth', 'shepherd'];
+/* the same people after the king's answer: eyes wide, brows up, mouths open. Not all alike: some shocked, some hurt, some angry */
+export const shocked = cast => Object.fromEntries(CROWD_WHO.map((k, i) => [k, { ...cast[k], face: [{ lid: -0.3, raise: 1, open: 0.5, sad: 0.3, soft: 1 }, { lid: -0.1, raise: 0.6, sad: 1, open: 0.25, soft: 1 }, { lid: 0.02, angry: 0.9, open: 0.2 }][i % 3] }]));
