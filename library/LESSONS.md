@@ -519,3 +519,4 @@ Seen from behind for the first time (shot 28, the tribes leave), the back leg ca
 - **Shine:** foreheads and noses had bright discs in the noon sun (gate G6 reported them for weeks). Skin is at least 0.8 rough now (`buildPerson`), one place for everybody.
 - **Shot 31, the cups:** in an insert only what is in the frame counts. The two friends sit nearer (`move`), what is outside is put away (`away`), and the cups are solved on themselves (`HOLD.cupTo`): bowls touch exactly on the word "yes" (1.12 s), then spring back a finger's width.
 - **On a word:** find the second of the word in `voice_words.json` first, then place the action.
+- **Solve and show the same pose:** the cups were solved for bodies that sit still, the mover then leaned both friends forward by 2 degrees, and one cup stood 3 cm in the other while the calculation said 1 mm. Measure in the pose that is shown (`window.CUPS()`), and look at the contact enlarged.
