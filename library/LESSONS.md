@@ -487,3 +487,13 @@ Kerry circled the steps: "You see how bad the gaps are and the way the front of 
 
 ### L139: Zoom into the shadow edges of every close-up
 In the king's close-up the shadow of his beard ended in fine stair steps on the shoulder, like hatching, and would have flickered. One big shadow map for the whole square is too coarse near the camera. Outside now uses 8192 with `PCFSoftShadowMap` (no extra time). (The dot cleaner still removes about 200 specks per frame in this shot, so those have another cause; it only made me look.)
+
+### L140: Bows, grips and the people in the background (27 December, Kerry)
+"We aren't dismissing these small things and we are making sure that we put full on effort into what we do." Kerry circled: hand through the hoe, something on the hat, hands not on the basket, toes through the robe, head cloth through the arms, hammer through the fist, a twin right behind, a foot in the ground, the friends' hems through their legs.
+- **A bow bends at the hips.** The robe tilted like a board and its hem pressed on the toes. `R.setBody` keeps the hem of a standing robe where it hangs (kit/robe_sculpt.js).
+- **What falls from the head lies on the shoulders.** Head cloths and the long hair under them follow the head only at the top (`drape` in kit/people.js).
+- **Hands hold things, things do not hang near hands.** `gripUpright` and `followPole`: the fist closes round a standing tool and slides on it when the body moves. `cradle`: palms on the sides of a basket. A placed hand carries `fixed`, or `R.solve()` pushes the arm outward afterwards and the hand holds air.
+- **Nobody hidden under a hat:** hair ends below the brim.
+- **The crowd is a cast** (`kit/cast_town.js`, 13 people), never copies of people we know by name. `crowd.place(spots, { cam, ground })`: nobody near his own twin, the near ones baked fine (7.5 mm, fingers finer).
+- **Feet stand on what is there.** Paving slabs lie 3 cm above the sand; `stand()` in film_shechem.html finds the height and moves a person who would stand half on, half off. A crowd leans by slanting, not turning, so the soles stay flat.
+- **See it before the film:** `bow_test.html?who=a,b` (upright, bowed, side, hands, feet) and `crowd_test.html` (all townspeople in a row; several pages at once bake them faster). New person, new prop or new gesture: look there first, then the SAME spot in the scene (L137).

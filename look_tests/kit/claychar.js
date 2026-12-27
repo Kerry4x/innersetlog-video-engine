@@ -456,7 +456,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   };
   // arm: fwd raises forward, out raises sideways, twist rolls, bend folds the elbow; curl 0 open → 1 fist; point
   R.setArm = (side, { fwd = 0.1, out = 0.13, twist = 0, bend = 0.35, wrist = 0, curl = 0.35, point = false } = {}) => {
-    const a = R.arms[side === 'L' ? 0 : 1]; a.sh.rotation.set(-fwd, twist * a.s, out * a.s); a.el.rotation.set(-bend, 0, 0); a.wr.rotation.set(-wrist, 0, 0); a.hand.set(curl, point);
+    const a = R.arms[side === 'L' ? 0 : 1]; a.pose = { fwd, out, twist, bend, wrist, curl, point }; a.sh.rotation.set(-fwd, twist * a.s, out * a.s); a.el.rotation.set(-bend, 0, 0); a.wr.rotation.set(-wrist, 0, 0); a.hand.set(curl, point);
   };
   /* L59: a robed walk driven by the DISTANCE covered, so a planted foot stays where it is while the body passes over it (no sliding). Half the cycle a foot is down and moves back at body speed,
      the other half it lifts under the robe and swings forward, and is flat again before it comes out past the hem (toes never cross the cloth). The front of the robe gives where a toe steps out.
