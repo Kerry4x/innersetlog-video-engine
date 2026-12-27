@@ -440,3 +440,11 @@ Kerry on the old men: "its the group of old men he asks but only one move forwar
 The yoke is what the whole nation complains about. It was a plain red tube ("a sausage"), and its own close-up pointed at empty sand, because the place had moved with the new square.
 - Every key object (scroll, yoke, crown, cup, phone) uses its built model from `world/`, never a stand-in from a shot file, and is looked at alone in its shot: would somebody who does not hear the voice name it?
 - Cameras of insert shots are aimed at the object's own position, not at numbers.
+
+### L134: Everybody in the picture knows something (27 December, Kerry)
+"What if we have the friends behind him react because they know what he was gonna say like they make faces instead of looking passive... the 'we'll serve you' shot they could react a little more."
+- Ask for every person in a shot: what do they KNOW, and what do they WANT right now? The loud friend mouths the king's line along (it is his), the small one looks from one to the other and cannot wait. The people look at each other ("can it be true?"), bow on "serve", look up again.
+- A word that is an action is acted by the whole group: `bodies` (lean keys) for the people in front, `CROWD_OUT` for the crowd, running through it like a wave.
+- Reactions need size: friends were moved in and the camera closer until their eyes could be read.
+- What a person carries is put into their hands on every page (`pose(R, c, HOLD)` once). The mother had been holding up two empty fists.
+- Yoke: `world/yoke.js`, second version after a photo of an old yoke Kerry found (used for the construction, the photo itself is not in the repository).
