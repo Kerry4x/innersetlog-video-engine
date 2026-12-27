@@ -1,8 +1,8 @@
 // kit/people.js: many different people from one kit. buildPerson(o) = buildCharacter(o) + build of the body, height, headcloth, veil, short tunic, staff.
 //   belly 0..0.14 (round front), broad -0.05..0.08 (shoulders), tall 0.86..1.1, stoop 0..0.3, hem 0.1 (long) .. 0.5 (knee), headwear, staff, stripes
 // Kept apart from claychar.js so the approved David and Nathan do not change.
-import * as THREE from 'three'; import { gripUpright } from './hold.js';
-import { buildCharacter, clay, M, lathe, useHead, smoothSeams } from './claychar.js'; import { sandalFoot } from './feet.js'; import { sculptRobe, sculptHair, sculptSideburns, sculptBeard, sculptStache } from './robe_sculpt.js';
+import * as THREE from 'three'; import { gripUpright } from './hold.js'; import { stick, WOOD } from './craft.js';
+import { poleAt, buildCharacter, clay, M, lathe, useHead, smoothSeams } from './claychar.js'; import { sandalFoot } from './feet.js'; import { sculptRobe, sculptHair, sculptSideburns, sculptBeard, sculptStache } from './robe_sculpt.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* push every body mesh (robe, belt, knot, cloak, collar) by one field, so clothes stay on the body whatever its build */
 function shape(R, { belly = 0, broad = 0 }) { if (!belly && !broad) return; const v = V(), inv = new THREE.Matrix4(), m4 = new THREE.Matrix4(), skip = new Set([R.head, ...R.arms.map(a => a.sh)]);
@@ -64,7 +64,7 @@ export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem 
   if (headwear) hideHair(R, headwear);
   if (R.headwear && (headwear.type === 'cloth' || headwear.type === 'veil' || !['wrap', 'circlet', 'straw'].includes(headwear.type))) drape(R);
   R.root.scale.setScalar(tall); if (stoop) { R.setBody && R.setBody({ lean: stoop }); }
-  if (staff) { const W = new THREE.Group(); R.root.add(W); M(lathe([[0, 0], [0.017, 0], [0.018, 0.5], [0.0165, 1.2], [0.02, staff.h || 1.5], [0, (staff.h || 1.5) + 0.018]], 20), clay('#6b4a2c', { bumpScale: 1.2 }), W); R.staff = W; }
+  if (staff) { const W = new THREE.Group(), h = staff.h || 1.5; R.root.add(W); M(stick([[0, 0.0168], [h * 0.5, 0.0172], [h, 0.0195]], { seed: h * 3 }), WOOD('#6b4a2c'), W); R.staff = W; }
   return R; }
 /* put a person in their own pose, with their own thing in hand. Used by every page, so a person looks the same everywhere */
 /* a full cup stays level: bend the wrist until the cup stands as upright as it can (L128) */
@@ -74,5 +74,5 @@ export function pose(R, c, { hold, reach, cradle, THINGS } = {}) { R.setArm('L',
   const h = c.holds || {}; for (const s of ['L', 'R']) if (h[s] && hold) hold(R, s, THINGS[h[s][0]](), h[s][1]);
   if (h.both && hold) { const t = THINGS[h.both](), y = 0.8, z = 0.4; R.body.add(t); t.position.set(0, y, z); R.root.updateMatrixWorld(true); R.cradle = ['L', 'R'].map(s => cradle(R, s, [0, y, z])); }
   if (c.fold && reach) { /* hands laid in each other before the belly, not two fists in the air */ const y = 0.9, z = (R.robeFront ? R.robeFront(0, y) : 0.2) + 0.075; R.folded = ['L', 'R'].map((s, i) => reach(R, s, R.body.localToWorld(V((i ? 1 : -1) * 0.034, y + 0.012 * i, z)), { fwd: 0.4, out: 0.1, twist: -0.2, bend: 1.4, curl: 0.5 }).pose); }
-  if (h.stands && hold) { gripUpright(R, h.stands[0]); const a = R.arms[h.stands[0] === 'L' ? 0 : 1], t = THINGS[h.stands[1]](), q = a.hand.g.localToWorld(V(-0.024 * a.s, -0.052, 0)); R.root.worldToLocal(q); t.scale.setScalar(1 / R.root.scale.x); t.position.set(q.x, 0, q.z); R.root.add(t); R.pole = { side: h.stands[0], thing: t }; } /* a long tool stands on the ground, held where the fist is */
-  if (R.staff) { const q = R.arms[1].hand.g.localToWorld(V(-0.024 * R.arms[1].s, -0.052, 0)); R.root.worldToLocal(q); R.staff.position.set(q.x, 0, q.z); } return R; }
+  if (h.stands && hold) { gripUpright(R, h.stands[0]); const a = R.arms[h.stands[0] === 'L' ? 0 : 1], t = THINGS[h.stands[1]](), [px, py] = poleAt(0.0128), q = a.hand.g.localToWorld(V(-px * a.s, py, 0)); R.root.worldToLocal(q); t.scale.setScalar(1 / R.root.scale.x); t.position.set(q.x, 0, q.z); R.root.add(t); R.pole = { side: h.stands[0], thing: t }; } /* a long tool stands on the ground, held where the fist is */
+  if (R.staff) { if (hold && !R.pole) gripUpright(R, 'R'); const [px, py] = poleAt(0.0128), q = R.arms[1].hand.g.localToWorld(V(-px * R.arms[1].s, py, 0)); R.root.worldToLocal(q); R.staff.position.set(q.x, 0, q.z); if (hold) R.pole = { side: 'R', thing: R.staff }; } return R; }
