@@ -465,3 +465,10 @@ Kerry on the second stone: "You see how the stone looks fake and real at the sam
 - Stone is CARVED (`carved()` in `kit/stone.js`): a box from which planes are cut. Flat faces, clean narrow bevels that are never quite parallel, now and then a knocked-off corner, a quiet tone of its own per stone, an even fine tooth as the only surface. No scratches, no pits, no cracks, no waves.
 - The same question for every material (wood, clay, cloth, leaves): is this detail a shape or a picture of a shape? Pictures of shapes go.
 - `stone_test.html` shows steps, wall and sand beside our people in 25 seconds. Surfaces are found there, not in the big scene.
+
+### L137: What is shown is what is in the film (27 December, Kerry)
+Kerry circled the steps: "You see how bad the gaps are and the way the front of the stones look still has that bad look. The one that has 1 & G is much better because the way the edge of the stones are and how it drops... it doesn't have soft line edge and those goofy looking gaps with darkness in there."
+- The good picture was my test stage, the bad one the real scene. I had built the steps twice, and sent both without comparing them. Now there is ONE builder (`royalSteps` in `kit/stone.js`), used by the test stage and the scene. Never copy a set piece into a test page: import it. Before sending: the same crop of test and scene side by side.
+- **An edge** is a clean narrow bevel, a little paler, and the light must catch it: top brightest, bevel lit, front a clear step darker. Too flat a sun, or a stone too bright, and the edge is gone and everything looks soft.
+- **A joint** is a narrow even groove with mortar 12 mm behind the faces. Never an open slit with darkness in it. No joint above another joint, stones of different length.
+- Royal work has no slanted cuts and no folded fronts. Rough cuts are for the old town wall.

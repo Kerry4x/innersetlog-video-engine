@@ -15,6 +15,7 @@ import { mat, seeded } from './materials.js';
 import { build as buildHall } from './hall.js';
 import { build as pillar } from './pillar_cedar.js';
 import { build as beam } from './beam_cedar.js';
+import { royalSteps } from '../kit/stone.js';
 import { build as clearing } from './ground_open.js';
 import { build as gate } from './gate_shechem.js';
 import { build as wallBay } from './wall_town.js';
@@ -345,15 +346,13 @@ export function build({ seed = 1 } = {}) {
     { w: 10.2, h: PLINTH_H * 0.667, z: 3.05, d: 0.62, blocks: 10 },
     { w: 11.0, h: PLINTH_H * 0.333, z: 3.65, d: 0.62, blocks: 11 },
   ];
-  for (const [si, st] of stepSpecs.entries()) {
-    const bw = st.w / st.blocks;
-    for (let i = 0; i < st.blocks; i++) {
-      const matB = (i + si) % 3 === 0 ? mLime : mAshlar;
-      const blk = rbox(bw - 0.006, st.h, st.d, matB, 0.032);
-      blk.position.set(-st.w / 2 + bw * (i + 0.5), GROUND_Y + st.h / 2, st.z);
-      place.add(blk);
-    }
-  }
+  // One builder for the scene and the test stage (kit/stone.js royalSteps). Each course is only as high as what is seen of it, plus a little under the next one
+  const mMortar = mat('plaster').clone();
+  mMortar.color.set('#9c855e');
+  mMortar.name = 'palace_plaster_mortar';
+  const below = [PLINTH_H * 0.667, PLINTH_H * 0.333, 0];
+  place.add(royalSteps(stepSpecs.map((st, i) => ({ w: st.w, h: st.h - below[i] + (i < 2 ? 0.03 : 0), y0: GROUND_Y + below[i] - (i < 2 ? 0.03 : 0), z: st.z, d: st.d })),
+    { stones: ['#cdb389', '#d2c0a0', '#c6aa80'].map((c, i) => { const m = mat('ashlar').clone(); m.color.set(c); m.name = 'palace_step_ashlar_' + i; return m; }), mortar: mMortar, seed: 4 })); // a tone deeper than the walls: under the noon sun the top was so bright that the lit edge was lost
   for (const s of [-1, 1]) {
     const cheek = rbox(0.68, PLINTH_H + 0.24, 2.05, mDadoWarm, 0.05);
     cheek.position.set(s * 5.25, GROUND_Y + (PLINTH_H + 0.24) / 2, 2.95);
