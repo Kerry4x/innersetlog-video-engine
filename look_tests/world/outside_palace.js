@@ -188,7 +188,7 @@ export function build({ seed = 1 } = {}) {
   place.add(plinth);
 
   // Dressed stone slabs across the front porch landing (z = 0.0 .. +2.15, x = -5.4 .. +5.4)
-  const porch = royalFloor(10.4, 2.1, { top: topY + 0.01, seed: 8, row: 1.05 }); // the same floor as inside
+  const porch = royalFloor(10.4, 2.1, { top: topY + 0.003, seed: 8, row: 1.05 }); // the same floor as inside
   porch.position.set(0, 0, 1.08);
   place.add(porch);
 
