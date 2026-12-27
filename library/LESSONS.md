@@ -401,3 +401,9 @@ Kerry: "the King robe is tight around his legs so on the sides where it comes do
 - "Hand on the thigh" was a number, not a contact: the ray hit hidden old legs, then the sleeve, and the arms were too short for the place. Now the place is reachable and the hand is lowered until its own points lie 2 to 4 mm over the cloth (`R.lapMesh`).
 - The gate passed all of this. It finds what goes INTO something, not what floats above it: look at every hand.
 - Dots in moving shots: `look_tests/tools/clean_dots.py IN OUT` on the frames of each shot before joining. It takes only specks that last one or two frames; patterns, pins and glints stay. Part of every final render.
+
+### L127: Arms go out for a reason and come back (27 December, Kerry)
+Kerry on the first moving line: "The way they hold their arms. The friend just has his arm up and the others got them out still."
+- A gesture had a start and an end, and the end stayed. Every arm now has its own keys in seconds (`arms` in `kit/film_friends.js`, run by `kit/move_people.js`): rest, go out on the word that needs it, small beat, come back. Nobody holds an arm in the air longer than about one second.
+- Resting place first: a cup rests low before the belly, an empty hand on the thigh. Two people never move their arms at the same moment.
+- **What Kerry liked, do it on purpose:** "It starts with him lifting up his arms and then switch to a closer shot and his arms are lowered. Its nice." Wide or medium shot = the gesture; cut on the word that matters; close shot = arms down, only the face works. For every line that matters.
