@@ -10,6 +10,9 @@ import { build as hallThing } from './hall_things.js';
 import { build as jar } from './jar_clay.js';
 import { build as tableUnit } from './private_table.js';
 import { build as stool } from './private_stool.js';
+import { flame } from '../kit/fire.js';
+import { royalFloor, harden } from '../kit/stone.js';
+import { woolRunner, timbers, plainWood } from '../kit/craft.js';
 
 export const SPEC = {
   name: 'Rehoboam’s private gathering room', role: 'ground', size: [6.88, 3.34, 9.57],
@@ -28,7 +31,7 @@ const PANEL_TOP = 0.79;
 const FURNITURE = {
   king: { x: 0, z: -1.16, facing: [0, 0, 1], wool: 'indigo' },
   loud: { x: 1.10, z: -0.40, facing: [-0.936, 0, 0.351], wool: 'crimson' },
-  small: { x: -0.84, z: -1.05, facing: [0.625, 0, 0.781], wool: 'ochre' },
+  small: { x: -0.97, z: -0.98, facing: [0.625, 0, 0.781], wool: 'ochre' },
   quiet: { x: -1.30, z: 0.13, facing: [0.995, 0, -0.100], wool: 'indigo' },
 };
 
@@ -90,7 +93,7 @@ export function build({ seed = 1 } = {}) {
 
   const seats = {};
   for (const [id, { x, z, facing, wool }] of Object.entries(FURNITURE)) {
-    const seat = stool({ height: SEAT_TOP - RUG_TOP, textile: wool, rotation: 0.15 });
+    const seat = stool({ height: SEAT_TOP - RUG_TOP - (id === 'small' ? 0.032 : 0.016) /* the robe lies on the cushion, not in the wood */, textile: wool, rotation: 0.15 });
     seat.position.set(x, RUG_TOP, z);
     seat.rotation.y = Math.atan2(facing[0], facing[2]);
     room.add(seat);
@@ -99,7 +102,7 @@ export function build({ seed = 1 } = {}) {
 
   const lamps = [
     lampStation(room, -1.29, -2.59, 0.747, 0.45, cedar),
-    lampStation(room, 0.78, -2.51, 0.888, -0.51, cedar),
+    lampStation(room, 0.55, -2.51, 0.888, -0.51, cedar),
   ];
   const shelf = new THREE.Group();
   shelf.position.set(2.79, 0, -2.26);
@@ -114,6 +117,9 @@ export function build({ seed = 1 } = {}) {
   reserve.position.set(0.035, 0.508, -0.057);
   shelf.add(reserve);
 
+  harden(room, { ground: -9, plasterEdges: false }); // stone and plaster carved and matte, all cedar worked (L138)
+  timbers(room);
+  plainWood(room);
   room.userData.anchor = {
     floor: 0, seats, tableTop: [0, TABLE_TOP, 0],
     door: { position: [-2.20, 0, BACK], inward: [0, 0, 1], width: 1.50, height: 2.75 },
@@ -126,34 +132,11 @@ export function build({ seed = 1 } = {}) {
   return room;
 }
 
-function slabFloor(room, random) {
-  const mortar = enamel('stone joints', '#a48c6f', 0.91);
-  box(room, 6.62, 0.001, FRONT - BACK + 0.63, mortar, 0, 0.0005,
-    (FRONT + BACK) / 2 - 0.315, 0.0003);
-  const finishes = Array.from({ length: 11 }, (_, i) => enamel('dressed floor limestone',
-    new THREE.Color('#dac4a2').offsetHSL((i % 3 - 1) * 0.014, 0, (i - 5) * 0.011), 0.77));
-  const courses = 32;
-  const start = BACK - 0.63;
-  const course = (FRONT - start) / courses;
-  const stone = 0.392;
-  const geometries = new Map();
-  for (let row = 0; row < courses; row++) {
-    let left = -3.31;
-    const shift = [0.50, 0.85, 0.25, 0.72][row % 4];
-    for (let next = left + stone * shift; left < 3.307; next += stone) {
-      const right = Math.min(next, 3.31);
-      const width = +(right - left - 0.0033).toFixed(5);
-      let geometry = geometries.get(width);
-      if (!geometry) {
-        geometry = new RoundedBoxGeometry(width, 0.0038, course - 0.0042, 1, 0.00125);
-        geometries.set(width, geometry);
-      }
-      const tile = new THREE.Mesh(geometry, finishes[Math.floor(random() * finishes.length)]);
-      tile.position.set((left + right) / 2, 0.0021, start + (row + 0.5) * course);
-      room.add(tile);
-      left = right;
-    }
-  }
+function slabFloor(room) {
+  // The palace floor (L138), top at 4 mm like the small tiles before it.
+  const floor = royalFloor(6.62, FRONT - BACK + 0.63, { top: 0.004, seed: 6, row: 0.62, length: 0.95 });
+  floor.position.z = (FRONT + BACK) / 2 - 0.315;
+  room.add(floor);
 }
 
 function cedarRun(group, a, b, z, wood, field, stone) {
@@ -166,7 +149,7 @@ function cedarRun(group, a, b, z, wood, field, stone) {
     box(group, pitch - 0.005, PANEL_TOP - 0.172, 0.048, field, x, 0.483, z + 0.007, 0.003);
     panel(group, pitch - 0.012, 0.56, wood, x, 0.474, z + 0.070, { stile: 0.042, deep: 0.019 });
     for (const side of [-1, 1]) {
-      box(group, 0.021, 0.004, 0.014, mat('ivory'), x + side * (pitch / 2 - 0.042),
+      box(group, 0.021, 0.004, 0.014, mat('cedar_dark'), x + side * (pitch / 2 - 0.042),
         0.734, z + 0.071, 0.001);
     }
   }
@@ -193,11 +176,7 @@ function windowFrame(room, { x, half, bottom, top }, stone) {
     box(room, 0.055, top - bottom - 0.082, 0.080, stone, x + dx, (bottom + top) / 2,
       BACK - 0.107, 0.003);
   }
-  // Deep, open reveal. A return catches daylight past it, beyond the slits.
-  box(room, 1.10, 1.03, 0.075, enamel('sunlit court limewash', '#f4dfab', 0.92,
-    { emissive: '#e6c58b', emissiveIntensity: 0.26 }), x, 2.395, BACK - 0.57, 0.003);
-  for (const side of [-1, 1]) box(room, 0.13, 0.998, 0.39, stone,
-    x + side * 0.52, 2.39, BACK - 0.38, 0.003);
+  // Open to the sky (film_friends.html sets it): a dark return wall half a metre behind the bars filled up with ambient-shadow noise (L129).
 }
 
 function doorReturn(room, plaster, stone) {
@@ -210,44 +189,11 @@ function doorReturn(room, plaster, stone) {
 }
 
 function addRug(room) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 840;
-  canvas.height = 650;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#7b4536';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  for (const [inset, color, thickness] of [[12, '#c7a26b', 16], [37, '#313f57', 25],
-    [58, '#bc9d74', 7], [68, '#a36c50', 8]]) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = thickness;
-    ctx.strokeRect(inset, inset, canvas.width - 2 * inset, canvas.height - 2 * inset);
-  }
-  for (let row = 0; row < 3; row++) for (let column = 0; column < 5; column++) {
-    const x = 121 + column * 149;
-    const y = 160 + row * 162;
-    for (const [r, color] of [[40, '#ab7955'], [25, '#533d3e'], [11, '#b79b70']]) {
-      ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x, y - r * 0.68);
-      ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 0.68); ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-  }
-  const random = seeded(106);
-  for (let i = 0; i < 2800; i++) {
-    ctx.fillStyle = i % 3 ? 'rgba(244,213,162,0.14)' : 'rgba(38,24,18,0.19)';
-    ctx.fillRect(random() * 840, random() * 650, 3 + random() * 12, 1);
-  }
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const textile = enamel('private room woven wool', '#e8c9a7', 0.98, { map, sheen: 0.26 });
-  box(room, 3.58, 0.008, 3.38, textile, -0.01, 0.008, -0.536, 0.0034);
-  const wool = mat('rope');
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 35; i++) {
-      box(room, 0.046, 0.0048, 0.075 + i % 3 * 0.003, wool,
-        -0.01 + (i - 17) * 0.100, 0.005, -0.536 + side * 1.705, 0.0018);
-    }
-  }
+  // Really woven; it was a flat printed picture. Same height as before, feet and seats stay where they are.
+  const rug = woolRunner(3.58, 3.38, { red: '#6f3a2d', gold: '#b38f58', blue: '#2c3a52', h: RUG_TOP - 0.004, rib: 0.02, cell: 0.055, frame: true });
+  rug.name = 'private rug';
+  rug.position.set(-0.01, 0.004, -0.536);
+  room.add(rug);
 }
 
 function lampStation(room, x, z, top, yaw, cedar) {
@@ -270,13 +216,8 @@ function lampStation(room, x, z, top, yaw, cedar) {
   burnishedClay.roughness = 0.42;
   oil.children[0].material = burnishedClay;
   station.add(oil);
-  const flameMaterial = enamel('lit oil wick', '#ffaf59', 0.86, {
-    emissive: '#ffa342', emissiveIntensity: 2.2,
-  });
-  const flame = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), flameMaterial);
-  flame.scale.set(0.012, 0.021, 0.010);
-  flame.position.set(0, top + 0.068, 0.109);
-  flame.rotation.z = 0.22;
-  station.add(flame);
+  const fire = flame({ h: 0.125, w: 0.05, seed: x * 3 + 5 });
+  fire.position.copy(oil.userData.wick); // on the wick of the lamp itself
+  oil.add(fire);
   return [Math.sin(yaw) * 0.109 + x, top + 0.073, Math.cos(yaw) * 0.109 + z];
 }

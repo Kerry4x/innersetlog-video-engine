@@ -51,16 +51,15 @@ export function build({ height = 0.41 } = {}) {
     }
     boundary.closePath();
     const plank = new THREE.Mesh(new THREE.ExtrudeGeometry(boundary, {
-      depth: 0.049, bevelEnabled: false,
+      depth: 0.042, bevelEnabled: true, bevelSize: 0.0035, bevelThickness: 0.0035, bevelOffset: -0.0035, bevelSegments: 1, // each board has its own cut edge
     }), cedar);
     plank.rotation.x = -Math.PI / 2;
-    plank.position.y = height - 0.049;
+    plank.position.y = height - 0.0455;
     table.add(plank);
   }
-  for (let i = 0; i < 20; i++) {
-    const a = i / 20 * Math.PI * 2;
-    box(table, 0.030, 0.003, 0.009, ivory, Math.cos(a) * 0.48, height - 0.0009,
-      Math.sin(a) * 0.48, 0.001, -a + Math.PI / 2);
-  }
+  // One continuous fine line: twenty short ticks read as broken pixels in the picture.
+  const line = new THREE.Mesh(new THREE.TorusGeometry(0.478, 0.0042, 10, 128), ivory);
+  line.rotation.x = Math.PI / 2; line.scale.z = 0.35; line.position.y = height + 0.0002;
+  table.add(line);
   return table;
 }

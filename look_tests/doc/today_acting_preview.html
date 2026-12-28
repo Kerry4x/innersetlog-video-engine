@@ -1,0 +1,198 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Real-set START / PEAK (widest moment) / END preview for modern acting Shots 38, 39 (kitchen) and 42 (cafe).
+   Uses world/kitchen_table.js, world/cafe_room.js, world/scroll_answer.js, kit/cast_modern.js, kit/claychar.js.
+   Zero edits to kit/ or modern.html. */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildCharacter, clay } from '../kit/claychar.js';
+import { MODERN, dressHead } from '../kit/cast_modern.js';
+import { seatedLegs } from '../kit/sculpt.js';
+import { build as kitchenSet } from '../world/kitchen_table.js';
+import { build as cafeRoom } from '../world/cafe_room.js';
+import { bentwood, bistroTable } from '../world/room_parts.js';
+import { build as buildScroll } from '../world/scroll_answer.js';
+
+const W = 540, H = 960;
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false); rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping; rn.toneMappingExposure = 1.08;
+rn.outputColorSpace = THREE.SRGBColorSpace;
+const out = document.getElementById('out'); out.width = W; out.height = H;
+const pm = new THREE.PMREMGenerator(rn);
+const envMap = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const LOOK = { legLen: 0.13, chest: 0, chin: 1, muzzle: 1, eyeSink: 0.3, headShape: 'egg', headScale: [0.84, 0.96, 0.87], lidWrap: 0.88, lidTube: 0.32, lidTop: 0.3, browW: 1.4, browY: 0.05, outfit: 'modern', noseStyle: 'wedge' };
+const WOMAN_GREEN = { ...LOOK, bust: 0.035, waist: -0.035, hips: 0.03, shoulderIn: 0.03, skirt: { color: '#7d5570' }, legLen: 0.11, muzzle: 0.3, chin: 0.3, headScale: [0.95, 0.91, 0.9], lidTop: 0.24, lidTube: 0.3, browY: 0.075, mouthY: 0.1, sculpt: { cheek: 1.1, cheekY: 0.23, jaw: 0, brow: 0.3, lips: 1, nape: 1 }, earArc: 1.2, earScale: 0.8, earZ: 0.02, eyeR: 0.072, eyeX: 0.1, eyeSink: 0.32, noseRoot: 0.05, lidStyle: 'flat', browArc: 0.5, skin: '#c4825a', hair: '#3a2418', browC: '#3a2418', bald: false, hairStyle: 'wavy', nose: 0.46, noseUp: 0.015, lips: '#b5525c', browW: 0.65, earrings: '#d6a640', tunic: '#7c8f6a', trim: '#62744f', pants: '#c4825a', shoes: '#e9e0d0' };
+const YOU_MAN = { ...LOOK, nose: 0.52, browW: 1.15, lidTop: 0.25, noseRoot: 0.05, noseFade: 0.085, sculpt: { cheek: 0.6, jaw: 0, brow: 0.7, lips: 0.5, nape: 1 }, earArc: 1.2, earScale: 0.88, earZ: 0.02, skin: '#b9734a', hair: '#2a1c14', browC: '#2a1c14', bald: false, hairStyle: 'soft', hairline: 0.04, armLen: 1.3, lidStyle: 'flat', browArc: 0.45, eyeSink: 0.5, mouthY: 0.11, lips: '#9b4a3c', tunic: '#c9952e', trim: '#a87a22', pants: '#3b4b6d', shoes: '#ece6da' };
+
+function makeSeated(cfg, S, skirtCol = null) {
+  const ch = dressHead(buildCharacter(cfg), cfg);
+  ch.root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  for (const f of ch.feet) f.visible = false;
+  if (Array.isArray(ch.legs)) ch.legs.forEach(L => L.traverse(o => { o.visible = false; }));
+  if (ch.skirt) ch.skirt.visible = false;
+  if (ch.pelvis) ch.pelvis.visible = false;
+  const hj = ch.legs[0].position.y;
+  const R = skirtCol ? 0.098 : 0.088, hipY = S + R + 0.002;
+  ch.hj = hj; ch.hipY = hipY; ch.drop = hj - hipY;
+  ch.body.position.y = -ch.drop;
+  return ch;
+}
+function leanBody(ch, th, { sway = 0, twist = 0 } = {}) {
+  ch.body.rotation.set(th, twist, sway);
+  const v = new THREE.Vector3(0, ch.hj, 0).applyEuler(ch.body.rotation);
+  ch.body.position.set(-v.x, ch.hipY - v.y, -v.z);
+  ch.root.updateMatrixWorld(true);
+}
+function headCenter(ch) {
+  ch.root.updateMatrixWorld(true);
+  const p = new THREE.Vector3();
+  ch.head.getWorldPosition(p);
+  return p.add(new THREE.Vector3(0, 0.27, 0));
+}
+
+// =========================================================================
+// SCENE 1: KITCHEN (Shots 38 & 39 — sister on LEFT, woman_green on RIGHT)
+// =========================================================================
+const scKit = new THREE.Scene();
+scKit.background = new THREE.Color('#221c16');
+const kit = kitchenSet(), KA = kit.userData.anchor, KF = KA.floor;
+kit.position.y = -KF;
+kit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+// Hide kitchen_table.js's built-in table scroll so there is never a duplicate when held in hand
+const builtInScroll = kit.children.find(o => Math.hypot(o.position.x + 0.1, o.position.z - 0.405) < 0.08);
+if (builtInScroll) builtInScroll.visible = false;
+scKit.add(kit);
+const SE = KA.sister.seat[1] - KF, TT = KA.tableTop - KF;
+
+const si = makeSeated(MODERN.sister, SE, null);
+const wg = makeSeated(WOMAN_GREEN, SE, WOMAN_GREEN.skirt.color);
+for (const [c, a, dx] of [[si, KA.sister, 0.055], [wg, KA.listener, 0.06]]) {
+  c.root.position.set(a.seat[0] + Math.sign(a.facing[0]) * dx, 0, a.seat[2]);
+  c.root.rotation.y = Math.atan2(a.facing[0], a.facing[2]) * (1 - 0.14 / 1.5708);
+  scKit.add(c.root);
+}
+leanBody(si, 0.08, { sway: 0.02, twist: -0.26 });
+leanBody(wg, 0.10, { sway: -0.02, twist: 0.28 });
+
+// Real red-sealed scroll held by sister (38) or woman_green (39)
+const scrollKit = buildScroll();
+scrollKit.scale.setScalar(0.86);
+scrollKit.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+scKit.add(scrollKit);
+
+scKit.add(new THREE.HemisphereLight('#ffe0bc', '#6a5038', 1.0));
+const kWall = new THREE.PointLight('#ffc98a', 5, 7, 1.4); kWall.position.set(0.3, 1.9, -0.9); scKit.add(kWall);
+const kKey = new THREE.SpotLight('#ffd9a0', 14, 9, 0.75, 0.9, 1.5); kKey.position.set(0, 2.0, 0.5); kKey.target.position.set(0, 0.7, 0.29); kKey.castShadow = true; scKit.add(kKey, kKey.target);
+const kFill = new THREE.SpotLight('#ffe6c8', 22, 9, 0.5, 1, 1.5); kFill.position.set(0.1, 1.7, 3.9); kFill.target.position.set(0, 1.1, 0.2); scKit.add(kFill, kFill.target);
+
+// =========================================================================
+// SCENE 2: CAFE (Shot 42 — yes_friend on RIGHT, you on LEFT)
+// =========================================================================
+const scCafe = new THREE.Scene();
+scCafe.background = new THREE.Color('#1b130d');
+scCafe.add(cafeRoom({ BW: -3.2, envMap }));
+const tbl = bistroTable(); tbl.position.set(0, 0, 0); scCafe.add(tbl);
+const chL = bentwood(), chR = bentwood();
+chL.position.set(-0.62, 0, 0.05); chL.rotation.y = Math.PI / 2 - 0.12;
+chR.position.set(0.62, 0, 0.05); chR.rotation.y = -Math.PI / 2 + 0.12;
+scCafe.add(chL, chR);
+
+const you = makeSeated(YOU_MAN, 0.44, null);
+const yf  = makeSeated(MODERN.yes_friend, 0.44, null);
+you.root.position.set(-0.56, 0, 0.05); you.root.rotation.y = Math.PI / 2 - 0.28;
+yf.root.position.set(0.56, 0, 0.05);   yf.root.rotation.y = -Math.PI / 2 + 0.48;
+scCafe.add(you.root, yf.root);
+leanBody(you, 0.08, { sway: 0.02, twist: -0.18 });
+leanBody(yf, 0.06, { sway: -0.02, twist: 0.22 });
+
+scCafe.add(new THREE.HemisphereLight('#ffe9cc', '#8a6242', 0.90));
+const cKey = new THREE.SpotLight('#ffd9a0', 50, 12, 0.38, 0.9, 1.5); cKey.position.set(0, 2.3, 0.15); cKey.target.position.set(0, 0.7, 0); cKey.castShadow = true; scCafe.add(cKey, cKey.target);
+const cFill = new THREE.SpotLight('#ffe6c8', 46, 13, 0.25, 1.0, 1.5); cFill.position.set(0.5, 1.75, 5.2); cFill.target.position.set(0.3, 1.2, 0.0); scCafe.add(cFill, cFill.target);
+const cRim = new THREE.SpotLight('#ffd8a0', 26, 14, 0.36, 1, 1.5); cRim.position.set(-1.0, 2.6, -2.5); cRim.target.position.set(0, 1.35, 0.1); scCafe.add(cRim, cRim.target);
+
+// Shared arm poses matching today_acting_ag.md
+const restTbl  = { fwd: 0.42, out: 0.16, bend: 1.08, curl: 0.18 };
+const holdScr  = { fwd: 0.56, out: 0.18, bend: 1.20, curl: 'grip' };
+const offerScr = { fwd: 1.02, out: 0.14, twist: -0.18, bend: 0.72, curl: 'grip' };
+const easeScr  = { fwd: 0.62, out: 0.18, bend: 1.10, curl: 'grip' };
+const mugL     = { fwd: 0.46, out: 0.08, twist: -0.22, bend: 1.22, curl: 0.42 };
+const mugR     = { fwd: 0.46, out: 0.08, twist: -0.22, bend: 1.22, curl: 0.42 };
+const takeScr  = { fwd: 0.88, out: 0.10, twist: -0.20, bend: 0.88, curl: 'grip' };
+const pullScr  = { fwd: 0.54, out: 0.14, twist: -0.10, bend: 1.28, curl: 'grip' };
+const yesRest  = { fwd: 0.40, out: 0.18, bend: 1.05, curl: 0.22 };
+const yesUpL   = { fwd: 1.55, out: 0.36, twist: 0.16, bend: 0.92, wrist: 0.20, curl: 0.10 };
+const yesUpR   = { fwd: 1.48, out: 0.32, twist: 0.12, bend: 0.96, wrist: 0.18, curl: 0.12 };
+const yesSettle= { fwd: 0.50, out: 0.24, bend: 0.98, curl: 0.20 };
+
+function placeScrollAtHand(ch, side) {
+  ch.root.updateMatrixWorld(true);
+  const a = ch.arms[side === 'L' ? 0 : 1];
+  const p = new THREE.Vector3();
+  a.hand.g.getWorldPosition(p);
+  scrollKit.position.copy(p).add(new THREE.Vector3(0, 0.012, 0.02));
+  scrollKit.rotation.set(0.25, ch.root.rotation.y + 0.2, 0.15);
+}
+
+const cam = new THREE.PerspectiveCamera(36, W / H, 0.05, 60);
+function renderScene(sc, pos, look, fov) {
+  cam.position.set(...pos); cam.lookAt(...look); cam.fov = fov; cam.updateProjectionMatrix();
+  const cp = new EffectComposer(rn, new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }));
+  cp.setSize(W, H); cp.addPass(new RenderPass(sc, cam));
+  const ao = new GTAOPass(sc, cam, W, H); ao.updateGtaoMaterial({ radius: 0.35, samples: 14 });
+  cp.addPass(ao); cp.addPass(new OutputPass());
+  cp.render();
+  out.getContext('2d').drawImage(rn.domElement, 0, 0);
+  cp.dispose();
+  return out.toDataURL('image/png');
+}
+
+window.renderBeat = (n, phase) => {
+  if (n === 38) {
+    // Shot 38: Sister (LEFT) holds out the red-sealed scroll with quiet honesty
+    const siMap = {
+      start: { L: restTbl, R: holdScr,  f: { lid: 0.06, squint: 0.08, sad: 0.35, raise: 0.20, soft: 1, smile: 0.15, look: [0.18, 0.0] }, h: { turn: -0.06, nod: 0.04, tilt: -0.04 } },
+      peak:  { L: restTbl, R: offerScr, f: { lid: 0.04, squint: 0.10, sad: 0.42, raise: 0.28, soft: 1, smile: 0.20, open: 0.18, look: [0.15, 0.02] }, h: { turn: -0.02, nod: 0.02, tilt: -0.07 } },
+      end:   { L: restTbl, R: easeScr,  f: { lid: 0.06, squint: 0.10, sad: 0.38, raise: 0.26, soft: 1, smile: 0.22, open: 0.0, look: [0.15, 0.02] }, h: { turn: -0.02, nod: 0.06, tilt: -0.06 } },
+    }[phase];
+    si.setArm('L', siMap.L); si.setArm('R', siMap.R); si.setFace(siMap.f); si.setHead(siMap.h);
+    wg.setArm('L', mugL); wg.setArm('R', mugR); wg.setFace({ lid: 0.08, squint: 0.05, sad: 0.45, soft: 1, look: [-0.25, 0.0] }); wg.setHead({ turn: 0.08, nod: 0.04 });
+    placeScrollAtHand(si, 'R');
+    const h = headCenter(si);
+    return renderScene(scKit, [h.x + 1.05, h.y + 0.04, h.z + 1.65], [h.x + 0.18, h.y - 0.18, h.z], 36);
+  }
+  if (n === 39) {
+    // Shot 39: Woman in green (RIGHT) takes scroll & nods "yeah, you're right" — eyes ALREADY sliding right!
+    const wgMap = {
+      start: { L: mugL,    R: mugR, f: { lid: 0.06, squint: 0.04, sad: 0.38, raise: 0.20, soft: 1, smile: 0.20, look: [-0.30, 0.0] }, h: { turn: 0.06, nod: 0.02, tilt: 0.05 } },
+      peak:  { L: takeScr, R: mugR, f: { lid: 0.12, squint: 0.08, sad: 0.22, raise: 0.15, soft: 1, smile: 0.35, open: 0.16, look: [0.32, 0.0] }, h: { turn: 0.02, nod: 0.14, tilt: 0.02 } },
+      end:   { L: pullScr, R: mugR, f: { lid: 0.14, squint: 0.06, sad: 0.18, raise: 0.10, soft: 1, smile: 0.28, open: 0.0, look: [0.62, -0.02] }, h: { turn: -0.10, nod: 0.06, tilt: -0.02 } },
+    }[phase];
+    wg.setArm('L', wgMap.L); wg.setArm('R', wgMap.R); wg.setFace(wgMap.f); wg.setHead(wgMap.h);
+    si.setArm('L', restTbl); si.setArm('R', restTbl); si.setFace({ lid: 0.08, squint: 0.06, sad: 0.40, soft: 1, look: [0.22, 0.0] }); si.setHead({ turn: -0.05, nod: 0.04 });
+    if (phase === 'start') { scrollKit.position.set(-0.08, TT + 0.032, 0.36); scrollKit.rotation.set(0, -0.29, 0); }
+    else placeScrollAtHand(wg, 'L');
+    const h = headCenter(wg);
+    return renderScene(scKit, [h.x - 1.05, h.y + 0.04, h.z + 1.65], [h.x - 0.16, h.y - 0.18, h.z], 36);
+  }
+  if (n === 42) {
+    // Shot 42: yes_friend (RIGHT) throws BOTH arms up ("yes!") with smug grin, then settles back down!
+    const yfMap = {
+      start: { L: yesRest,   R: yesRest,   f: { lid: 0.04, squint: 0.08, sad: 0, joy: 0.45, smile: 0.72, browL: 0.40, look: [-0.22, 0.0] }, h: { turn: -0.18, nod: 0.02, tilt: -0.03 } },
+      peak:  { L: yesUpL,    R: yesUpR,    f: { lid: -0.08, squint: 0.16, sad: 0, joy: 0.90, smile: 1.0,  browL: 0.72, raise: 0.55, open: 0.25, look: [-0.12, 0.04] }, h: { turn: -0.24, nod: -0.07, tilt: -0.08 } },
+      end:   { L: yesSettle, R: yesSettle, f: { lid: 0.06, squint: 0.14, sad: 0, joy: 0.78, smile: 0.90, browL: 0.65, open: 0.0, look: [-0.15, 0.02] }, h: { turn: -0.22, nod: -0.04, tilt: -0.06 } },
+    }[phase];
+    yf.setArm('L', yfMap.L); yf.setArm('R', yfMap.R); yf.setFace(yfMap.f); yf.setHead(yfMap.h);
+    you.setArm('L', restTbl); you.setArm('R', restTbl); you.setFace({ lid: 0.16, squint: 0.06, sad: 0.15, smile: 0.25, look: [0.35, 0.0] }); you.setHead({ turn: 0.12, nod: 0.04 });
+    const h = headCenter(yf);
+    return renderScene(scCafe, [h.x - 0.85, h.y + 0.04, h.z + 2.22], [h.x - 0.14, h.y - 0.16, h.z], 40);
+  }
+};
+window.READY = true;
+</script></body></html>
