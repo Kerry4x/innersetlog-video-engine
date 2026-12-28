@@ -10,7 +10,7 @@
 | 6 | The friends are missing when he walks out, but stand there when he speaks. They already stand there, one on each side | 24, 25 | open |
 | 7 | Behind the palace and the courtyard is nothing. There should be a city | all outside shots, 24 | Codex: `BRIEF_CITY.md` |
 | 8 | A better start than straight into the king's face | 1 | stills ready (`for_kerry/89_new_opening.jpg`): from the far end of the hall between the old men to his face |
-| 9 | (mine) Nobody carries the yoke in, then it lies there | 6, 7 | open |
+| 9 | (mine) Nobody carries the yoke in, then it lies there | 6, 7 | built: the speaker carries it in both hands; to be looked at |
 | 10 | The walk rocks from side to side, "fake, sneaky" | everyone who walks | Antigravity: `BRIEF_WALK.md` (ideas and numbers), then into the kit |
 | 11 | Guards at the palace | 24 to 30 | open (Claude) |
 | 12 | One continuous place, seen from different angles | all | rule from now on: 24 uses the same square as 6 to 10 and 25 to 30 |
