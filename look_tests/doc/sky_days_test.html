@@ -1,0 +1,92 @@
+<!doctype html><html><body style="margin:0"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Film-camera sky & cloud test harness for world/sky_days.js (Antigravity).
+   Uses the exact city_test.html scene (outside_palace + city_road + openGate) and exact film cameras 6, 24, 29. */
+import * as THREE from 'three';
+import { build as palace } from '../world/outside_palace.js';
+import { build as city, REPLACES, openGate } from '../world/city_road.js';
+import { mat } from '../world/materials.js';
+import { build as buildSky, MOODS } from '../world/sky_days.js';
+
+const W = 540, H = 960;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8fc4e2');
+scene.fog = new THREE.Fog('#d9e4dc', 60, 420);
+
+const lift = (n, c, k) => { try { mat(n).color.lerp(new THREE.Color(c), k); } catch (e) {} };
+lift('earth', '#f0cf98', 0.62);
+lift('earth_dark', '#d9b27a', 0.55);
+lift('limestone', '#f6e6c4', 0.4);
+lift('ashlar', '#f3dfb8', 0.35);
+
+const p = palace({});
+scene.add(p);
+openGate(p);
+for (const n of REPLACES) { const o = p.getObjectByName(n); if (o) o.visible = false; }
+const c = city({ seed: 9 });
+scene.add(c);
+scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+const sun = new THREE.DirectionalLight('#fff0d2', 3.9);
+sun.position.set(28, 24.9, 60.5);
+sun.target.position.set(0, 0, 46);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.06;
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 160 });
+const hemi = new THREE.HemisphereLight('#d8ebfa', '#b98f5e', 1.25);
+scene.add(sun, sun.target, hemi);
+
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 700);
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false);
+rn.shadowMap.enabled = true;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+rn.toneMappingExposure = 1.04;
+const out = document.getElementById('out'); out.width = W; out.height = H;
+
+// Exact film cameras from Claude's brief & city_test.html
+const CAMS = {
+  6:  [[0.25, 3.7, 2.6],    [0, 1.7, 13.6], 40],
+  24: [[0.25, 2.86, -10.4], [0, 2.06, 0],   40],
+  29: [[0.6, 2.2, 17.2],    [0, 1.9, 4.2],  42],
+};
+
+// Mood-appropriate subtle light tweaks matching the 4 story beats (keeping the palace & hills grounded)
+const MOOD_LIGHT = {
+  morning:   { sunHex: '#fff0d2', sunI: 3.9, hemiSky: '#d8ebfa', hemiI: 1.25, exp: 1.04 },
+  noon:      { sunHex: '#fff8ea', sunI: 4.1, hemiSky: '#e2f1ff', hemiI: 1.32, exp: 1.06 },
+  third_day: { sunHex: '#e6d8c0', sunI: 2.5, hemiSky: '#9eb0c2', hemiI: 1.15, exp: 0.96 },
+  empty:     { sunHex: '#ffd7aa', sunI: 3.0, hemiSky: '#c7c2c4', hemiI: 1.10, exp: 1.00 },
+};
+
+let activeSky = null;
+
+window.renderSky = (shotNum, mood, style = 'sculpted_clay', t = 0) => {
+  if (activeSky) { scene.remove(activeSky); activeSky = null; }
+  activeSky = buildSky({ mood, seed: 7, style });
+  activeSky.tick(t);
+  scene.add(activeSky);
+
+  const ms = MOODS[mood] || MOODS.morning;
+  const ml = MOOD_LIGHT[mood] || MOOD_LIGHT.morning;
+  scene.fog.color.set(ms.fogColor);
+  sun.color.set(ml.sunHex);
+  sun.intensity = ml.sunI;
+  hemi.color.set(ml.hemiSky);
+  hemi.intensity = ml.hemiI;
+  rn.toneMappingExposure = ml.exp;
+
+  const k = CAMS[shotNum];
+  cam.position.set(...k[0]);
+  cam.fov = k[2];
+  cam.updateProjectionMatrix();
+  cam.lookAt(...k[1]);
+  rn.render(scene, cam);
+  out.getContext('2d').drawImage(rn.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+
+window.READY = true;
+</script></body></html>
