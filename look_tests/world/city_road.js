@@ -50,7 +50,7 @@ function palette() {
   const aged = ['#e6d9bf', '#d8b680', '#c89a6c', '#caa08a', '#bdb18c', '#dcc59a'];
   const far = ['#e4d2ac', '#d9bb88', '#cfa87f', '#d6c199'];
   /* nothing stays smooth (Kerry, L152): each kind of surface has its own grain, in world size. [size of the pattern in metres, relief, how much the tone wanders, patches] */
-  const SURF = [[/path/, 1.5, 0.0085, 0.26, 0.16], [/sand/, 1.9, 0.0095, 0.24, 0.14], [/roof/, 1.1, 0.0065, 0.24, 0.16], [/far/, 2.6, 0.006, 0.18, 0.12], [/plaster/, 1.35, 0.0042, 0.2, 0.14], [/wool|linen/, 0.35, 0.003, 0.12, 0.06], [/reed/, 0.3, 0.006, 0.26, 0.1], [/terracotta/, 0.5, 0.0025, 0.2, 0.12], [/leaf/, 0.45, 0.006, 0.26, 0.2]];
+  const SURF = [[/path/, 1.5, 0.0085, 0.26, 0.16], [/sand/, 1.9, 0.0095, 0.24, 0.14], [/roof/, 1.1, 0.0065, 0.24, 0.16], [/far/, 2.6, 0.006, 0.18, 0.12], [/plaster/, 1.35, 0.0042, 0.2, 0.14], [/wool|linen/, 0.35, 0.003, 0.12, 0.06], [/reed/, 0.3, 0.006, 0.26, 0.1], [/terracotta/, 0.5, 0.0025, 0.2, 0.12], [/leaf|oak_tuft/, 0.45, 0.006, 0.26, 0.2], [/grass/, 0.24, 0.0015, 0.18, 0.12]];
   const plain = (color, name) => { const material = new THREE.MeshPhysicalMaterial({ color, roughness: 0.92 }); material.name = name; const f = SURF.find(([t]) => t.test(name)); return f ? roughen(material, { kind: 'matte', size: f[1], relief: f[2], colour: f[3], layers: f[4] }) : material; };
   const wood = WOOD('#6f5843');
   wood.name = 'worked cedar';
@@ -66,7 +66,9 @@ function palette() {
     linen: plain('#efe6d2', 'washed linen'),
     madder: plain('#a4513f', 'madder wool'),
     clay: plain('#b5663f', 'terracotta'), indigo: plain('#54718a', 'indigo wool'), path: plain('#dfc18a', 'trodden path'),
-    olive: ['#66773f', '#728048', '#586a3a'].map((c, i) => plain(c, 'olive_leaf_' + i)), leaves: ['#95a35a', '#7d8f4a', '#65783c'].map((c, i) => { const q = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.9 }); q.name = 'oak_tuft_' + i; return q; }),
+    olive: ['#66773f', '#728048', '#586a3a'].map((c, i) => plain(c, 'olive_leaf_' + i)),
+    leaves: ['#95a35a', '#7d8f4a', '#65783c'].map((c, i) => plain(c, 'oak_tuft_' + i)),
+    grass: plain('#a89a58', 'dry grass'),
     sand: plain('#e3c795', 'sand'),
   };
 }
@@ -383,9 +385,9 @@ export function build({ seed = 1 } = {}) {
     for (const geometry of shapes) geometry.dispose();
   }
   for (const [i, x, z] of [[1, -10.6, 44.5], [2, 10.9, 41], [3, -11.2, 58], [4, 11.4, 62], [5, -5.2, 74.5], [6, 5.6, 75.5], [7, -19, 52], [8, 20.5, 66], [9, -12, -25.5], [10, 13, -27], [11, -30, 97], [12, 26, 101], [13, 17, 95]]) garden(city, m, x, z, seed + i * 13);
-  { /* the open ground: loose stones and low dry grass, in patches, more along the walls */ const q = seeded(9021), bush = new THREE.MeshPhysicalMaterial({ color: '#a89a58', roughness: 0.95 }); bush.name = 'dry grass'; const S = [[], [], []], G = [], blade = new THREE.ConeGeometry(0.022, 0.3, 5); blade.translate(0, 0.14, 0); const M = (x, y, z, rx, ry, sc) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rx * 0.6)), new THREE.Vector3(sc, sc, sc));
+  { /* the open ground: loose stones and low dry grass, in patches, more along the walls */ const q = seeded(9021); const S = [[], [], []], G = [], blade = new THREE.ConeGeometry(0.022, 0.3, 5); blade.translate(0, 0.14, 0); const M = (x, y, z, rx, ry, sc) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rx * 0.6)), new THREE.Vector3(sc, sc, sc));
     for (let c = 0; c < 70; c++) { const z = line(q, 35, 96), side = q() < 0.5 ? -1 : 1, x = side * (3.1 + Math.pow(q(), 1.6) * 20); if (Math.abs(x) < 3 && z < OAK_Z) continue; for (let i = 0; i < 9; i++) { const X = x + line(q, -0.9, 0.9), Z = z + line(q, -0.9, 0.9), Y = Math.max(GROUND, terrainY(X, Z)); S[i % 3].push(M(X, Y + 0.01, Z, line(q, -0.4, 0.4), q() * 6.28, 0.05 + 0.16 * Math.pow(q(), 3))); } if (q() < 0.6) for (let i = 0; i < 26; i++) { const X = x + line(q, -0.35, 0.35), Z = z + line(q, -0.35, 0.35); G.push(M(X, Math.max(GROUND, terrainY(X, Z)), Z, line(q, -0.5, 0.5), q() * 6.28, line(q, 0.6, 1.25))); } }
-    const put = (geo, mat, L, name) => { const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((k, i) => im.setMatrixAt(i, k)); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = name; city.add(im); }; S.forEach((L, i) => put(carved(1, 0.7, 0.85, { seed: 60 + i, bevel: 0.12, cuts: 0.02, chip: 1 }), m.stones[i], L, 'loose stones')); put(blade, bush, G, 'dry grass'); }
+    const put = (geo, mat, L, name) => { const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((k, i) => im.setMatrixAt(i, k)); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = name; city.add(im); }; S.forEach((L, i) => put(carved(1, 0.7, 0.85, { seed: 60 + i, bevel: 0.12, cuts: 0.02, chip: 1 }), m.stones[i], L, 'loose stones')); put(blade, m.grass, G, 'dry grass'); }
   const smoke = new THREE.MeshBasicMaterial({ color: '#c9beaa', transparent: true, opacity: 0.13, depthWrite: false });
   smoke.name = 'distant hearth smoke';
   for (const h of city.children.filter(o => o.name === 'Street house with wash').slice(0, 2)) {
