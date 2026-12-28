@@ -543,3 +543,30 @@ The first joining of the whole story started while clips were still being cleane
 - **A falling thing is watched the whole way down**, not at the start and the end. The scroll lay across the armrest with one end over his lap; it could only fall through him. It lies along the armrest now.
 - **One place.** A door shows the real place behind it, never a painted substitute. Kerry sees at once that the hills are other hills.
 - **The same crowd comes and goes.** Count the people in the shots that answer each other.
+
+### L149: How they walk
+Kerry: "the characters moving side to side in a way. Not in an obvious way but fake sneaky." Antigravity found: the body tipped as one stiff block with the big head on top, and only 7 mm of weight. Then measured in the kit: **every arm swung with the leg of its own side** (a camel's walk), in every video so far.
+- `kit/walk.js` (five ways of walking: king, farmer, elder, mother, boy; by Antigravity): hips shift over the standing foot, the body drops onto the front foot, the head stays level and turns against the chest, arms swing against the legs and a little late.
+- **Measure a movement, do not only look at it:** where is the left hand when the left foot is in front? One line of numbers showed what nobody could name.
+- **A crowd that walks takes steps.** Frozen figures that glide read as robots. `loadWalkers` bakes twelve moments of one double step for each person.
+- **The same nation comes, stands and leaves** (`nation()` in kit/film_shechem.js): ten tribes, one quiet dye each, families of one to four with gaps.
+- **A face is saved for its name.** Do not open on somebody close and introduce him six seconds later.
+
+### L150: Carrying a beam, and a crowd that takes part
+- A thick beam does not go into a small fist: the hands stood in the air above it. It lies **across both forearms**, like firewood (`kit/carry.js`): the sleeve is measured from above, the beam from below, the gap is a few millimetres.
+- **The far rows take part.** Front rows bowed, the back looked on (Kerry saw this once before, L142). `loadWalkers(..., { move: 'bow' })` bakes six moments of a bow; the wave runs from front to back.
+- **Hands and feet of new people always come from the kit** (Kerry). Odd is welcome, silly is not.
+
+### L151: A background has a plan, not only things
+Kerry about the first city: "a little too busy / cluttered. There should be a clear path to the king's palace with buildings beside that. At the very end a little something so it doesn't look like it leads to nowhere. The buildings are all the same colors and they're all tall."
+- **One line for the eye:** a clear road, things beside it, one thing at its end (here the oak of Shechem, Genesis 35:4). Filling every gap with houses is the opposite of a place.
+- **Low houses** (one storey, one in four with an upper room), **each its own colour**, no two alike side by side, open ground between them.
+- **Look through the film camera first:** the gate hid everything. It is wider and lower now, so one looks down the road from the king's door.
+- `city_test.html` shows the city from every film camera in 15 seconds, without people.
+
+### L152: Nothing new stays smooth
+Kerry: "Make sure you are careful so these new buildings and floors aren't left smooth like our old works. Even the tree could be upgraded."
+- **Every surface has its own grain** in world size: trodden road, packed-earth roof, plaster, sand, wool, reed (table `SURF` in `world/city_road.js`). Far things get a coarser one, so that it still reads.
+- **A floor has a history:** ruts, a kerb with gaps, worn slabs, loose stones, dry grass along the walls.
+- **A tree has leaves:** tufts thick as clay stand out of the crown, lighter on top.
+- **Measured:** `smoothList(root)` in `kit/stone.js` names every visible material without grain. A cloned material keeps the mark "rough" but loses the grain: make a new one.

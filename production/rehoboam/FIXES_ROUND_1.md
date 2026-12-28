@@ -8,9 +8,13 @@
 | 4 | A whole crowd comes, a small one leaves. Same crowd both times | 6, 9, 28 | open |
 | 5 | Through the palace door: green fake hills, people right in front of the door. Must be the real courtyard, at its real distance | 24 | open |
 | 6 | The friends are missing when he walks out, but stand there when he speaks. They already stand there, one on each side | 24, 25 | open |
-| 7 | Behind the palace and the courtyard is nothing. There should be a city | all outside shots, 24 | Codex: `BRIEF_CITY.md` |
-| 8 | A better start than straight into the king's face | 1 | open |
-| 9 | (mine) Nobody carries the yoke in, then it lies there | 6, 7 | open |
-| 10 | The walk rocks from side to side, "fake, sneaky" | everyone who walks | Antigravity: `BRIEF_WALK.md` (ideas and numbers), then into the kit |
+| 7 | Behind the palace and the courtyard is nothing. There should be a city | all outside shots, 24 | new plan after Kerry (`world/city_road.js`, houses by Codex): one road, low coloured houses, the oak at the end |
+| 8 | A better start than straight into the king's face | 1 | stills ready (`for_kerry/89_new_opening.jpg`): from the far end of the hall between the old men to his face |
+| 9 | (mine) Nobody carries the yoke in, then it lies there | 6, 7 | done: the speaker carries it across his forearms (`kit/carry.js`) |
+| 10 | The walk rocks from side to side, "fake, sneaky" | everyone who walks | done: `kit/walk.js` (Antigravity) and arms against legs, L149; picture `for_kerry/90_new_walk.jpg` |
 | 11 | Guards at the palace | 24 to 30 | open (Claude) |
 | 12 | One continuous place, seen from different angles | all | rule from now on: 24 uses the same square as 6 to 10 and 25 to 30 |
+| 13 | The crowd may be big: ten tribes. No empty courtyard, but done right (groups, gaps, real steps) | 6, 7, 9, 24, 28 | in work; our town people are placeholders, new people by Codex and Antigravity can take their places (`CROWD_WHO`) |
+| 14 | His face first, then his name seconds later: no close face at the start. The old man's face on "the perfect answer" stays | 1, 2, 4 | 1 stops halfway, 4 goes to his face on his name |
+| 15 | Skies and clouds are outdated: new ones with volume and moods | all outside shots | Antigravity |
+| 16 | New things need our textures and care (`library/MAKING_STANDARD.md`) | street, palace front, people | Codex, Antigravity |

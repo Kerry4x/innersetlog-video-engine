@@ -22,7 +22,7 @@ Never copied from an existing show or character.
 ## Propose, do not rebuild (corrected 28 December)
 **We do not want variations of our cast. We want designs we would not have thought of.** Our people are all built from one body, one skull and one way of making noses and ears, and that is exactly the box we want out of. So:
 
-- **Start from an empty page**, not from our builder. Your own skulls, bodies, proportions, eyes, noses, ears, mouths, hair, hands if you like. A tall thin one with a tiny head, one as wide as a door, one who is almost all beard, somebody bent like a question mark: as long as it lives in the same clay world.
+- **Start from an empty page**, not from our builder. Your own skulls, bodies, proportions, eyes, noses, ears, mouths, hair. **Only hands and feet always come from our kit** (`kit/claychar.js`, `kit/feet.js`): Kerry: they "can't just be invented out of nowhere". A tall thin one with a tiny head, one as wide as a door, one who is almost all beard, somebody bent like a question mark: as long as it lives in the same clay world.
 - **Same world, different people.** Think of a show in which every person has a shape of their own, and still one sees in a second which show it is. What holds them together: matte clay, thick rounded forms, clear colours, the light, eyes that do the acting. Everything else is yours, also what this brief does not mention.
 - **Tell us what you think.** Where is our cast boring? Which kinds of people are missing? If you would change something we consider fixed, show it beside the fixed version and say why.
 
@@ -56,7 +56,8 @@ Never copied from an existing show or character.
 7. Somebody else with a crown, a gold band or the king's blue and red.
 8. A round or thick part standing out over the edge of what it sits on (the points of the crown). Parts that belong together are one piece.
 9. Too real or too smooth. Matte clay, clear shapes, nothing that shines like plastic.
-10. "Good enough" for somebody in the background. Kerry looks at them too.
+10. Somebody one laughs AT: no neck, a chest like a box, a grin (Codex's kiln keeper, first round). Odd is welcome, silly is not.
+11. "Good enough" for somebody in the background. Kerry looks at them too.
 
 ## Hand in
 The file, the picture between ours, the black shapes, the five faces of each person, and one honest line per person about what is still weak. Then two sentences: what did you try that our cast does not have, and what should the kit learn from it?
