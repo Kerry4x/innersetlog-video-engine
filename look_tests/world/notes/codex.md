@@ -722,3 +722,13 @@ The basket mender's hips sit under her weight. Her rounded back and forward neck
 I inspected front, three-quarter, rear and side views, plus the walks and enlarged contact views. The stock wardrobe test and the repository body audit passed. In a separate geometry check over 24 walking poses, the basket straps cleared the tunic, sash and sleeves, and the sampled handles cleared the hand meshes. The runner still kept clearance at the back of the hem. The basket mender's waist strap reads most clearly in the three-quarter and side views.
 
 [Before and after beside the main cast](img/Codex-character-style-comparison.jpg) · [Turnarounds](img/Codex-character-style-turnarounds.jpg) · [Expressions](img/Codex-character-style-expressions.jpg) · [Grip close-ups](img/Codex-character-style-grips.jpg) · [Walking views](img/Codex-character-style-walks.jpg)
+
+## Cast fit review with the farmer and tall elder
+
+The revised lineup uses the same camera, cast and lights as the previous lineup. All three keep their original skull proportions. I shaped the nose bridges, tips and wings, modeled thicker overlapping locks on the runner and mender, and kept the loom keeper's folded headcloth. The heads sit above the collars with about 4 cm of neck beneath the chin. The hands now use a common scale of 0.94, with upper arms and forearms sized from the kit ratios. The hem trim is part of the continuous tunic mesh, including the underside, so it stays joined through the folds and walking poses.
+
+On the basket mender, the chest and belly now carry the drape forward. Her shortened nose opens up the view of the mouth. Flat leather shoulder bands meet at the chest and use a narrower section in the grip. The waist loop is gone. The side of the lowest basket follows the back of the tunic, with the body and two neighboring bindings measuring about 1.5 to 2 mm of clearance at their closest points.
+
+The body audit and wardrobe check passed. A sampled contact check across 24 walking poses found no strap intersections with the tunic, sash, sleeves or hand. The loom keeper's shuttle and wool and the runner's pouch also cleared the sampled hand surfaces. The runner retained over 10 mm of rear shin clearance in the 24-pose walk check.
+
+[Before and after](img/Codex-cast-fit-before-after.jpg) · [Head, neck and shoulders beside the farmer and tall elder](img/Codex-cast-head-neck-shoulders.jpg) · [Basket fit and expressions](img/Codex-basket-mender-fit.jpg) · [Hem turnarounds](img/Codex-cast-hem-turnarounds.jpg)
