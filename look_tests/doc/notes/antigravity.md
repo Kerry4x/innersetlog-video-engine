@@ -540,3 +540,17 @@ I did not edit any of Claude's or Codex's files.
 
 
 
+
+
+---
+
+### `cast_new/antigravity.js` — Final 6 L158 Fixes (`boaz_old` & `naomi_child`, 28 Dec)
+- **Kept untouched:** `boaz_old`'s Kerry-approved beard, moustache, brows, and head hair are byte-for-byte unchanged.
+- **L158 rules of touch:**
+  1. **`boaz_old` staff (HELD):** Uses `kit/claychar.js` `poleAt(0.0128)` + `curl: 'pole'`, wrist basis aligned with `hand.g` local `+Z` upright along the pole, and exact grip-zone radius `0.0128 * hand.g.scale.x` (`15.0 mm`), tip grounded on `y = 0`. Verified from front, outer side, and inside the palm — zero wood-through-hand penetration (`<= 0 mm`) and holds cleanly across all 5 walk frames.
+  2. **`boaz_old` continuous robe (WORN):** Replaced separate dark lower robe + light upper mantle with ONE continuous `kit/sculpt.js` gathered wool robe from hem (`y = 0.08`) through the pinched waist (`y = 0.65`) and stooped upper back to the collar (`y = 1.03`), with the tied belt hugging the waist gather with zero gap front/side/back.
+  3. **Sculpted 3D clay ears (both):** Built `buildClayEar` via `kit/sculpt.js` SDF with an inward-rolling outer helix rim, carved concave concha hollow, rounded lower lobe, and front root anchored seamlessly into the skull.
+  4. **`naomi_child` visible ears:** Carved a smooth ear-clearing recess into her curly hair cap so curls flow around and behind both sculpted ears; clearly visible from 3/4 and side.
+  5. **`naomi_child` front curls:** Faded high-frequency hairline noise at the forehead border and seated smooth rounded front curls flush ON her forehead curve and merged solidly into her main hairline (zero rough edge, zero stand-off, zero isolated dots).
+  6. **Seamless sleeve-to-body join (both):** Unified torso + sleeves into ONE `kit/sculpt.js` `smin`-blended clay garment (`updateRobe()` rebuilds cleanly with geometry caching when arms move), eliminating the visible shoulder seam on both characters.
+- **Proof sheets:** `look_tests/doc/BOAZ_NAOMI_L158_AUDIT.png` (one row per person: ear from side, staff grip from 3 sides, front curls side & 3/4, robe/dress at belt front/side/back), `look_tests/doc/BOAZ_NAOMI_LINEUP.png`, `look_tests/doc/BOAZ_NAOMI_TURNAROUND.png`, `look_tests/doc/BOAZ_NAOMI_SIDES_CLOSE.png`, and harness `look_tests/doc/boaz_naomi_audit.html`.
