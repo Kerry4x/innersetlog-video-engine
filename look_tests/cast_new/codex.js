@@ -1,6 +1,5 @@
 // Independent clay figures for the Tell Balata cast. Dimensions are in metres.
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildCharacter, knit } from '../kit/claychar.js';
+import { buildCharacter, clay, knit, poleAt } from '../kit/claychar.js';
 import { sandalFoot } from '../kit/feet.js';
 import { hold } from '../kit/hold.js';
 import { ridge } from '../kit/ridge.js';
@@ -12,7 +11,7 @@ export const DESIGNS = {
     skull: [0.174, 0.220, 0.148], jaw: -0.23, crown: 0.08, slope: 0.093,
     nose: [-0.044, 0.043, 0.081, 0.070], eye: [0.077, 0.023, 0.058, 0.033],
     ear: [0.033, 0.058, 0.030], mouth: 0.117, pose: [0.128, 0.064],
-    skin: '#ad7254', garment: '#676652', trim: '#b98c5d', mantle: '#8b646a', hair: '#554849',
+    skin: '#ad7254', garment: '#666948', trim: '#b48e5e', mantle: '#a38a68', hair: '#554849',
     coiffure: 'wrap', finished: true,
   },
   runner: {
@@ -28,8 +27,8 @@ export const DESIGNS = {
     title: 'The basket mender', story: 'A stooped older woman carries repaired baskets home to the households they came from.',
     height: 1.56, hem: 0.195, shoulder: 0.194, hip: 0.268, reach: 0.435, stance: 0.112,
     skull: [0.205, 0.178, 0.153], jaw: 0.19, crown: -0.23, slope: 0.13,
-    nose: [-0.05, 0.047, 0.078, 0.092], eye: [0.089, 0.035, 0.050, 0.030],
-    ear: [0.033, 0.052, 0.034], mouth: 0.107, pose: [0.188, -0.09], stoop: 0.30,
+    nose: [-0.05, 0.047, 0.081, 0.088], eye: [0.089, 0.035, 0.050, 0.030],
+    ear: [0.033, 0.052, 0.034], mouth: 0.107, pose: [0.172, -0.09], stoop: 0.045,
     skin: '#985f46', garment: '#645872', trim: '#9c775e', mantle: '#a79a83', hair: '#c5b8a4',
     coiffure: 'cropped', finished: true,
   },
@@ -73,12 +72,13 @@ export function build(who, { THREE: T }) {
   root.add(body);
   body.add(head);
   const material = (color, roughness = 0.88) => new T.MeshStandardMaterial({ color, roughness });
-  const skin = material(d.skin, 0.93);
+  const finished = Boolean(d.finished);
+  const skin = finished ? clay(d.skin, { roughness: 0.72, bumpScale: 0.44 }) : material(d.skin, 0.93);
   const earInside = material(new T.Color(d.skin).lerp(new T.Color('#73463b'), 0.18));
-  const hair = material(d.hair, 0.90);
+  const hair = finished ? clay(d.hair, { roughness: 0.76, bumpScale: 0.38 }) : material(d.hair, 0.90);
   const woven = (tone, repeat, bump) => {
     const surface = knit(tone, repeat).clone();
-    surface.roughness = 0.93;
+    surface.roughness = 0.84;
     surface.sheen = 0.09;
     surface.bumpScale = bump;
     return surface;
@@ -94,8 +94,13 @@ export function build(who, { THREE: T }) {
   const lightLip = material(new T.Color(d.skin).lerp(new T.Color('#93624e'), 0.19));
   const span = d.height - sy * 2 - 0.09;
   const neckY = span - 0.02;
+  const backCurve = y => {
+    const t = T.MathUtils.smoothstep(y, 0.47, span);
+    return who === 'basketmender' ? -0.066 * Math.sin(Math.PI * t) + 0.053 * t * t : 0;
+  };
+  const bodyDepth = y => d.pose[0] * Math.max(0, (y - d.hem) / (span - d.hem)) * 0.62 + backCurve(y);
   const headCenter = sy - 0.032;
-  head.position.set(0, neckY, d.pose[0]);
+  head.position.set(0, neckY, d.pose[0] + backCurve(neckY));
   const sphere = new T.SphereGeometry(1, 30, 22);
   const small = new T.SphereGeometry(1, 20, 14);
   const ellipsoid = (group, scales, center, surface, geom = sphere) => {
@@ -121,7 +126,7 @@ export function build(who, { THREE: T }) {
   }
   skullShape.computeVertexNormals();
   head.add(new T.Mesh(skullShape, skin));
-  ellipsoid(body, [sx * 0.38, 0.112, sz * 0.50], [0, neckY - 0.017, d.pose[0] - 0.02], skin);
+  ellipsoid(body, [sx * 0.38, 0.112, sz * 0.50], [0, neckY - 0.017, d.pose[0] + backCurve(neckY) - 0.032], skin);
 
   // A solid, elliptical tunic with integrated shoulder and hem forms.
   function tunic(rows, surface, part) {
@@ -136,8 +141,13 @@ export function build(who, { THREE: T }) {
       const rx = p.getX(i), rz = p.getZ(i);
       const beltPull = part === 'closed tunic' && y < waist
         ? Math.exp(-((((y - waist) + 0.09) / 0.074) ** 2)) * Math.cos(theta * 3 - 0.9) * 0.085 : 0;
-      p.setXYZ(i, rx * (1 + hemFold + beltPull), y + hemFold * rz,
-        rz * row[2] * (1 + beltPull) + d.pose[0] * Math.max(0, (y - d.hem) / (span - d.hem)) * 0.62);
+      const folds = finished && part === 'closed tunic'
+        ? (Math.cos(4 * theta + 0.65 + 4 * y) * 0.048 + Math.cos(7 * theta - 0.8 - 5 * y) * 0.026)
+          * (1 - T.MathUtils.smoothstep(y, waist - 0.09, waist + 0.02)) : 0;
+      const depth = rz * row[2] * (1 + beltPull + folds) + bodyDepth(y);
+      const hemLevel = who === 'basketmender' ? Math.tan(d.stoop * 0.84) * depth
+        * (1 - T.MathUtils.smoothstep(y, d.hem + 0.045, waist - 0.08)) : 0;
+      p.setXYZ(i, rx * (1 + hemFold + beltPull + folds), y + hemFold * rz + hemLevel, depth);
     }
     meshGeometry.computeVertexNormals();
     const mesh = new T.Mesh(meshGeometry, surface);
@@ -151,9 +161,10 @@ export function build(who, { THREE: T }) {
   const garment = tunic([[d.hem, 0, 0.62], [d.hem, d.hip * 1.06, 0.81],
     [d.hem + 0.055, d.hip * 1.09, 0.81], [waist - 0.16, d.hip * 1.035, 0.76],
     [waist - 0.12, d.hip, 0.75], [waist - 0.065, d.hip * 0.94, 0.76],
-    [waist, girdle, 0.77], [breast, d.shoulder * 1.03, 0.72],
-    [span * 0.93, d.shoulder * 1.01, 0.70], [span - 0.034, sx * 0.50, 0.83],
-    [span, sx * 0.37, 0.80], [span, 0, 0.8]], cloth, 'closed tunic');
+    [waist, girdle, 0.80], [breast, d.shoulder * 1.04, 0.81],
+    [span * 0.915, d.shoulder * 1.14, 0.73], [span - 0.053, d.shoulder * 1.03, 0.74],
+    [span - 0.030, d.shoulder * 0.78, 0.79], [span - 0.011, sx * 0.45, 0.92],
+    [span, sx * 0.34, 0.90], [span, 0, 0.8]], cloth, 'closed tunic');
   const seamMaterial = material(new T.Color(d.garment).lerp(new T.Color(d.trim), 0.42));
   const caster = new T.Raycaster();
   garment.updateMatrixWorld(true);
@@ -174,6 +185,20 @@ export function build(who, { THREE: T }) {
     [waist - 0.006, girdle * 1.07, 0.81], [waist + 0.032, girdle * 1.08, 0.78],
     [waist + 0.043, girdle * 1.025, 0.77], [waist + 0.043, 0, 0.77]], trim, 'woven sash');
   sash.userData.part = 'belt';
+  if (finished) {
+    const collar = tunic([[span - 0.048, 0, 0.86], [span - 0.046, sx * 0.56, 1.06],
+      [span - 0.031, sx * 0.57, 1.16], [span - 0.016, sx * 0.48, 1.22],
+      [span - 0.009, sx * 0.38, 1.11], [span - 0.009, 0, 1]], trim, 'closed bound collar');
+    collar.userData.part = 'collar';
+    const knotX = who === 'loomkeeper' ? -0.075 : 0.065;
+    const knotZ = bodyDepth(waist) + girdle * 0.79;
+    ellipsoid(body, [0.037, 0.023, 0.025], [knotX, waist + 0.008, knotZ], trim, small);
+    for (const side of [-1, 1]) {
+      const tail = ellipsoid(body, [0.014, 0.060, 0.016],
+        [knotX + side * 0.015, waist - 0.056, knotZ + 0.018], trim, small);
+      tail.rotation.z = side * 0.16;
+    }
+  }
   const hemCloth = wrap.clone();
   hemCloth.vertexColors = true;
   const hem = tunic([[d.hem + 0.005, 0, 0.81], [d.hem + 0.006, d.hip * 1.078, 0.81],
@@ -214,13 +239,14 @@ export function build(who, { THREE: T }) {
   for (const sign of [-1, 1]) {
     const shoulder = new T.Group();
     body.add(shoulder);
-    const shoulderY = span * 0.913;
-    shoulder.position.set(sign * d.shoulder, shoulderY, d.pose[0] * 0.60);
+    const shoulderY = span * (finished ? 0.951 : 0.913);
+    shoulder.position.set(sign * d.shoulder, shoulderY, bodyDepth(shoulderY));
     const upper = d.reach * 0.50;
     const lower = d.reach * 0.50;
-    const armR = Math.min(0.080, 0.049 + (d.shoulder - 0.13) * 0.22);
+    const armR = Math.min(0.086, (finished ? 0.064 : 0.049) + (d.shoulder - 0.13) * 0.22);
     const sleeveGeometry = new T.CylinderGeometry(1, 1, 1, 21, 16);
     const sleeve = new T.Mesh(sleeveGeometry, cloth);
+    sleeve.name = sign < 0 ? 'left sleeve' : 'right sleeve';
     shoulder.add(sleeve);
     const meshSource = sleeveGeometry.attributes.position.array.slice();
     const elbow = new T.Group();
@@ -250,7 +276,7 @@ export function build(who, { THREE: T }) {
     object.name = name;
     object.userData.role = 'held by';
     object.userData.heldThing = true;
-    hold({ arms }, side, object, { grip: true });
+    hold({ arms }, side, object, { grip: 'pole' });
     props.set(side, object);
   }
   function cord(group, coordinates, radius, surface, closed = false) {
@@ -261,31 +287,43 @@ export function build(who, { THREE: T }) {
   }
   const leather = material('#7e5137', 0.91);
   if (who === 'runner') {
-    const bag = new T.Group();
-    const pouch = new T.Mesh(new RoundedBoxGeometry(0.185, 0.085, 0.175, 4, 0.027), leather);
-    pouch.position.set(0.034, 0, 0.185);
-    bag.add(pouch);
-    const flap = new T.Mesh(new RoundedBoxGeometry(0.181, 0.022, 0.108, 4, 0.010), material('#926446'));
-    flap.position.set(0.034, 0.044, 0.152);
-    flap.rotation.x = -0.15;
-    bag.add(flap);
-    cord(bag, [[0, -0.043, 0], [0, 0.045, 0], [0.021, 0.062, 0.06],
-      [0.061, 0.029, 0.115], [0.060, -0.034, 0.115], [0.021, -0.058, 0.060]], 0.009, leather, true);
-    const button = ellipsoid(bag, [0.012, 0.007, 0.012], [0.034, 0.060, 0.193], material('#ad8661'), small);
-    button.name = 'wooden fastening';
-    bindProp('R', bag, 'Messenger’s leather bag');
+    const pouch = new T.Group();
+    const sewnHide = clay('#855c3b', { roughness: 0.79, bumpScale: 0.33 });
+    const drawstring = material('#aa885d');
+    const rows = [[0, 0], [0.038, 0.005], [0.067, 0.025], [0.078, 0.058],
+      [0.074, 0.087], [0.053, 0.113], [0.028, 0.139], [0.032, 0.158], [0, 0.154]];
+    const leatherBody = new T.LatheGeometry(rows.map(([r, y]) => new T.Vector2(r, y)), 52);
+    const points = leatherBody.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
+      const gathers = 1 + 0.16 * Math.cos(8 * Math.atan2(x, z)) * T.MathUtils.smoothstep(y, 0.082, 0.146);
+      points.setXYZ(i, x * gathers, y, 0.70 * z * gathers);
+    }
+    leatherBody.computeVertexNormals();
+    const flask = new T.Mesh(leatherBody, sewnHide);
+    flask.rotation.x = -Math.PI / 2;
+    flask.position.set(0.034, 0, 0.245);
+    pouch.add(flask);
+    const tie = new T.Mesh(new T.TorusGeometry(0.029, 0.007, 10, 36), drawstring);
+    tie.position.set(0.034, 0, 0.106);
+    tie.scale.y = 0.80;
+    pouch.add(tie);
+    cord(pouch, [[0, -0.057, 0], [0, 0.057, 0], [0.010, 0.059, 0.047],
+      [0.031, 0.014, 0.112], [0.031, -0.017, 0.112], [0.011, -0.055, 0.051]], 0.006, drawstring, true);
+    bindProp('R', pouch, 'Drawstring messenger pouch');
   }
   if (who === 'loomkeeper') {
     const shuttle = new T.Group();
     const cedar = WOOD('#795138');
-    const shaft = new T.Mesh(timber(0.034, 0.142, 0.028, { seed: 12, depth: 0.001, fine: false }), cedar);
+    const shaft = new T.Mesh(timber(0.0184, 0.154, 0.016, { seed: 12, depth: 0.0007, fine: false }), cedar);
     shuttle.add(shaft);
     for (const sign of [-1, 1]) {
-      const end = ellipsoid(shuttle, [0.025, 0.066, 0.018], [0, sign * 0.103, 0], material('#8c6548'), small);
+      const end = ellipsoid(shuttle, [0.023, 0.049, 0.014],
+        [0, sign * 0.115, 0], material('#8c6548'), small);
       end.rotation.z = sign * 0.10;
     }
-    const thread = new T.Mesh(new T.CylinderGeometry(0.0135, 0.0135, 0.050, 18), woven('#bd935b', [2.2, 1], 0.07));
-    thread.position.set(0, 0.091, 0.015);
+    const thread = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.046, 18), woven('#bd935b', [2.2, 1], 0.07));
+    thread.position.set(0, 0.109, 0.012);
     shuttle.add(thread);
     bindProp('R', shuttle, 'Cedar weaving shuttle');
 
@@ -299,10 +337,11 @@ export function build(who, { THREE: T }) {
       winding.position.copy(wound.position);
       yarn.add(winding);
     }
-    cord(yarn, [[0, -0.041, 0], [0, 0.042, 0], [-0.012, 0.052, 0.060],
-      [-0.025, 0.020, 0.101], [-0.026, -0.029, 0.102], [-0.016, -0.051, 0.061]], 0.006, ochre, true);
+    cord(yarn, [[0, -0.053, 0], [0, 0.053, 0], [-0.012, 0.057, 0.060],
+      [-0.025, 0.020, 0.101], [-0.026, -0.029, 0.102], [-0.016, -0.055, 0.061]], 0.0040, ochre, true);
     bindProp('L', yarn, 'Tied ball of dyed wool');
   }
+  let fitHarness;
   if (who === 'basketmender') {
     const reeds = woven('#b68a56', [7, 3], 0.024);
     const bindings = material('#886441');
@@ -310,7 +349,7 @@ export function build(who, { THREE: T }) {
     load.name = 'Nest of three repaired baskets';
     load.userData.role = 'attached to';
     load.position.set(0.030, 0.43, -0.398);
-    load.rotation.set(-0.29, 0.065, -0.14);
+    load.rotation.set(-0.30, 0.04, -0.10);
     body.add(load);
     for (const [height, radius, offset] of [[0.38, 0.373, 0], [0.37, 0.337, 0.145], [0.32, 0.303, 0.282]]) {
       const profile = [[0, 0], [0.61, 0], [0.68, 0.08], [0.84, 0.43], [1, 0.96],
@@ -327,12 +366,101 @@ export function build(who, { THREE: T }) {
         load.add(rim);
       }
     }
-    for (const sign of [-1, 1]) {
-      const strap = cord(body, [[sign * 0.16, 0.52, -0.29], [sign * 0.155, 0.68, -0.10],
-        [sign * 0.148, 0.90, 0.17], [sign * 0.101, 1.015, 0.13], [sign * 0.095, 1.06, 0.010],
-        [sign * 0.11, 0.96, -0.155], [sign * 0.14, 0.74, -0.28]], 0.018, leather, true);
-      strap.name = 'Basket harness';
-    }
+    // Translate the whole stack forward until its closest surface meets the tunic.
+    garment.updateMatrixWorld(true);
+    load.updateMatrixWorld(true);
+    const point = new T.Vector3();
+    const back = new T.Vector3(0, 0, 1);
+    let clearance = Infinity;
+    load.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      const positions = mesh.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i += 2) {
+        point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
+        caster.set(new T.Vector3(point.x, point.y, -1), back);
+        const hit = caster.intersectObject(garment, false)[0];
+        if (hit) clearance = Math.min(clearance, hit.point.z - point.z);
+      }
+    });
+    if (Number.isFinite(clearance)) load.position.z += clearance - 0.0015;
+    const straps = [-1, 1].map(() => {
+      const mesh = new T.Mesh(undefined, leather);
+      mesh.name = 'Basket harness';
+      body.add(mesh);
+      return mesh;
+    });
+    let fittedHand;
+    fitHarness = () => {
+      const left = arms[0].hand.g;
+      const [gripX, gripY] = poleAt(0.0128);
+      const gripPoint = z => body.worldToLocal(left.localToWorld(new T.Vector3(gripX, gripY, z)));
+      const grip = gripPoint(0);
+      const gripEnds = [gripPoint(-0.077), gripPoint(0.077)].sort((a, b) => a.y - b.y);
+      if (fittedHand && gripEnds.every((point, i) => point.distanceToSquared(fittedHand[i]) < 1e-10)) return;
+      fittedHand = gripEnds;
+      const gripAxis = gripEnds[1].clone().sub(gripEnds[0]).normalize();
+      const torso = [garment, sash];
+      body.updateWorldMatrix(true, true);
+      const world = new T.Vector3(), direction = new T.Vector3(), from = new T.Vector3();
+      for (const [index, sign] of [-1, 1].entries()) {
+        const x = sign * 0.123;
+        const shoulderY = span + 0.018;
+        const surface = bodyDepth(shoulderY);
+        const lower = new T.Vector3(x, load.position.y + 0.12, load.position.z + 0.238);
+        const upper = new T.Vector3(x, load.position.y + 0.27, load.position.z + 0.218);
+        const underArm = new T.Vector3(sign * 0.247, 0.665, bodyDepth(0.665) + 0.040);
+        const rearTurn = new T.Vector3(sign * 0.199, 0.59, load.position.z + 0.15);
+        const overShoulder = new T.Vector3(x, shoulderY, surface - 0.013);
+        const shoulderRoute = [new T.Vector3(x, shoulderY - 0.047, surface + 0.152),
+          overShoulder, new T.Vector3(x, shoulderY - 0.057, surface - 0.156), upper, lower, rearTurn, underArm];
+        const radiusAt = p => index === 0
+          ? 0.0063 + 0.0127 * T.MathUtils.smoothstep(p.distanceTo(grip), 0.048, 0.115) : 0.019;
+        let route;
+        if (index === 0) {
+          route = new T.CurvePath();
+          route.add(new T.LineCurve3(gripEnds[0], gripEnds[1]));
+          route.add(new T.CatmullRomCurve3([gripEnds[1],
+            gripEnds[1].clone().addScaledVector(gripAxis, 0.022), ...shoulderRoute,
+            gripEnds[0].clone().addScaledVector(gripAxis, -0.022), gripEnds[0]]));
+        } else {
+          const chest = new T.Vector3(x, span * 0.78, bodyDepth(span * 0.78) + 0.172);
+          route = new T.CatmullRomCurve3([...shoulderRoute, chest], true);
+        }
+        const keepOutside = (point, margin) => {
+          const z = bodyDepth(point.y);
+          direction.set(point.x, 0, point.z - z).normalize();
+          from.set(0, point.y, z).addScaledVector(direction, 0.72);
+          body.localToWorld(from);
+          body.localToWorld(world.copy(point));
+          caster.set(from, direction.transformDirection(body.matrixWorld).negate());
+          const hit = caster.intersectObjects(torso, false)[0];
+          if (hit) {
+            const distance = world.clone().sub(from).dot(caster.ray.direction);
+            world.addScaledVector(caster.ray.direction, -Math.max(0, distance - hit.distance + margin));
+            point.copy(body.worldToLocal(world));
+          }
+        };
+        // Fit the strap outside the sewn tunic and belt before and after smoothing.
+        const centerline = route.getSpacedPoints(94).slice(0, -1);
+        for (const point of centerline) keepOutside(point, radiusAt(point) + 0.004);
+        const curve = new T.CatmullRomCurve3(centerline, true);
+        const geometry = new T.TubeGeometry(curve, 96, 0.019, 12, true);
+        const vertices = geometry.attributes.position;
+        const axis = new T.Vector3(), position = new T.Vector3();
+        for (let row = 0; row <= 96; row++) {
+          curve.getPointAt(row / 96, axis);
+          for (let col = 0; col <= 12; col++) {
+            const i = row * 13 + col;
+            position.fromBufferAttribute(vertices, i).sub(axis).multiplyScalar(radiusAt(axis) / 0.019).add(axis);
+            keepOutside(position, 0.0015);
+            vertices.setXYZ(i, position.x, position.y, position.z);
+          }
+        }
+        geometry.computeVertexNormals();
+        straps[index].geometry.dispose();
+        straps[index].geometry = geometry;
+      }
+    };
   }
 
   for (const sign of [-1, 1]) {
@@ -367,7 +495,7 @@ export function build(who, { THREE: T }) {
     const pupil = ellipsoid(socket, [ew * 0.24, eh * 0.44, 0.005],
       [0.004 * sign, 0, 0.034], dark, small);
     const lid = () => {
-      const mesh = new T.Mesh(new T.SphereGeometry(1, 30, 16), skin);
+      const mesh = new T.Mesh(new T.SphereGeometry(1, 96, 20), skin);
       mesh.scale.set(ew * 1.026, eh * 1.035, eyeDepth + 0.0035);
       mesh.position.copy(eye.position);
       socket.add(mesh);
@@ -381,7 +509,7 @@ export function build(who, { THREE: T }) {
 
   }
 
-  const mouthY = headCenter - sy * 0.57;
+  const mouthY = headCenter - sy * (who === 'basketmender' ? 0.61 : 0.57);
   const mouthLayers = [dark, lightLip].map(surface => {
     const geometry = small.clone();
     const mesh = new T.Mesh(geometry, surface);
@@ -391,7 +519,7 @@ export function build(who, { THREE: T }) {
 
   // Shape a closed hair shell directly over this head's surface. Each style has its own hairline.
   function hairCap(style, surface) {
-    const columns = 56;
+    const columns = 96;
     const rings = 19;
     const points = [];
     const indices = [];
@@ -411,7 +539,10 @@ export function build(who, { THREE: T }) {
         : style === 'wrap' ? 0.013 + 0.007 * Math.cos(angle * 5) * Math.sin(polar)
         : 0.006 * (1 + Math.cos(angle * (style === 'coils' ? 10 : 6))) * Math.sin(polar);
       const taper = T.MathUtils.smoothstep(row, 0.80, 1);
-      const thick = (0.021 + bulge) * (1 - taper) - 0.0045 * taper;
+      const parting = finished && style !== 'wrap'
+        ? 0.017 * Math.pow(0.5 + 0.5 * Math.cos(angle * (style === 'swept' ? 7 : 9) - 4.9 * row), 2)
+          * Math.sin(Math.PI * row) : 0;
+      const thick = (0.021 + bulge + parting) * (1 - taper) - 0.0045 * taper;
       return new T.Vector3(across * (width(v) + thick) * Math.sin(polar),
         headCenter + (sy + thick) * v, depthShift(v) + along * (sz + thick) * Math.sin(polar));
     };
@@ -466,13 +597,16 @@ export function build(who, { THREE: T }) {
   }
   if (d.coiffure !== 'bald') hairCap(d.coiffure, d.coiffure === 'wrap' ? wrap : hair);
   if (d.coiffure === 'wrap') {
-    const wrapTail = ellipsoid(head, [0.058, 0.076, 0.045],
-      [-sx * 0.42, headCenter - 0.066, -0.104], wrap);
-    wrapTail.rotation.z = 0.16;
-    wrapTail.userData.part = 'headcloth';
-    const seam = ellipsoid(head, [sx * 0.63, 0.028, 0.055],
-      [0, headCenter + 0.151, 0.026], trim);
-    seam.userData.part = 'headcloth';
+    const knot = ellipsoid(head, [0.061, 0.038, 0.054],
+      [-sx * 0.67, headCenter - 0.080, -0.112], wrap);
+    knot.rotation.z = 0.28;
+    knot.userData.part = 'headcloth';
+    for (const [dx, dy, tilt] of [[-0.018, -0.124, -0.23], [0.026, -0.106, 0.29]]) {
+      const tail = ellipsoid(head, [0.031, 0.057, 0.021],
+        [-sx * 0.67 + dx, headCenter + dy, -0.144], wrap);
+      tail.rotation.z = tilt;
+      tail.userData.part = 'headcloth';
+    }
   }
   if (d.coiffure === 'cropped' || d.coiffure === 'coils') {
     const count = d.coiffure === 'coils' ? 9 : 6;
@@ -558,8 +692,11 @@ export function build(who, { THREE: T }) {
   function setArm(side, pose = {}) {
     const a = arms[side === 'L' ? 0 : 1];
     const carried = props.has(side);
-    const { fwd = carried ? 0.11 : 0.025, out = 0.22, bend = carried ? 0.18 : 0.27,
-      twist = 0, curl = carried ? 'grip' : 0.30 } = pose;
+    const strapHand = who === 'basketmender' && side === 'L';
+    const { fwd = strapHand ? -0.26 : carried ? 0.11 : 0.025,
+      out = who === 'basketmender' && side === 'R' ? 0.34 : 0.22,
+      bend = strapHand ? 2.48 : carried ? 0.18 : 0.27,
+      twist = strapHand ? 0.52 : 0, curl = carried || strapHand ? 'pole' : 0.30 } = pose;
     const safeOut = Math.max(d.hip > d.shoulder ? 0.27 : 0.20, out);
     a.hand.set(curl);
     a.shoulder.rotation.set(-fwd, twist, a.sign * safeOut);
@@ -567,7 +704,8 @@ export function build(who, { THREE: T }) {
     a.elbow.rotation.x = -flex;
     const end = a.lower - 0.034;
     const curve = new T.CatmullRomCurve3([
-      new T.Vector3(-a.sign * 0.080, 0.027, -0.004),
+      new T.Vector3(-a.sign * 0.060, 0.021, -0.004),
+      new T.Vector3(-a.sign * 0.014, -0.040, 0),
       new T.Vector3(0, -a.upper * 0.60, 0),
       new T.Vector3(0, -a.upper, 0),
       new T.Vector3(0, -a.upper - end * Math.cos(flex), end * Math.sin(flex)),
@@ -579,8 +717,9 @@ export function build(who, { THREE: T }) {
     for (let i = 0; i < p.count; i++) {
       const [x, y, z] = a.meshSource.subarray(i * 3, i * 3 + 3);
       const t = 0.5 - y;
-      const shoulderRound = 0.62 + 0.38 * T.MathUtils.smoothstep(t, 0, 0.13);
-      const radius = a.armR * shoulderRound * (1 - 0.20 * t - 0.04 * Math.sin(Math.PI * t));
+      const shoulderRound = 0.68 + 0.32 * T.MathUtils.smoothstep(t, 0.015, 0.18);
+      const elbowFold = 0.045 * Math.cos(30 * (t - 0.47)) * Math.exp(-(((t - 0.47) / 0.15) ** 2));
+      const radius = a.armR * shoulderRound * (1 - 0.22 * t + elbowFold);
       turn.setFromUnitVectors(down, curve.getTangent(t));
       v.set(x * radius, 0, z * radius).applyQuaternion(turn).add(curve.getPoint(t));
       p.setXYZ(i, v.x, v.y, v.z);
@@ -588,10 +727,11 @@ export function build(who, { THREE: T }) {
     p.needsUpdate = true;
     a.sleeveGeometry.computeVertexNormals();
     a.sleeveGeometry.computeBoundingSphere();
+    if (strapHand) fitHarness();
   }
 
   function setHead({ nod = 0, turn = 0, tilt = 0 } = {}) {
-    head.rotation.set(nod + d.pose[0] * 0.29, turn, tilt + d.pose[1], 'YXZ');
+    head.rotation.set(nod + (who === 'basketmender' ? -0.018 : d.pose[0] * 0.29), turn, tilt + d.pose[1], 'YXZ');
   }
 
   function setBody({ lean = 0, sway = 0, twist = 0, bob = 0 } = {}) {
@@ -614,7 +754,8 @@ export function build(who, { THREE: T }) {
     }
     const swing = Math.sin(phase) * 0.145 * strength;
     const armSwing = (side, direction) => ({
-      fwd: props.has(side) ? 0.11 + swing * direction * 0.40 : 0.025 + swing * direction,
+      fwd: who === 'basketmender' ? side === 'L' ? -0.26 : 0.025 + swing * direction * 0.21
+        : props.has(side) ? 0.11 + swing * direction * 0.40 : 0.025 + swing * direction,
     });
     return { swing, armL: armSwing('L', 1), armR: armSwing('R', -1),
       sway: Math.cos(phase) * 0.021, twist: Math.sin(phase) * 0.067,
