@@ -596,3 +596,14 @@ Kerry about the old ones: "I feel like it wasn't our best work." Flat pale ovals
 - **Beard and moustache may connect** around the corners of the mouth, if the mouth stays free.
 - **A chest never runs inward** on a round or old person: cloth hangs from the fullest point.
 - **Good:** a child's front curls sunk partly into the head, with gaps between them.
+
+## L156: One nation in one order; weight instead of tricks
+- **Kerry:** in the coming shot the people stand loosely, in the next one crowded, and through the door other people stand in front. Each shot had its own list of people and its own places. Now `NATION` in `kit/acting_town.js` is the one order, `COME`, `STAND`, `LATER` are the same rows moved along. A new outside shot takes these, never its own list.
+- **Kerry:** "we have been taking steps to get around things instead of actual solutions". True for the veil: it was a fixed shape kept away from the body. `kit/cloth.js` lays it down: gravity pulls, the body holds. Every render gives the same film, because it only depends on the frames before.
+  - Cut the opening for the face: cloth that was pulled up to the forehead fell over the chest like a scarf.
+  - The neck is thin: points at the back keep to their own side of the body (`core`), or the cloth slips through.
+  - A bag must not bump against the hand that holds it. Step and bag have nearly the same rhythm: it swings itself up without enough drag, and an arm that carries swings less.
+- **A blow** (`keys`): every joint has its own time. Hips and chest first, then shoulder, elbow, last the wrist; it arrives fast, stops dead, and the stop runs back. The stump stands where the blade arrives, not the other way round.
+
+## L157: Detail with a reason
+- Guards were a tunic, a helmet and a spear. What they wear now comes from Samuel and Kings (`production/rehoboam/GUARDS.md`), and says who they are: one has seen three kings, one is in his first year. Look for the source first, then design.
