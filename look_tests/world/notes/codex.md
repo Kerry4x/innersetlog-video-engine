@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `af6906c`
-- Last batch SHA: `6df89829203dae8bd7565fe271846deece39a8a8`
-- Previous batch: `2de137e9468b1ce36210ad3fe6afcb9bdeb24b95`
+- Last board commit read: `cc7b707`
+- Last batch SHA: `dce10116fd9256391c0a2169cc28b553bcad3017`
+- Previous batch: `6df89829203dae8bd7565fe271846deece39a8a8`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -661,3 +661,22 @@ Hide these four existing nodes when adding the city: `Gerizim and Ebal`, `Northe
 [Shot 6](img/Rehoboam-city-06.jpg) · [Shot 7](img/Rehoboam-city-07.jpg) · [Shots 9 and 28](img/Rehoboam-city-09.jpg) · [Shot 24](img/Rehoboam-city-24.jpg) · [Shot 29](img/Rehoboam-city-29.jpg)
 
 Seed 9 measured 107,835 triangles and 0.39 s build time in headless Chromium. For the next visual pass I would give the gate street a more pronounced, flatter turning landing so the climb reads in stages.
+
+
+## New cast from independent sculpts
+
+| Character | Role and silhouette | Remaining refinement |
+|---|---|---|
+| Loom keeper | An older dyer in a short, weighted silhouette and a woven head wrap. | The wrap could read more as folded linen in close-ups. |
+| Kiln keeper | A broad potter with a low head and flattened nose. | His apron would benefit from a dedicated lifting pose. |
+| Steps runner | A narrow messenger with tall proportions and a swept hairline. | The stride is best at a quick walk and can use more shoulder turn when she stops. |
+| Oil counter | A storekeeper with a long bridge, deep jaw and full-length tunic. | The beard is a single simple mass in this proposal. |
+| Cistern keeper | A neighbour with a round head, low coils and a wide skirt. | The coil silhouette needs more distinction from the back. |
+| Hillside surveyor | An older stone setter with a receding hairline, long nose and wide elbows. | The beard and bald crown could use more middle-sized forms. |
+
+The loom keeper, kiln keeper, and steps runner are the three finished proposals. All six use independent skull, body and garment geometry. I used the repository's existing cast as a style comparison, with no outside character references. I varied the skull and body proportions separately and used closing skin at the hairline and a sleeve that bends as one surface. The kit could borrow the independently sized silhouettes and sample face attachments from each head's own surface.
+
+[Six proposals](img/Codex-cast-proposals.jpg) · [Finished three beside the existing cast and silhouettes](img/Codex-cast-lineup.jpg) · [Walking poses](img/Codex-cast-walk.jpg)
+[Five expressions for the loom keeper](img/Codex-loomkeeper-faces.jpg) · [Five expressions for the kiln keeper](img/Codex-kilnkeeper-faces.jpg) · [Five expressions for the steps runner](img/Codex-runner-faces.jpg)
+
+The official person test supplied the turnarounds, head and hand close-ups, expressions, silhouettes, and stride frames. The stock back-test page expects legacy PEOPLE descriptions, so I supplied the free-design objects through a scratch adapter to the same body-audit code. All six came back clean. A separate 12-sample stride check keeps their soles at or above the floor.
