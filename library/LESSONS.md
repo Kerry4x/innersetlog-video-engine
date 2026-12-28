@@ -641,3 +641,9 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Now (`hangSkirt` in `kit/cloth.js`, used by `kit/skeleton.js` for everybody):** the robe hangs from the belt with its own length; gravity pulls; thighs, shins and feet are walls. A point that gets into a leg goes back to ITS side of the robe, never through to the other. The thick robe follows this net, belt and ends are laid on top.
 - **In a long robe one walks flat:** toes are lifted less and steps are shorter, or the hem catches on them.
 - **For the whole cast:** `bring(R)` gives any standing person the skeleton; `R.cloth(t)` once per picture lets robe and head cloth go on.
+
+## L162: After a cut nobody "travels"
+- **Seen in stills:** the old woman's veil flew out sideways in shot 6 and folded up in 28. In a clip that starts on its own shot it hung right.
+- **Cause:** when a page jumps to another shot, the cloth was put on her head again, but her body still remembered its old place. For one instant it swept across the square and took the cloth along.
+- **Now:** `settle` in `kit/cloth.js` sets the body's "before" to "now" first. The same rule for anything that swings or hangs: on a cut, set position AND memory.
+- **Saved time:** a kit edit normally means baking the whole nation again. If one person baked again is byte for byte the same (`cmp`), `tools/rekey_crowd.mjs` gives the saved people their new names. Never without that proof.
