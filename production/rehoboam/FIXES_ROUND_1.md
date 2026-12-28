@@ -14,3 +14,5 @@
 | 10 | The walk rocks from side to side, "fake, sneaky" | everyone who walks | Antigravity: `BRIEF_WALK.md` (ideas and numbers), then into the kit |
 | 11 | Guards at the palace | 24 to 30 | open (Claude) |
 | 12 | One continuous place, seen from different angles | all | rule from now on: 24 uses the same square as 6 to 10 and 25 to 30 |
+| 13 | The crowd may be big: ten tribes. No empty courtyard, but done right (groups, gaps, real steps) | 6, 7, 9, 24, 28 | in work; our town people are placeholders, new people by Codex and Antigravity can take their places (`CROWD_WHO`) |
+| 14 | His face first, then his name seconds later: no close face at the start. The old man's face on "the perfect answer" stays | 1, 2, 4 | 1 stops halfway, 4 goes to his face on his name |
