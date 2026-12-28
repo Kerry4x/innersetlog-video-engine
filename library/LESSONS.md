@@ -577,3 +577,11 @@ Kerry about the old ones: "I feel like it wasn't our best work." Flat pale ovals
 - **Its light is painted** (sun side, sky above, warm from the hills below), so no lamp of a scene can spoil it.
 - **The sky tells the story:** morning 6 to 9, noon 10, heavy third day 24 to 28, late light over the empty square 29, 30. The sun follows a little.
 - **Helmets, hats, crowns are measured on the head they sit on** (`kit/guards.js`).
+
+## L154: Hills are built like everything else
+- **Seen:** in the motion test of the nation coming, two bare green slopes stood in the corners of the picture: the "low effort green mountains" Kerry had already named, only pushed to the edge.
+- **Why:** the mountains were one straight ramp with a grain on it. Grain does not give a shape. The checks do not see it.
+- **Fix (`world/city_road.js`):** `slope()` gives crests, gullies and flanks, `terraced()` cuts old field terraces into the lower half, and colour, field stones, limestone knobs and olives are placed from the same functions, so they always sit where a step is.
+- **Everything on a hill asks the hill:** use `terrainY`, never `slope` or `mountain` alone (the first stones lay three metres underground). A house looks for the flattest place nearby (`flat`), otherwise it stands on a tower of foundation or hangs in the air.
+- **Taken out:** smoke made of see-through balls (looked like ghosts in the sky), and a flat vineyard around the watchtower that stuck out of the slope.
+- **Look at the corners of the picture**, not only at the middle.

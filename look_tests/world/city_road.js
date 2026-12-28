@@ -36,13 +36,34 @@ const line = (r, a, b) => a + (b - a) * r();
 
 const SM = THREE.MathUtils.smoothstep, OAK_Z = 82;
 export function heightAt(x, z) { return terrainY(x, z); }
+/* Gerizim and Ebal: rounded crests, gullies, and on the lower slopes the old field terraces. `terrace` tells the colour and the stones where a step is */
+const wave = (x, z) => 0.5 * Math.sin(x * 0.21 + z * 0.13) + 0.3 * Math.sin(x * 0.47 - z * 0.29 + 1.7) + 0.2 * Math.sin(x * 0.83 + z * 0.61 + 0.6);
+const STEP = 1.55;
+function slope(x, z) {
+  const ax = Math.abs(x), d = Math.max(0, z - OAK_Z - 9);
+  /* the flanks beside the town: the foot of the same two mountains */ const w = SM(z, 34, 44), out = ax - 24 - 3 * Math.sin(z * 0.11 + (x < 0 ? 2 : 0)), fg = Math.abs(Math.sin(z * 0.13 + 0.7 * Math.sin(ax * 0.09) + (x < 0 ? 1.1 : 0)));
+  const flank = w && out > 0 ? w * Math.max(0, 24 * (1 - Math.exp(-out / 34)) * SM(out, 0, 11) * (1 + 0.12 * Math.sin(z * 0.17 + 1)) - (1 - SM(fg, 0, 0.45)) * 2.6 * SM(out, 5, 16) + 0.5 * wave(x, z) * SM(out, 4, 12)) : 0;
+  if (!d) return flank;
+  const crest = (x < 0 ? 23 : 26) * SM(ax, 3, x < 0 ? 40 : 46) * (1 + 0.10 * Math.sin(ax * 0.19 + (x < 0 ? 0.4 : 2.2)) + 0.05 * Math.sin(ax * 0.43)) + 1.6;
+  const u = Math.min(1.6, d / 46), rise = u < 1 ? Math.sin(u * Math.PI / 2) ** 1.35 : Math.max(0, 1 - 0.7 * (u - 1) ** 2);
+  const g = Math.abs(Math.sin(ax * 0.155 + 0.9 * Math.sin(d * 0.07) + (x < 0 ? 0.9 : 0))), gully = (1 - SM(g, 0, 0.42)) * 3.1 * SM(u, 0.12, 0.5) * SM(ax, 9, 22);
+  const m = Math.max(0, crest * rise - gully + 0.55 * wave(x, z) * SM(u, 0.1, 0.4)), t = Math.max(0, 1 - Math.abs(m - flank) / 4); return Math.max(m, flank) + t * t; // the two run into each other softly
+}
+function terraced(x, z) { // how strong the steps are here
+  const y = slope(x, z); return SM(y, 1.2, 3) * (1 - SM(y, 11 + 3 * wave(x * 0.6, 5), 17 + 3 * wave(x * 0.6, 5))) * SM(wave(x * 0.55 + 11, z * 0.55), -0.62, -0.2);
+}
+function mountain(x, z) {
+  const y = slope(x, z), k = terraced(x, z); if (!k) return y;
+  const q = y / STEP + 0.22 * wave(x * 0.8, z * 0.4), f = q - Math.floor(q); return y + k * STEP * (SM(f, 0.66, 0.97) - f) * 0.92;
+}
+function riser(x, z) { const k = terraced(x, z); if (!k) return 0; const q = slope(x, z) / STEP + 0.22 * wave(x * 0.8, z * 0.4), f = q - Math.floor(q); return k * SM(f, 0.6, 0.72); }
 function terrainY(x, z) {
   const ax = Math.abs(x), along = Math.max(0, Math.min(z, OAK_Z - 7) - 35), road = 0.082 * along; // the road climbs a little, so one sees it over the heads
   const beside = 0.05 * Math.max(0, ax - 9) * SM(z, 33, 46), hill = 0.30 * Math.max(0, ax - 27) * SM(ax, 27, 40);
-  const back = z > OAK_Z + 9 ? (z - OAK_Z - 9) * (0.05 + 0.62 * SM(ax, 5, 46)) * SM(z, OAK_Z + 9, OAK_Z + 40) : 0; // two mountains, the pass in the middle
+  const back = z > 34 ? mountain(x, z) : 0;
   const north = z < -24 ? (-z - 24) * (0.10 + 0.34 * SM(ax, 8, 60)) : 0;
   const soft = 0.35 * Math.sin(x * 0.13 + z * 0.07) * SM(ax, 12, 30);
-  return GROUND - 0.05 + (z > 33 ? road + beside : 0) + Math.min(hill, 26) + Math.min(back, 40) + Math.min(north, 30) + (z > 33 || ax > 27 || z < -24 ? soft : 0);
+  return GROUND - 0.05 + (z > 33 ? road + beside : 0) + Math.min(hill, 26) * (1 - SM(z, 34, 44)) + back + Math.min(north, 30) + (z > 33 || ax > 27 || z < -24 ? soft : 0);
 }
 
 function palette() {
@@ -72,19 +93,19 @@ function palette() {
 }
 
 function hillside(material) {
-  const xCount = 90;
-  const zCount = 80;
-  const geometry = new THREE.PlaneGeometry(X_MAX * 2, Z_MAX - Z_MIN, xCount, zCount);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, 0, (Z_MIN + Z_MAX) / 2);
-  const p = geometry.attributes.position;
-  const colors = [];
-  const c = new THREE.Color();
+  /* fine where the mountains stand, coarse elsewhere */
+  const lines = (from, to, step) => { const L = [from]; while (L[L.length - 1] < to - 0.01) L.push(Math.min(to, L[L.length - 1] + step(L[L.length - 1]))); return L; };
+  const X = lines(-X_MAX, X_MAX, x => Math.abs(x) < 62 ? 0.62 : 2.6), Z = lines(Z_MIN, Z_MAX + 26, z => z > 93 ? 0.45 : z > 34 ? 0.62 : 2.6), P = [], I = [];
+  for (const z of Z) for (const x of X) P.push(x, terrainY(x, z), z);
+  for (let i = 0; i < Z.length - 1; i++) for (let j = 0; j < X.length - 1; j++) { const a = i * X.length + j, b = a + X.length; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); geometry.setIndex(I);
+  const p = geometry.attributes.position, colors = [], c = new THREE.Color(), T = ['#b9b178', '#98a266', '#cbb888', '#c2a679', '#d9cdb0'].map(q => new THREE.Color(q));
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), y = terrainY(x, z);
-    p.setY(i, y);
+    const x = p.getX(i), z = p.getZ(i), y = p.getY(i);
     const extra = THREE.MathUtils.smoothstep(y, 0.5, 18);
     c.set('#e6cb98').lerp(new THREE.Color('#a9b07a'), extra * 0.9);
+    const h = slope(x, z), on = SM(h, 0.8, 3.5);
+    if (on > 0) { const w = wave(x * 1.7, z * 1.3), k = T[0].clone().lerp(T[1], SM(w, -0.1, 0.5)).lerp(T[2], SM(-w, 0.05, 0.6)); /* bare limestone high up and where the slope breaks */ k.lerp(T[4], SM(h, 13, 24) * SM(wave(x * 2.3 + 4, z * 2.9), 0.0, 0.4) * 0.85); k.lerp(T[3], riser(x, z) * 0.9); c.lerp(k, on); }
     c.offsetHSL(0, 0, 0.018 * Math.sin(z * 0.32 + x * 0.13) + 0.016 * Math.sin(x * 0.46));
     colors.push(c.r, c.g, c.b);
   }
@@ -308,6 +329,13 @@ function steps(group, materials, x, z, angle, seed) {
   group.add(stair);
 }
 
+/* a house looks for the flattest place near where it was wanted, as a builder would */
+function flat(x, z, reach = 5.5) {
+  let best = 1e9, at = [x, z]; const s = Math.sign(x) || 1;
+  for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const X = x + i / 5 * reach, Z = z + j / 5 * reach; if (X * s < 11) continue; const h = []; for (const a of [-2.2, 0, 2.2]) for (const b of [-2.2, 0, 2.2]) h.push(terrainY(X + a, Z + b)); const cost = (Math.max(...h) - Math.min(...h)) + 0.05 * Math.hypot(i, j) + 0.12 * Math.max(0, slope(X, Z) - 7); if (cost < best) { best = cost; at = [X, Z, Math.max(...h) - Math.min(...h)]; } }
+  return at;
+}
+
 function garden(group, materials, x, z, seed) {
   const r = seeded(seed);
   const tree = new THREE.Group();
@@ -339,7 +367,7 @@ export function build({ seed = 1 } = {}) {
   for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
     if ((i + (side > 0 ? 1 : 0)) % 4 === 3) continue;
     city.add(buildHouse(r, m, side * line(r, 14.4, 16.8), 40 + i * 7.6 + line(r, -1, 1), -side * Math.PI / 2 + line(r, -0.3, 0.3), 1, '', { colour: i * 2 + (side > 0 ? 1 : 0), upper: i % 3 === 1 ? side : 0 }));
-    if (i % 2 === 0) city.add(buildHouse(r, m, side * line(r, 24, 29), 44 + i * 8.5 + line(r, -2, 2), -side * Math.PI / 2 + line(r, -0.4, 0.4), 1, '', { colour: i + 3 }));
+    if (i % 2 === 0) city.add(buildHouse(r, m, ...flat(side * line(r, 24, 29), 44 + i * 8.5 + line(r, -2, 2), 3).slice(0, 2), -side * Math.PI / 2 + line(r, -0.4, 0.4), 1, '', { colour: i + 3 }));
   }
   // At the end: the oak of Shechem on its small square, a ring of stones to sit on, the well; two houses close the square
   { const y = terrainY(0, OAK_Z - 1), oak = oldTree({ seed: seed + 4 }); oak.scale.setScalar(1.75); oak.position.set(0.2, y - 0.05, OAK_Z); oak.name = 'Oak of Shechem'; city.add(oak);
@@ -360,12 +388,12 @@ export function build({ seed = 1 } = {}) {
     for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + 0.33; const st = place(city, carved(line(r, 0.81, 1.08), 0.37, 0.54, { seed: seed + i, cuts: 0.002, bevel: 0.03, tone: 0.3 }), m.stones[i % 3], 0.2 + Math.sin(a) * 2.1, terrainY(0.2 + Math.sin(a) * 2.1, OAK_Z + Math.cos(a) * 2.1) + 0.165, OAK_Z + Math.cos(a) * 2.1); st.rotation.y = a; }
     const w = well({ seed: seed + 9 }); w.position.set(-4.3, terrainY(-4.3, OAK_Z - 3.4), OAK_Z - 3.4); city.add(w);
     city.add(buildHouse(r, m, -8.6, OAK_Z + 4.5, 0.62 + Math.PI, 0, '', { colour: 5, h: 2.3 }), buildHouse(r, m, 8.4, OAK_Z + 4.0, -0.6 + Math.PI, 0, '', { colour: 0, h: 2.2, upper: 1 }));
-    const t = watchtower({ seed: seed + 2 }); t.position.set(-21, terrainY(-21, OAK_Z + 36) - 0.2, OAK_Z + 36); t.rotation.y = Math.PI - 0.3; city.add(t); }
+    const t = watchtower({ seed: seed + 2 }); t.position.set(-21, terrainY(-21, OAK_Z + 36) - 0.2, OAK_Z + 36); t.rotation.y = Math.PI - 0.3; /* the tower only: its own flat vineyard hung in the air on a slope */ t.children.forEach((o, i) => { o.visible = i === 1; }); for (const o of [...t.children]) if (!o.visible) t.remove(o); t.position.y = Math.min(...[-2, 0, 2].flatMap(a => [-2, 0, 2].map(b => terrainY(-21 + a, OAK_Z + 36 + b)))) - 0.15; city.add(t); }
   // Behind the palace: a few low roofs and the slope, quiet
   for (const side of [-1, 1]) for (let i = 0; i < 5; i++) city.add(buildHouse(r, m, side * (3.6 + i * 7.4 + line(r, -0.8, 0.8)), -29 - (i % 2) * 6 + line(r, -1, 1), line(r, -0.2, 0.2), 1, '', { colour: i * 3 + (side > 0 ? 2 : 0), upper: i === 2 ? side : 0 }));
   const far = new THREE.Group();
   for (const [dir, z0] of [[1, OAK_Z + 16], [-1, 47]]) for (const side of [-1, 1]) for (let i = 0; i < 9; i++) {
-    const x = side * (12 + (i % 5) * 6.4 + line(r, -1.6, 1.6)), z = dir * (z0 + Math.floor(i / 5) * 11 + line(r, -3, 3)); far.add(buildHouse(r, m, x, z, dir > 0 ? Math.PI : 0, 2, '', { h: line(r, 1.9, 2.4) }));
+    const x0 = side * (12 + (i % 5) * 6.4 + line(r, -1.6, 1.6)), z1 = dir * (z0 + Math.floor(i / 5) * 11 + line(r, -3, 3)), [x, z, steep] = dir > 0 ? flat(x0, z1) : [x0, z1, 0]; if (steep > 1.7 || (far.userData.at ||= []).some(q => Math.hypot(q[0] - x, q[1] - z) < 6.2)) continue; far.userData.at.push([x, z]); far.add(buildHouse(r, m, x, z, dir > 0 ? Math.PI : 0, 2, '', { h: line(r, 1.9, 2.4) }));
   }
   far.updateMatrixWorld(true);
   const batches = new Map();
@@ -386,17 +414,18 @@ export function build({ seed = 1 } = {}) {
   { /* the open ground: loose stones and low dry grass, in patches, more along the walls */ const q = seeded(9021), bush = m.grass, S = [[], [], []], G = [], blade = new THREE.ConeGeometry(0.022, 0.3, 5); blade.translate(0, 0.14, 0); const M = (x, y, z, rx, ry, sc) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rx * 0.6)), new THREE.Vector3(sc, sc, sc));
     for (let c = 0; c < 70; c++) { const z = line(q, 35, 96), side = q() < 0.5 ? -1 : 1, x = side * (3.1 + Math.pow(q(), 1.6) * 20); if (Math.abs(x) < 3 && z < OAK_Z) continue; for (let i = 0; i < 9; i++) { const X = x + line(q, -0.9, 0.9), Z = z + line(q, -0.9, 0.9), Y = Math.max(GROUND, terrainY(X, Z)); S[i % 3].push(M(X, Y + 0.01, Z, line(q, -0.4, 0.4), q() * 6.28, 0.05 + 0.16 * Math.pow(q(), 3))); } if (q() < 0.6) for (let i = 0; i < 26; i++) { const X = x + line(q, -0.35, 0.35), Z = z + line(q, -0.35, 0.35); G.push(M(X, Math.max(GROUND, terrainY(X, Z)), Z, line(q, -0.5, 0.5), q() * 6.28, line(q, 0.6, 1.25))); } }
     const put = (geo, mat, L, name) => { const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((k, i) => im.setMatrixAt(i, k)); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = name; city.add(im); }; S.forEach((L, i) => put(carved(1, 0.7, 0.85, { seed: 60 + i, bevel: 0.12, cuts: 0.02, chip: 1 }), m.stones[i], L, 'loose stones')); put(blade, bush, G, 'dry grass'); }
-  const smoke = new THREE.MeshBasicMaterial({ color: '#c9beaa', transparent: true, opacity: 0.13, depthWrite: false });
-  smoke.name = 'distant hearth smoke';
-  for (const h of city.children.filter(o => o.name === 'Street house with wash').slice(0, 2)) {
-    const x = h.position.x - 0.6, z = h.position.z - 0.72;
-    const y = new THREE.Box3().setFromObject(h).max.y - 0.40;
-    for (let i = 0; i < 5; i++) {
-      const p = place(city, new THREE.SphereGeometry(0.17 + i * 0.075, 9, 6), smoke,
-        x + 0.17 * i, y + 0.34 * i, z + i * 0.08);
-      p.scale.set(1.05, 1.50, 0.85);
-    }
-  }
+  { /* on the mountains: field stones along the terrace edges, rock where the slope breaks, small olives on the steps */
+    const q = seeded(6151), S = [[], [], []], O = [[], [], []], Tk = [], M = (x, y, z, ry, a, b, c, t = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(t, ry, t * 0.6)), new THREE.Vector3(a, b, c));
+    for (let i = 0; i < 26000; i++) { const x = line(q, -60, 60), z = line(q, 38, 134), h = slope(x, z); if (h < 1.4) continue; const e = riser(x, z), high = SM(h, 12, 20) * SM(wave(x * 2.3 + 4, z * 2.9), 0.05, 0.3);
+      if (e > 0.55 && e < 0.98 && S[0].length + S[1].length < 3600) { S[i % 2].push(M(x, terrainY(x, z) + 0.02, z, line(q, -0.4, 0.4), line(q, 0.5, 1.1), line(q, 0.35, 0.6), line(q, 0.4, 0.7), line(q, -0.12, 0.12))); }
+      else if (high > 0.3 && q() < 0.2) { const k = line(q, 0.7, 2.1); S[2].push(M(x, terrainY(x, z) - k * 0.06, z, q() * 6.28, k * line(q, 0.8, 1.5), k * line(q, 0.5, 0.95), k, line(q, -0.42, 0.42))); }
+      else if (e < 0.05 && terraced(x, z) > 0.4 && q() < 0.035) { const k = line(q, 0.62, 1.05), y = terrainY(x, z); Tk.push(M(x, y + 0.45 * k, z, q() * 6.28, k, k, k, line(q, -0.1, 0.1))); const n = 3 + (q() * 2 | 0), a0 = q() * 6.28; for (let j = 0; j < n; j++) { const a = a0 + j / n * 6.28, s0 = k * line(q, 0.5, 0.72); O[i % 3].push(M(x + Math.cos(a) * k * 0.42, y + k * line(q, 1.12, 1.42), z + Math.sin(a) * k * 0.42, a, s0, s0 * 0.8, s0)); } } }
+    const put = (geo, mat, L, name) => { if (!L.length) return; const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((k, i) => im.setMatrixAt(i, k)); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = name; city.add(im); };
+    const rock = new THREE.MeshPhysicalMaterial({ color: '#d8c8a4', roughness: 0.94 }); rock.name = 'mountain limestone'; roughen(rock, { kind: 'stone', size: 0.9, relief: 0.03, colour: 0.4, layers: 0.3 }); const stem = new THREE.MeshPhysicalMaterial({ color: '#86704f', roughness: 0.95 }); stem.name = 'olive bark'; roughen(stem, { kind: 'stone', size: 0.4, relief: 0.012, colour: 0.35, layers: 0.2 });
+    const knob = i => { const g0 = new THREE.IcosahedronGeometry(0.62, 4); g0.deleteAttribute('normal'); g0.deleteAttribute('uv'); const g = mergeVertices(g0), a = g.attributes.position, N = Array.from({ length: 11 }, () => new THREE.Vector3(q() - 0.5, q() - 0.5, q() - 0.5).normalize()), D = N.map(() => line(q, 0.38, 0.54)), w = new THREE.Vector3(); /* weathered block: flat faces cut from a ball, soft where they meet */ for (let j = 0; j < a.count; j++) { w.fromBufferAttribute(a, j); for (let n = 0; n < N.length; n++) { const over = w.dot(N[n]) - D[n]; if (over > 0) w.addScaledVector(N[n], -over * 0.93); } a.setXYZ(j, w.x, w.y, w.z); } g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(a.count * 2), 2)); return g; };
+    S.forEach((L, i) => put(i < 2 ? carved(1, 0.8, 0.9, { seed: 90 + i, bevel: 0.09, cuts: 0.02, chip: 0.7, tone: 0.8 }) : knob(i), i < 2 ? m.stones[i] : rock, L, 'Mountain stones'));
+    const lump = new THREE.IcosahedronGeometry(1, 3), v = new THREE.Vector3(), lp = lump.attributes.position; for (let i = 0; i < lp.count; i++) { v.fromBufferAttribute(lp, i); v.multiplyScalar(1 + 0.09 * Math.sin(v.x * 7 + 1) * Math.sin(v.y * 6) + 0.07 * Math.sin(v.z * 9 + v.x * 4)); lp.setXYZ(i, v.x, v.y, v.z); } const round = mergeVertices((lump.deleteAttribute('normal'), lump.deleteAttribute('uv'), lump)); round.computeVertexNormals(); round.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(round.attributes.position.count * 2), 2));
+    O.forEach((L, i) => put(round, m.olive[i], L, 'Mountain olives')); put(new THREE.CylinderGeometry(0.09, 0.16, 1.1, 7), stem, Tk, 'Mountain olive trunks'); }
   city.userData.cameras = CAMERAS;
   city.userData.replaces = [...REPLACES];
   return city;
