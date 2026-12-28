@@ -209,30 +209,19 @@ function makeSculptedLobe(rx, ry, rz, seedOff, M, sunVec) {
 
 // Style A (DEFAULT, FINISHED): Sculpted Matte-Clay Cumulus Family
 // Built from a broad calm base ridge + 2–4 asymmetric overlapping sculpted clay crowns (never spherical pom-poms!)
-function buildSculptedCloud(width, height, depth, rng, M, sunVec, cloudMat) {
-  const g = new THREE.Group();
-  // Broad horizontal main body
-  const main = new THREE.Mesh(makeSculptedLobe(width * 0.50, height * 0.52, depth * 0.48, rng() * 50, M, sunVec), cloudMat);
-  g.add(main);
-
-  // Primary off-center taller crest (gives natural wind-swept asymmetry)
-  const dir = rng() < 0.5 ? -1 : 1;
-  const crest = new THREE.Mesh(makeSculptedLobe(width * 0.32, height * 0.68, depth * 0.42, rng() * 50, M, sunVec), cloudMat);
-  crest.position.set(dir * width * 0.14, height * 0.16, -depth * 0.04);
-  g.add(crest);
-
-  // Secondary shoulder lobe on opposite side (lower, wider)
-  const sh = new THREE.Mesh(makeSculptedLobe(width * 0.36, height * 0.38, depth * 0.40, rng() * 50, M, sunVec), cloudMat);
-  sh.position.set(-dir * width * 0.26, -height * 0.04, depth * 0.05);
-  g.add(sh);
-
-  // Tail wisp tapering horizontally into calm sky
-  if (rng() > 0.25) {
-    const tail = new THREE.Mesh(makeSculptedLobe(width * 0.24, height * 0.22, depth * 0.30, rng() * 50, M, sunVec), cloudMat);
-    tail.position.set(-dir * width * 0.46, -height * 0.08, 0);
-    g.add(tail);
-  }
-  return g;
+/* second version (claude, L153): the first ones were smooth pebbles, "flying saucers". A cloud is a heap: a flat base, three to five big swellings, smaller ones growing on their shoulders. All are melted into one skin (smooth union), so there is no seam and no corner. Lit from the sun's side, cool and still bright below */
+const BALLS = {}, ball = d => BALLS[d] ||= (() => { const G = new THREE.IcosahedronGeometry(1, d), A = G.attributes.position, seen = new Map(), p = [], i = []; for (let j = 0; j < A.count; j++) { const v = [A.getX(j), A.getY(j), A.getZ(j)], key = v.map(q => Math.round(q * 1e4)).join(); if (!seen.has(key)) { seen.set(key, p.length / 3); p.push(...v); } i.push(seen.get(key)); } return { p, i }; })();
+function buildSculptedCloud(w, h, d, rng, M, sun, mat) {
+  const H = h * 1.3, W = w * 0.5, puffs = [], add = (x, y, z, r) => puffs.push([x, y, z, r]), n = 5 + Math.floor(rng() * 3), lean = (rng() - 0.5) * 0.5;
+  for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0, bell = Math.exp(-(((u - lean) / 0.62) ** 2)), r = H * (0.17 + 0.2 * bell) * (0.8 + 0.4 * rng()); add(u * W * 0.74 + (rng() - 0.5) * W * 0.1, r * 0.55 + H * 0.24 * bell * (0.7 + 0.6 * rng()), (rng() - 0.5) * d * 0.34, r); }
+  const big = puffs.length; for (let i = 0; i < 40; i++) { const [x, y, z, r] = puffs[i < 24 ? i % big : Math.floor(rng() * puffs.length)], a = rng() * 6.283, e = -0.1 + rng() * 1.25, q = Math.max(H * 0.055, r * (0.36 + 0.26 * rng())); add(x + Math.cos(a) * Math.cos(e) * r * 0.92, y + Math.sin(e) * r * 0.92, z + Math.sin(a) * Math.cos(e) * r * 0.8, q); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(s * W * (0.66 + 0.14 * i), H * (0.09 - 0.015 * i), (rng() - 0.5) * d * 0.3, H * (0.17 - 0.035 * i) * (0.85 + 0.3 * rng())); // it runs out low at both ends
+  const k = H * 0.017, kb = H * 0.07, B = puffs.length, g = new THREE.Vector3(); let D = 0, crease = 0;
+  /* distance to the melted heap and its direction in one go */ const field = (x, y, z) => { let e = 0, top = 0, gx = 0, gy = 0, gz = 0; for (let i = 0; i < B; i++) { const q = puffs[i], dx = x - q[0], dy = y - q[1], dz = z - q[2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, t = (l - q[3]) / k; if (t > 14) continue; const w = Math.exp(-t); e += w; if (w > top) top = w; gx += w * dx / l; gy += w * dy / l; gz += w * dz / l; } if (e < 1e-30) { crease = 0; D = k * 14; g.set(0, 1, 0); return; } crease = 1 - top / e; const u = -k * Math.log(e), h2 = Math.max(0, Math.min(1, 0.5 - 0.5 * (u + y) / kb)); D = u * (1 - h2) - y * h2 + kb * h2 * (1 - h2); g.set(gx / e * (1 - h2), gy / e * (1 - h2) - h2, gz / e * (1 - h2)).normalize(); };
+  const P = [], N = [], C = [], I = [], E = [], lit = new THREE.Color(M.cloudLit), shade = new THREE.Color(M.cloudShade), warm = new THREE.Color(M.horizon), c = new THREE.Color();
+  for (const [a, b, q, r] of puffs) { const G = ball(r > H * 0.25 ? 14 : 8), p = G.p, off = P.length / 3; for (let i = 0; i < p.length; i += 3) { let x = p[i] * r + a, y = p[i + 1] * r + b, z = p[i + 2] * r + q; for (let t = 0; t < 5; t++) { field(x, y, z); x -= g.x * D * 0.92; y -= g.y * D * 0.92; z -= g.z * D * 0.92; } field(x, y, z); const dent = (noise3(x * 0.42 + a, y * 0.42, z * 0.42) - 0.5) * H * 0.02; P.push(x + g.x * dent, y + g.y * dent, z + g.z * dent); N.push(g.x, g.y, g.z); C.push(0, 0, 0); E.push(crease); } for (const j of G.i) I.push(off + j); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+  const m = new THREE.Mesh(geo, mat); m.userData.paint = (ry) => { /* light is painted for the way the cloud stands: sun side, sky from above, warm glow from the hills below */ const cs = Math.cos(ry), sn = Math.sin(ry), A = geo.attributes.color; for (let i = 0; i < A.count; i++) { const nx = N[i * 3] * cs + N[i * 3 + 2] * sn, ny = N[i * 3 + 1], nz = -N[i * 3] * sn + N[i * 3 + 2] * cs, y = P[i * 3 + 1] / H, s = nx * sun.x + ny * sun.y + nz * sun.z; let L = 0.5 + 0.36 * s + 0.3 * ny + 0.3 * (y - 0.3) - 0.34 * E[i] /* shade where two swellings meet */; const t = Math.max(0, Math.min(1, L)); c.copy(shade).lerp(lit, t * t * (3 - 2 * t)); if (ny < 0) c.lerp(warm, -ny * M.cloudWarm); A.setXYZ(i, c.r, c.g, c.b); } A.needsUpdate = true; }; m.userData.paint(0); return m;
 }
 
 // Style B (IDEA 2): Layered Cut-Wool / Felt Horizon Strata
@@ -312,12 +301,7 @@ export function build({ mood = 'morning', seed = 1, style = 'sculpted_clay' } = 
 
   // 2. Matte clay cloud material (unlit-safe vertex colors + soft ambient/sun response, zero specular shine!)
   const sunVec = new THREE.Vector3(...M.sunDir).normalize();
-  const cloudMat = new THREE.MeshLambertMaterial({
-    vertexColors: true,
-    emissive: new THREE.Color(M.cloudLit),
-    emissiveIntensity: mood === 'third_day' ? 0.16 : 0.28, // prevents harsh black undersides while keeping real lit/shaded contrast!
-    fog: false,
-  });
+  const cloudMat = style === 'sculpted_clay' ? new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }) /* its light is painted, so no lamp of a scene can spoil it */ : new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(M.cloudLit), emissiveIntensity: mood === 'third_day' ? 0.16 : 0.28, fog: false });
 
   const builder =
     style === 'layered_wool' ? buildLayeredWoolCloud :
@@ -404,6 +388,8 @@ export function build({ mood = 'morning', seed = 1, style = 'sculpted_clay' } = 
       clouds.push({ obj: heavy, baseX: x, baseZ: z, az, dist, speed: M.driftSpeed * 0.9 });
     }
   }
+
+  for (const c of clouds) if (c.obj.userData.paint) c.obj.userData.paint(c.obj.rotation.y);
 
   // Very slow, calm tangential drift around the sky ring
   root.tick = (seconds = 0) => {
