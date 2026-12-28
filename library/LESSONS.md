@@ -634,3 +634,10 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Causes:** the skeleton gave the boy a new leg but his straps kept the old size; the belt was an oval from a formula and stayed stiff while the robe bent; the belt ends were straight sticks; the push of the leg on the skirt began at once and drew an edge.
 - **Fix:** straps are laid on the leg as it is in this frame (`skinAt`), belt, knot and ends on the measured cloth (`kit/girdle.js`, for everybody), and skirt and belt are bent together. Faces have keys of their own (`FACE2`, `FACE3` in `motion_test.html`).
 - **Checked per frame,** not on one still. The rules are in `library/MOTION_STANDARD.md`.
+
+## L161: A robe hangs, it is not stretched
+- **Kerry:** "it seems like you are stretching the bottom of their robes which looks meh", and before: feet glitched through the hem. "If we give the capability to freely move while the feet have boundaries so they can't get through."
+- **Before:** the foot pushed a dent into a fixed shape. The hem followed the toes like rubber.
+- **Now (`hangSkirt` in `kit/cloth.js`, used by `kit/skeleton.js` for everybody):** the robe hangs from the belt with its own length; gravity pulls; thighs, shins and feet are walls. A point that gets into a leg goes back to ITS side of the robe, never through to the other. The thick robe follows this net, belt and ends are laid on top.
+- **In a long robe one walks flat:** toes are lifted less and steps are shorter, or the hem catches on them.
+- **For the whole cast:** `bring(R)` gives any standing person the skeleton; `R.cloth(t)` once per picture lets robe and head cloth go on.
