@@ -551,3 +551,8 @@ Kerry: "the characters moving side to side in a way. Not in an obvious way but f
 - **A crowd that walks takes steps.** Frozen figures that glide read as robots. `loadWalkers` bakes twelve moments of one double step for each person.
 - **The same nation comes, stands and leaves** (`nation()` in kit/film_shechem.js): ten tribes, one quiet dye each, families of one to four with gaps.
 - **A face is saved for its name.** Do not open on somebody close and introduce him six seconds later.
+
+### L150: Carrying a beam, and a crowd that takes part
+- A thick beam does not go into a small fist: the hands stood in the air above it. It lies **across both forearms**, like firewood (`kit/carry.js`): the sleeve is measured from above, the beam from below, the gap is a few millimetres.
+- **The far rows take part.** Front rows bowed, the back looked on (Kerry saw this once before, L142). `loadWalkers(..., { move: 'bow' })` bakes six moments of a bow; the wave runs from front to back.
+- **Hands and feet of new people always come from the kit** (Kerry). Odd is welcome, silly is not.
