@@ -537,3 +537,9 @@ The crown snapped 1 to 2 cm in one frame when the lift began: it was set from th
 
 ### L147: Join only what is finished
 The first joining of the whole story started while clips were still being cleaned. It looked fine on an overview, but could have held old or half pictures. Before joining: no cleaning runs any more, every cleaned clip has as many pictures as the rendered one and is newer. After joining: list pictures that equal the one before; only the known one-frame holds may be there.
+
+### L148: First full viewing, first fixes
+- **A fix goes into the shape everybody uses.** The crown's points were solved for the worn crown (L57) but the crown on the cushion was a second model with the old cones. One object, one builder: `kit/crown.js`, band and points are a single skin, so nothing can stand out over the edge.
+- **A falling thing is watched the whole way down**, not at the start and the end. The scroll lay across the armrest with one end over his lap; it could only fall through him. It lies along the armrest now.
+- **One place.** A door shows the real place behind it, never a painted substitute. Kerry sees at once that the hills are other hills.
+- **The same crowd comes and goes.** Count the people in the shots that answer each other.
