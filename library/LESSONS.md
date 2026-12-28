@@ -585,3 +585,14 @@ Kerry about the old ones: "I feel like it wasn't our best work." Flat pale ovals
 - **Everything on a hill asks the hill:** use `terrainY`, never `slope` or `mountain` alone (the first stones lay three metres underground). A house looks for the flattest place nearby (`flat`), otherwise it stands on a tower of foundation or hangs in the air.
 - **Taken out:** smoke made of see-through balls (looked like ghosts in the sky), and a flat vineyard around the watchtower that stuck out of the slope.
 - **Look at the corners of the picture**, not only at the middle.
+
+## L155: What makes a new person feel wrong (Kerry on the first five by Codex and Antigravity)
+- **Soft nose, soft hair:** a smooth drop and a cap with grooves. Firm clay has decisions: bridge, tip, wings; locks with an end and real gaps.
+- **Bulky arms, small hands:** kit hands had been scaled down, the sleeves had not. Forearm radius = 0.072 x hand scale, upper arm at most 0.08 x hand scale. Scale a hand only together with its arm.
+- **No neck:** a head directly on a collar makes the whole upper body look off. Show 3 to 5 cm of neck; a thick collar ring swallows it.
+- **Arms:** they start at the widest point of the shoulder, as the continuation of its slope. Not beside the body (looks plugged on), not in front of it (looks sunk in).
+- **Beard with a straight upper line:** a beard has no upper edge. It starts thin at the sideburns and sinks into the skin.
+- **All hair of one person is one material:** beard, moustache, brows and hair with the same strands and the same strength, all lying on the skin. One carved and three smooth look like two different models.
+- **Beard and moustache may connect** around the corners of the mouth, if the mouth stays free.
+- **A chest never runs inward** on a round or old person: cloth hangs from the fullest point.
+- **Good:** a child's front curls sunk partly into the head, with gaps between them.
