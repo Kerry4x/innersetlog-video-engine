@@ -684,3 +684,7 @@ The official person test supplied the turnarounds, head and hand close-ups, expr
 ## Shechem street finish
 
 The eight roadside houses closest to the gate have recessed masonry windows, plank doors, thresholds, worked beams and yard pieces. The road blends into the gate approach, and the oak has additional visible roots and a fitted limestone ring. The clear street and its existing low roofline remain the route through the site. The film angles keep most joinery small, so the road-level angle is included for close review. [Four film cameras and two layout views](img/Shechem-street-finish.jpg)
+
+## Shechem palace frontage
+
+Add `palace_front.js` beside `outside_palace.js` at the same origin. The piece supplies upper and lower barred window reveals, cedar lintels and beam ends, and two clay lamps on brackets. The guard anchors are x ±2.20, y 0.663, z 1.38. The shot 29 camera and an oblique check use the square's lighting, with the king previewed in the doorway. [Facade review](img/Shechem-palace-front.jpg)
