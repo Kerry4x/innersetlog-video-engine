@@ -2,7 +2,7 @@
 // Geometry matches look_tests/clayref.html; every moving part sits on its own pivot so it can act.
 // Rig: body (lean/sway/bob), head (nod/turn/tilt), eyes (look), upper+lower lids (blink/squint/widen),
 // brows (raise/angry/sad), jaw (talk; carries the beard), arms (shoulder/elbow/wrist), fingers (curl/point), feet (walk).
-import * as THREE from 'three'; import { crownPiece } from './crown.js';
+import * as THREE from 'three'; import { crownPiece } from './crown.js'; import { carriage } from './walk.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ridge, onHeight, wrapLids } from './ridge.js';
 
@@ -423,7 +423,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     R.head.position.y -= 0.035; } /* slimmer sleeves, shoulders tucked in: not a bodybuilder */ /* smaller shoulder balls tucked into the sweater: no puffed epaulettes */
 
   // ---------- posing API (all angles in radians) ----------
-  R.setBody = ({ lean = 0, sway = 0, twist = 0, bob = 0, breathe = 0 } = {}) => { R.body.rotation.set(lean, twist, sway); R.body.position.y = bob; R.robe.scale.set(1 + breathe * 0.008, 1, 1 + breathe * 0.012); }; /* breathing moves the chest only: hands resting on things stay planted */
+  R.setBody = ({ lean = 0, sway = 0, twist = 0, bob = 0, breathe = 0, shift = 0 } = {}) => { R.body.rotation.set(lean, twist, sway); R.body.position.y = bob; R.body.position.x = shift; R.robe.scale.set(1 + breathe * 0.008, 1, 1 + breathe * 0.012); }; /* breathing moves the chest only: hands resting on things stay planted */
   R.setHead = ({ nod = 0, turn = 0, tilt = 0 } = {}) => R.head.rotation.set(nod, turn, tilt);
   R.joy = (j) => { (R.stache || []).forEach(([pv, s]) => { pv.rotation.z = s * 0.5 * j; pv.position.y = (pv.userData.y0 ??= pv.position.y) + 0.004 * j; }); /* the area under the eyes is left alone: raised cheeks and lids looked like swollen double bags (Kerry, L117) */ };
   // lid: + closes (1 = shut), - widens; squint raises the lower lid; brows: raise (up/down), angry (inner down), sad (inner up)
@@ -464,7 +464,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   /* L59: a robed walk driven by the DISTANCE covered, so a planted foot stays where it is while the body passes over it (no sliding). Half the cycle a foot is down and moves back at body speed,
      the other half it lifts under the robe and swings forward, and is flat again before it comes out past the hem (toes never cross the cloth). The front of the robe gives where a toe steps out.
      dist = metres walked, amt 0..1 fades the stride at the end; S = metres per step pair. Returns the body motion for setBody / setArm. */
-  R.stride = (dist, amt = 1, S = 0.62) => {
+  R.stride = (dist, amt = 1, S = 0.62, style = R.gait || 'farmer') => {
     const ph = dist / S, A0 = S / 4, sm = t => t * t * (3 - 2 * t), cl = t => Math.max(0, Math.min(1, t));
     R.feet.forEach((f, i) => { const u = (((ph + i / 2) % 1) + 1) % 1; let z, y; if (u < 0.5) { z = A0 * (1 - 4 * u); y = 0; } else { const k = (u - 0.5) * 2; z = -A0 + 2 * A0 * sm(k); y = 0.034 * Math.sin(Math.PI * k) * (1 - sm(cl((k - 0.35) / 0.4))); }
       f.position.z = 0.2 - 0.05 * amt + z * amt; f.position.y = 0.035 + y * amt;
@@ -472,7 +472,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     const g = R.robe.geometry, P = g.attributes.position; if (!R.robe.userData.base) R.robe.userData.base = P.array.slice(); const B = R.robe.userData.base;
     for (let i = 0; i < P.count; i++) { const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2]; let dz = 0; if (y < 0.55 && z > 0) { const t = (0.55 - y) / 0.45, fr = cl(z / 0.2); for (const f of R.feet) { const e = Math.max(0, f.position.z + 0.112 - 0.3); dz = Math.max(dz, e * 0.6 * t * t * fr * Math.exp(-(((x - f.position.x) / 0.13) ** 2))); } } P.setXYZ(i, x, y, z + dz); }
     P.needsUpdate = true; g.computeVertexNormals(); smoothSeams(g); R.robe.rotation.set(0, 0, 0);
-    const w = ph * Math.PI * 2; return { bob: 0.007 * (1 - Math.cos(2 * w)) * amt, sway: Math.sin(w) * 0.02 * amt, swing: Math.cos(w) * 0.4 * amt, twist: -Math.cos(w) * 0.05 * amt };
+    return carriage(ph, style, amt, Math.sign(R.feet[0].position.x) || -1); /* L149: each arm swings AGAINST the leg of its side, the hips shift, the head stays level */
   };
   // walk cycle: phase 0..1 per step pair; feet slide forward/back under the robe, robe swings
   R.walk = (phase, amt = 1) => {
