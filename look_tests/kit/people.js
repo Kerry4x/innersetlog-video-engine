@@ -1,7 +1,7 @@
 // kit/people.js: many different people from one kit. buildPerson(o) = buildCharacter(o) + build of the body, height, headcloth, veil, short tunic, staff.
 //   belly 0..0.14 (round front), broad -0.05..0.08 (shoulders), tall 0.86..1.1, stoop 0..0.3, hem 0.1 (long) .. 0.5 (knee), headwear, staff, stripes
 // Kept apart from claychar.js so the approved David and Nathan do not change.
-import * as THREE from 'three'; import { gripUpright } from './hold.js'; import { stick, WOOD } from './craft.js';
+import { girdle } from './girdle.js'; import * as THREE from 'three'; import { gripUpright } from './hold.js'; import { stick, WOOD } from './craft.js';
 import { poleAt, buildCharacter, clay, M, lathe, useHead, smoothSeams } from './claychar.js'; import { sandalFoot } from './feet.js'; import { sculptRobe, sculptHair, sculptSideburns, sculptBeard, sculptStache } from './robe_sculpt.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* push every body mesh (robe, belt, knot, cloak, collar) by one field, so clothes stay on the body whatever its build */
@@ -65,6 +65,7 @@ export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem 
   if (R.headwear && (headwear.type === 'cloth' || headwear.type === 'veil' || !['wrap', 'circlet', 'straw'].includes(headwear.type))) drape(R);
   /* L144: matte skin. The noon sun made bright discs on foreheads and noses (gate G6); a face of clay has a soft shine, no lamp in it */
   { const hex = new THREE.Color(c.skin || '#c8784e').getHexString(); R.root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color && m.color.getHexString() === hex) { m.roughness = Math.max(m.roughness, 0.8); if ('sheen' in m) m.sheen = Math.min(m.sheen, 0.03); } }); }
+  if (sculpted && !c.seated) R.girdle = girdle(R); /* belt, knot and ends laid on the measured cloth (L160) */
   R.root.scale.setScalar(tall); if (stoop) { R.setBody && R.setBody({ lean: stoop }); }
   if (staff) { const W = new THREE.Group(), h = staff.h || 1.5; R.root.add(W); M(stick([[0, 0.0168], [h * 0.5, 0.0172], [h, 0.0195]], { seed: h * 3 }), WOOD('#6b4a2c'), W); R.staff = W; }
   return R; }

@@ -13,3 +13,6 @@ Example of effort: the palace front of the David video (`production/for_kerry/94
 8. **One continuous place.** What one sees from another angle is the same place.
 9. **Look at it in the film camera and in the film light**, not only in your own preview.
 10. **Would you show it to Kerry without a sentence of excuse?** If not, it is not finished.
+
+## Rules of touch (28 December, L158)
+Say for every new thing which of the four it is: **held** (fixed in the closed fist, may swing from there), **worn** (on the measured body), **laid** (cloth, the body holds it), **swung** (its path is measured first). Tools: `kit/cloth.js`. Nothing may stand more than 4 mm in anything else, in any frame. Clothes, veils and things in hands may and should move inside these walls.

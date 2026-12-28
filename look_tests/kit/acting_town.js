@@ -1,18 +1,13 @@
 // The people in the back act too (L142). Kerry: "why does only the 3 people in the front react? and bow". Whoever is seen in a shot is a real person from the kit, picked by hand, with a small part of their own.
 // CAST_TOWN[shot] = who stands where, nearest to the camera first. TOWN_ACT[shot](who, i) = { faces, bodies, arms } in the format of kit/move_people.js.
-export const CAST_TOWN = {
-  6: ['weaver', 'stonecutter', 'water_girl', 'baker', 'tall_youth', 'grandfather', 'potter', 'young_mother', 'shepherd', 'old_aunt', 'herdsman'],
-  28: ['weaver', 'water_girl', 'baker', 'grandfather', 'shepherd', 'tall_youth', 'potter', 'stonecutter', 'young_mother', 'herdsman', 'old_aunt'],
-  7: ['baker', 'young_mother', 'potter', 'tall_youth', 'old_aunt', 'shepherd', 'weaver', 'stonecutter'],
-  9: ['weaver', 'water_girl', 'baker', 'grandfather', 'shepherd', 'tall_youth', 'potter', 'stonecutter', 'young_mother', 'herdsman', 'old_aunt'],
-  27: ['potter', 'stonecutter', 'weaver', 'young_mother', 'grandfather', 'youth'],
-};
+/* L156 (Kerry: in 1 they stand loosely, in 2 crowded, and in 3 other people stand in front): ONE nation, one order, one set of places. Whoever comes first in 6 stands first in 7, 9, 24, 27 and leaves first in 28 */
+const NATION = ['weaver', 'stonecutter', 'water_girl', 'baker', 'tall_youth', 'grandfather', 'potter', 'young_mother', 'shepherd', 'old_aunt', 'herdsman'];
+export const CAST_TOWN = { 6: NATION, 7: NATION, 9: NATION, 24: NATION, 27: NATION, 28: NATION };
 /* where they stand, measured from the steps (x to the right of the king, z away from him): in the gaps between the three in front, two loose rows, so that every bow is seen */
 /* how much room somebody needs, as a radius: broad shoulders, a hammer or a staff need more */
 export const ROOM = { stonecutter: 0.62, shepherd: 0.6, grandfather: 0.5, herdsman: 0.5 };
-export const SPOTS = { 9: [[1.12, 5.55], [0.2, 5.55], [-0.68, 5.75], [-1.55, 5.6], [2.0, 7.5], [0.86, 7.2], [0.18, 8.45], [-0.42, 7.2], [-1.55, 7.3], [-2.5, 7.3], [-0.95, 8.6]] } /* never closer than 0.75: veils are wide */;
-SPOTS[28] = SPOTS[9].map(([x, z]) => [x, z + 1.1]);
-/* shot 6: they come in loose rows behind the speaker */ SPOTS[6] = [[-1.9, 9.7], [2.45, 10.4], [0.55, 11.1], [-2.55, 11.5], [1.6, 12.0], [2.4, 12.5], [-1.35, 12.6], [-0.45, 13.0], [0.75, 13.6], [-2.7, 13.7], [3.1, 14.0]];
+const COME = [[-1.9, 9.7], [2.45, 10.4], [0.55, 11.1], [-2.55, 11.5], [1.6, 12.0], [2.4, 12.5], [-1.35, 12.6], [-0.45, 13.0], [0.75, 13.6], [-2.7, 13.7], [3.1, 14.0]] /* 6: loose rows behind the speaker */, STAND = COME.map(([x, z]) => [x * 0.86, z - 4.2]) /* the same rows, 4 m further on: they have arrived. Never closer than 0.75: veils are wide */, LATER = STAND.map(([x, z]) => [x, z + 0.9]) /* third day: the three in front stand a step further back, so do they */;
+export const SPOTS = { 6: COME, 7: STAND, 9: STAND, 24: LATER, 27: LATER, 28: LATER };
 const up = [0, 0.26], ease = { soft: 1 };
 /* one bow: from .. down .. hold .. up. depth of the body, nod of the head, how long it takes */
 const bow = (t0, { depth = 0.18, nod = 0.42, down = 0.36, hold = 0.3, rise = 0.4, look = 0, lid = 1.32, side = 0, before = {} } = {}) => ({
@@ -44,4 +39,6 @@ const GAIT = { speaker: [0.88, 0.0], farmer: [0.84, 0.5], mother: [0.62, 0.2], o
 export const coming = (k, at, king, i) => { const [v, phase] = GAIT[k] || [0.8, 0.3], step = k in LONG ? 0.52 : 0.78, yaw = Math.atan2(at[0] * 0.1 + 0.05 * Math.sin(i * 2.3), king[1] - at[1]) /* everybody his own way, side by side; when all aimed at the king they pressed together */, dx = Math.sin(yaw), dz = Math.cos(yaw), T = 3.6, s = i % 2 ? 0.6 : -0.6, t0 = 0.5 + (i * 0.37) % 1.4, h = { soft: 1, raise: 0.55, lid: -0.04, sad: 0.15 }, chat = i % 3 === 1;
   return { step, phase: phase * step, path: [[0, ...at], [T, at[0] + dx * v * T, at[1] + dz * v * T]], turn: [[0, yaw], [T, yaw]], keepArms: ['weaver', 'water_girl', 'baker', 'old_aunt', 'mother', 'old_woman', 'farmer', 'grandfather', 'shepherd', 'stonecutter'].includes(k),
     faces: chat ? [[0, { ...h, look: [0, 0.25] }, { nod: -0.05 }], [t0, { ...h, look: [0, 0.25] }, { nod: -0.05 }], [t0 + 0.4, { ...h, joy: 0.35, look: [s, 0] }, { turn: s * 0.8, nod: 0.03 }], [t0 + 0.9, { ...h, joy: 0.35, look: [s, 0] }, { turn: s * 0.8, nod: 0.08 }], [t0 + 1.4, { ...h, look: [0, 0.25] }, { nod: -0.06 }]] : [[0, { ...h, look: [0, 0.2] }, { nod: -0.03 }], [1.6, { ...h, raise: 0.7, look: [0, 0.32] }, { nod: -0.09 }], [3.1, { ...h, raise: 0.6, look: [0, 0.3] }, { nod: -0.07 }]], bodies: [[0, 0.03], [3, 0.03]] }; };
-export const TOWN_ACT = { 7: (k, i) => seven(i), 9: (k, i) => (NINE[k] || NINE.shepherd)(), 27: answer };
+/* shot 24, the third day: they wait for the door. Eyes up, a look at the neighbour, somebody shifts his weight */
+const waiting = (k, i) => { const s = i % 2 ? 0.6 : -0.6, t0 = 0.4 + (i * 0.53) % 1.9, h = { ...ease, raise: 0.45, lid: -0.03, look: up }; return { faces: [[0, h, { nod: -0.04 }], [t0, h, { nod: -0.05 }], [t0 + 0.35, { ...h, look: [s, 0] }, { turn: s * 0.6 }], [t0 + 0.9, { ...h, look: [s, 0] }, { turn: s * 0.6 }], [t0 + 1.3, h, { nod: -0.07 }]], bodies: [[0, 0], [t0 + 0.6, 0.02], [t0 + 1.5, 0]] }; };
+export const TOWN_ACT = { 24: waiting, 7: (k, i) => seven(i), 9: (k, i) => (NINE[k] || NINE.shepherd)(), 27: answer };
