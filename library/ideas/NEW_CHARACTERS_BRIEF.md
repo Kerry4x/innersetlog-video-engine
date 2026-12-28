@@ -59,6 +59,8 @@ Never copied from an existing show or character.
 10. Somebody one laughs AT: no neck, a chest like a box, a grin (Codex's kiln keeper, first round). Odd is welcome, silly is not.
 11. "Good enough" for somebody in the background. Kerry looks at them too.
 
+12. Neck, shoulders, arm and hand proportions, beards, one kind of hair per person: the measured rules are in `library/LESSONS.md` L155.
+
 ## Hand in
 The file, the picture between ours, the black shapes, the five faces of each person, and one honest line per person about what is still weak. Then two sentences: what did you try that our cast does not have, and what should the kit learn from it?
 Say openly which references you studied. Principles only, never a design.
