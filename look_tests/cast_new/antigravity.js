@@ -66,49 +66,38 @@ function buildClayEar(THREE, skM, parent, { side = 1, h = 0.092, w = 0.062, d = 
   if (!EAR_CACHE[key]) {
     // Local ear coordinates (unit scale, then scaled to [d, h, w]):
     // +x = outward from head (mirrored by `side`), +y = up, +z = forward toward face
+    // Simple, thick, smooth clay roll (no sharp ridges or nibbled top edge!)
     const rimPts = [
-      [-0.04, 0.36,  0.22], // upper front root growing seamlessly out of head
-      [0.28,  0.44,  0.02], // top helix arch
-      [0.42,  0.22, -0.32], // upper-back helix rim
-      [0.39, -0.10, -0.36], // mid-back helix rim
-      [0.28, -0.35, -0.18], // lower-back into lobe
+      [-0.08, 0.34,  0.22], // smooth front root growing out of skull
+      [0.24,  0.40,  0.04], // thick smooth top arch
+      [0.36,  0.18, -0.26], // smooth upper-back roll
+      [0.34, -0.10, -0.30], // smooth mid-back roll
+      [0.24, -0.32, -0.14], // smooth transition into lobe
     ];
     const rimSegs = [];
     for (let i = 0; i < rimPts.length - 1; i++) {
-      rimSegs.push(cone(rimPts[i], rimPts[i + 1], 0.145, 0.140));
+      rimSegs.push(cone(rimPts[i], rimPts[i + 1], 0.185, 0.180));
     }
-    // Outer backing plate (slightly cupped forward)
-    const backCup = ell([0.10, 0.02, -0.06], [0.22, 0.45, 0.36]);
-    // Rounded fleshy lobe at bottom
-    const lobe = ell([0.16, -0.37, 0.02], [0.18, 0.17, 0.21]);
-    // Front tragus root merging solidly into the skull side (-x goes into skull)
-    const rootAnchor = ell([-0.14, 0.04, 0.16], [0.28, 0.38, 0.22]);
-    // Subtle inner antihelix ridge
-    const antiHelix = cone([0.18, 0.18, -0.14], [0.16, -0.16, -0.14], 0.095, 0.085);
-    // Concave hollow (concha) carved out of the outer side (+x) inside the rim!
-    const hollow = ell([0.38, 0.01, -0.04], [0.25, 0.28, 0.21]);
-    // Upper scapha groove just inside the top-back rim so the helix clearly rolls inward
-    const scapha = ell([0.40, 0.24, -0.14], [0.20, 0.13, 0.16]);
+    const backCup = ell([0.08, 0.02, -0.04], [0.24, 0.44, 0.35]);
+    const lobe = ell([0.15, -0.34, 0.02], [0.20, 0.19, 0.23]);
+    const rootAnchor = ell([-0.14, 0.02, 0.16], [0.30, 0.38, 0.24]);
+    // Single clean, soft oval hollow inside the thick roll
+    const hollow = ell([0.40, 0.02, -0.02], [0.24, 0.25, 0.19]);
 
     const fUnit = (x0, y, z) => {
       const x = x0 * side;
-      let q = smin(backCup(x, y, z), lobe(x, y, z), 0.12);
-      q = smin(q, rootAnchor(x, y, z), 0.14);
-      for (const r of rimSegs) q = smin(q, r(x, y, z), 0.10);
-      // Carve the concave concha hollow + scapha recess
-      q = smax(q, -hollow(x, y, z), 0.08);
-      q = smax(q, -scapha(x, y, z), 0.07);
-      // Add subtle antihelix swell back inside the hollow
-      q = smin(q, antiHelix(x, y, z), 0.07);
+      let q = smin(backCup(x, y, z), lobe(x, y, z), 0.16);
+      q = smin(q, rootAnchor(x, y, z), 0.16);
+      for (const r of rimSegs) q = smin(q, r(x, y, z), 0.15);
+      q = smax(q, -hollow(x, y, z), 0.11);
       return q;
     };
 
-    // Map unit SDF to physical metres (x: d, y: h, z: w)
     const f = (x, y, z) => fUnit(x / d, y / h, z / w) * Math.min(d, h, w);
     const pad = 0.008;
     const mn = [side > 0 ? -0.45 * d - pad : -0.68 * d - pad, -0.62 * h - pad, -0.58 * w - pad];
     const mx = [side > 0 ?  0.68 * d + pad :  0.45 * d + pad,  0.64 * h + pad,  0.46 * w + pad];
-    const cell = Math.max(0.0022, Math.min(d, h, w) * 0.085);
+    const cell = Math.max(0.0018, Math.min(d, h, w) * 0.072);
     EAR_CACHE[key] = sculpt(f, mn, mx, cell, (x, y, z) => [z * 12, y * 12]);
   }
   const mesh = new THREE.Mesh(EAR_CACHE[key], skM);
@@ -342,7 +331,6 @@ function buildUnifiedSculptedRobe(THREE, M, parent, spec) {
     const f = (x, y, z) => {
       let d = torsoSDF(x, y, z);
       for (const s of sleeves) d = smin(d, s(x, y, z), blendK);
-      if (Math.abs(d) < 0.025) d += dents(x, y, z, 0.0012, 1.3);
       return d;
     };
 
@@ -635,10 +623,10 @@ function buildBoazOld({ THREE, clay, M }) {
     y: 0.65, rx: 0.188, rz: 0.173, thick: 0.021, hex: trimHex, tailLen: 0.16, knotX: 0.062, centerZ: boazCenterZ(0.65),
   });
 
-  // Lowered, slimmer wool collar (y = 1.025) so 4 cm of real sculpted neck shows coming forward out of the bent back!
-  const collar = M(new THREE.TorusGeometry(0.106, 0.021, 16, 44), robeM, body);
-  collar.rotation.x = Math.PI / 2 + 0.34;
-  collar.position.set(0, 1.025, 0.052);
+  // Lowered wool collar seated solidly ON the robe neckline all the way round (zero gap behind neck from side!)
+  const collar = M(new THREE.TorusGeometry(0.094, 0.026, 18, 44), robeM, body);
+  collar.rotation.x = Math.PI / 2 + 0.12;
+  collar.position.set(0, 1.012, 0.056);
 
   // Clear 4 cm sculpted neck emerging forward from the stooped upper back
   const neck = M(new THREE.CylinderGeometry(0.062, 0.072, 0.15, 24), skM, body);
@@ -902,35 +890,37 @@ function buildNaomiChild({ THREE, clay, M }) {
   }
 
   // ONE CONTINUOUS HEAD OF CARVED CURLY HAIR:
-  // - Smoothly parted BEHIND & ABOVE both ears so her sculpted 3D ears are clearly visible from 3/4 and side!
-  // - Clean smooth scalloped front hairline hugging the forehead (ZERO disconnected dots, ZERO stand-off!)
-  const hairGeo = new THREE.SphereGeometry(0.200, 84, 68);
+  // - Isotropic 3D curls EVERYWHERE (crown, sides, AND back — no smooth waves on the sides!)
+  // - Smoothly parted behind & above both sculpted ears so ears stay clearly visible
+  const hairGeo = new THREE.SphereGeometry(0.200, 88, 72);
   hairGeo.rotateY(Math.PI);
   const hPos = hairGeo.attributes.position;
   const v = new THREE.Vector3();
-  const hCenter = new THREE.Vector3(0, 0.238, -0.030);
+  const hCenter = new THREE.Vector3(0, 0.236, -0.036);
   for (let i = 0; i < hPos.count; i++) {
     v.fromBufferAttribute(hPos, i);
     const dir = v.clone().normalize();
-    const c1 = Math.abs(Math.sin(dir.x * 9.8 + dir.z * 4.4) * Math.cos(dir.y * 9.2 - dir.z * 3.8));
-    const c2 = 0.5 + 0.5 * Math.sin(dir.x * 17.5 - dir.y * 13.5 + dir.z * 7.5);
+    // Isotropic 3D curl bumps (equal curl size on front, sides, crown, and back — never stretched waves!)
+    const k1 = 12.2, k2 = 18.5;
+    const g1 = Math.sin(dir.x * k1) * Math.cos(dir.y * k1)
+             + Math.sin(dir.y * k1) * Math.cos(dir.z * k1)
+             + Math.sin(dir.z * k1) * Math.cos(dir.x * k1);
+    const g2 = Math.sin(dir.x * k2 + 1.1) * Math.sin(dir.y * k2 - 0.7) * Math.sin(dir.z * k2 + 0.5);
+    const curlBump = 0.0145 * Math.pow(clamp01(0.5 + 0.34 * g1), 0.9) + 0.0045 * (0.5 + 0.5 * g2);
 
-    // Smoothly fade high-freq noise near the front forehead border so hairline edge is clean and rounded up close!
-    const frontEdgeFade = 1 - 0.88 * sm(dir.z, 0.15, 0.55) * sm(0.65 - dir.y, 0.0, 0.35);
-    const ridge = (0.016 * Math.pow(c1, 0.85) + 0.0038 * c2) * frontEdgeFade;
+    // Keep curls full on sides AND back; only soften right at the very front brow edge
+    const browFade = 1 - 0.55 * sm(dir.z, 0.45, 0.78) * sm(0.52 - dir.y, 0.0, 0.30);
     const crownBoost = 0.017 * sm(dir.y, 0.05, 0.75);
-    const backFull = 0.020 * sm(-dir.z, 0.0, 0.75);
-    // Gentle forehead clearing so the hairline curves naturally above the eyebrows with scalloped soft curl lobes
-    const scallop = 0.0075 * Math.pow(0.5 + 0.5 * Math.cos(dir.x * 13.5 + 0.4), 1.4) * sm(dir.z, 0.25, 0.65) * sm(dir.y, 0.12, 0.48) * (1 - sm(dir.y, 0.48, 0.72));
-    const frontClear = -0.030 * sm(dir.z, 0.18, 0.66) * sm(0.54 - dir.y, 0.0, 0.40);
+    const backFull = 0.018 * sm(-dir.z, 0.0, 0.75);
+    const frontClear = -0.030 * sm(dir.z, 0.22, 0.68) * sm(0.54 - dir.y, 0.0, 0.40);
 
-    // Smooth ear-clearing recess around both ears (head coords: |x| ~ 0.184, y ~ 0.178, z ~ -0.004)
-    let rad = 0.192 + ridge + crownBoost + backFull + frontClear + scallop;
+    let rad = 0.192 + curlBump * browFade + crownBoost + backFull + frontClear;
     const wx = dir.x * rad * 1.03;
     const wy = hCenter.y + dir.y * rad * 1.02;
     const wz = hCenter.z + dir.z * rad * 1.03;
-    const earDist = Math.hypot((Math.abs(wx) - 0.182) / 0.056, (wy - 0.178) / 0.060, (wz - 0.002) / 0.058);
-    const earRecess = -0.042 * (1 - sm(earDist, 0.62, 1.42));
+    // Smooth ear-clearing recess around both ears (|x| ~ 0.184, y ~ 0.178, z ~ -0.004)
+    const earDist = Math.hypot((Math.abs(wx) - 0.182) / 0.054, (wy - 0.178) / 0.058, (wz - 0.002) / 0.056);
+    const earRecess = -0.042 * (1 - sm(earDist, 0.62, 1.40));
     rad += earRecess;
 
     hPos.setXYZ(i, dir.x * rad * 1.03, dir.y * rad * 1.02, dir.z * rad * 1.03);
@@ -940,28 +930,35 @@ function buildNaomiChild({ THREE, clay, M }) {
   const hairMesh = M(hairGeo, hairM, head);
   hairMesh.position.copy(hCenter);
 
-  // SMOOTH ROUNDED FRONT CURLS MERGED SOLIDLY INTO THE HAIRLINE AND LYING FLUSH ON THE FOREHEAD
-  // Overlapping the main hair mass along the exact brow hairline (zero isolated dots on forehead or temples!)
+  // ROW OF 6 VARIED-SIZE ROUNDED FRONT CURLS (Kerry-liked design):
+  // Each curl is partly sunk into the forehead (flush, zero stand-off) with natural gaps between them,
+  // and grows cleanly OUT of the curly hair mass behind it via a smooth root bridge!
   const frontCurls = [
-    // [azimuthRad, y, rx, ry, rz, sink]
-    [-0.54, 0.318, 0.038, 0.025, 0.024, -0.015], // left temple-brow curl merged into hairline
-    [-0.28, 0.330, 0.038, 0.026, 0.023, -0.015], // left-center curl merged into hairline
-    [ 0.02, 0.334, 0.035, 0.025, 0.022, -0.015], // center curl merged into hairline
-    [ 0.30, 0.328, 0.037, 0.025, 0.023, -0.015], // right-center curl merged into hairline
-    [ 0.54, 0.316, 0.037, 0.025, 0.024, -0.015], // right temple-brow curl merged into hairline
-    [-0.86, 0.292, 0.035, 0.027, 0.026, -0.014], // left side curl merged solidly into hair above ear
-    [ 0.86, 0.292, 0.035, 0.027, 0.026, -0.014], // right side curl merged solidly into hair above ear
+    // [azimuthRad, y, rx, ry, rz]
+    [-0.70, 0.296, 0.028, 0.025, 0.024], // far-left temple curl (smaller)
+    [-0.44, 0.314, 0.032, 0.027, 0.025], // left curl (medium-large)
+    [-0.16, 0.324, 0.034, 0.028, 0.025], // left-center curl (largest)
+    [ 0.12, 0.326, 0.026, 0.023, 0.022], // right-center curl (small, asymmetric gap!)
+    [ 0.38, 0.316, 0.033, 0.027, 0.025], // right curl (medium-large)
+    [ 0.66, 0.298, 0.029, 0.025, 0.024], // far-right temple curl (medium-small)
   ];
-  for (const [az, cy, rx, ry, rz, sink] of frontCurls) {
+  for (const [az, cy, rx, ry, rz] of frontCurls) {
     const sr = naomiSkullR(cy);
-    const cx = Math.sin(az) * (sr * 1.02 + sink);
-    const cz = Math.cos(az) * (sr * 0.98 + sink);
-    const cg = new THREE.SphereGeometry(1, 24, 18);
-    cg.scale(rx, ry, rz);
-    const cm = M(cg, hairM, head);
-    cm.position.set(cx, cy, cz);
-    cm.rotation.y = az;
-    cm.rotation.x = -0.28;
+    // Elongated rounded curl puff curving smoothly back UP into the main hair cap (zero disconnected dot!)
+    const curlCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(Math.sin(az) * (sr * 0.96), cy + 0.026, Math.cos(az) * (sr * 0.84) - 0.020), // rooted inside hair cap!
+      new THREE.Vector3(Math.sin(az) * (sr * 1.00), cy + 0.012, Math.cos(az) * (sr * 0.94) - 0.004), // arch over hairline
+      new THREE.Vector3(Math.sin(az) * (sr * 0.99), cy - 0.004, Math.cos(az) * (sr * 0.96)),          // rounded tip partly sunk into forehead!
+    ]);
+    const tubeGeo = new THREE.TubeGeometry(curlCurve, 14, ry * 0.86, 16, false);
+    M(tubeGeo, hairM, head);
+    // Clean rounded front end-cap partly sunk into forehead
+    const tipPt = curlCurve.getPoint(1);
+    const tipGeo = new THREE.SphereGeometry(1, 20, 16);
+    tipGeo.scale(rx * 0.88, ry * 0.88, rz * 0.82);
+    const tipM = M(tipGeo, hairM, head);
+    tipM.position.copy(tipPt);
+    tipM.rotation.y = az;
   }
 
   // Natural warm clay lips (just slightly darker than skin #cc8e62 -> #ad704c, ZERO lipstick red!)
