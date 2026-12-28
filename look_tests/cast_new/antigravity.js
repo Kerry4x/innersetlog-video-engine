@@ -13,10 +13,23 @@
 //
 // Format: export const WHO, export function build(who, { THREE, clay, M, lathe })
 
+import { buildCharacter } from '../kit/claychar.js';
+import { sandalFoot } from '../kit/feet.js';
+
 export const WHO = ['miriam', 'tamar', 'boaz_old', 'gideon_wide', 'naomi_child', 'ezra_reed'];
 
 function mat(clay, hex, extra = {}) {
   return clay(hex, { roughness: 0.88, clearcoat: 0, sheen: 0, bumpScale: 0.45, ...extra });
+}
+
+// Extract genuine kit sculpted hands (palm + 4 fingers + thumb) from kit/claychar.js — never invented from scratch!
+function makeKitHands(skinHex) {
+  const tmp = buildCharacter({ skin: skinHex });
+  const hL = tmp.arms[0].hand.g;
+  const hR = tmp.arms[1].hand.g;
+  hL.removeFromParent();
+  hR.removeFromParent();
+  return { L: hL, R: hR };
 }
 
 function makeClayTube(THREE, M, rTop, rBot, len, material, parent, segs = 22) {
@@ -30,19 +43,7 @@ function makeClayTube(THREE, M, rTop, rBot, len, material, parent, segs = 22) {
   return g;
 }
 
-function makeClayHand(THREE, M, scale, skinMat, parent, sideSign) {
-  const g = new THREE.Group();
-  parent.add(g);
-  const palm = M(new THREE.SphereGeometry(0.044 * scale, 18, 14), skinMat, g);
-  palm.scale.set(0.88, 1.18, 0.56);
-  palm.position.set(0, -0.042 * scale, 0.008 * scale);
-  const thumb = M(new THREE.CapsuleGeometry(0.015 * scale, 0.026 * scale, 8, 12), skinMat, g);
-  thumb.position.set(-sideSign * 0.030 * scale, -0.032 * scale, 0.018 * scale);
-  thumb.rotation.set(0.32, 0, sideSign * 0.48);
-  return g;
-}
-
-function makeArticulatedArm(THREE, M, cfg, parent, sideSign) {
+function makeArticulatedArm(THREE, M, cfg, parent, sideSign, kitHand) {
   const { sx, sy, sz, upperLen, foreLen, rSh, rEl, rWr, sleeveMat, skinMat, cuffHex, handScale = 1.0, clay } = cfg;
   const sh = new THREE.Group();
   sh.position.set(sideSign * sx, sy, sz);
@@ -71,24 +72,20 @@ function makeArticulatedArm(THREE, M, cfg, parent, sideSign) {
   const wr = new THREE.Group();
   wr.position.set(0, -foreLen, 0);
   el.add(wr);
-  M(new THREE.SphereGeometry(rWr * 0.90, 14, 12), skinMat, wr);
-  makeClayHand(THREE, M, handScale, skinMat, wr, sideSign);
+  M(new THREE.SphereGeometry(rWr * 0.92, 14, 12), skinMat, wr);
+  // Mount genuine kit hand scaled to fit this character
+  kitHand.scale.setScalar(1.25 * handScale);
+  kitHand.position.set(0, 0.005, 0);
+  wr.add(kitHand);
 
   return { sh, el, wr, sideSign };
 }
 
-function makeClayFoot(THREE, M, clay, skinHex, sandalHex, scale = 1.0, legHeight = 0.16) {
-  const g = new THREE.Group();
-  const sole = M(new THREE.BoxGeometry(0.088 * scale, 0.022 * scale, 0.19 * scale), mat(clay, sandalHex), g);
-  sole.position.set(0, 0.011 * scale, 0.03 * scale);
-  const instep = M(new THREE.SphereGeometry(0.044 * scale, 18, 14), mat(clay, skinHex), g);
-  instep.scale.set(0.95, 0.72, 1.85);
-  instep.position.set(0, 0.038 * scale, 0.032 * scale);
-  const ankle = M(new THREE.CylinderGeometry(0.036 * scale, 0.033 * scale, legHeight * scale, 16), mat(clay, skinHex), g);
-  ankle.position.set(0, (0.03 + legHeight * 0.5) * scale, -0.01 * scale);
-  const strap = M(new THREE.TorusGeometry(0.043 * scale, 0.008 * scale, 10, 18, Math.PI), mat(clay, sandalHex), g);
-  strap.position.set(0, 0.032 * scale, 0.052 * scale);
-  return g;
+// Genuine kit foot & sandal from kit/feet.js scaled to fit each character (sole at y = 0, toes +z)
+function makeClayFoot(THREE, M, clay, skinHex, sandalHex, scale = 1.0, legHeight = 0.28, side = 1) {
+  const f = sandalFoot(skinHex, { side, leg: legHeight, sole: sandalHex, strap: sandalHex, sandal: true });
+  f.scale.setScalar(scale);
+  return f;
 }
 
 // Expressive clay face rig: embedded eyeballs, smooth curved lids, flush brow capsules,
@@ -361,11 +358,12 @@ function buildMiriam({ THREE, clay, M, lathe }) {
   });
 
   const armCfg = { sx: 0.162, sy: 1.09, sz: 0.005, upperLen: 0.26, foreLen: 0.24, rSh: 0.045, rEl: 0.037, rWr: 0.030, sleeveMat: robeM, skinMat: skinM, cuffHex: shawlHex, handScale: 0.92, clay };
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1);
+  const kh = makeKitHands(skinHex);
+  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#6a4b34', 0.92); footL.position.set(0.082, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#6a4b34', 0.92); footR.position.set(-0.082, 0, 0); root.add(footR);
+  const footL = makeClayFoot(THREE, M, clay, skinHex, '#6a4b34', 0.90, 0.24, 1); footL.position.set(0.082, 0, 0); root.add(footL);
+  const footR = makeClayFoot(THREE, M, clay, skinHex, '#6a4b34', 0.90, 0.24, -1); footR.position.set(-0.082, 0, 0); root.add(footR);
 
   return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
     armL: { fwd: 0.14, out: 0.12, bend: 0.36 },
@@ -450,11 +448,12 @@ function buildTamar({ THREE, clay, M, lathe }) {
   });
 
   const armCfg = { sx: 0.188, sy: 0.96, sz: 0.01, upperLen: 0.23, foreLen: 0.21, rSh: 0.052, rEl: 0.042, rWr: 0.034, sleeveMat: dressM, skinMat: skinM, cuffHex: apronHex, handScale: 0.94, clay };
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1);
+  const kh = makeKitHands(skinHex);
+  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#5c3c28', 0.92); footL.position.set(0.092, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#5c3c28', 0.92); footR.position.set(-0.092, 0, 0); root.add(footR);
+  const footL = makeClayFoot(THREE, M, clay, skinHex, '#5c3c28', 0.90, 0.24, 1); footL.position.set(0.092, 0, 0); root.add(footL);
+  const footR = makeClayFoot(THREE, M, clay, skinHex, '#5c3c28', 0.90, 0.24, -1); footR.position.set(-0.092, 0, 0); root.add(footR);
 
   return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
     armL: { fwd: 0.12, out: 0.15, bend: 0.34 },
@@ -562,11 +561,12 @@ function buildBoazOld({ THREE, clay, M, lathe }) {
   });
 
   const armCfg = { sx: 0.195, sy: 0.94, sz: 0.055, upperLen: 0.26, foreLen: 0.24, rSh: 0.052, rEl: 0.042, rWr: 0.034, sleeveMat: cloakM, skinMat: skinM, cuffHex: trimHex, handScale: 0.96, clay };
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1);
+  const kh = makeKitHands(skinHex);
+  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#4a3626', 0.96); footL.position.set(0.095, 0, 0.02); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#4a3626', 0.96); footR.position.set(-0.095, 0, 0.02); root.add(footR);
+  const footL = makeClayFoot(THREE, M, clay, skinHex, '#4a3626', 0.94, 0.24, 1); footL.position.set(0.095, 0, 0.02); root.add(footL);
+  const footR = makeClayFoot(THREE, M, clay, skinHex, '#4a3626', 0.94, 0.24, -1); footR.position.set(-0.095, 0, 0.02); root.add(footR);
 
   return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
     lean: 0.05,
@@ -590,8 +590,10 @@ function buildGideonWide({ THREE, clay, M, lathe }) {
   ], 32), tunicM, body);
   torso.scale.set(1.08, 1.0, 0.76);
 
-  const apron = M(new THREE.BoxGeometry(0.42, 0.86, 0.06), apronM, body);
-  apron.position.set(0, 0.78, 0.21);
+  const apron = M(lathe([
+    [0.248, 0.34], [0.258, 0.56], [0.278, 0.78], [0.336, 1.04], [0.342, 1.18]
+  ], 24, -Math.PI * 0.28, Math.PI * 0.56), apronM, body);
+  apron.scale.set(1.08, 1.0, 0.79);
 
   const neck = M(new THREE.CylinderGeometry(0.105, 0.12, 0.10, 20), skinM, body);
   neck.position.y = 1.40;
@@ -632,12 +634,13 @@ function buildGideonWide({ THREE, clay, M, lathe }) {
   });
 
   const armCfg = { sx: 0.34, sy: 1.24, sz: 0.0, upperLen: 0.30, foreLen: 0.28, rSh: 0.088, rEl: 0.072, rWr: 0.052, sleeveMat: tunicM, skinMat: skinM, bareForearm: true, cuffHex: apronHex, handScale: 1.25, clay };
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1);
+  const kh = makeKitHands(skinHex);
+  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
 
   // Full legHeight = 0.36 so calves connect solidly into his tunic with ZERO air gap!
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#4a301e', 1.15, 0.36); footL.position.set(0.145, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#4a301e', 1.15, 0.36); footR.position.set(-0.145, 0, 0); root.add(footR);
+  const footL = makeClayFoot(THREE, M, clay, skinHex, '#4a301e', 1.08, 0.42, 1); footL.position.set(0.145, 0, 0); root.add(footL);
+  const footR = makeClayFoot(THREE, M, clay, skinHex, '#4a301e', 1.08, 0.42, -1); footR.position.set(-0.145, 0, 0); root.add(footR);
 
   return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
     armL: { fwd: 0.08, out: 0.16, bend: 0.35 },
@@ -700,11 +703,12 @@ function buildNaomiChild({ THREE, clay, M, lathe }) {
   });
 
   const armCfg = { sx: 0.145, sy: 0.68, sz: 0.0, upperLen: 0.16, foreLen: 0.15, rSh: 0.036, rEl: 0.030, rWr: 0.025, sleeveMat: tunicM, skinMat: skinM, bareForearm: true, handScale: 0.78, clay };
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1);
+  const kh = makeKitHands(skinHex);
+  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#6a4a32', 0.86, 0.24); footL.position.set(0.078, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#6a4a32', 0.86, 0.24); footR.position.set(-0.078, 0, 0); root.add(footR);
+  const footL = makeClayFoot(THREE, M, clay, skinHex, '#6a4a32', 0.78, 0.30, 1); footL.position.set(0.078, 0, 0); root.add(footL);
+  const footR = makeClayFoot(THREE, M, clay, skinHex, '#6a4a32', 0.78, 0.30, -1); footR.position.set(-0.078, 0, 0); root.add(footR);
 
   return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
     armL: { fwd: 0.14, out: 0.18, bend: 0.30 },
@@ -765,11 +769,12 @@ function buildEzraReed({ THREE, clay, M, lathe }) {
   });
 
   const armCfg = { sx: 0.142, sy: 1.35, sz: 0.0, upperLen: 0.34, foreLen: 0.32, rSh: 0.036, rEl: 0.030, rWr: 0.024, sleeveMat: robeM, skinMat: skinM, cuffHex: sashHex, handScale: 0.86, clay };
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1);
+  const kh = makeKitHands(skinHex);
+  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#3e322a', 0.90); footL.position.set(0.068, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#3e322a', 0.90); footR.position.set(-0.068, 0, 0); root.add(footR);
+  const footL = makeClayFoot(THREE, M, clay, skinHex, '#3e322a', 0.88, 0.24, 1); footL.position.set(0.068, 0, 0); root.add(footL);
+  const footR = makeClayFoot(THREE, M, clay, skinHex, '#3e322a', 0.88, 0.24, -1); footR.position.set(-0.068, 0, 0); root.add(footR);
 
   return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
     armL: { fwd: 0.18, out: 0.09, bend: 0.45 },

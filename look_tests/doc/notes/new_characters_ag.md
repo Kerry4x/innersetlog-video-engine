@@ -1,7 +1,7 @@
 # New Characters — Designed Freely from an Empty Page (`look_tests/cast_new/antigravity.js`)
 
-- **Branch:** `antigravity/doc` (merged `origin/main` `cc7b707`)
-- **Character module:** [`look_tests/cast_new/antigravity.js`](../../cast_new/antigravity.js) — exports `WHO` and `build(who, { THREE, clay, M, lathe })`, **zero calls to `buildCharacter` or `buildPerson`**
+- **Branch:** `antigravity/doc` (merged `origin/main` `114f9f4`, compliant with `library/MAKING_STANDARD.md` — **every character's hands come from `kit/claychar.js` and every character's feet/sandals come from `kit/feet.js`**)
+- **Character module:** [`look_tests/cast_new/antigravity.js`](../../cast_new/antigravity.js) — exports `WHO` and `build(who, { THREE, clay, M, lathe })` (free custom skulls, faces, hair, builds, and clothes; genuine kit hands & feet scaled to each character)
 - **Proof sheets (rendered through `look_tests/person_test.html?file=antigravity`):**
   - **All 6 proposals between ours + black shapes:** [NEW_CHARS_ALL6_LINEUP.png](img/NEW_CHARS_ALL6_LINEUP.png)
   - **Top 3 (`miriam`, `tamar`, `boaz_old`) between ours + black shapes:** [NEW_CHARS_TOP3_LINEUP.png](img/NEW_CHARS_TOP3_LINEUP.png)
