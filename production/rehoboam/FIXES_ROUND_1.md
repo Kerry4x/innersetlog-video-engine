@@ -8,7 +8,7 @@
 | 4 | A whole crowd comes, a small one leaves. Same crowd both times | 6, 9, 28 | open |
 | 5 | Through the palace door: green fake hills, people right in front of the door. Must be the real courtyard, at its real distance | 24 | open |
 | 6 | The friends are missing when he walks out, but stand there when he speaks. They already stand there, one on each side | 24, 25 | open |
-| 7 | Behind the palace and the courtyard is nothing. There should be a city | all outside shots, 24 | city by Codex is in (`world/city_shechem.js`), light being matched |
+| 7 | Behind the palace and the courtyard is nothing. There should be a city | all outside shots, 24 | new plan after Kerry (`world/city_road.js`, houses by Codex): one road, low coloured houses, the oak at the end |
 | 8 | A better start than straight into the king's face | 1 | stills ready (`for_kerry/89_new_opening.jpg`): from the far end of the hall between the old men to his face |
 | 9 | (mine) Nobody carries the yoke in, then it lies there | 6, 7 | done: the speaker carries it across his forearms (`kit/carry.js`) |
 | 10 | The walk rocks from side to side, "fake, sneaky" | everyone who walks | done: `kit/walk.js` (Antigravity) and arms against legs, L149; picture `for_kerry/90_new_walk.jpg` |

@@ -556,3 +556,10 @@ Kerry: "the characters moving side to side in a way. Not in an obvious way but f
 - A thick beam does not go into a small fist: the hands stood in the air above it. It lies **across both forearms**, like firewood (`kit/carry.js`): the sleeve is measured from above, the beam from below, the gap is a few millimetres.
 - **The far rows take part.** Front rows bowed, the back looked on (Kerry saw this once before, L142). `loadWalkers(..., { move: 'bow' })` bakes six moments of a bow; the wave runs from front to back.
 - **Hands and feet of new people always come from the kit** (Kerry). Odd is welcome, silly is not.
+
+### L151: A background has a plan, not only things
+Kerry about the first city: "a little too busy / cluttered. There should be a clear path to the king's palace with buildings beside that. At the very end a little something so it doesn't look like it leads to nowhere. The buildings are all the same colors and they're all tall."
+- **One line for the eye:** a clear road, things beside it, one thing at its end (here the oak of Shechem, Genesis 35:4). Filling every gap with houses is the opposite of a place.
+- **Low houses** (one storey, one in four with an upper room), **each its own colour**, no two alike side by side, open ground between them.
+- **Look through the film camera first:** the gate hid everything. It is wider and lower now, so one looks down the road from the king's door.
+- `city_test.html` shows the city from every film camera in 15 seconds, without people.
