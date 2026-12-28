@@ -132,8 +132,26 @@ export function dressHead(T, head, style, model) {
     return;
   }
 
-  const bands = [[15, 0.43, 1.018, 0.040, 0.015], [12, 0.14, 0.76, 0.035, 0.019],
-    [9, 0.018, 0.48, 0.029, 0.018]];
+  if (style === 'cropped') {
+    // A close layer in the same clay covers the scalp between the broad sweeps.
+    const n = 72, rings = 18, positions = [], indices = [];
+    for (let row = 0; row <= rings; row++) for (let col = 0; col < n; col++) {
+      const a = col / n * tau, t = row / rings;
+      const p = scalp(a, 0.985 * t);
+      p.addScaledVector(normal(p), 0.006 - 0.010 * smooth(t, 0.89, 1));
+      positions.push(p.x, p.y, p.z);
+      if (row < rings) {
+        const i = row * n + col, j = row * n + (col + 1) % n;
+        indices.push(i, i + n, j, j, i + n, j + n);
+      }
+    }
+    const centerIndex = positions.length / 3;
+    positions.push(0, center + 0.035, -0.023);
+    for (let col = 0; col < n; col++) indices.push(rings * n + col, centerIndex, rings * n + (col + 1) % n);
+    patch('Close hair beneath the sweeps', positions, indices, hair);
+  }
+  const bands = style === 'cropped' ? [[10, 0.32, 1.007, 0.055, 0.017], [6, 0.018, 0.61, 0.048, 0.018]]
+    : [[15, 0.43, 1.018, 0.040, 0.015], [12, 0.14, 0.76, 0.035, 0.019], [9, 0.018, 0.48, 0.029, 0.018]];
   for (const [layer, [count, start, end, wide, tall]] of bands.entries()) {
     for (let i = 0; i < count; i++) {
       const angle = (i + 0.34 * layer) / count * tau;
@@ -145,7 +163,7 @@ export function dressHead(T, head, style, model) {
       const path = t => {
         const row = T.MathUtils.lerp(start + length * 0.55, end + length, t);
         const flow = style === 'swept' ? -0.36 + (0.41 + 0.22 * Math.sin(angle)) * t
-          : Math.sin(angle) * 0.34 * t - 0.12 * (1 - t);
+          : Math.sin(angle) * 0.57 * t - 0.14 * (1 - t);
         return scalp(angle + flow, Math.max(0.012, row)).addScaledVector(crown, 1 - smooth(row, 0.01, 0.48));
       };
       lock((style === 'swept' ? 'Forward lock ' : 'Gathered lock ') + layer + '-' + i,
@@ -162,13 +180,13 @@ export function dressHead(T, head, style, model) {
         t => 0.012 + Math.sin(Math.PI * t) * 0.021);
     }
   } else {
-    const knot = V(-0.026, center + 0.016, -sz + 0.026);
-    for (let i = 0; i < 4; i++) {
-      const a = i * tau / 4;
-      lock('Coil in the nape knot', t => knot.clone().add(V(
-        0.053 * Math.sin(a + 2.17 * t) * (1 - 0.62 * t),
-        0.048 * Math.cos(a + 2.17 * t) * (1 - 0.61 * t),
-        -0.010 - 0.037 * Math.sin(Math.PI * t))), 0.026, 0.019, t => 0.010 * Math.sin(Math.PI * t));
+    const knot = V(-0.032, center + 0.014, -sz + 0.017);
+    for (const [offset, length, spread] of [[0.25, 2.94, 0.048], [3.08, 2.84, 0.047]]) {
+      lock('Turn of the nape knot', t => {
+        const a = offset + length * t, taper = 1 - 0.60 * t;
+        return knot.clone().add(V(spread * Math.sin(a) * taper,
+          0.037 * Math.cos(a) * taper, -0.012 - 0.033 * Math.sin(Math.PI * t)));
+      }, 0.027, 0.017, t => 0.008 * Math.sin(Math.PI * t));
     }
   }
 }

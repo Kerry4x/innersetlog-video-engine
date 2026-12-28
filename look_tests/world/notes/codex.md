@@ -748,3 +748,21 @@ The runner and basket mender each have 40 shaped locks. The runner's layers swee
 The wool and pouch hang from their necks under the closed fists. I fitted the fixed section of each cord through the kit grip and left room for the two ends to move with the load. The kit's carry solver drives the swing. The mender's harness joins at a chest clasp, and the worn basket rests along the robe across its lower wall and nearby bindings. I eased the sleeve into the shoulder. Across two walk cycles the contact check found no crossings deeper than 4 mm in the sampled grips, cords or harness. Both held objects reset to their first pose after a cut. The lowest basket wall and three nearby bindings measure 1.5 to 2 mm from the robe at their closest points.
 
 [Colour front, three-quarter, side and rear views](img/Codex-cast-hair-colour.jpg) · [The same views in grey](img/Codex-cast-hair-grey.jpg) · [Walking views and harness close-up](img/Codex-cast-held-worn.jpg)
+
+## The basket mender
+
+She is about sixty-three and has spent forty years walking repaired baskets back to their owners, stopping at the doors of people who know her by the sound of the wicker. She still has the strong hands that let her wind wet reed tightly, and she tested the chest clasp with a tug before she left this morning. She tied her hair herself with both hands, sweeping the thick grey sections back with her palms and turning them into a low knot just off centre. Her ears are broad and fleshy, with a soft fold around the hollow, and a low upper eyelid gives her the patient, appraising look she uses to judge a broken rim. The load has rounded her upper back a little, and the cloth is fullest over the shoulder that has carried it for so long. She wears her sleeves loose enough to work in and turns her wrist easily to steady the strap. She is proud that a mend she makes will bear the weight it did when it was new.
+
+### First comparison
+
+Beside the farmer and old woman, three things weakened her design. Her small forelock ends and the gaps behind them looked like separate pellets, even though she would gather her hair in broad handfuls. The ears had thin, edged hollows that looked cut out, while the farmer's ear held its shape as a solid piece of clay. Her raised arm carried a sharp join at the shoulder, and the old woman's sleeve had a single calm line down from the neck. Those are the three shapes I worked on first.
+
+### Second comparison
+
+The first joined-sleeve render still gave the working shoulder a high bump, the neckline binding spread into a pale patch, and the knot read as a little flower from behind. I lowered the shoulder into the slope of the chest, brought the binding back to the neck opening, and shaped the knot as two turns tucked into the swept hair.
+
+### Final fit
+
+I repeated the full-body and close comparisons after fitting the wool under the harness. The bent sleeve now flows into the chest on the same continuous garment. The ears use a single closed sculpt each, and the broad locks sit over a closed grey layer. I used the fitted garment on the current grip and pose, with the harness and basket in their original positions. The closest sampled points on the basket wall and three low bindings are still about 2 mm from the garment. The 24-pose fit check measured a worst sampled contact depth of 2.4 mm, below the 4 mm limit. The tunic and both ears each measured as one connected, closed geometry.
+
+[Full-body comparison](img/Codex-mender-cast-comparison.jpg) · [Head, shoulder, hand and waist](img/Codex-mender-detail-comparison.jpg) · [Walk and expressions](img/Codex-mender-finished-walk.jpg)

@@ -4,6 +4,7 @@ import { sandalFoot } from '../kit/feet.js';
 import { hold } from '../kit/hold.js';
 import { bodyOf, carry } from '../kit/cloth.js';
 import { dressHead } from './codex_hair.js';
+import { menderEar, unifyMenderTunic } from './codex_mender.js';
 import { ridge } from '../kit/ridge.js';
 import { timber, WOOD } from '../kit/craft.js';
 export const DESIGNS = {
@@ -248,6 +249,12 @@ export function build(who, { THREE: T }) {
       tail.rotation.z = side * 0.16;
     }
   }
+  const garmentFit = who === 'basketmender' ? garment.clone() : garment;
+  if (garmentFit !== garment) {
+    garmentFit.visible = false;
+    garmentFit.name = 'Mender tunic fitting surface';
+    body.add(garmentFit);
+  }
   const restCloth = garment.geometry.attributes.position.array.slice();
   function followStride(phase, strength) {
     if (who !== 'runner') return;
@@ -290,7 +297,7 @@ export function build(who, { THREE: T }) {
     hand.g.position.set(0, -lower, 0);
     hand.g.scale.setScalar(handScale);
     elbow.add(hand.g);
-    arms.push({ shoulder, elbow, hand, sign, s: sign, upper, lower, armR, forearmR, sleeveGeometry, meshSource });
+    arms.push({ shoulder, elbow, hand, sign, s: sign, upper, lower, armR, forearmR, sleeve, sleeveGeometry, meshSource });
 
     const leg = new T.Group();
     root.add(leg);
@@ -303,6 +310,22 @@ export function build(who, { THREE: T }) {
     foot.position.set(0, -hipY, 0);
     leg.add(foot);
     legs.push({ g: leg, foot, hipY, sign });
+  }
+
+  const fitMenderTunic = who === 'basketmender'
+    ? unifyMenderTunic(T, body, garmentFit, arms, { hem: d.hem, span, shoulderDepth: bodyDepth, cloth, wrap, trim })
+    : null;
+  if (fitMenderTunic) {
+    for (const arm of arms) arm.sleeve.visible = false;
+  }
+
+  function updateMenderTunic() {
+    const fitted = fitMenderTunic?.();
+    if (fitted) {
+      if (garment.geometry !== garmentFit.geometry) garment.geometry.dispose();
+      garment.geometry = fitted.geometry;
+      garment.material = fitted.surface;
+    }
   }
 
   const props = new Map();
@@ -461,7 +484,7 @@ export function build(who, { THREE: T }) {
       for (let i = 0; i < positions.count; i += 2) {
         point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
         caster.set(new T.Vector3(point.x, point.y, -1), back);
-        const hit = caster.intersectObject(garment, false)[0];
+        const hit = caster.intersectObject(garmentFit, false)[0];
         if (hit) clearance = Math.min(clearance, hit.point.z - point.z);
       }
     });
@@ -479,7 +502,7 @@ export function build(who, { THREE: T }) {
           * (1 - T.MathUtils.smoothstep(point.y, 0.84, 0.98));
         if (facing * center * fade === 0) continue;
         caster.set(new T.Vector3(point.x, point.y, -1), back);
-        const hit = caster.intersectObject(garment, false)[0];
+        const hit = caster.intersectObject(garmentFit, false)[0];
         if (!hit) continue;
         point.z += Math.max(0, hit.point.z - point.z - 0.002) * facing * center * fade;
         mesh.worldToLocal(point);
@@ -507,7 +530,7 @@ export function build(who, { THREE: T }) {
       if (fittedHand && gripEnds.every((point, i) => point.distanceToSquared(fittedHand[i]) < 1e-10)) return;
       fittedHand = gripEnds;
       const gripAxis = gripEnds[1].clone().sub(gripEnds[0]).normalize();
-      const torso = [garment, sash, collar, neck].filter(Boolean);
+      const torso = [garmentFit, sash, collar, neck].filter(Boolean);
       body.updateWorldMatrix(true, true);
       const world = new T.Vector3(), direction = new T.Vector3(), from = new T.Vector3();
       for (const [index, sign] of [-1, 1].entries()) {
@@ -596,6 +619,10 @@ export function build(who, { THREE: T }) {
     const x = sign * (sx + ex * 0.03);
     const y = headCenter - 0.022 + (d.coiffure === 'bald' ? 0.018 : 0);
     const z = d.coiffure === 'swept' ? 0.013 : -0.008;
+    if (who === 'basketmender') {
+      head.add(menderEar(T, skin, sign, [sign * (sx - 0.015), y - 0.003, z]));
+      continue;
+    }
     if (!finished) {
       const ear = ellipsoid(head, [ex, ey, ez], [x, y, z], skin);
       ear.name = 'ear';
@@ -816,7 +843,7 @@ export function build(who, { THREE: T }) {
   function setFace(f = {}) {
     const { lid = 0, raise = 0, sad = 0, angry = 0, joy = 0, open = 0, look = [0, 0] } = f;
     for (const a of eyelids) {
-      const upperCut = T.MathUtils.clamp(0.54 + 0.36 * raise - 0.68 * lid - 0.30 * angry, -0.78, 0.94);
+      const upperCut = T.MathUtils.clamp((who === 'basketmender' ? 0.40 : 0.54) + 0.36 * raise - 0.68 * lid - 0.30 * angry, -0.78, 0.94);
       const lowerCut = -0.77 + 0.13 * joy;
       shapeLid(a.upper, true, Math.max(lowerCut, upperCut));
       shapeLid(a.lower, false, lowerCut);
@@ -915,6 +942,7 @@ export function build(who, { THREE: T }) {
     body.position.set(sway * 0.12, bob, 0);
     const pitch = who === 'basketmender' ? lean * 0.32 : lean * 0.84;
     body.rotation.set(pitch, twist * 0.28, sway * 0.57);
+    updateMenderTunic();
     if (lastClothTime === null) for (const prop of suspended) prop.step(dt);
   }
 
@@ -950,5 +978,6 @@ export function build(who, { THREE: T }) {
   setArm('L'); setArm('R'); setFace(); setHead(); setBody();
   followStride(0, 0);
   return { root, head, body, arms, feet: legs.map(l => l.foot), robeParts: { up: garment },
-    setFace, setArm, stride, setHead, setBody, cloth: stepCloth };
+    setFace, setArm, stride, setHead, setBody, cloth: stepCloth,
+    ...(fitMenderTunic && { updateRobe: updateMenderTunic }) };
 }
