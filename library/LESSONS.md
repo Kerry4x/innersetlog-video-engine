@@ -563,3 +563,10 @@ Kerry about the first city: "a little too busy / cluttered. There should be a cl
 - **Low houses** (one storey, one in four with an upper room), **each its own colour**, no two alike side by side, open ground between them.
 - **Look through the film camera first:** the gate hid everything. It is wider and lower now, so one looks down the road from the king's door.
 - `city_test.html` shows the city from every film camera in 15 seconds, without people.
+
+### L152: Nothing new stays smooth
+Kerry: "Make sure you are careful so these new buildings and floors aren't left smooth like our old works. Even the tree could be upgraded."
+- **Every surface has its own grain** in world size: trodden road, packed-earth roof, plaster, sand, wool, reed (table `SURF` in `world/city_road.js`). Far things get a coarser one, so that it still reads.
+- **A floor has a history:** ruts, a kerb with gaps, worn slabs, loose stones, dry grass along the walls.
+- **A tree has leaves:** tufts thick as clay stand out of the crown, lighter on top.
+- **Measured:** `smoothList(root)` in `kit/stone.js` names every visible material without grain. A cloned material keeps the mark "rough" but loses the grain: make a new one.
