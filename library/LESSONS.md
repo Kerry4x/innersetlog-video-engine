@@ -607,3 +607,15 @@ Kerry about the old ones: "I feel like it wasn't our best work." Flat pale ovals
 
 ## L157: Detail with a reason
 - Guards were a tunic, a helmet and a spear. What they wear now comes from Samuel and Kings (`production/rehoboam/GUARDS.md`), and says who they are: one has seen three kings, one is in his first year. Look for the source first, then design.
+
+## L158: Rules of touch (Kerry: "clear rules so something can't go into specific things but they still have the freedom to move around")
+First the wall, then the freedom inside it. Everything a person has is one of four (`kit/cloth.js`):
+| | The wall | The freedom |
+|---|---|---|
+| **HELD** (`carry`) | fixed in the closed fist; the strap runs through it, the hand is inside the loop | swings with the arm, inside a limited angle, braked near the limit |
+| **WORN** (`girth`, `coat`, `sword` in `kit/guards.js`) | lies on the MEASURED body, a fixed distance above it | moves along with the body |
+| **LAID** (`layVeil`) | the body holds the cloth, the back stays at the back | gravity, folds, lagging behind |
+| **SWUNG** (`clearPath`) | the whole path is measured against head and body before it is walked, and led around | every joint its own time |
+- **What went wrong first:** the bag hung from a point NEAR the hand and followed its own way, up to horizontal and through the fingers. The axe went 13 cm through the head on the way up.
+- **A swing with a tool:** the arm goes up long and beside the head, bends only when the hand is up, and is long again before it comes down. Curves without corners; only the blow stops dead.
+- **The body audit knew only the body.** The guards were "clean" with a sword through the skirt and a hand 3 cm inside the chest. New gear is checked with `gear_test.html` (DBG=1: every piece against every part, in mm) and with the gate of the shot, and looked at close from four sides.
