@@ -1,28 +1,31 @@
-// look_tests/cast_new/antigravity.js — Six original clay characters built from an empty page (zero buildCharacter calls)
-// Top 3 finished all the way (full 360° sculpt, 5 acting faces, articulated arms, walking stride):
-//   1. miriam    — First mother before Solomon (1 Kings 3): tall, slender teardrop silhouette (1.76 m), oval/diamond
-//                  skull, straight delicate nose, almond-set eyes, side-parted hair + draped linen shawl.
-//   2. tamar     — Second mother before Solomon (same street, same age, unmistakably different person): shorter,
-//                  warm sturdy pear silhouette (1.58 m), wide round-cheeked skull, short button nose, coiled low bun.
-//   3. boaz_old  — The very old man: stooped question-mark posture (1.60 m), rectangular weathered skull,
-//                  prominent hooked nose, low-set ears, massive integrated drop-beard, hooded wool mantle.
-// Additional 3 proposals (distinct silhouettes & proportions):
-//   4. gideon_wide — Door-wide blacksmith/porter (1.84 m): broad trapezoid torso, lantern jaw, snub nose, thick legs.
-//   5. naomi_child — Small street child (1.18 m): oversized round head, tufted curls, huge curious eyes.
-//   6. ezra_reed   — Tall reed-thin scribe (1.92 m): small narrow skull, aquiline nose, twin side-tufts.
+// look_tests/cast_new/antigravity.js — Two finished clay characters built from scratch to MAKING_STANDARD.md
+// Focused per Claude's review on the two crowd characters Kerry wants for this film:
+//   1. boaz_old    — The very old man bent like a question mark (1.60 m stooped): smooth spline-sculpted
+//                    weathered rectangular skull (zero polygon corners), prominent hooked nose, low-set ears,
+//                    continuous sculpted white hair-fringe, integrated drop-beard, weighted pleated wool robe
+//                    & hunched mantle with real cloth grain, seamless shoulder-to-cuff sleeves, kit hands & feet.
+//   2. naomi_child — Small street child (1.18 m): smooth round-cheeked skull, cohesive sculpted clay curls,
+//                    huge curious eyes, dynamic 3D curved clay mouth (5 distinct faces!), weighted pleated
+//                    woven tunic with real cloth grain, seamless shoulder-to-cuff arms, kit hands & feet.
 //
 // Format: export const WHO, export function build(who, { THREE, clay, M, lathe })
 
-import { buildCharacter } from '../kit/claychar.js';
+import { buildCharacter, knit, smoothSeams } from '../kit/claychar.js';
 import { sandalFoot } from '../kit/feet.js';
 
-export const WHO = ['miriam', 'tamar', 'boaz_old', 'gideon_wide', 'naomi_child', 'ezra_reed'];
+export const WHO = ['boaz_old', 'naomi_child'];
 
-function mat(clay, hex, extra = {}) {
-  return clay(hex, { roughness: 0.88, clearcoat: 0, sheen: 0, bumpScale: 0.45, ...extra });
+// Matte hand-pressed clay skin / hair material (zero plastic sheen)
+function skinMat(clay, hex, extra = {}) {
+  return clay(hex, { roughness: 0.72, clearcoat: 0, sheen: 0.04, bumpScale: 0.55, ...extra });
 }
 
-// Extract genuine kit sculpted hands (palm + 4 fingers + thumb) from kit/claychar.js — never invented from scratch!
+// Matte woven wool / linen cloth material with subtle tactile weave grain (never a smooth plastic cone!)
+function clothMat(hex, rep = [14, 9]) {
+  return knit(hex, rep);
+}
+
+// Genuine kit sculpted hands (palm + 4 fingers + thumb) extracted from kit/claychar.js
 function makeKitHands(skinHex) {
   const tmp = buildCharacter({ skin: skinHex });
   const hL = tmp.arms[0].hand.g;
@@ -32,64 +35,208 @@ function makeKitHands(skinHex) {
   return { L: hL, R: hR };
 }
 
-function makeClayTube(THREE, M, rTop, rBot, len, material, parent, segs = 22) {
-  const g = new THREE.Group();
-  parent.add(g);
-  const cyl = M(new THREE.CylinderGeometry(rTop, rBot, len, segs, 1), material, g);
-  cyl.position.y = -len / 2;
-  M(new THREE.SphereGeometry(rTop * 1.02, segs, 14), material, g);
-  const botCap = M(new THREE.SphereGeometry(rBot * 1.02, segs, 14), material, g);
-  botCap.position.y = -len;
-  return g;
+// Ultra-smooth spline-sampled LatheGeometry (64 vertical x 64 radial + smoothSeams) — ZERO polygon corners!
+function smoothLathe(THREE, ctrlPts, radialSegs = 64, verticalSegs = 64) {
+  const curve = new THREE.SplineCurve(ctrlPts.map(([r, y]) => new THREE.Vector2(r, y)));
+  const pts = curve.getPoints(verticalSegs).map(p => new THREE.Vector2(Math.max(0.0004, p.x), p.y));
+  const geo = new THREE.LatheGeometry(pts, radialSegs, Math.PI, Math.PI * 2);
+  return smoothSeams(geo);
 }
 
-function makeArticulatedArm(THREE, M, cfg, parent, sideSign, kitHand) {
-  const { sx, sy, sz, upperLen, foreLen, rSh, rEl, rWr, sleeveMat, skinMat, cuffHex, handScale = 1.0, clay } = cfg;
-  const sh = new THREE.Group();
-  sh.position.set(sideSign * sx, sy, sz);
-  parent.add(sh);
+// Weighted, pleated clay garment (robe or tunic):
+//   - Dense 64x56 spline lathe with soft broad vertical drape folds deepening toward the thick rolled hem
+//   - Subtle gravity blousing just above the waist belt (zero smooth-cone stiffness!)
+//   - Stores rest vertices so stride() can kick the front hem naturally over the advancing foot!
+function buildWeightedGarment(THREE, ctrlPts, material, opts = {}) {
+  const {
+    scaleX = 1.0, scaleZ = 0.92,
+    foldCount = 7, foldAmp = 0.014,
+    beltY = 0.68, hemY = 0.08,
+    blouseAmp = 0.012,
+    tiltX = 0, shiftZ = 0,
+  } = opts;
 
-  // Soft shoulder cap blending cleanly into torso (no pinned-on step!)
-  const cap = M(new THREE.SphereGeometry(rSh * 1.24, 18, 14), sleeveMat, sh);
-  cap.scale.set(1.05, 0.92, 0.98);
-  cap.position.set(-sideSign * rSh * 0.35, 0.004, 0);
+  const geo = smoothLathe(THREE, ctrlPts, 64, 56);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i) * scaleX;
+    const y = pos.getY(i);
+    let z = pos.getZ(i) * scaleZ;
+    const an = Math.atan2(x, z);
+    const r = Math.hypot(x, z);
 
-  makeClayTube(THREE, M, rSh, rEl, upperLen, sleeveMat, sh, 20);
+    if (r > 0.02) {
+      // Broad soft vertical pleats below the belt, deepest near the hem
+      const belowBelt = Math.max(0, Math.min(1, (beltY - y) / Math.max(0.05, beltY - hemY)));
+      const pleat = foldAmp * Math.pow(belowBelt, 1.35) * (0.55 * Math.cos(an * foldCount + 0.4 * Math.sin(an * 2)) + 0.45 * Math.cos(an * (foldCount - 2) - 0.7));
 
-  const el = new THREE.Group();
-  el.position.set(0, -upperLen, 0);
-  sh.add(el);
+      // Gentle cloth blousing pooling just above the waist belt
+      const aboveBelt = Math.exp(-(((y - (beltY + 0.065)) / 0.06) ** 2));
+      const blouse = blouseAmp * aboveBelt * (0.85 + 0.15 * Math.cos(an * 5));
 
-  const foreMat = cfg.bareForearm ? skinMat : sleeveMat;
-  makeClayTube(THREE, M, rEl * 0.96, rWr, foreLen, foreMat, el, 20);
+      // Subtle organic clay asymmetry so it never reads machine-turned
+      const organic = 0.003 * Math.sin(y * 9.0 + an * 3.0);
 
-  if (cuffHex) {
-    const cuff = M(new THREE.TorusGeometry(rWr * 1.02, rWr * 0.24, 12, 22), mat(clay, cuffHex), el);
-    cuff.rotation.x = Math.PI / 2;
-    cuff.position.y = -foreLen * 0.88;
+      const dr = pleat + blouse + organic;
+      x += (x / r) * dr;
+      z += (z / r) * dr;
+    }
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  smoothSeams(geo);
+
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  if (tiltX) mesh.rotation.x = tiltX;
+  if (shiftZ) mesh.position.z = shiftZ;
+  mesh.userData.base = pos.array.slice();
+  return mesh;
+}
+
+// ONE CONTINUOUS SKIN from shoulder socket through elbow to wrist cuff (ZERO plugged-on shoulder balls!).
+// Dynamically re-skins along a smooth 3D Catmull-Rom curve whenever setArm() poses the arm,
+// flaring softly into the torso at t=0 and meeting the kit hand cleanly at t=1!
+function buildContinuousArm(THREE, M, cfg, parent, sideSign, kitHand) {
+  const {
+    sx, sy, sz, upperLen, foreLen,
+    rFlare, rSh, rEl, rWr,
+    sleeveMat, skinMat: skMat, bareForearm = false, cuffHex = null,
+    handScale = 1.0, clay,
+  } = cfg;
+
+  const rootG = new THREE.Group();
+  parent.add(rootG);
+
+  const segsU = 24, segsV = 20;
+  // Build one continuous sleeve/arm mesh (and if bareForearm, split seamlessly at sleeveEnd = 0.48 with a rolled cuff!)
+  const sleeveEnd = bareForearm ? 0.48 : 1.0;
+
+  function makeTubeGeom(tStart, tEnd, rings) {
+    const geo = new THREE.BufferGeometry();
+    const verts = new Float32Array((rings + 1) * (segsV + 1) * 3);
+    const uvs = new Float32Array((rings + 1) * (segsV + 1) * 2);
+    const idx = [];
+    for (let i = 0; i <= rings; i++) {
+      const u = i / rings;
+      for (let j = 0; j <= segsV; j++) {
+        const v = j / segsV;
+        const k = i * (segsV + 1) + j;
+        uvs[k * 2] = v * 2.0;
+        uvs[k * 2 + 1] = (tStart + (tEnd - tStart) * u) * 3.0;
+      }
+    }
+    for (let i = 0; i < rings; i++) {
+      for (let j = 0; j < segsV; j++) {
+        const a = i * (segsV + 1) + j, b = a + 1, c = a + (segsV + 1), d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    return geo;
   }
 
-  const wr = new THREE.Group();
-  wr.position.set(0, -foreLen, 0);
-  el.add(wr);
-  M(new THREE.SphereGeometry(rWr * 0.92, 14, 12), skinMat, wr);
-  // Mount genuine kit hand scaled to fit this character
-  kitHand.scale.setScalar(1.25 * handScale);
-  kitHand.position.set(0, 0.005, 0);
-  wr.add(kitHand);
+  const sleeveGeo = makeTubeGeom(0, sleeveEnd, bareForearm ? 14 : segsU);
+  const sleeveMesh = M(sleeveGeo, sleeveMat, rootG);
 
-  return { sh, el, wr, sideSign };
+  let foreGeo = null;
+  if (bareForearm) {
+    foreGeo = makeTubeGeom(sleeveEnd - 0.04, 1.0, 14);
+    M(foreGeo, skMat, rootG);
+  }
+
+  // Optional solid cuff ring positioned dynamically at the sleeve edge
+  let cuffRing = null;
+  if (cuffHex) {
+    cuffRing = M(new THREE.TorusGeometry(rWr * 1.05, rWr * 0.22, 12, 24), skinMat(clay, cuffHex), rootG);
+  }
+
+  // Wrist group holding the genuine kit hand
+  const wrG = new THREE.Group();
+  rootG.add(wrG);
+  M(new THREE.SphereGeometry(rWr * 0.90, 14, 12), skMat, wrG);
+  kitHand.scale.setScalar(1.22 * handScale);
+  kitHand.position.set(0, 0.004, 0);
+  wrG.add(kitHand);
+
+  const radiusAt = t => {
+    if (t < 0.16) {
+      // Smoothly flares INTO the torso shoulder so there is ZERO plugged-on ball seam!
+      const k = 1 - t / 0.16;
+      return rSh + (rFlare - rSh) * k * k;
+    }
+    if (t < 0.52) {
+      const k = (t - 0.16) / 0.36;
+      return rSh + (rEl - rSh) * k;
+    }
+    const k = (t - 0.52) / 0.48;
+    return rEl + (rWr - rEl) * k;
+  };
+
+  function updateTube(geo, curve, tStart, tEnd, rings) {
+    const pos = geo.attributes.position;
+    const frames = curve.computeFrenetFrames(rings, false);
+    const p = new THREE.Vector3(), n = new THREE.Vector3(), b = new THREE.Vector3();
+    for (let i = 0; i <= rings; i++) {
+      const u = i / rings;
+      const t = tStart + (tEnd - tStart) * u;
+      curve.getPointAt(t, p);
+      // Use stable world-referenced frame to prevent twist artifacts
+      const tang = curve.getTangentAt(t).normalize();
+      const ref = Math.abs(tang.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+      n.crossVectors(tang, ref).normalize();
+      b.crossVectors(tang, n).normalize();
+      const rad = radiusAt(t);
+      for (let j = 0; j <= segsV; j++) {
+        const ang = (j / segsV) * Math.PI * 2;
+        const ca = Math.cos(ang) * rad, sa = Math.sin(ang) * rad;
+        const k = i * (segsV + 1) + j;
+        pos.setXYZ(k, p.x + n.x * ca + b.x * sa, p.y + n.y * ca + b.y * sa, p.z + n.z * ca + b.z * sa);
+      }
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+  }
+
+  function poseArm({ fwd = 0.12, out = 0.14, bend = 0.35 } = {}) {
+    // 4-point continuous curve: deep inside torso -> shoulder -> elbow -> wrist
+    const p0 = new THREE.Vector3(sideSign * (sx - rFlare * 0.72), sy + 0.008, sz);
+    const p1 = new THREE.Vector3(sideSign * (sx + 0.012), sy - 0.015, sz);
+
+    const shEuler = new THREE.Euler(-fwd, 0, sideSign * out, 'XYZ');
+    const uVec = new THREE.Vector3(0, -upperLen, 0).applyEuler(shEuler);
+    const p2 = p1.clone().add(uVec);
+
+    const elEuler = new THREE.Euler(-(fwd + bend), 0, sideSign * (out * 0.65), 'XYZ');
+    const fVec = new THREE.Vector3(0, -foreLen, 0).applyEuler(elEuler);
+    const p3 = p2.clone().add(fVec);
+
+    const curve = new THREE.CatmullRomCurve3([p0, p1, p2, p3], false, 'centripetal', 0.45);
+    updateTube(sleeveGeo, curve, 0, sleeveEnd, bareForearm ? 14 : segsU);
+    if (foreGeo) updateTube(foreGeo, curve, sleeveEnd - 0.04, 1.0, 14);
+
+    // Orient wrist & kit hand smoothly along the forearm tangent
+    const endTan = curve.getTangentAt(1.0).normalize();
+    wrG.position.copy(p3);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), endTan);
+    wrG.quaternion.copy(q);
+
+    if (cuffRing) {
+      const ct = bareForearm ? sleeveEnd : 0.93;
+      cuffRing.position.copy(curve.getPointAt(ct));
+      const cTan = curve.getTangentAt(ct).normalize();
+      cuffRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), cTan);
+    }
+  }
+
+  return { poseArm, wrG };
 }
 
-// Genuine kit foot & sandal from kit/feet.js scaled to fit each character (sole at y = 0, toes +z)
-function makeClayFoot(THREE, M, clay, skinHex, sandalHex, scale = 1.0, legHeight = 0.28, side = 1) {
-  const f = sandalFoot(skinHex, { side, leg: legHeight, sole: sandalHex, strap: sandalHex, sandal: true });
-  f.scale.setScalar(scale);
-  return f;
-}
-
-// Expressive clay face rig: embedded eyeballs, smooth curved lids, flush brow capsules,
-// and 3-segment curved clay lips (so smiles, sadness, and fear read cleanly from front & 3/4!).
+// Expressive clay face rig with real curved lids, flush brows, and either:
+//   - dynamic 3D curved clay mouth (for unbearded faces: unmistakable quiet / sad / smug / afraid / angry!)
+//   - or articulated clay moustache + visible open dark mouth (for bearded faces!)
 function buildFaceRig(THREE, clay, M, head, spec) {
   const {
     skinHex, browHex, lipHex,
@@ -99,12 +246,12 @@ function buildFaceRig(THREE, clay, M, head, spec) {
     beardSide = null,
   } = spec;
 
-  const skinM = mat(clay, skinHex);
+  const skM = skinMat(clay, skinHex);
   const whiteM = clay('#f5efe3', { roughness: 0.42, clearcoat: 0, sheen: 0, bumpScale: 0 });
   const pupilM = clay('#141210', { roughness: 0.25, clearcoat: 0, sheen: 0, bumpScale: 0 });
-  const browM = mat(clay, browHex);
-  const lipM = mat(clay, lipHex || skinHex);
-  const darkM = clay('#2c1614', { roughness: 0.95, bumpScale: 0 });
+  const browM = skinMat(clay, browHex);
+  const lipM = skinMat(clay, lipHex || skinHex);
+  const darkM = clay('#2b1412', { roughness: 0.95, bumpScale: 0 });
 
   const eyes = [-1, 1].map(s => {
     const g = new THREE.Group();
@@ -112,20 +259,20 @@ function buildFaceRig(THREE, clay, M, head, spec) {
     g.rotation.z = s * eyeTiltZ;
     head.add(g);
 
-    const ball = M(new THREE.SphereGeometry(eyeR, 24, 18), whiteM, g);
+    const ball = M(new THREE.SphereGeometry(eyeR, 28, 22), whiteM, g);
     ball.scale.set(1.0, eyeSquashY, 0.88);
 
     const aim = new THREE.Group();
     g.add(aim);
-    const pupil = M(new THREE.SphereGeometry(eyeR * 0.36, 18, 14), pupilM, aim);
+    const pupil = M(new THREE.SphereGeometry(eyeR * 0.36, 20, 16), pupilM, aim);
     pupil.scale.set(1.0, 1.0, 0.45);
     pupil.position.z = eyeR * 0.84;
 
     const topPivot = new THREE.Group();
     g.add(topPivot);
     const topLid = M(
-      new THREE.SphereGeometry(eyeR * 1.11, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
-      skinM,
+      new THREE.SphereGeometry(eyeR * 1.11, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      skM,
       topPivot
     );
     topLid.scale.set(1.04, eyeSquashY * 1.03, 0.96);
@@ -133,8 +280,8 @@ function buildFaceRig(THREE, clay, M, head, spec) {
     const botPivot = new THREE.Group();
     g.add(botPivot);
     const botLid = M(
-      new THREE.SphereGeometry(eyeR * 1.09, 24, 12, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38),
-      skinM,
+      new THREE.SphereGeometry(eyeR * 1.09, 28, 14, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38),
+      skM,
       botPivot
     );
     botLid.scale.set(1.04, eyeSquashY * 1.02, 0.95);
@@ -146,35 +293,53 @@ function buildFaceRig(THREE, clay, M, head, spec) {
     const p = new THREE.Group();
     p.position.set(s * eyeX * 1.02, browY, browZ);
     head.add(p);
-    const bar = M(new THREE.CapsuleGeometry(browThick, browW, 8, 16), browM, p);
+    const bar = M(new THREE.CapsuleGeometry(browThick, browW, 10, 18), browM, p);
     bar.rotation.z = Math.PI / 2;
     bar.scale.set(1.0, 1.0, 0.72);
     return { p, s, y0: browY };
   });
 
-  // Mouth with articulated center + left/right lip corners for clear sad/smug/afraid expressions
   const mouthG = new THREE.Group();
   mouthG.position.set(0, mouthY, mouthZ);
   head.add(mouthG);
 
-  const cavity = M(new THREE.SphereGeometry(mouthW * 0.46, 18, 14), darkM, mouthG);
-  cavity.scale.set(1.15, 0.16, 0.45);
-  cavity.position.z = -0.004;
+  const cavity = M(new THREE.SphereGeometry(mouthW * 0.44, 20, 16), darkM, mouthG);
+  cavity.scale.set(1.05, 0.14, 0.45);
+  cavity.position.z = -0.002;
 
-  const lipCenter = M(new THREE.CapsuleGeometry(0.011, mouthW * 0.42, 8, 14), lipM, mouthG);
-  lipCenter.rotation.z = Math.PI / 2;
-  lipCenter.position.set(0, 0.004, 0.005);
+  // Dynamic curved clay lip meshes (for unbearded faces)
+  let upLipMesh = null, loLipMesh = null;
+  if (!beardSide) {
+    upLipMesh = M(new THREE.BufferGeometry(), lipM, mouthG);
+    loLipMesh = M(new THREE.BufferGeometry(), lipM, mouthG);
+  }
 
-  const lipLower = M(new THREE.CapsuleGeometry(0.012, mouthW * 0.48, 8, 14), lipM, mouthG);
-  lipLower.rotation.z = Math.PI / 2;
-  lipLower.position.set(0, -0.008, 0.003);
-
-  const corners = [-1, 1].map(s => {
-    const c = M(new THREE.CapsuleGeometry(0.0095, mouthW * 0.28, 8, 12), lipM, mouthG);
-    c.rotation.z = Math.PI / 2;
-    c.position.set(s * mouthW * 0.34, 0.0, 0.001);
-    return { c, s };
-  });
+  function rebuildCurvedLips(joy, sad, angry, open) {
+    const hw = mouthW * (0.56 + joy * 0.16 - open * 0.14);
+    const cornerY = joy * 0.022 - sad * 0.020 - angry * 0.014;
+    const midUpY = 0.004 + open * 0.016 - angry * 0.004;
+    const midLoY = -0.006 - open * 0.028 - sad * 0.004;
+    // Hug the front skull curvature (outer corners tuck back slightly in -z!)
+    const zBack = -hw * hw * 2.2;
+    const upCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-hw, cornerY, zBack),
+      new THREE.Vector3(-hw * 0.48, (cornerY + midUpY) * 0.55, zBack * 0.22 + 0.004),
+      new THREE.Vector3(0, midUpY, 0.006),
+      new THREE.Vector3(hw * 0.48, (cornerY + midUpY) * 0.55, zBack * 0.22 + 0.004),
+      new THREE.Vector3(hw, cornerY, zBack),
+    ]);
+    const loCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-hw * 0.94, cornerY - 0.002, zBack),
+      new THREE.Vector3(-hw * 0.44, (cornerY + midLoY) * 0.55, zBack * 0.22 + 0.003),
+      new THREE.Vector3(0, midLoY, 0.005),
+      new THREE.Vector3(hw * 0.44, (cornerY + midLoY) * 0.55, zBack * 0.22 + 0.003),
+      new THREE.Vector3(hw * 0.94, cornerY - 0.002, zBack),
+    ]);
+    if (upLipMesh.geometry) upLipMesh.geometry.dispose();
+    if (loLipMesh.geometry) loLipMesh.geometry.dispose();
+    upLipMesh.geometry = new THREE.TubeGeometry(upCurve, 20, 0.0095, 10, false);
+    loLipMesh.geometry = new THREE.TubeGeometry(loCurve, 20, 0.0105, 10, false);
+  }
 
   function setFace({ look = [0, 0], lid = 0, raise = 0, sad = 0, angry = 0, joy = 0, open = 0 } = {}) {
     const lx = Math.max(-1, Math.min(1, look[0] || 0));
@@ -183,41 +348,37 @@ function buildFaceRig(THREE, clay, M, head, spec) {
     eyes.forEach(({ aim, topPivot, botPivot, s }) => {
       aim.rotation.y = lx * 0.40;
       aim.rotation.x = -ly * 0.28;
-      const topClose = -0.52 + lid * 0.82 - raise * 0.18 + sad * 0.16 + angry * 0.24;
-      topPivot.rotation.x = Math.max(-0.88, Math.min(0.45, topClose));
-      topPivot.rotation.z = s * (sad * 0.28 - angry * 0.30);
-      botPivot.rotation.x = -(joy * 0.10 + angry * 0.08);
+      // Clean lid closure for smug/sad/angry and wide-eyed opening for afraid
+      const topClose = -0.52 + lid * 0.85 - raise * 0.22 + sad * 0.18 + angry * 0.28 + joy * 0.14;
+      topPivot.rotation.x = Math.max(-0.92, Math.min(0.48, topClose));
+      topPivot.rotation.z = s * (sad * 0.30 - angry * 0.34);
+      botPivot.rotation.x = -(joy * 0.14 + angry * 0.10);
     });
 
     brows.forEach(({ p, s, y0 }) => {
-      const lift = raise * 0.024 + sad * 0.012 - angry * 0.016 + joy * 0.008;
+      // Asymmetrical subtle smug lift on left brow when joy > 0.3
+      const smugLift = (s === 1 ? 0.014 : -0.003) * joy;
+      const lift = raise * 0.026 + sad * 0.014 - angry * 0.016 + smugLift;
       p.position.y = y0 + lift;
-      p.position.z = browZ - Math.abs(lift) * 0.35;
-      p.rotation.z = s * (-sad * 0.36 + angry * 0.38 - joy * 0.06);
+      p.position.z = browZ - Math.max(0, lift) * 0.25 + angry * 0.008;
+      p.rotation.z = s * (-sad * 0.38 + angry * 0.42 - joy * 0.06);
     });
 
     const o = Math.max(0, Math.min(1, open));
     if (!beardSide) {
-      cavity.scale.y = 0.12 + o * 0.95;
-      cavity.scale.x = 1.05 - o * 0.20 + joy * 0.20;
-      cavity.position.z = -0.004 + o * 0.008;
-      lipCenter.position.y = 0.005 + o * 0.014;
-      lipLower.position.y = -0.008 - o * 0.024 - sad * 0.005;
-      const curve = joy * 0.016 - sad * 0.014 - angry * 0.008;
-      corners.forEach(({ c, s }) => {
-        c.position.y = curve * (1 - o * 0.5);
-        c.rotation.z = Math.PI / 2 + s * (joy * 0.48 - sad * 0.45 - angry * 0.28);
-      });
+      rebuildCurvedLips(joy, sad, angry, o);
+      cavity.scale.y = 0.08 + o * 1.15;
+      cavity.scale.x = 0.95 - o * 0.18 + joy * 0.25;
+      cavity.position.y = -o * 0.006 + joy * 0.006 - sad * 0.005;
+      cavity.position.z = -0.003 + o * 0.009;
     } else {
-      cavity.scale.y = 0.12 + o * 1.15;
-      cavity.scale.x = 0.95 + o * 0.25;
-      cavity.position.z = 0.016 + o * 0.014;
-      lipCenter.visible = false;
-      lipLower.visible = false;
-      corners.forEach(({ c }) => { c.visible = false; });
+      cavity.scale.y = 0.08 + o * 1.35;
+      cavity.scale.x = 0.90 + o * 0.28;
+      cavity.position.y = -0.004;
+      cavity.position.z = 0.018 + o * 0.018;
       beardSide.forEach(({ g, s, y0 }) => {
-        g.rotation.z = s * (0.30 * joy - 0.16 * sad - 0.14 * angry);
-        g.position.y = y0 + 0.007 * joy + 0.010 * o;
+        g.rotation.z = s * (0.34 * joy - 0.18 * sad - 0.14 * angry);
+        g.position.y = y0 + 0.008 * joy + 0.010 * o;
       });
     }
   }
@@ -226,319 +387,182 @@ function buildFaceRig(THREE, clay, M, head, spec) {
   return { setFace, eyes, brows, mouthG };
 }
 
-function attachControls(root, body, head, armL, armR, footL, footR, faceRig, defaults = {}) {
+function attachControls(root, body, head, armL, armR, footL, footR, faceRig, garment, defaults = {}) {
   const baseBodyY = body.position.y;
   const baseLean = defaults.lean || 0;
-  const baseL = defaults.armL || { fwd: 0.10, out: 0.14, bend: 0.32 };
-  const baseR = defaults.armR || { fwd: 0.10, out: 0.14, bend: 0.32 };
+  const baseL = defaults.armL || { fwd: 0.12, out: 0.14, bend: 0.34 };
+  const baseR = defaults.armR || { fwd: 0.12, out: 0.14, bend: 0.34 };
 
   function setArm(side, pose = {}) {
     const a = side === 'L' ? armL : armR;
-    if (!a) return;
     const d = side === 'L' ? baseL : baseR;
-    a.sh.rotation.set(-(pose.fwd ?? d.fwd), 0, a.sideSign * (pose.out ?? d.out));
-    a.el.rotation.set(-(pose.bend ?? d.bend), 0, 0);
+    if (a) a.poseArm({ fwd: pose.fwd ?? d.fwd, out: pose.out ?? d.out, bend: pose.bend ?? d.bend });
   }
   setArm('L', baseL);
   setArm('R', baseR);
 
   function setHead({ nod = 0, turn = 0, tilt = 0 } = {}) { head.rotation.set(nod, turn, tilt); }
-  function setBody({ lean = baseLean, sway = 0, twist = 0, bob = 0 } = {}) {
+  function setBody({ lean = baseLean, sway = 0, twist = 0, bob = 0, shift = 0 } = {}) {
     body.rotation.set(lean, twist, sway);
+    body.position.x = shift;
     body.position.y = baseBodyY + bob;
   }
 
-  function stride(dist, amt = 1, S = 0.72) {
+  function stride(dist, amt = 1, S = defaults.stepLen || 0.72) {
     const ph = ((dist / S) % 1 + 1) % 1;
     const w = ph * Math.PI * 2;
-    const A = S * 0.22;
+    const A = S * 0.23;
     const moveFoot = (f, p) => {
       if (!f) return;
       if (p < 0.5) {
         const s = p * 2;
         f.position.z = A * (1 - 2 * s) * amt;
         f.position.y = 0;
-        f.rotation.x = s < 0.18 ? -0.18 * (1 - s / 0.18) * amt : s > 0.78 ? 0.22 * ((s - 0.78) / 0.22) * amt : 0;
+        f.rotation.x = s < 0.18 ? -0.16 * (1 - s / 0.18) * amt : s > 0.78 ? 0.20 * ((s - 0.78) / 0.22) * amt : 0;
       } else {
         const k = (p - 0.5) * 2;
         const sm = k * k * (3 - 2 * k);
         f.position.z = (-A + 2 * A * sm) * amt;
-        f.position.y = 0.042 * Math.sin(Math.PI * k) * amt;
-        f.rotation.x = (0.22 * (1 - sm) - 0.18 * sm) * amt;
+        f.position.y = 0.040 * Math.sin(Math.PI * k) * amt;
+        f.rotation.x = (0.20 * (1 - sm) - 0.16 * sm) * amt;
       }
     };
     moveFoot(footL, ph);
     moveFoot(footR, (ph + 0.5) % 1);
+
+    // Subtle front hem kick over whichever foot is advancing
+    if (garment && garment.userData.base) {
+      const pos = garment.geometry.attributes.position;
+      const B = garment.userData.base;
+      const hemMax = defaults.hemKickY || 0.48;
+      for (let i = 0; i < pos.count; i++) {
+        const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2];
+        let dz = 0;
+        if (y < hemMax && z > 0) {
+          const t = (hemMax - y) / Math.max(0.1, hemMax - 0.06);
+          const fr = Math.min(1, z / 0.18);
+          for (const f of [footL, footR]) {
+            const e = Math.max(0, f.position.z - 0.02);
+            dz = Math.max(dz, e * 0.55 * t * t * fr * Math.exp(-(((x - f.position.x) / 0.14) ** 2)));
+          }
+        }
+        pos.setXYZ(i, x, y, z + dz);
+      }
+      pos.needsUpdate = true;
+      garment.geometry.computeVertexNormals();
+    }
+
     const half = (ph * 2) % 1;
     const bob = (half < 0.25 ? -0.020 * (half / 0.25) : -0.020 + 0.032 * Math.sin(((half - 0.25) / 0.75) * Math.PI)) * amt;
-    return { bob, sway: 0, twist: Math.cos(w) * 0.06 * amt, swing: Math.cos(w) * 0.34 * amt };
+    const sw = Math.cos(w) * (defaults.armSwing || 0.34) * amt;
+    return {
+      bob, sway: 0, shift: Math.sin(w) * 0.020 * amt, twist: Math.cos(w) * 0.06 * amt, swing: sw,
+      armL: { fwd: baseL.fwd - sw, out: baseL.out, bend: baseL.bend + Math.max(0, -sw) * 0.22 },
+      armR: { fwd: baseR.fwd + sw, out: baseR.out, bend: baseR.bend + Math.max(0, sw) * 0.22 },
+    };
   }
 
   return { root, head, body, setFace: faceRig.setFace, setArm, setHead, setBody, stride };
 }
 
 // =========================================================================
-// 1. MIRIAM — First mother before Solomon (TOP 3 FINISHED)
+// 1. BOAZ_OLD — The Very Old Man ("bent like a question mark", 1.60 m)
 // =========================================================================
-function buildMiriam({ THREE, clay, M, lathe }) {
-  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-  root.add(body); body.add(head);
-
-  const skinHex = '#c58760', hairHex = '#231712', robeHex = '#6c7c68', shawlHex = '#cfc2a6', trimHex = '#8d6448';
-  const skinM = mat(clay, skinHex), robeM = mat(clay, robeHex), shawlM = mat(clay, shawlHex), hairM = mat(clay, hairHex);
-
-  const gown = M(lathe([
-    [0.215, 0.08], [0.225, 0.24], [0.20, 0.48], [0.165, 0.74],
-    [0.148, 0.89], [0.168, 1.04], [0.155, 1.15], [0.068, 1.20]
-  ], 36), robeM, body);
-  gown.scale.set(1.0, 1.0, 0.84);
-
-  const sash = M(new THREE.TorusGeometry(0.150, 0.024, 14, 32), mat(clay, trimHex), body);
-  sash.rotation.x = Math.PI / 2; sash.scale.set(1.0, 0.86, 1.0); sash.position.y = 0.88;
-
-  // Continuous draped shawl wrapping shoulders & flowing flush down upper back (no separate backpack lump!)
-  const shawl = M(lathe([
-    [0.172, 0.86], [0.185, 0.98], [0.194, 1.06], [0.172, 1.15], [0.078, 1.21]
-  ], 36), shawlM, body);
-  shawl.scale.set(1.03, 1.0, 0.90);
-  shawl.position.z = -0.012;
-
-  const neck = M(new THREE.CylinderGeometry(0.058, 0.068, 0.12, 20), skinM, body);
-  neck.position.y = 1.22;
-
-  head.position.y = 1.24;
-  head.scale.setScalar(1.16); // matches show clay head proportion while keeping slender diamond skull!
-
-  const skull = M(lathe([
-    [0.001, 0.00], [0.074, 0.03], [0.125, 0.11], [0.150, 0.21],
-    [0.154, 0.30], [0.140, 0.39], [0.102, 0.45], [0.001, 0.475]
-  ], 36), skinM, head);
-  skull.scale.set(0.95, 1.0, 1.02);
-
-  // Delicate straight-bridged clay nose
-  const noseBridge = M(new THREE.CapsuleGeometry(0.016, 0.054, 8, 14), skinM, head);
-  noseBridge.position.set(0, 0.205, 0.155);
-  noseBridge.rotation.x = -0.20;
-  const noseTip = M(new THREE.SphereGeometry(0.019, 16, 14), skinM, head);
-  noseTip.scale.set(1.05, 0.82, 0.92);
-  noseTip.position.set(0, 0.178, 0.166);
-
-  for (const s of [-1, 1]) {
-    const ear = M(new THREE.SphereGeometry(0.026, 16, 14), skinM, head);
-    ear.scale.set(0.55, 1.15, 0.80);
-    ear.position.set(s * 0.144, 0.212, -0.006);
-  }
-
-  // Full smooth clay hair dome shifted slightly back & up: 100% crown coverage, ZERO bald spot, ZERO eye overlap!
-  const hairDome = M(new THREE.SphereGeometry(0.168, 32, 24), hairM, head);
-  hairDome.scale.set(1.02, 1.12, 1.07);
-  hairDome.position.set(0, 0.322, -0.026);
-
-  // Soft side-parted hair curtain framing cheeks smoothly from temples down to nape
-  for (const s of [-1, 1]) {
-    const sideLock = M(new THREE.SphereGeometry(0.072, 20, 16), hairM, head);
-    sideLock.scale.set(0.72, 1.85, 1.15);
-    sideLock.position.set(s * 0.125, 0.22, -0.048);
-  }
-  const hairFall = M(new THREE.SphereGeometry(0.132, 24, 18), hairM, head);
-  hairFall.scale.set(0.98, 1.38, 0.72);
-  hairFall.position.set(0, 0.145, -0.115);
-
-  // Soft linen scarf band seated cleanly over the hair crown
-  const scarfBand = M(new THREE.TorusGeometry(0.152, 0.024, 14, 30), shawlM, head);
-  scarfBand.position.set(0, 0.345, -0.036);
-  scarfBand.rotation.x = Math.PI / 2 - 0.42;
-  scarfBand.scale.set(1.02, 1.05, 1.0);
-
-  const faceRig = buildFaceRig(THREE, clay, M, head, {
-    skinHex, browHex: hairHex, lipHex: '#9d5748',
-    eyeX: 0.056, eyeY: 0.244, eyeZ: 0.134, eyeR: 0.035, eyeSquashY: 0.88, eyeTiltZ: 0.09,
-    browY: 0.292, browZ: 0.144, browW: 0.046, browThick: 0.0085,
-    mouthY: 0.110, mouthZ: 0.136, mouthW: 0.048,
-  });
-
-  const armCfg = { sx: 0.162, sy: 1.09, sz: 0.005, upperLen: 0.26, foreLen: 0.24, rSh: 0.045, rEl: 0.037, rWr: 0.030, sleeveMat: robeM, skinMat: skinM, cuffHex: shawlHex, handScale: 0.92, clay };
-  const kh = makeKitHands(skinHex);
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
-
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#6a4b34', 0.90, 0.24, 1); footL.position.set(0.082, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#6a4b34', 0.90, 0.24, -1); footR.position.set(-0.082, 0, 0); root.add(footR);
-
-  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
-    armL: { fwd: 0.14, out: 0.12, bend: 0.36 },
-    armR: { fwd: 0.14, out: 0.12, bend: 0.36 },
-  });
-}
-
-// =========================================================================
-// 2. TAMAR — Second mother before Solomon (TOP 3 FINISHED)
-// =========================================================================
-function buildTamar({ THREE, clay, M, lathe }) {
-  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-  root.add(body); body.add(head);
-
-  const skinHex = '#9a5d3b', hairHex = '#1b130f', dressHex = '#9d5a42', apronHex = '#c89b62', bandHex = '#53686c';
-  const skinM = mat(clay, skinHex), dressM = mat(clay, dressHex), apronM = mat(clay, apronHex), hairM = mat(clay, hairHex);
-
-  const dress = M(lathe([
-    [0.25, 0.08], [0.27, 0.24], [0.24, 0.48], [0.195, 0.70],
-    [0.185, 0.84], [0.192, 0.96], [0.150, 1.03], [0.068, 1.06]
-  ], 36), dressM, body);
-  dress.scale.set(1.04, 1.0, 0.92);
-
-  const bodice = M(lathe([
-    [0.20, 0.72], [0.195, 0.85], [0.198, 0.96], [0.154, 1.03], [0.072, 1.06]
-  ], 32), apronM, body);
-  bodice.scale.set(1.06, 1.0, 0.94);
-
-  const belt = M(new THREE.TorusGeometry(0.194, 0.025, 14, 32), mat(clay, bandHex), body);
-  belt.rotation.x = Math.PI / 2; belt.scale.set(1.04, 0.93, 1.0); belt.position.y = 0.74;
-
-  const neck = M(new THREE.CylinderGeometry(0.062, 0.074, 0.10, 20), skinM, body);
-  neck.position.y = 1.07;
-
-  head.position.y = 1.09;
-  head.scale.setScalar(1.16);
-
-  // Full warm round-cheeked skull (natural fullness built right into the lathe, ZERO stuck-on cheek balls!)
-  const skull = M(lathe([
-    [0.001, 0.00], [0.102, 0.03], [0.164, 0.11], [0.178, 0.19],
-    [0.166, 0.29], [0.146, 0.37], [0.105, 0.43], [0.001, 0.45]
-  ], 36), skinM, head);
-  skull.scale.set(1.04, 1.0, 0.98);
-
-  const nose = M(new THREE.SphereGeometry(0.026, 18, 14), skinM, head);
-  nose.scale.set(1.18, 0.88, 1.02);
-  nose.position.set(0, 0.184, 0.168);
-
-  for (const s of [-1, 1]) {
-    const ear = M(new THREE.SphereGeometry(0.028, 16, 14), skinM, head);
-    ear.scale.set(0.58, 1.05, 0.82);
-    ear.position.set(s * 0.172, 0.196, -0.008);
-  }
-
-  // Full curly clay hair dome covering 100% of crown & back (ZERO bald patch, ZERO eye mask!)
-  const hairDome = M(new THREE.SphereGeometry(0.180, 32, 24), hairM, head);
-  hairDome.scale.set(1.06, 1.05, 1.06);
-  hairDome.position.set(0, 0.298, -0.030);
-
-  // Soft rounded forehead curls sitting cleanly ABOVE brows
-  for (const [x, y, z, r] of [[-0.088, 0.345, 0.095, 0.050], [0, 0.362, 0.105, 0.052], [0.088, 0.345, 0.095, 0.050]]) {
-    const puff = M(new THREE.SphereGeometry(r, 16, 14), hairM, head);
-    puff.scale.set(1.15, 0.82, 0.82);
-    puff.position.set(x, y, z);
-  }
-  // Big low coiled bun firmly embedded at back of head
-  const bun = M(new THREE.SphereGeometry(0.118, 24, 18), hairM, head);
-  bun.scale.set(1.12, 0.96, 0.95);
-  bun.position.set(0, 0.175, -0.185);
-
-  // Thick teal-slate headband hugging hair dome cleanly
-  const headband = M(new THREE.TorusGeometry(0.174, 0.024, 14, 30), mat(clay, bandHex), head);
-  headband.position.set(0, 0.302, -0.036);
-  headband.rotation.x = Math.PI / 2 - 0.56;
-  headband.scale.set(1.05, 1.02, 1.0);
-
-  const faceRig = buildFaceRig(THREE, clay, M, head, {
-    skinHex, browHex: hairHex, lipHex: '#7d4034',
-    eyeX: 0.054, eyeY: 0.232, eyeZ: 0.142, eyeR: 0.040, eyeSquashY: 1.0, eyeTiltZ: -0.02,
-    browY: 0.286, browZ: 0.150, browW: 0.046, browThick: 0.0095,
-    mouthY: 0.104, mouthZ: 0.150, mouthW: 0.054,
-  });
-
-  const armCfg = { sx: 0.188, sy: 0.96, sz: 0.01, upperLen: 0.23, foreLen: 0.21, rSh: 0.052, rEl: 0.042, rWr: 0.034, sleeveMat: dressM, skinMat: skinM, cuffHex: apronHex, handScale: 0.94, clay };
-  const kh = makeKitHands(skinHex);
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
-
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#5c3c28', 0.90, 0.24, 1); footL.position.set(0.092, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#5c3c28', 0.90, 0.24, -1); footR.position.set(-0.092, 0, 0); root.add(footR);
-
-  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
-    armL: { fwd: 0.12, out: 0.15, bend: 0.34 },
-    armR: { fwd: 0.12, out: 0.15, bend: 0.34 },
-  });
-}
-
-// =========================================================================
-// 3. BOAZ_OLD — The Very Old Man ("bent like a question mark" — TOP 3 FINISHED)
-// =========================================================================
-function buildBoazOld({ THREE, clay, M, lathe }) {
+function buildBoazOld({ THREE, clay, M }) {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
   root.add(body); body.add(head);
 
   const skinHex = '#b67a56', beardHex = '#ddd6c8', robeHex = '#6c5c4a', cloakHex = '#8d7a5f', trimHex = '#483b2e';
-  const skinM = mat(clay, skinHex), robeM = mat(clay, robeHex), cloakM = mat(clay, cloakHex), beardM = mat(clay, beardHex);
+  const skM = skinMat(clay, skinHex), beardM = skinMat(clay, beardHex);
+  const robeM = clothMat(robeHex, [16, 10]), cloakM = clothMat(cloakHex, [14, 8]);
 
-  const lowerRobe = M(lathe([
-    [0.24, 0.08], [0.25, 0.24], [0.22, 0.48], [0.195, 0.70], [0.185, 0.86]
-  ], 32), robeM, body);
-  lowerRobe.scale.set(1.0, 1.0, 0.92);
+  // Weighted pleated wool lower robe (real weave grain + broad vertical hem falls + waist blousing!)
+  const lowerRobe = buildWeightedGarment(THREE, [
+    [0.245, 0.075], [0.258, 0.12], [0.248, 0.28], [0.222, 0.48], [0.194, 0.68], [0.198, 0.78], [0.185, 0.88]
+  ], robeM, { scaleX: 1.0, scaleZ: 0.92, foldCount: 7, foldAmp: 0.016, beltY: 0.68, hemY: 0.08, blouseAmp: 0.010 });
+  body.add(lowerRobe);
 
-  // Smooth hunched upper mantle flowing naturally out of the lower robe (no separate ball lump!)
-  const upperTorso = M(lathe([
-    [0.195, 0.68], [0.215, 0.84], [0.218, 0.98], [0.185, 1.08], [0.105, 1.13]
-  ], 32), cloakM, body);
-  upperTorso.scale.set(1.04, 1.0, 1.08);
-  upperTorso.rotation.x = 0.24;
-  upperTorso.position.set(0, 0.02, -0.18);
+  // Thick rolled hem rim at bottom of robe (physical shape!)
+  const hemRim = M(new THREE.TorusGeometry(0.245, 0.014, 12, 48), robeM, body);
+  hemRim.rotation.x = Math.PI / 2; hemRim.scale.set(1.0, 0.92, 1.0); hemRim.position.y = 0.082;
 
-  const collar = M(new THREE.TorusGeometry(0.152, 0.044, 14, 28), cloakM, body);
+  // Smooth hunched upper wool mantle (spline lathe with real weave grain, seamlessly draped over upper back!)
+  const upperMantle = buildWeightedGarment(THREE, [
+    [0.205, 0.64], [0.222, 0.78], [0.225, 0.94], [0.192, 1.05], [0.120, 1.12], [0.068, 1.14]
+  ], cloakM, { scaleX: 1.05, scaleZ: 1.08, foldCount: 5, foldAmp: 0.008, beltY: 0.70, hemY: 0.64, blouseAmp: 0.006, tiltX: 0.22, shiftZ: -0.17 });
+  body.add(upperMantle);
+
+  // Thick folded wool mantle collar wrapping warmly around hunched shoulders
+  const collar = M(new THREE.TorusGeometry(0.148, 0.042, 18, 40), cloakM, body);
   collar.rotation.x = Math.PI / 2 + 0.28;
-  collar.position.set(0, 1.05, 0.06);
+  collar.position.set(0, 1.05, 0.058);
 
-  const belt = M(new THREE.TorusGeometry(0.196, 0.022, 12, 28), mat(clay, trimHex), body);
-  belt.rotation.x = Math.PI / 2; belt.scale.set(1.0, 0.92, 1.0); belt.position.y = 0.68;
+  // Braided rope waist belt
+  const belt = M(new THREE.TorusGeometry(0.196, 0.022, 16, 42), clothMat(trimHex, [24, 4]), body);
+  belt.rotation.x = Math.PI / 2; belt.scale.set(1.0, 0.93, 1.0); belt.position.y = 0.68;
 
-  const neck = M(new THREE.CylinderGeometry(0.068, 0.078, 0.11, 18), skinM, body);
+  // Forward-set neck bridging mantle collar into skull
+  const neck = M(new THREE.CylinderGeometry(0.068, 0.078, 0.12, 24), skM, body);
   neck.position.set(0, 1.09, 0.105);
   neck.rotation.x = 0.34;
 
   head.position.set(0, 1.11, 0.14);
   head.scale.setScalar(1.12);
 
-  // Tall blocky rectangular weathered clay skull
-  const skull = M(lathe([
-    [0.001, 0.00], [0.115, 0.04], [0.145, 0.12], [0.148, 0.24],
-    [0.152, 0.34], [0.142, 0.41], [0.108, 0.45], [0.001, 0.47]
-  ], 32), skinM, head);
+  // SILKY-SMOOTH spline-lathed weathered rectangular-oval skull (64x64 + smoothSeams -> ZERO polygon corners!)
+  const skull = M(smoothLathe(THREE, [
+    [0.001, 0.00], [0.095, 0.022], [0.138, 0.085], [0.148, 0.18],
+    [0.151, 0.29], [0.145, 0.38], [0.118, 0.44], [0.065, 0.468], [0.001, 0.476]
+  ], 64, 64), skM, head);
   skull.scale.set(0.96, 1.0, 1.06);
 
-  // Prominent curved/hooked clay nose
-  const noseUpper = M(new THREE.CapsuleGeometry(0.024, 0.062, 10, 16), skinM, head);
+  // Prominent curved/hooked clay nose (embedded deeply into bridge & upper lip)
+  const noseUpper = M(new THREE.CapsuleGeometry(0.023, 0.060, 12, 20), skM, head);
   noseUpper.position.set(0, 0.222, 0.174);
   noseUpper.rotation.x = -0.34;
-  const noseHook = M(new THREE.SphereGeometry(0.034, 18, 16), skinM, head);
+  const noseHook = M(new THREE.SphereGeometry(0.034, 24, 20), skM, head);
   noseHook.scale.set(0.92, 1.05, 1.24);
   noseHook.position.set(0, 0.178, 0.196);
 
   // Large low-set rounded clay ears
   for (const s of [-1, 1]) {
-    const ear = M(new THREE.SphereGeometry(0.042, 18, 14), skinM, head);
+    const ear = M(new THREE.SphereGeometry(0.042, 22, 18), skM, head);
     ear.scale.set(0.55, 1.26, 0.85);
     ear.position.set(s * 0.152, 0.188, -0.012);
     ear.rotation.z = -s * 0.12;
   }
 
-  // Organic sculpted clay hair tufts around sides & occiput (replaces rigid donut ring!)
-  for (const [x, y, z, rx, ry, rz] of [
-    [-0.142, 0.265, -0.025, 0.038, 0.048, 0.056],
-    [ 0.142, 0.265, -0.025, 0.038, 0.048, 0.056],
-    [-0.115, 0.255, -0.105, 0.052, 0.054, 0.052],
-    [ 0.115, 0.255, -0.105, 0.052, 0.054, 0.052],
-    [ 0.000, 0.248, -0.145, 0.088, 0.058, 0.052],
-  ]) {
-    const t = M(new THREE.SphereGeometry(1, 16, 14), beardM, head);
-    t.scale.set(rx, ry, rz);
-    t.position.set(x, y, z);
+  // ONE continuous organic sculpted white clay hair-fringe around temples & occiput (zero stuck-on separate balls!)
+  const fringeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.148, 0.258,  0.015),
+    new THREE.Vector3(-0.146, 0.270, -0.045),
+    new THREE.Vector3(-0.105, 0.256, -0.128),
+    new THREE.Vector3( 0.000, 0.246, -0.158),
+    new THREE.Vector3( 0.105, 0.256, -0.128),
+    new THREE.Vector3( 0.146, 0.270, -0.045),
+    new THREE.Vector3( 0.148, 0.258,  0.015),
+  ]);
+  const fringeGeo = new THREE.TubeGeometry(fringeCurve, 44, 0.036, 16, false);
+  // Gently taper the temple tips and add soft organic wave fullness along the back
+  const fPos = fringeGeo.attributes.position;
+  for (let i = 0; i < fPos.count; i++) {
+    const x = fPos.getX(i), y = fPos.getY(i), z = fPos.getZ(i);
+    const wave = 1 + 0.08 * Math.sin(x * 38) * (z < -0.04 ? 1 : 0.3);
+    fPos.setXYZ(i, x * wave, y + (z < -0.08 ? -0.008 : 0), z * wave);
+  }
+  fringeGeo.computeVertexNormals();
+  M(fringeGeo, beardM, head);
+  // Soft rounded caps on both temple ends so the tube is 100% closed clay
+  for (const s of [-1, 1]) {
+    const cap = M(new THREE.SphereGeometry(0.034, 16, 14), beardM, head);
+    cap.position.set(s * 0.148, 0.258, 0.015);
   }
 
-  // Massive integrated drop-beard merged directly into lower jaw
-  const beardMain = M(lathe([
-    [0.001, -0.22], [0.065, -0.17], [0.115, -0.08], [0.146, 0.02],
-    [0.154, 0.11], [0.140, 0.16], [0.001, 0.16]
-  ], 32), beardM, head);
+  // Smooth spline-lathed integrated drop-beard merged directly into jaw
+  const beardMain = M(smoothLathe(THREE, [
+    [0.001, -0.22], [0.055, -0.185], [0.108, -0.10], [0.142, 0.00],
+    [0.154, 0.095], [0.144, 0.15], [0.001, 0.16]
+  ], 48, 36), beardM, head);
   beardMain.scale.set(0.98, 1.0, 0.96);
   beardMain.position.set(0, 0.01, 0.035);
 
@@ -546,7 +570,7 @@ function buildBoazOld({ THREE, clay, M, lathe }) {
     const g = new THREE.Group();
     g.position.set(s * 0.044, 0.132, 0.156);
     head.add(g);
-    const st = M(new THREE.CapsuleGeometry(0.021, 0.054, 8, 14), beardM, g);
+    const st = M(new THREE.CapsuleGeometry(0.021, 0.054, 10, 16), beardM, g);
     st.rotation.z = Math.PI / 2 - s * 0.24;
     st.position.x = s * 0.022;
     return { g, s, y0: 0.132 };
@@ -560,235 +584,139 @@ function buildBoazOld({ THREE, clay, M, lathe }) {
     beardSide,
   });
 
-  const armCfg = { sx: 0.195, sy: 0.94, sz: 0.055, upperLen: 0.26, foreLen: 0.24, rSh: 0.052, rEl: 0.042, rWr: 0.034, sleeveMat: cloakM, skinMat: skinM, cuffHex: trimHex, handScale: 0.96, clay };
+  // Seamless continuous wool sleeves (ZERO shoulder ball plug!) + genuine kit hands
   const kh = makeKitHands(skinHex);
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
+  const armCfg = {
+    sx: 0.202, sy: 0.94, sz: 0.050, upperLen: 0.25, foreLen: 0.24,
+    rFlare: 0.072, rSh: 0.050, rEl: 0.042, rWr: 0.034,
+    sleeveMat: cloakM, skinMat: skM, cuffHex: trimHex, handScale: 0.96, clay,
+  };
+  const armL = buildContinuousArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = buildContinuousArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#4a3626', 0.94, 0.24, 1); footL.position.set(0.095, 0, 0.02); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#4a3626', 0.94, 0.24, -1); footR.position.set(-0.095, 0, 0.02); root.add(footR);
+  // Genuine kit sandal feet on y = 0
+  const footL = sandalFoot(skinHex, { side: 1, leg: 0.24, sole: '#4a3626', strap: '#5c4430', sandal: true });
+  footL.scale.setScalar(0.94); footL.position.set(0.095, 0, 0.02); root.add(footL);
+  const footR = sandalFoot(skinHex, { side: -1, leg: 0.24, sole: '#4a3626', strap: '#5c4430', sandal: true });
+  footR.scale.setScalar(0.94); footR.position.set(-0.095, 0, 0.02); root.add(footR);
 
-  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
+  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, lowerRobe, {
     lean: 0.05,
-    armL: { fwd: 0.20, out: 0.12, bend: 0.52 },
-    armR: { fwd: 0.26, out: 0.12, bend: 0.62 },
+    stepLen: 0.62,
+    armSwing: 0.24,
+    hemKickY: 0.46,
+    armL: { fwd: 0.20, out: 0.12, bend: 0.50 },
+    armR: { fwd: 0.26, out: 0.12, bend: 0.60 },
   });
 }
 
 // =========================================================================
-// 4. GIDEON_WIDE — Door-Wide Blacksmith / Porter (Proposal 4)
+// 2. NAOMI_CHILD — Small Street Child (1.18 m, oversized curious head, woven pleated tunic)
 // =========================================================================
-function buildGideonWide({ THREE, clay, M, lathe }) {
+function buildNaomiChild({ THREE, clay, M }) {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
   root.add(body); body.add(head);
 
-  const skinHex = '#9e5d38', hairHex = '#241811', tunicHex = '#8c7d65', apronHex = '#5d3e28';
-  const skinM = mat(clay, skinHex), tunicM = mat(clay, tunicHex), apronM = mat(clay, apronHex), hairM = mat(clay, hairHex);
+  const skinHex = '#cc8e62', hairHex = '#382214', tunicHex = '#c9a65b', sashHex = '#7c4c3a', trimHex = '#9c6e38';
+  const skM = skinMat(clay, skinHex), hairM = skinMat(clay, hairHex);
+  const tunicM = clothMat(tunicHex, [14, 9]);
 
-  const torso = M(lathe([
-    [0.24, 0.34], [0.25, 0.56], [0.27, 0.78], [0.33, 1.04], [0.34, 1.24], [0.28, 1.34], [0.11, 1.38]
-  ], 32), tunicM, body);
-  torso.scale.set(1.08, 1.0, 0.76);
+  // Weighted pleated woven child's tunic (real weave grain + gentle hem flutes + waist blousing!)
+  const tunic = buildWeightedGarment(THREE, [
+    [0.195, 0.22], [0.208, 0.26], [0.192, 0.38], [0.158, 0.52],
+    [0.154, 0.62], [0.146, 0.70], [0.115, 0.755], [0.054, 0.775]
+  ], tunicM, { scaleX: 1.02, scaleZ: 0.90, foldCount: 6, foldAmp: 0.013, beltY: 0.52, hemY: 0.22, blouseAmp: 0.010 });
+  body.add(tunic);
 
-  const apron = M(lathe([
-    [0.248, 0.34], [0.258, 0.56], [0.278, 0.78], [0.336, 1.04], [0.342, 1.18]
-  ], 24, -Math.PI * 0.28, Math.PI * 0.56), apronM, body);
-  apron.scale.set(1.08, 1.0, 0.79);
+  // Woven hem trim band & soft neck collar rim
+  const hemRim = M(new THREE.TorusGeometry(0.194, 0.011, 12, 42), clothMat(trimHex, [20, 4]), body);
+  hemRim.rotation.x = Math.PI / 2; hemRim.scale.set(1.02, 0.90, 1.0); hemRim.position.y = 0.228;
 
-  const neck = M(new THREE.CylinderGeometry(0.105, 0.12, 0.10, 20), skinM, body);
-  neck.position.y = 1.40;
+  const collar = M(new THREE.TorusGeometry(0.068, 0.014, 12, 28), clothMat(trimHex, [16, 4]), body);
+  collar.rotation.x = Math.PI / 2; collar.position.y = 0.768;
 
-  head.position.y = 1.42;
+  const sash = M(new THREE.TorusGeometry(0.150, 0.016, 14, 38), clothMat(sashHex, [20, 4]), body);
+  sash.rotation.x = Math.PI / 2; sash.scale.set(1.02, 0.90, 1.0); sash.position.y = 0.52;
 
-  const skull = M(lathe([
-    [0.001, 0.00], [0.145, 0.03], [0.175, 0.11], [0.172, 0.24],
-    [0.165, 0.34], [0.142, 0.40], [0.001, 0.42]
-  ], 32), skinM, head);
-  skull.scale.set(1.04, 1.0, 0.96);
+  const neck = M(new THREE.CylinderGeometry(0.048, 0.056, 0.08, 22), skM, body);
+  neck.position.y = 0.795;
 
-  const nose = M(new THREE.SphereGeometry(0.030, 16, 14), skinM, head);
-  nose.scale.set(1.32, 0.80, 1.08);
-  nose.position.set(0, 0.195, 0.172);
+  head.position.y = 0.815;
 
-  for (const s of [-1, 1]) {
-    const ear = M(new THREE.SphereGeometry(0.024, 14, 12), skinM, head);
-    ear.scale.set(0.55, 1.0, 0.8);
-    ear.position.set(s * 0.176, 0.235, -0.01);
-  }
+  // Silky-smooth round-cheeked child skull (64x64 spline lathe — zero polygon edges!)
+  const skull = M(smoothLathe(THREE, [
+    [0.001, 0.00], [0.095, 0.022], [0.158, 0.082], [0.184, 0.16],
+    [0.182, 0.245], [0.158, 0.32], [0.105, 0.368], [0.001, 0.382]
+  ], 64, 64), skM, head);
+  skull.scale.set(1.02, 1.0, 0.98);
 
-  const hair = M(new THREE.CylinderGeometry(0.168, 0.176, 0.14, 24), hairM, head);
-  hair.position.set(0, 0.36, -0.012);
-  const hairTop = M(new THREE.SphereGeometry(0.168, 22, 14), hairM, head);
-  hairTop.scale.set(1.0, 0.38, 0.96);
-  hairTop.position.set(0, 0.42, -0.012);
-
-  const jaw = M(new THREE.SphereGeometry(0.155, 22, 16), mat(clay, '#3a281e'), head);
-  jaw.scale.set(1.06, 0.62, 0.88);
-  jaw.position.set(0, 0.078, 0.032);
-
-  const faceRig = buildFaceRig(THREE, clay, M, head, {
-    skinHex, browHex: hairHex, lipHex: '#733e2c',
-    eyeX: 0.056, eyeY: 0.252, eyeZ: 0.145, eyeR: 0.034, eyeSquashY: 0.90,
-    browY: 0.296, browZ: 0.158, browW: 0.062, browThick: 0.016,
-    mouthY: 0.112, mouthZ: 0.156, mouthW: 0.062,
-  });
-
-  const armCfg = { sx: 0.34, sy: 1.24, sz: 0.0, upperLen: 0.30, foreLen: 0.28, rSh: 0.088, rEl: 0.072, rWr: 0.052, sleeveMat: tunicM, skinMat: skinM, bareForearm: true, cuffHex: apronHex, handScale: 1.25, clay };
-  const kh = makeKitHands(skinHex);
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
-
-  // Full legHeight = 0.36 so calves connect solidly into his tunic with ZERO air gap!
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#4a301e', 1.08, 0.42, 1); footL.position.set(0.145, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#4a301e', 1.08, 0.42, -1); footR.position.set(-0.145, 0, 0); root.add(footR);
-
-  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
-    armL: { fwd: 0.08, out: 0.16, bend: 0.35 },
-    armR: { fwd: 0.08, out: 0.16, bend: 0.35 },
-  });
-}
-
-// =========================================================================
-// 5. NAOMI_CHILD — Small Street Child (Proposal 5)
-// =========================================================================
-function buildNaomiChild({ THREE, clay, M, lathe }) {
-  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-  root.add(body); body.add(head);
-
-  const skinHex = '#cc8e62', hairHex = '#382214', tunicHex = '#c9a65b', sashHex = '#7c4c3a';
-  const skinM = mat(clay, skinHex), tunicM = mat(clay, tunicHex), hairM = mat(clay, hairHex);
-
-  const tunic = M(lathe([
-    [0.19, 0.22], [0.20, 0.34], [0.16, 0.54], [0.145, 0.68], [0.12, 0.74], [0.055, 0.77]
-  ], 30), tunicM, body);
-  tunic.scale.set(1.0, 1.0, 0.90);
-
-  const sash = M(new THREE.TorusGeometry(0.156, 0.018, 12, 26), mat(clay, sashHex), body);
-  sash.rotation.x = Math.PI / 2; sash.position.y = 0.52;
-
-  const neck = M(new THREE.CylinderGeometry(0.048, 0.054, 0.07, 16), skinM, body);
-  neck.position.y = 0.79;
-
-  head.position.y = 0.81;
-
-  const skull = M(new THREE.SphereGeometry(0.185, 30, 24), skinM, head);
-  skull.scale.set(1.02, 1.04, 0.98);
-  skull.position.y = 0.19;
-
-  const nose = M(new THREE.SphereGeometry(0.020, 16, 14), skinM, head);
+  // Soft button clay nose
+  const nose = M(new THREE.SphereGeometry(0.021, 20, 16), skM, head);
+  nose.scale.set(1.12, 0.88, 1.0);
   nose.position.set(0, 0.168, 0.182);
 
   for (const s of [-1, 1]) {
-    const ear = M(new THREE.SphereGeometry(0.026, 14, 12), skinM, head);
-    ear.scale.set(0.6, 1.05, 0.8);
-    ear.position.set(s * 0.184, 0.18, -0.005);
+    const ear = M(new THREE.SphereGeometry(0.027, 18, 14), skM, head);
+    ear.scale.set(0.60, 1.08, 0.82);
+    ear.position.set(s * 0.184, 0.180, -0.006);
   }
 
-  const curlCap = M(new THREE.SphereGeometry(0.192, 24, 18), hairM, head);
-  curlCap.position.set(0, 0.225, -0.045);
-  for (const [x, y, z, r] of [
-    [-0.11, 0.34, 0.06, 0.068], [0.0, 0.38, 0.04, 0.076], [0.11, 0.34, 0.06, 0.066],
-    [-0.15, 0.27, -0.04, 0.068], [0.15, 0.27, -0.04, 0.068], [0.0, 0.32, -0.14, 0.088],
-    [-0.09, 0.22, -0.15, 0.072], [0.09, 0.22, -0.15, 0.072]
+  // Cohesive sculpted curly clay crown seamlessly hugging skull (zero bald gap, zero floating puffs!)
+  const curlCap = M(new THREE.SphereGeometry(0.194, 36, 28), hairM, head);
+  curlCap.scale.set(1.02, 1.02, 1.02);
+  curlCap.position.set(0, 0.222, -0.036);
+  for (const [x, y, z, rx, ry, rz] of [
+    [-0.105, 0.335,  0.068, 0.068, 0.062, 0.064],
+    [ 0.000, 0.372,  0.048, 0.078, 0.070, 0.072],
+    [ 0.105, 0.335,  0.068, 0.068, 0.062, 0.064],
+    [-0.155, 0.270, -0.028, 0.068, 0.068, 0.070],
+    [ 0.155, 0.270, -0.028, 0.068, 0.068, 0.070],
+    [-0.135, 0.195, -0.100, 0.070, 0.072, 0.070],
+    [ 0.135, 0.195, -0.100, 0.070, 0.072, 0.070],
+    [ 0.000, 0.315, -0.135, 0.095, 0.085, 0.082],
+    [ 0.000, 0.205, -0.152, 0.096, 0.082, 0.075],
   ]) {
-    const c = M(new THREE.SphereGeometry(r, 16, 14), hairM, head);
+    const c = M(new THREE.SphereGeometry(1, 20, 16), hairM, head);
+    c.scale.set(rx, ry, rz);
     c.position.set(x, y, z);
   }
 
+  // Expressive face with dynamic 3D curved clay mouth (unmistakable quiet, sad, smug, afraid, angry!)
   const faceRig = buildFaceRig(THREE, clay, M, head, {
-    skinHex, browHex: hairHex, lipHex: '#a35648',
-    eyeX: 0.064, eyeY: 0.202, eyeZ: 0.154, eyeR: 0.046, eyeSquashY: 1.02,
-    browY: 0.264, browZ: 0.160, browW: 0.044, browThick: 0.0085,
-    mouthY: 0.096, mouthZ: 0.158, mouthW: 0.046,
+    skinHex, browHex: hairHex, lipHex: '#9d5044',
+    eyeX: 0.064, eyeY: 0.204, eyeZ: 0.154, eyeR: 0.046, eyeSquashY: 1.02,
+    browY: 0.266, browZ: 0.158, browW: 0.046, browThick: 0.0095,
+    mouthY: 0.098, mouthZ: 0.160, mouthW: 0.056,
   });
 
-  const armCfg = { sx: 0.145, sy: 0.68, sz: 0.0, upperLen: 0.16, foreLen: 0.15, rSh: 0.036, rEl: 0.030, rWr: 0.025, sleeveMat: tunicM, skinMat: skinM, bareForearm: true, handScale: 0.78, clay };
+  // Seamless continuous sleeve-to-forearm arms (ZERO plugged shoulder ball!) + genuine kit hands
   const kh = makeKitHands(skinHex);
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
+  const armCfg = {
+    sx: 0.166, sy: 0.68, sz: 0.0, upperLen: 0.16, foreLen: 0.15,
+    rFlare: 0.052, rSh: 0.036, rEl: 0.030, rWr: 0.025,
+    sleeveMat: tunicM, skinMat: skM, bareForearm: true, cuffHex: trimHex, handScale: 0.78, clay,
+  };
+  const armL = buildContinuousArm(THREE, M, armCfg, body, 1, kh.L);
+  const armR = buildContinuousArm(THREE, M, armCfg, body, -1, kh.R);
 
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#6a4a32', 0.78, 0.30, 1); footL.position.set(0.078, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#6a4a32', 0.78, 0.30, -1); footR.position.set(-0.078, 0, 0); root.add(footR);
+  // Genuine kit sandal feet on y = 0
+  const footL = sandalFoot(skinHex, { side: 1, leg: 0.30, sole: '#6a4a32', strap: '#7a563a', sandal: true });
+  footL.scale.setScalar(0.78); footL.position.set(0.078, 0, 0); root.add(footL);
+  const footR = sandalFoot(skinHex, { side: -1, leg: 0.30, sole: '#6a4a32', strap: '#7a563a', sandal: true });
+  footR.scale.setScalar(0.78); footR.position.set(-0.078, 0, 0); root.add(footR);
 
-  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
-    armL: { fwd: 0.14, out: 0.18, bend: 0.30 },
-    armR: { fwd: 0.14, out: 0.18, bend: 0.30 },
-  });
-}
-
-// =========================================================================
-// 6. EZRA_REED — Tall Thin Scribe (Proposal 6)
-// =========================================================================
-function buildEzraReed({ THREE, clay, M, lathe }) {
-  const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-  root.add(body); body.add(head);
-
-  const skinHex = '#d19b72', hairHex = '#6e655c', robeHex = '#4b5563', sashHex = '#b59d78';
-  const skinM = mat(clay, skinHex), robeM = mat(clay, robeHex), hairM = mat(clay, hairHex);
-
-  const robe = M(lathe([
-    [0.165, 0.09], [0.165, 0.35], [0.145, 0.75], [0.13, 1.10], [0.148, 1.32], [0.125, 1.42], [0.052, 1.46]
-  ], 30), robeM, body);
-  robe.scale.set(0.95, 1.0, 0.82);
-
-  const sash = M(new THREE.TorusGeometry(0.132, 0.020, 12, 28), mat(clay, sashHex), body);
-  sash.rotation.x = Math.PI / 2; sash.position.y = 1.05;
-
-  const neck = M(new THREE.CylinderGeometry(0.044, 0.052, 0.15, 18), skinM, body);
-  neck.position.y = 1.50;
-
-  head.position.y = 1.53;
-
-  const skull = M(lathe([
-    [0.001, 0.00], [0.062, 0.03], [0.096, 0.11], [0.108, 0.22],
-    [0.112, 0.31], [0.096, 0.37], [0.001, 0.395]
-  ], 30), skinM, head);
-  skull.scale.set(0.92, 1.0, 1.04);
-
-  const nose = M(new THREE.CapsuleGeometry(0.015, 0.068, 8, 14), skinM, head);
-  nose.position.set(0, 0.185, 0.124);
-  nose.rotation.x = -0.32;
-
-  for (const s of [-1, 1]) {
-    const ear = M(new THREE.SphereGeometry(0.026, 14, 12), skinM, head);
-    ear.scale.set(0.5, 1.25, 0.8);
-    ear.position.set(s * 0.104, 0.195, -0.005);
-    const tuft = M(new THREE.SphereGeometry(0.042, 16, 14), hairM, head);
-    tuft.scale.set(0.85, 0.95, 1.35);
-    tuft.position.set(s * 0.102, 0.255, -0.022);
-  }
-  const backHair = M(new THREE.SphereGeometry(0.095, 18, 14), hairM, head);
-  backHair.scale.set(1.0, 0.9, 0.65);
-  backHair.position.set(0, 0.22, -0.075);
-
-  const faceRig = buildFaceRig(THREE, clay, M, head, {
-    skinHex, browHex: hairHex, lipHex: '#9e6250',
-    eyeX: 0.038, eyeY: 0.232, eyeZ: 0.098, eyeR: 0.030, eyeSquashY: 0.95,
-    browY: 0.275, browZ: 0.108, browW: 0.038, browThick: 0.008,
-    mouthY: 0.092, mouthZ: 0.104, mouthW: 0.040,
-  });
-
-  const armCfg = { sx: 0.142, sy: 1.35, sz: 0.0, upperLen: 0.34, foreLen: 0.32, rSh: 0.036, rEl: 0.030, rWr: 0.024, sleeveMat: robeM, skinMat: skinM, cuffHex: sashHex, handScale: 0.86, clay };
-  const kh = makeKitHands(skinHex);
-  const armL = makeArticulatedArm(THREE, M, armCfg, body, 1, kh.L);
-  const armR = makeArticulatedArm(THREE, M, armCfg, body, -1, kh.R);
-
-  const footL = makeClayFoot(THREE, M, clay, skinHex, '#3e322a', 0.88, 0.24, 1); footL.position.set(0.068, 0, 0); root.add(footL);
-  const footR = makeClayFoot(THREE, M, clay, skinHex, '#3e322a', 0.88, 0.24, -1); footR.position.set(-0.068, 0, 0); root.add(footR);
-
-  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, {
-    armL: { fwd: 0.18, out: 0.09, bend: 0.45 },
-    armR: { fwd: 0.18, out: 0.09, bend: 0.45 },
+  return attachControls(root, body, head, armL, armR, footL, footR, faceRig, tunic, {
+    stepLen: 0.66,
+    armSwing: 0.44,
+    hemKickY: 0.38,
+    armL: { fwd: 0.14, out: 0.22, bend: 0.32 },
+    armR: { fwd: 0.14, out: 0.22, bend: 0.32 },
   });
 }
 
 const BUILDERS = {
-  miriam: buildMiriam,
-  tamar: buildTamar,
   boaz_old: buildBoazOld,
-  gideon_wide: buildGideonWide,
   naomi_child: buildNaomiChild,
-  ezra_reed: buildEzraReed,
 };
 
 export function build(who, env) {
