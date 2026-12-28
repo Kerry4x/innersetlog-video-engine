@@ -534,3 +534,6 @@ The crown snapped 1 to 2 cm in one frame when the lift began: it was set from th
 - At the moment of the grip, remember where the hands are. From then on: resting place + (hands now - hands at the grip). Same for the tilt.
 - Several solved poses are joined by one curve and one timing. Two pieces with different speeds show as a jerk where they meet.
 - Clip check: list the difference between neighbouring frames. A single high value at the start of a movement is a snap.
+
+### L147: Join only what is finished
+The first joining of the whole story started while clips were still being cleaned. It looked fine on an overview, but could have held old or half pictures. Before joining: no cleaning runs any more, every cleaned clip has as many pictures as the rendered one and is newer. After joining: list pictures that equal the one before; only the known one-frame holds may be there.
