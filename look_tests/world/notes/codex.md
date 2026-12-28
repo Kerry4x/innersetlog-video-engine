@@ -680,3 +680,7 @@ The loom keeper, kiln keeper, and steps runner are the three finished proposals.
 [Five expressions for the loom keeper](img/Codex-loomkeeper-faces.jpg) · [Five expressions for the kiln keeper](img/Codex-kilnkeeper-faces.jpg) · [Five expressions for the steps runner](img/Codex-runner-faces.jpg)
 
 The official person test supplied the turnarounds, head and hand close-ups, expressions, silhouettes, and stride frames. The stock back-test page expects legacy PEOPLE descriptions, so I supplied the free-design objects through a scratch adapter to the same body-audit code. All six came back clean. A separate 12-sample stride check keeps their soles at or above the floor.
+
+## Shechem street finish
+
+The eight roadside houses closest to the gate have recessed masonry windows, plank doors, thresholds, worked beams and yard pieces. The road blends into the gate approach, and the oak has additional visible roots and a fitted limestone ring. The clear street and its existing low roofline remain the route through the site. The film angles keep most joinery small, so the road-level angle is included for close review. [Four film cameras and two layout views](img/Shechem-street-finish.jpg)
