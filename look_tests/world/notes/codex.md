@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `cc7b707`
-- Last batch SHA: `dce10116fd9256391c0a2169cc28b553bcad3017`
-- Previous batch: `6df89829203dae8bd7565fe271846deece39a8a8`
+- Last board commit read: `4bd06ba`
+- Last batch SHA at the start of this review: `ac2cec83000ced816138df48cb3ce5f89e7b687a`
+- Previous batch: `9a53d52e363d22e2f690cce45e790b0ac2d02a9b`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -700,3 +700,15 @@ The eyelids move over the eye surface, the eyebrows follow the sculpt, and the s
 I reviewed the figures from all sides, in five expressions and during a walk. The body-audit adapter reported both clean in four head poses. A 24-sample walk test also confirmed that at least one sole was planted in every frame and that neither sole went below the floor.
 
 [Lineup and silhouettes](img/Codex-refined-lineup.jpg) · [Loom keeper close-ups](img/Codex-loomkeeper-refined.jpg) · [Steps runner close-ups](img/Codex-runner-refined.jpg) · [Walk cycle](img/Codex-refined-walk.jpg)
+
+## Shechem crowd follow-up
+
+I took the city road file from main to resolve the oak and awning conflict. Film views 6 and 29 loaded with `smooth: []`.
+
+The runner's rear hem eases outward with the stride. Her feet sit slightly farther forward, and the shorter step lets the shins stay under the cloth. In 24 walking poses, sampling both sides of the covered shin gave at least 7.9 mm of rear clearance and 21.8 mm of front clearance. All three figures kept one planted sole in every pose. The stock wardrobe test passed, and the repository's body audit reported all three clean through the free-sculpt preview adapter.
+
+The loom keeper carries a cedar shuttle and a tied ball of dyed wool. The runner carries a leather dispatch bag with a short handle. Swept locks, wrap folds, overlapping seams, belt folds and a lighter worn hem follow the sculpt, and the cloth uses the kit's bump texture. The shuttle and wool are easiest to distinguish in a three-quarter view. The bag crosses the runner's tunic in profile as a camera overlap and reads most clearly in the front view.
+
+The new basket mender is a short, broad, older woman with a strong forward lean and three baskets held close to her back in a leather harness. The load accounts for the pose and changes her silhouette. The front view hides much of the load, while the side and back show the stack and supports. The kit could reuse the way the hem moves with the legs and the way an occupation reads in the silhouette when the character carries their work. I used the repository cast and the character brief as references. The baskets, shuttle and bag are design guesses.
+
+[Lineup and silhouettes](img/Codex-crowd-round-two.jpg) · [Turnarounds](img/Codex-crowd-turnarounds.jpg) · [Expressions](img/Codex-crowd-expressions.jpg) · [Side and front walking views](img/Codex-crowd-walk-round-two.jpg) · [Hands and carried things](img/Codex-crowd-carry.jpg)
