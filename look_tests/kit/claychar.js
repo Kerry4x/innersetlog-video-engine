@@ -2,7 +2,7 @@
 // Geometry matches look_tests/clayref.html; every moving part sits on its own pivot so it can act.
 // Rig: body (lean/sway/bob), head (nod/turn/tilt), eyes (look), upper+lower lids (blink/squint/widen),
 // brows (raise/angry/sad), jaw (talk; carries the beard), arms (shoulder/elbow/wrist), fingers (curl/point), feet (walk).
-import * as THREE from 'three';
+import * as THREE from 'three'; import { crownPiece } from './crown.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ridge, onHeight, wrapLids } from './ridge.js';
 
@@ -270,11 +270,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
         const zs = [a0.z - 0.035, a0.z - 0.07, a0.z - 0.105, 0.08, 0.05]; zs.forEach((z, i) => { const u = (i + 1) / zs.length, q = skin(0.336 - 0.008 * u, z, 0.0105); if (Math.abs(q.x) < Math.abs(a0.x) + 0.004 * (i + 1)) q.x = (Math.abs(a0.x) + 0.004 * (i + 1)) * s; if (i < 3) q.x += [0.013, 0.013, 0.005][i] * s; /* clear of the eyelid's corner */ P.push(q); }); P.push(skin(0.327, 0.018, 0.015), skin(0.322, -0.015, 0.016), skin(0.306, -0.038, 0.012), skin(0.28, -0.05, 0.006), skin(0.25, -0.055, 0.002)); sk0.material.side = side; }
       const c = new THREE.CatmullRomCurve3(P, false, 'centripetal'); M(new THREE.TubeGeometry(c, 60, 0.0068, 14), gm, g); for (const e of [0, 1]) M(new THREE.SphereGeometry(0.0068, 14, 10), gm, g).position.copy(c.getPoint(e)); } } /* each arm runs from the rim along the temple to the ear: no floating stub */ /* glasses: rings in front of the eyes, arms back to the ears */
   if (crown) { /* the band sits ON the hair: tapered to the skull at y 0.46-0.54, squashed front-to-back like the head (no floating gap) */
-    const cg = new THREE.Group(); cg.position.y = 0.515; cg.scale.z = SZ * 1.03; g.add(cg); const gold = clay('#d6a640', { roughness: 0.38, side: THREE.DoubleSide });
-    M(new THREE.CylinderGeometry(0.222, 0.245, 0.085, 64, 1, true), gold, cg);
-    for (const [y, r] of [[0.0425, 0.222], [-0.0425, 0.245]]) { const rim = M(new THREE.TorusGeometry(r, 0.0095, 12, 72), gold, cg); rim.rotation.x = Math.PI / 2; rim.position.y = y; }
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const k = M(new THREE.ConeGeometry(0.026, 0.09, 16), clay('#d6a640', { roughness: 0.38 }), cg); k.scale.x = 0.36; k.rotation.y = -a; k.position.set(Math.cos(a) * 0.222, 0.08, Math.sin(a) * 0.222); /* L57: a flat point growing out of the rim, base sunk 7 mm (the round cones stood half beside the band) */
-      const gem = M(new THREE.SphereGeometry(0.014, 12, 10), clay('#8a1c2a', { roughness: 0.25, bumpScale: 0 }), cg); gem.position.set(Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24); } }
+    const cg = new THREE.Group(); cg.position.y = 0.515; cg.scale.z = SZ * 1.03; g.add(cg); cg.add(crownPiece()); /* one piece, shared with the crown on the cushion (kit/crown.js, L148) */ }
   HP = HP_BASE; FACE = { muzzle: 0, chin: 0, s: null }; return g;
 }
 
@@ -339,6 +335,13 @@ function hairLocks(style, g, hm, T, R) {
   const mg = mergeGeometries(geos); if (style === 'wavy') sweepBack(mg);
   const lm = M(mg, hm, g); lm.userData.locks = true; lm.userData.hair = true; R.hairLocks = lm; }
 
+/* L142 (Kerry: the farmer's and the lady's hand were not done right): fingers CLOSE UNTIL THEY TOUCH. In the hand's own plane the thing is a circle: centre (cx, cy) on the palm side, radius r (hand units, a hand is scaled by 1.35). First the lower link turns until it touches, then the upper one */
+const touch = (cx, cy, r, tip = 0.0265) => { const seg = (ax, ay, bx, by) => { const ex = bx - ax, ey = by - ay, t = Math.max(0, Math.min(1, ((cx - ax) * ex + (cy - ay) * ey) / (ex * ex + ey * ey))); return Math.hypot(ax + ex * t - cx, ay + ey * t - cy); }; let f = 0, k = 0; const end = a => [-0.036 * Math.sin(a), -0.04 - 0.036 * Math.cos(a)]; for (let a = 0; a < 1.75; a += 0.01) { if (seg(0, -0.04, ...end(a)) < r + 0.0143) break; f = a; } const [x, y] = end(f); for (let a = 0; a < 1.9; a += 0.01) { if (seg(x, y, x - tip * Math.sin(f + a), y - tip * Math.cos(f + a)) < r + 0.0136) break; k = a; } return [f, k]; };
+/* a handle of radius r in the fist: its axis runs along z through poleAt(r) */
+export const poleAt = r => [0.0287 + r, -0.02]; /* a wide round thing between two hands: radius r(z) at the height of each finger */
+export const heldHand = k => HELD[k] ||= HOLDS[k]();
+const POLE_R = 0.0128, HOLDS = { pole: () => { const [x, y] = poleAt(POLE_R), a = touch(-x, y, POLE_R); return { F: [a, a, a, a], T: { p: [-0.012, 0.018, 0.03], d: [-0.044, -0.004, -0.02], l: 1.12 } }; },
+  bowl: () => ({ F: [0.03, 0.01, -0.01, -0.03].map(z => { const h = 0.139 + z * 1.35, r = (0.1075 + 0.052 * Math.sin(Math.min(9, h / 0.0205) / 9 * 1.5)) / 1.35, r0 = (0.1075 + 0.052 * Math.sin(0.139 / 0.0205 / 9 * 1.5)) / 1.35; return touch(-(0.0318 + r0), 0, r); }), T: { p: [-0.008, -0.006, 0.047], d: [-0.04, -0.016, 0.004], l: 1.0 } }) }, HELD = {};
 function buildHand(skin, s, fine = false) { const Q1 = fine ? 14 : 8, Q2 = fine ? 32 : 12; /* fine: round fingertips in close-ups */
   const g = new THREE.Group(), sk = clay(skin), H = { g, fingers: [] };
   const palm = M(new THREE.SphereGeometry(0.052, 28, 20), sk, g); palm.scale.set(0.6, 1, 0.95);
@@ -347,7 +350,7 @@ function buildHand(skin, s, fine = false) { const Q1 = fine ? 14 : 8, Q2 = fine 
     const k = new THREE.Group(); k.position.y = -0.036; f.add(k); const b = M(new THREE.CapsuleGeometry(0.0138, 0.02 - Math.abs(i - 1.2) * 0.004, Q1, Q2), sk, k); b.position.y = -0.014;
     H.fingers.push({ f, k }); });
   H.thumb = new THREE.Group(); H.thumb.position.set(-0.015 * s, -0.005, 0.042); g.add(H.thumb); M(new THREE.CapsuleGeometry(0.016, 0.035, Q1, Q2), sk, H.thumb).position.y = -0.025;
-  H.set = (curl = 0.35, point = false) => { if (curl === 'stem') { /* round a slim stem (13 mm radius, L128): the fingers carry it from below, the thumb lies ACROSS it and closes the hand on the open side (the fingers are too short to go all the way round) */ H.fingers.forEach(({ f, k }) => { f.rotation.z = -s * 1.2; k.rotation.z = -s * 0.72; }); H.thumb.position.set(-0.043 * s, 0.0165, 0.036); H.thumb.scale.set(1, 1.16, 1); H.thumb.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-s * 0.031, -0.0315, -0.022).normalize()); return; } H.thumb.position.set(-0.015 * s, -0.005, 0.042); H.thumb.scale.set(1, 1, 1); if (curl === 'grip') { /* around something round of about 2 cm radius (L109): fingers behind it, thumb across the front. Angles solved for contact with palm and both finger links */ H.fingers.forEach(({ f, k }) => { f.rotation.z = -s * 0.82; k.rotation.z = -s * 0.86; }); H.thumb.rotation.set(0.1, 0, -s * 1.4); return; } H.fingers.forEach(({ f, k }, i) => { const c = point && i === 0 ? 0.05 : (point ? 1 : curl); f.rotation.z = -s * c * 1.2; k.rotation.z = -s * c * 1.3; });
+  H.set = (curl = 0.35, point = false) => { if (curl && (curl.F || HOLDS[curl])) { const q = curl.F ? curl : HELD[curl] ||= HOLDS[curl](); H.fingers.forEach(({ f, k }, i) => { f.rotation.z = -s * q.F[i][0]; k.rotation.z = -s * q.F[i][1]; }); H.thumb.position.set(q.T.p[0] * s, q.T.p[1], q.T.p[2]); H.thumb.scale.set(1, q.T.l, 1); H.thumb.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(q.T.d[0] * s, q.T.d[1], q.T.d[2]).normalize()); return; } if (curl === 'stem') { /* round a slim stem (13 mm radius, L128): the fingers carry it from below, the thumb lies ACROSS it and closes the hand on the open side (the fingers are too short to go all the way round) */ H.fingers.forEach(({ f, k }) => { f.rotation.z = -s * 1.2; k.rotation.z = -s * 0.72; }); H.thumb.position.set(-0.043 * s, 0.0165, 0.036); H.thumb.scale.set(1, 1.16, 1); H.thumb.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-s * 0.031, -0.0315, -0.022).normalize()); return; } H.thumb.position.set(-0.015 * s, -0.005, 0.042); H.thumb.scale.set(1, 1, 1); if (curl === 'grip') { /* around something round of about 2 cm radius (L109): fingers behind it, thumb across the front. Angles solved for contact with palm and both finger links */ H.fingers.forEach(({ f, k }) => { f.rotation.z = -s * 0.82; k.rotation.z = -s * 0.86; }); H.thumb.rotation.set(0.1, 0, -s * 1.4); return; } H.fingers.forEach(({ f, k }, i) => { const c = point && i === 0 ? 0.05 : (point ? 1 : curl); f.rotation.z = -s * c * 1.2; k.rotation.z = -s * c * 1.3; });
     const tc = point ? 0.9 : curl; H.thumb.rotation.set(0.5 + 0.5 * tc, 0, -s * (0.5 + 0.6 * tc)); };
   H.set(); return H;
 }
@@ -456,7 +459,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   };
   // arm: fwd raises forward, out raises sideways, twist rolls, bend folds the elbow; curl 0 open → 1 fist; point
   R.setArm = (side, { fwd = 0.1, out = 0.13, twist = 0, bend = 0.35, wrist = 0, curl = 0.35, point = false } = {}) => {
-    const a = R.arms[side === 'L' ? 0 : 1]; a.sh.rotation.set(-fwd, twist * a.s, out * a.s); a.el.rotation.set(-bend, 0, 0); a.wr.rotation.set(-wrist, 0, 0); a.hand.set(curl, point);
+    const a = R.arms[side === 'L' ? 0 : 1]; a.pose = { fwd, out, twist, bend, wrist, curl, point }; a.sh.rotation.set(-fwd, twist * a.s, out * a.s); a.el.rotation.set(-bend, 0, 0); a.wr.rotation.set(-wrist, 0, 0); a.hand.set(curl, point);
   };
   /* L59: a robed walk driven by the DISTANCE covered, so a planted foot stays where it is while the body passes over it (no sliding). Half the cycle a foot is down and moves back at body speed,
      the other half it lifts under the robe and swings forward, and is flat again before it comes out past the hem (toes never cross the cloth). The front of the robe gives where a toe steps out.
@@ -464,7 +467,8 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   R.stride = (dist, amt = 1, S = 0.62) => {
     const ph = dist / S, A0 = S / 4, sm = t => t * t * (3 - 2 * t), cl = t => Math.max(0, Math.min(1, t));
     R.feet.forEach((f, i) => { const u = (((ph + i / 2) % 1) + 1) % 1; let z, y; if (u < 0.5) { z = A0 * (1 - 4 * u); y = 0; } else { const k = (u - 0.5) * 2; z = -A0 + 2 * A0 * sm(k); y = 0.034 * Math.sin(Math.PI * k) * (1 - sm(cl((k - 0.35) / 0.4))); }
-      f.position.z = 0.2 - 0.05 * amt + z * amt; f.position.y = 0.035 + y * amt; });
+      f.position.z = 0.2 - 0.05 * amt + z * amt; f.position.y = 0.035 + y * amt;
+      if (R.swing) { /* bare legs under a short tunic swing from the hip (L143): the foot turns about its ball, so the heel lifts behind and the toes lift in front, and the top of the shin stays under the cloth. Before, the whole leg slid back like a post and came out through the tunic */ const dz = f.position.z - 0.2, th = Math.max(-0.42, Math.min(0.5, -dz / 0.62)); f.rotation.x = th; f.position.y += (th < 0 ? 0.24 : 0.115) * Math.sin(Math.abs(th)) - 0.035 * (1 - Math.cos(th)); /* rolled over heel or toes, never into the ground */ } });
     const g = R.robe.geometry, P = g.attributes.position; if (!R.robe.userData.base) R.robe.userData.base = P.array.slice(); const B = R.robe.userData.base;
     for (let i = 0; i < P.count; i++) { const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2]; let dz = 0; if (y < 0.55 && z > 0) { const t = (0.55 - y) / 0.45, fr = cl(z / 0.2); for (const f of R.feet) { const e = Math.max(0, f.position.z + 0.112 - 0.3); dz = Math.max(dz, e * 0.6 * t * t * fr * Math.exp(-(((x - f.position.x) / 0.13) ** 2))); } } P.setXYZ(i, x, y, z + dz); }
     P.needsUpdate = true; g.computeVertexNormals(); smoothSeams(g); R.robe.rotation.set(0, 0, 0);
@@ -494,6 +498,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
     for (const a of R.arms) { // push the arm outward until it clears the body (at most ~0.6 rad)
       let pen = armPen(a), k = 0;
       while (on && pen > 0.008 && k < 15) /* light contact allowed: hands can rest on the robe */ { if (a.front) a.sh.rotation.x -= 0.04; else a.sh.rotation.z += 0.04 * a.s; /* hands in front come forward; arms at the side move out */ a.sh.updateMatrixWorld(true); pen = armPen(a); k++; }
+      if (k) { /* the last step back until it just touches: whole steps of 0.04 made an arm jump 2 cm between two frames (L141) */ let lo = 0, hi = 0.04; const turn = d => { if (a.front) a.sh.rotation.x += d; else a.sh.rotation.z -= d * a.s; a.sh.updateMatrixWorld(true); }; for (let n = 0; n < 5; n++) { const mid = (lo + hi) / 2; turn(mid); if (armPen(a) > 0.008) hi = mid; else lo = mid; turn(-mid); } turn(lo); pen = armPen(a); }
       report = Math.max(report, pen);
     }
     (R.beardMeshes || []).forEach((m) => { /* drape the SHAPE onto the chest, then cut the strands back in so the texture is the same everywhere */

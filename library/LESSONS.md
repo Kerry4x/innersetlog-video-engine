@@ -424,3 +424,122 @@ Kerry: "Is the window like this cuz of low resolution?" Only the stair-step edge
 The speaker pleads for his people and looked furious, the more the sadder he was set. In the kit `sad` tilted the upper lids TOWARD the nose, the same way as stern. Now the outer corners go down (`claychar.js`), for everybody.
 - Every mood is checked by itself on a face test page (`joy_test.html?ex=sad&who=...`) and named by someone who does not know the setting.
 - A head wrap or hat must leave the brows free (`lift`): under a beard the brows and lids are the whole face.
+
+### L131: Everybody who is asked reacts (27 December, Kerry)
+Kerry on the old men: "its the group of old men he asks but only one move forward while the others in the back looking passive. They all should move forward... In the first shot they are just looking down."
+- The voice says "asked THEM": then all of them act. One leads, the others follow a beat later, nobody stands there as decoration.
+- People below a throne look UP at it: `look: [0, 0.28]`, lids open, head back a little. With the camera above them, a level gaze already reads as looking at the floor.
+- `faces: { who: [[second, face, head], ...] }` in a shot row gives a face more than two states (listen, look at each other, answer).
+
+### L132: Look at a shot moving, then at every still part in it (27 December, own check)
+- An arm nobody gave a key kept the pose of the character sheet: the king's fist hung before his chest through a whole shot. Every arm in a shot has a key, even if it only rests.
+- A flat pattern seen at a low angle turns into spikes when a person covers half of it. Small patterns under and behind people, or none.
+- A lifted hand between sun and chest throws a dark patch: put it beside the body.
+
+### L133: A key object is recognised in one second, or it is not in the film (27 December, own check)
+The yoke is what the whole nation complains about. It was a plain red tube ("a sausage"), and its own close-up pointed at empty sand, because the place had moved with the new square.
+- Every key object (scroll, yoke, crown, cup, phone) uses its built model from `world/`, never a stand-in from a shot file, and is looked at alone in its shot: would somebody who does not hear the voice name it?
+- Cameras of insert shots are aimed at the object's own position, not at numbers.
+
+### L134: Everybody in the picture knows something (27 December, Kerry)
+"What if we have the friends behind him react because they know what he was gonna say like they make faces instead of looking passive... the 'we'll serve you' shot they could react a little more."
+- Ask for every person in a shot: what do they KNOW, and what do they WANT right now? The loud friend mouths the king's line along (it is his), the small one looks from one to the other and cannot wait. The people look at each other ("can it be true?"), bow on "serve", look up again.
+- A word that is an action is acted by the whole group: `bodies` (lean keys) for the people in front, `CROWD_OUT` for the crowd, running through it like a wave.
+- Reactions need size: friends were moved in and the camera closer until their eyes could be read.
+- What a person carries is put into their hands on every page (`pose(R, c, HOLD)` once). The mother had been holding up two empty fists.
+- Yoke: `world/yoke.js`, second version after a photo of an old yoke Kerry found (used for the construction, the photo itself is not in the repository).
+
+### L135: Stone is hard, and nothing is one colour (27 December, Kerry)
+Kerry: "the outside scene feels soft. Just the way everything looks out there. Even rocks that are made are soft unlike real rocks." And, before I had thought of it: "multi colors... like how an artist will use a bunch of colors and like layers until something doesn't have that soft look."
+- All our stone was one blurred light/dark pattern on boxes with round edges. `kit/stone.js` is the standard now:
+  `harden(place, { ground })` gives a whole built place hewn blocks (sharp edges, broken corners, no two alike) and a surface with pits, chisel strokes and cracks in WORLD size; `shards()` lays loose rock on the ground; sand has grain and small stones.
+- **Broken colour (layers):** each stone has its own tone; inside it ochre, cool grey, rose and pale lie over each other; pits and cracks are brown, not black; broken edges are pale fresh stone; dust at the foot of the wall. Use this for wood, cloth of the poor, clay jars and plants as well.
+- A king's house is cut finer and broken less (materials named `palace_*`).
+- The people stay smooth clay. Hard ground behind them makes them stand out: contrast of surfaces, not realism.
+- A photo of the real thing makes the object right at the first try (the yoke). Ask Kerry for one, or look for one, before building a key object.
+- **How much (Kerry, after the first version):** "a little too extreme... we don't want to get too extreme cuz of how the characters look. Even like the stone step is too extreme with all those big gaps which cause more harm than good." The values in `kit/stone.js` are now the approved level: fine grain, a breath of colour (`layers` 0.1 to 0.2), tight joints, nearly straight edges, hardly a crack on a palace. Measure: the eye goes to the people first. If it stops at the ground, it is too much.
+
+### L136: One language for form and surface (27 December, Kerry)
+Kerry on the second stone: "You see how the stone looks fake and real at the same time. Its soft and hard at once. I don't really want realism but at the same time I don't want soft fake looking plastic or like a fake looking flat image."
+- The surface spoke photo (scratches, pits, cracks printed on), the form spoke lump (waves, soft edges). Our people are the measure: simple clear shapes, matte, every detail SHAPED and never printed on.
+- Stone is CARVED (`carved()` in `kit/stone.js`): a box from which planes are cut. Flat faces, clean narrow bevels that are never quite parallel, now and then a knocked-off corner, a quiet tone of its own per stone, an even fine tooth as the only surface. No scratches, no pits, no cracks, no waves.
+- The same question for every material (wood, clay, cloth, leaves): is this detail a shape or a picture of a shape? Pictures of shapes go.
+- `stone_test.html` shows steps, wall and sand beside our people in 25 seconds. Surfaces are found there, not in the big scene.
+
+### L137: What is shown is what is in the film (27 December, Kerry)
+Kerry circled the steps: "You see how bad the gaps are and the way the front of the stones look still has that bad look. The one that has 1 & G is much better because the way the edge of the stones are and how it drops... it doesn't have soft line edge and those goofy looking gaps with darkness in there."
+- The good picture was my test stage, the bad one the real scene. I had built the steps twice, and sent both without comparing them. Now there is ONE builder (`royalSteps` in `kit/stone.js`), used by the test stage and the scene. Never copy a set piece into a test page: import it. Before sending: the same crop of test and scene side by side.
+- **An edge** is a clean narrow bevel, a little paler, and the light must catch it: top brightest, bevel lit, front a clear step darker. Too flat a sun, or a stone too bright, and the edge is gone and everything looks soft.
+- **A joint** is a narrow even groove with mortar 12 mm behind the faces. Never an open slit with darkness in it. No joint above another joint, stones of different length.
+- Royal work has no slanted cuts and no folded fronts. Rough cuts are for the old town wall.
+
+### L138: Everything is made by hand, not only the stone (27 December, Kerry)
+"Carry this principle across different things like the actual buildings where they don't look realistic but just enough so they don't look too plastic... tools... even like the yoke", and: "The landing inside the palace hasn't gotten any work done. Even the carpet."
+- `kit/craft.js` is the workshop. `work()` takes real tool cuts out of a shape (only inward, so hands and holes keep fitting) and makes worn edges paler. `stick`, `timber`, `band`, `ring`, `blade` are made with it; `timbers(root)` turns every cedar box of a building into a worked beam (far ones coarse, or the page loads for minutes).
+- Floors: `royalFloor()` in `kit/stone.js`, laid like the steps. Carpets: `woolRunner()`, ribs, twisted side cords, stepped diamonds of coloured thread, tassels; `path` lays it over steps. One builder each, inside and outside.
+- A carpet seen low and half behind a person has no diamonds (L132 came back once more). A carpet far away has flat ribs, or it flickers.
+- Sand has an even tooth, no printed rings and cracks.
+- A cut must only touch its own surface: on a bent thing the other limb lies in the same plane and was torn (the bows of the yoke).
+- When a word is unclear ("landing"), say which place in the picture is meant.
+- `craft_test.html` shows yoke, tools and beams in seconds.
+- **How much, for the carpet (Kerry: "too much, we can make it smoother"):** thick ribs looked like corduroy and pulled the eye down. Fine flat ribs, half as many diamonds. The same measure as for the ground (L135): the eye goes to the people first.
+- **Columns, panels, private room (same day):** `shaft`, `timberOnce`, `twin`, `plainWood` in `kit/craft.js`; `wall_bay`, `pillar_cedar`, `beam_cedar` use them, so every hall gets it. Printed wood grain, the mottle picture on plaster (dirty streaks) and the canvas picture of a rug are gone. Plaster walls that meet in a corner keep closed edges (`harden(..., { plasterEdges: false })`), or a bright line shows. Round clay is drawn with a round line (`softly`), or its outline has corners.
+
+### L139: Zoom into the shadow edges of every close-up
+In the king's close-up the shadow of his beard ended in fine stair steps on the shoulder, like hatching, and would have flickered. One big shadow map for the whole square is too coarse near the camera. Outside now uses 8192 with `PCFSoftShadowMap` (no extra time). (The dot cleaner still removes about 200 specks per frame in this shot, so those have another cause; it only made me look.)
+
+### L140: Bows, grips and the people in the background (27 December, Kerry)
+"We aren't dismissing these small things and we are making sure that we put full on effort into what we do." Kerry circled: hand through the hoe, something on the hat, hands not on the basket, toes through the robe, head cloth through the arms, hammer through the fist, a twin right behind, a foot in the ground, the friends' hems through their legs.
+- **A bow bends at the hips.** The robe tilted like a board and its hem pressed on the toes. `R.setBody` keeps the hem of a standing robe where it hangs (kit/robe_sculpt.js).
+- **What falls from the head lies on the shoulders.** Head cloths and the long hair under them follow the head only at the top (`drape` in kit/people.js).
+- **Hands hold things, things do not hang near hands.** `gripUpright` and `followPole`: the fist closes round a standing tool and slides on it when the body moves. `cradle`: palms on the sides of a basket. A placed hand carries `fixed`, or `R.solve()` pushes the arm outward afterwards and the hand holds air.
+- **Nobody hidden under a hat:** hair ends below the brim.
+- **The crowd is a cast** (`kit/cast_town.js`, 13 people), never copies of people we know by name. `crowd.place(spots, { cam, ground })`: nobody near his own twin, the near ones baked fine (7.5 mm, fingers finer).
+- **Feet stand on what is there.** Paving slabs lie 3 cm above the sand; `stand()` in film_shechem.html finds the height and moves a person who would stand half on, half off. A crowd leans by slanting, not turning, so the soles stay flat.
+- **See it before the film:** `bow_test.html?who=a,b` (upright, bowed, side, hands, feet) and `crowd_test.html` (all townspeople in a row; several pages at once bake them faster). New person, new prop or new gesture: look there first, then the SAME spot in the scene (L137).
+
+### L141: A solved hand must be solved smoothly
+`followPole` searched the arm anew in every frame by trial steps. In the picture it looked perfect; in motion the farmer's arm twitched for one frame, because a second arm position fits almost as well. Now least squares from the commanded pose: neighbouring frames get neighbouring answers. Measured in `bow_test.html` (DBG=1): largest kink 0.002 rad through a whole bow, a twitch is seen from about 0.05. Anything solved per frame (hands, feet, cloth) gets this measurement, and single frames are laid side by side before a clip is sent.
+
+### L142: Everybody who is seen acts, and fingers touch what they hold (27 December, Kerry)
+"There's still two of the same guy in the back, one is just skinnier." "The farmer and the lady hand wasn't done right." "Why does only the 3 people in the front react? and bow"
+- **Whoever is in the picture is a real person** from the kit with a small part of their own (`kit/acting_town.js`: `CAST_TOWN`, `SPOTS`, `TOWN_ACT`). Baked figures only outside the picture or very far away. Tilting a frozen figure is not a reaction.
+- **A crowd reacts one by one:** different start, depth, speed, and two or three with an idea (the girl peeks at the king, the boy is late, the stonecutter keeps his eyes open).
+- **Different means different at a glance:** same beard + same colour + same pose = the same man, also with a hat. At most one bald man, one curly head in a picture. Cast by hand, not by chance.
+- **Fingers close until they touch** (`touch`, `poleAt`, curl 'pole' in kit/claychar.js; `cradle` closes every finger on the real basket). Before, they bent by a fixed angle. `onHeart`: a flat hand on the chest, not a fist before it.
+- **Look at hands from two sides in close-up** (`bow_test.html`, shots 4x to 9x) before a scene is rendered. From far away these were called right twice, and they were not.
+- **Rows behind a front row:** compute where the heads land in the picture. A camera at the height of who looks at them (the king on his steps) frees the back rows.
+- **The second twitch (same day):** the farmer's hand jumped 117 mm for one frame on its way to his heart. `R.solve()` turns the shoulder in more than one joint, and only one of them was undone. A placed hand is now blended in all joints, and `solve()` steps back until it just touches (whole steps moved an arm 2 cm). `bow_test.html` measures the way to the heart and back at 24 frames a second. **Lay the hands of a rendered shot side by side, every frame, before sending: both twitches were only visible there.**
+
+### L143: A leg swings from the hip
+Seen from behind for the first time (shot 28, the tribes leave), the back leg came out through the tunic and the women's heels through their robes: `R.stride` slid the feet, and the shin went along like a post. Now the foot turns about its ball (heel up behind, toes up in front), the top of the shin stays under the cloth, and the hem of the robe gives way at each foot (`reachOf` in kit/robe_sculpt.js). Long robes take short steps (0.5 m a pair), tunics 0.74. A tool is carried a hand above the ground while walking. Look: `bow_test.html` shots 1xx (from behind) and 2xx (from the side), xx = percent of a pair of steps.
+- **Same picture, other meaning:** the bow and the leaving are shot from the same place. What people did there before is still in the viewer's eye.
+
+### L144: Matte skin, and an insert is built for its frame
+- **Shine:** foreheads and noses had bright discs in the noon sun (gate G6 reported them for weeks). Skin is at least 0.8 rough now (`buildPerson`), one place for everybody.
+- **Shot 31, the cups:** in an insert only what is in the frame counts. The two friends sit nearer (`move`), what is outside is put away (`away`), and the cups are solved on themselves (`HOLD.cupTo`): bowls touch exactly on the word "yes" (1.12 s), then spring back a finger's width.
+- **On a word:** find the second of the word in `voice_words.json` first, then place the action.
+- **Solve and show the same pose:** the cups were solved for bodies that sit still, the mover then leaned both friends forward by 2 degrees, and one cup stood 3 cm in the other while the calculation said 1 mm. Measure in the pose that is shown (`window.CUPS()`), and look at the contact enlarged.
+
+### L145: Two hands lift a thing
+Shot 5, the crown. Four tries, each looked right from a distance and wrong up close.
+- Close behind a stand his feet and sash were in the stone; a step back and the hands did not reach; bending over it pushed the belly through the crown. What works: the thing at chest height (1.0 m), he stands 0.69 m behind and leans 0.2, and **he brings it toward himself** while he straightens up. Arms are solved for every height with the lean of that moment.
+- **Measure the hand to the thing** (`crown_miss_mm`), then look at the contact enlarged.
+- A face that should stay out: look from above, not lower. The empty cushion with its dent at the end says more than a face.
+- **Lining:** between wrist and cuff one saw through the sleeve to the floor. Every sleeve has a dark lining now (kit/robe_sculpt.js).
+- **Same picture twice** (11 and 12): only the light and the person on the throne change (`light: 'gold' | 'grey'`).
+
+### L146: A thing that is picked up moves by what the hand has moved
+The crown snapped 1 to 2 cm in one frame when the lift began: it was set from the hands' absolute place, and that never matches the resting place exactly.
+- At the moment of the grip, remember where the hands are. From then on: resting place + (hands now - hands at the grip). Same for the tilt.
+- Several solved poses are joined by one curve and one timing. Two pieces with different speeds show as a jerk where they meet.
+- Clip check: list the difference between neighbouring frames. A single high value at the start of a movement is a snap.
+
+### L147: Join only what is finished
+The first joining of the whole story started while clips were still being cleaned. It looked fine on an overview, but could have held old or half pictures. Before joining: no cleaning runs any more, every cleaned clip has as many pictures as the rendered one and is newer. After joining: list pictures that equal the one before; only the known one-frame holds may be there.
+
+### L148: First full viewing, first fixes
+- **A fix goes into the shape everybody uses.** The crown's points were solved for the worn crown (L57) but the crown on the cushion was a second model with the old cones. One object, one builder: `kit/crown.js`, band and points are a single skin, so nothing can stand out over the edge.
+- **A falling thing is watched the whole way down**, not at the start and the end. The scroll lay across the armrest with one end over his lap; it could only fall through him. It lies along the armrest now.
+- **One place.** A door shows the real place behind it, never a painted substitute. Kerry sees at once that the hills are other hills.
+- **The same crowd comes and goes.** Count the people in the shots that answer each other.

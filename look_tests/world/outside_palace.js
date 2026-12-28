@@ -15,6 +15,8 @@ import { mat, seeded } from './materials.js';
 import { build as buildHall } from './hall.js';
 import { build as pillar } from './pillar_cedar.js';
 import { build as beam } from './beam_cedar.js';
+import { royalSteps, royalFloor } from '../kit/stone.js';
+import { woolRunner } from '../kit/craft.js';
 import { build as clearing } from './ground_open.js';
 import { build as gate } from './gate_shechem.js';
 import { build as wallBay } from './wall_town.js';
@@ -59,35 +61,6 @@ function makePlain(sandMat) {
   m.name = 'Plain around Shechem';
   m.receiveShadow = true;
   return m;
-}
-
-function buildWoolRunner(len = 15.2) {
-  const g = new THREE.Group();
-  g.name = 'Hall wool runner';
-  const red = new THREE.MeshPhysicalMaterial({ color: '#9c2c24', roughness: 0.94 });
-  const gold = new THREE.MeshPhysicalMaterial({ color: '#d4a644', roughness: 0.85 });
-  const blue = new THREE.MeshPhysicalMaterial({ color: '#2b476b', roughness: 0.90 });
-
-  const base = rbox(2.15, 0.032, len, gold, 0.012);
-  base.position.y = 0.016;
-  g.add(base);
-  const field = rbox(1.92, 0.036, len - 0.24, red, 0.010);
-  field.position.y = 0.018;
-  g.add(field);
-
-  const count = Math.floor(len / 1.5);
-  for (let i = 0; i < count; i++) {
-    const z = -len / 2 + 1.0 + i * 1.45;
-    const dia = rbox(0.54, 0.042, 0.54, blue, 0.012);
-    dia.rotation.y = Math.PI / 4;
-    dia.position.set(0, 0.021, z);
-    g.add(dia);
-    const core = rbox(0.24, 0.046, 0.24, gold, 0.008);
-    core.rotation.y = Math.PI / 4;
-    core.position.set(0, 0.023, z);
-    g.add(core);
-  }
-  return g;
 }
 
 export function build({ seed = 1 } = {}) {
@@ -191,7 +164,7 @@ export function build({ seed = 1 } = {}) {
   place.add(hall);
 
   // Red wool runner extending from the entrance back toward the throne so looking inside reads immediately
-  const runner = buildWoolRunner(13.8);
+  const runner = woolRunner(2.15, 13.8, { diamonds: false, rib: 0.06, relief: 0.05 });
   runner.position.set(0, topY + 0.002, -7.2);
   place.add(runner);
 
@@ -215,13 +188,9 @@ export function build({ seed = 1 } = {}) {
   place.add(plinth);
 
   // Dressed stone slabs across the front porch landing (z = 0.0 .. +2.15, x = -5.4 .. +5.4)
-  for (let ix = 0; ix < 8; ix++) {
-    for (let iz = 0; iz < 2; iz++) {
-      const slab = rbox(1.30, 0.08, 1.02, (ix + iz) % 2 === 0 ? mDadoWarm : mWallWarm, 0.025);
-      slab.position.set(-4.55 + ix * 1.30, topY - 0.03, 0.56 + iz * 1.04);
-      place.add(slab);
-    }
-  }
+  const porch = royalFloor(10.4, 2.1, { top: topY + 0.003, seed: 8, row: 1.05 }); // the same floor as inside
+  porch.position.set(0, 0, 1.08);
+  place.add(porch);
 
   // Thick rounded exterior warm-limestone facade skin flanking the 2.9x3.3 m doorway (same warm stone as hall!)
   const fH = 5.45;
@@ -344,15 +313,13 @@ export function build({ seed = 1 } = {}) {
     { w: 10.2, h: PLINTH_H * 0.667, z: 3.05, d: 0.62, blocks: 10 },
     { w: 11.0, h: PLINTH_H * 0.333, z: 3.65, d: 0.62, blocks: 11 },
   ];
-  for (const [si, st] of stepSpecs.entries()) {
-    const bw = st.w / st.blocks;
-    for (let i = 0; i < st.blocks; i++) {
-      const matB = (i + si) % 3 === 0 ? mLime : mAshlar;
-      const blk = rbox(bw - 0.025, st.h, st.d, matB, 0.032);
-      blk.position.set(-st.w / 2 + bw * (i + 0.5), GROUND_Y + st.h / 2, st.z);
-      place.add(blk);
-    }
-  }
+  // One builder for the scene and the test stage (kit/stone.js royalSteps). Each course is only as high as what is seen of it, plus a little under the next one
+  const mMortar = mat('plaster').clone();
+  mMortar.color.set('#9c855e');
+  mMortar.name = 'palace_plaster_mortar';
+  const below = [PLINTH_H * 0.667, PLINTH_H * 0.333, 0];
+  place.add(royalSteps(stepSpecs.map((st, i) => ({ w: st.w, h: st.h - below[i] + (i < 2 ? 0.03 : 0), y0: GROUND_Y + below[i] - (i < 2 ? 0.03 : 0), z: st.z, d: st.d })),
+    { stones: ['#cdb389', '#d2c0a0', '#c6aa80'].map((c, i) => { const m = mat('ashlar').clone(); m.color.set(c); m.name = 'palace_step_ashlar_' + i; return m; }), mortar: mMortar, seed: 4 })); // a tone deeper than the walls: under the noon sun the top was so bright that the lit edge was lost
   for (const s of [-1, 1]) {
     const cheek = rbox(0.68, PLINTH_H + 0.24, 2.05, mDadoWarm, 0.05);
     cheek.position.set(s * 5.25, GROUND_Y + (PLINTH_H + 0.24) / 2, 2.95);

@@ -16,6 +16,9 @@ function woodBlock(w, h, d, material, radius = 0.022) {
   return new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, radius), material);
 }
 
+/* a belly thrown on the wheel: a round line through the points, not straight pieces (its outline showed corners) */
+function softly(profile) { const c = new THREE.CatmullRomCurve3(profile.slice(1, -1).map(p => new THREE.Vector3(p[0], p[1], 0)), false, 'centripetal'); return [profile[0], ...c.getPoints(70).map(v => [Math.max(0, v.x), v.y]), profile[profile.length - 1]]; }
+
 function turned(profile, material, sides = 40) {
   return new THREE.Mesh(new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), sides), material);
 }
@@ -223,9 +226,9 @@ export function build({ kind = 'footstool', seed = 1, span = 2.6 } = {}) {
         rim.position.set(x, 0.078, 0);
         object.add(rim);
       }
-      const jug = turned([[0, 0], [0.089, 0], [0.114, 0.022], [0.137, 0.096], [0.126, 0.167],
+      const jug = turned(softly([[0, 0], [0.089, 0], [0.114, 0.022], [0.137, 0.096], [0.126, 0.167],
         [0.080, 0.232], [0.046, 0.254], [0.050, 0.292], [0.063, 0.308], [0.052, 0.320],
-        [0.041, 0.310], [0.033, 0.247], [0, 0.23]], mat('terracotta_pale'));
+        [0.041, 0.310], [0.033, 0.247], [0, 0.23]]), mat('terracotta_pale'), 72);
       jug.position.set(-0.156, 0.063, 0.028);
       object.add(jug);
       const handle = cord([[-0.096, 0.314, 0.028], [-0.031, 0.319, 0.028], [0.002, 0.276, 0.028],
