@@ -690,3 +690,13 @@ The city material check returned an empty list after adding grain to the dry gra
 ## Shechem palace frontage
 
 Add `palace_front.js` beside `outside_palace.js` at the same origin. The piece supplies upper and lower barred window reveals, cedar lintels and beam ends, and two clay lamps on brackets. The guard anchors are x ±2.20, y 0.663, z 1.38. The shot 29 camera and an oblique check use the square's lighting, with the king previewed in the doorway. [Facade review](img/Shechem-palace-front.jpg)
+
+## Loom keeper and steps runner revisions
+
+The loom keeper and steps runner are the two finished figures. The kiln keeper was removed from the cast module, and the oil counter, cistern keeper and hillside surveyor remain proposals. Both finished figures retain independent head and body shapes. Their hands use the clay character kit rigs, and their feet and sandals come from `feet.js`.
+
+The eyelids move over the eye surface, the eyebrows follow the sculpt, and the sleeves bend through each elbow. The cloaks, apron and shoulder patches were dropped from these designs. The keeper’s low shoulder line and full tunic contrast with the runner’s taller head, short hem and longer legs. The keeper’s wrap still reads as one close-tied shape in a wide shot, and the runner’s stride is a measured walk.
+
+I reviewed the figures from all sides, in five expressions and during a walk. The body-audit adapter reported both clean in four head poses. A 24-sample walk test also confirmed that at least one sole was planted in every frame and that neither sole went below the floor.
+
+[Lineup and silhouettes](img/Codex-refined-lineup.jpg) · [Loom keeper close-ups](img/Codex-loomkeeper-refined.jpg) · [Steps runner close-ups](img/Codex-runner-refined.jpg) · [Walk cycle](img/Codex-refined-walk.jpg)

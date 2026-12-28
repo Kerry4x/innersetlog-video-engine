@@ -1,26 +1,19 @@
 // Independent clay figures for the Tell Balata cast. Dimensions are in metres.
+import { buildCharacter } from '../kit/claychar.js';
+import { sandalFoot } from '../kit/feet.js';
 export const DESIGNS = {
   loomkeeper: {
     title: 'The loom keeper', story: 'A small, older dyer who can tell whose cloth is coming by its footsteps.',
-    height: 1.57, hem: 0.18, shoulder: 0.127, hip: 0.194, reach: 0.43, stance: 0.093,
+    height: 1.61, hem: 0.185, shoulder: 0.136, hip: 0.191, reach: 0.42, stance: 0.077,
     skull: [0.174, 0.220, 0.148], jaw: -0.23, crown: 0.08, slope: 0.093,
     nose: [-0.044, 0.043, 0.081, 0.070], eye: [0.077, 0.023, 0.058, 0.033],
-    ear: [0.033, 0.058, 0.030], mouth: 0.117, pose: [0.060, 0.033],
+    ear: [0.033, 0.058, 0.030], mouth: 0.117, pose: [0.128, 0.064],
     skin: '#ad7254', garment: '#676652', trim: '#b98c5d', mantle: '#8b646a', hair: '#554849',
     coiffure: 'wrap', finished: true,
   },
-  kilnkeeper: {
-    title: 'The kiln keeper', story: 'A broad potter with a broken nose who measures a firing by the smell of the wood.',
-    height: 1.63, hem: 0.39, shoulder: 0.260, hip: 0.213, reach: 0.48, stance: 0.139,
-    skull: [0.235, 0.193, 0.154], jaw: 0.26, crown: -0.11, slope: 0.019,
-    nose: [-0.040, 0.073, 0.046, 0.061], eye: [0.094, 0.019, 0.062, 0.031],
-    ear: [0.044, 0.046, 0.037], mouth: 0.157, pose: [0.022, -0.034],
-    skin: '#a76043', garment: '#986049', trim: '#c39465', mantle: '#766955', hair: '#422c27',
-    coiffure: 'cropped', finished: true,
-  },
   runner: {
     title: 'The steps runner', story: 'A narrow, rangy messenger who listens with her head already turning toward the stairs.',
-    height: 1.87, hem: 0.50, shoulder: 0.152, hip: 0.122, reach: 0.52, stance: 0.083,
+    height: 1.87, hem: 0.445, shoulder: 0.152, hip: 0.142, reach: 0.49, stance: 0.067,
     skull: [0.149, 0.236, 0.151], jaw: -0.17, crown: 0.20, slope: -0.045,
     nose: [-0.005, 0.036, 0.070, 0.075], eye: [0.061, 0.038, 0.053, 0.042],
     ear: [0.031, 0.059, 0.028], mouth: 0.099, pose: [-0.026, 0.067],
@@ -75,7 +68,8 @@ export function build(who, { THREE: T }) {
   const wrap = material(d.mantle, 0.95);
   const white = material('#eee7d7', 0.86);
   const dark = material('#26221d', 0.90);
-  const sole = material('#514335', 0.91);
+  // The kit's hand constructor is private. Take only its two hand rigs and mount them on this sculpt.
+  const kitHands = buildCharacter({ skin: d.skin, tunic: d.garment }).arms.map(arm => arm.hand);
   const [sx, sy, sz] = d.skull;
   const lightLip = material(new T.Color(d.skin).lerp(new T.Color('#93624e'), 0.19));
   const span = d.height - sy * 2 - 0.09;
@@ -109,27 +103,6 @@ export function build(who, { THREE: T }) {
   head.add(new T.Mesh(skullShape, skin));
   ellipsoid(body, [sx * 0.38, 0.112, sz * 0.50], [0, neckY - 0.017, d.pose[0] - 0.02], skin);
 
-  function capsule(group, a, b, radius, surface, endScale = 1) {
-    const start = new T.Vector3(...a);
-    const end = new T.Vector3(...b);
-    const axis = end.clone().sub(start);
-    const geo = new T.CapsuleGeometry(radius, axis.length(), 5, 15);
-    if (endScale !== 1) {
-      const p = geo.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const f = T.MathUtils.lerp(1, endScale, T.MathUtils.clamp((p.getY(i) + axis.length() / 2) / axis.length(), 0, 1));
-        p.setX(i, p.getX(i) * f);
-        p.setZ(i, p.getZ(i) * f);
-      }
-      geo.computeVertexNormals();
-    }
-    const mesh = new T.Mesh(geo, surface);
-    mesh.position.copy(start).lerp(end, 0.5);
-    mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis.normalize());
-    group.add(mesh);
-    return mesh;
-  }
-
   // A solid, elliptical tunic with integrated shoulder and hem forms.
   function tunic(rows, surface, part) {
     const profile = rows.map(([y, rx]) => new T.Vector2(rx, y));
@@ -153,8 +126,8 @@ export function build(who, { THREE: T }) {
   const waist = span * 0.69;
   const breast = span * 0.84;
   const girdle = d.hip * 0.84;
-  const garment = tunic([[d.hem, 0, 0.62], [d.hem, d.hip * 1.06, 0.62],
-    [d.hem + 0.055, d.hip * 1.09, 0.64], [waist - 0.12, d.hip, 0.71],
+  const garment = tunic([[d.hem, 0, 0.62], [d.hem, d.hip * 1.06, 0.81],
+    [d.hem + 0.055, d.hip * 1.09, 0.81], [waist - 0.12, d.hip, 0.71],
     [waist, girdle, 0.77], [breast, d.shoulder * 1.03, 0.72],
     [span * 0.93, d.shoulder * 1.01, 0.70], [span - 0.034, sx * 0.50, 0.83],
     [span, sx * 0.37, 0.80], [span, 0, 0.8]], cloth, 'closed tunic');
@@ -162,8 +135,8 @@ export function build(who, { THREE: T }) {
     [waist - 0.006, girdle * 1.07, 0.81], [waist + 0.032, girdle * 1.08, 0.78],
     [waist + 0.043, girdle * 1.025, 0.77], [waist + 0.043, 0, 0.77]], trim, 'woven sash');
   sash.userData.part = 'belt';
-  const hem = tunic([[d.hem + 0.005, 0, 0.63], [d.hem + 0.006, d.hip * 1.078, 0.63],
-    [d.hem + 0.028, d.hip * 1.104, 0.65], [d.hem + 0.040, d.hip * 1.088, 0.64],
+  const hem = tunic([[d.hem + 0.005, 0, 0.81], [d.hem + 0.006, d.hip * 1.078, 0.81],
+    [d.hem + 0.028, d.hip * 1.104, 0.82], [d.hem + 0.040, d.hip * 1.088, 0.81],
     [d.hem + 0.040, 0, 0.64]], wrap, 'woven hem');
   hem.castShadow = true;
 
@@ -185,27 +158,21 @@ export function build(who, { THREE: T }) {
     elbow.position.y = -upper;
     shoulder.add(elbow);
     ellipsoid(elbow, [armR * 0.82, 0.037, armR * 0.85], [0, -lower + 0.038, 0], wrap, small);
-    const hand = new T.Group();
-    hand.position.y = -lower;
-    elbow.add(hand);
-    ellipsoid(hand, [armR * 0.59, 0.061, armR * 0.45], [0, -0.034, 0.004], skin, small);
-    ellipsoid(hand, [armR * 0.27, 0.030, armR * 0.26],
-      [-sign * armR * 0.47, -0.022, 0.013], skin, small);
-    arms.push({ shoulder, elbow, hand: { g: hand }, sign, upper, lower, armR, sleeveGeometry, meshSource });
+    const hand = kitHands[sign < 0 ? 0 : 1];
+    hand.g.position.set(0, -lower, 0);
+    hand.g.scale.setScalar(d.coiffure === 'wrap' ? 0.78 : 0.87);
+    elbow.add(hand.g);
+    arms.push({ shoulder, elbow, hand, sign, upper, lower, armR, sleeveGeometry, meshSource });
 
     const leg = new T.Group();
     root.add(leg);
     const hipY = Math.max(0.51, waist - 0.12);
-    leg.position.set(sign * d.stance, hipY, -0.004);
-    const legR = d.shoulder > 0.20 ? 0.053 : 0.045;
-    capsule(leg, [0, -0.03, 0], [0, 0.078 - hipY, 0], legR, skin, 1.0);
-    const foot = new T.Group();
-    foot.position.set(0, -hipY, 0.009);
+    leg.position.set(sign * d.stance, hipY, -0.022);
+    const footScale = d.coiffure === 'wrap' ? 0.82 : 0.91;
+    const foot = sandalFoot(d.skin, { side: sign, leg: (d.hem + 0.095) / footScale, wrap: d.coiffure === 'swept' });
+    foot.scale.setScalar(footScale);
+    foot.position.set(0, -hipY, 0);
     leg.add(foot);
-    ellipsoid(foot, [legR * 1.35, 0.017, 0.100], [0, 0.017, 0.042], sole, small);
-    ellipsoid(foot, [legR * 1.20, 0.038, 0.089], [0, 0.047, 0.036], skin, small);
-    const strap = ellipsoid(foot, [legR * 1.26, 0.009, 0.026], [0, 0.076, 0.049], trim, small);
-    strap.rotation.x = 0.25;
     legs.push({ g: leg, foot, hipY, sign });
   }
 
@@ -224,12 +191,6 @@ export function build(who, { THREE: T }) {
   const noseY = headCenter + ny;
   const nose = ellipsoid(head, [nw, nh, nd], [0, noseY, front(0, noseY) - nd * 0.24], skin);
   nose.rotation.x = d.coiffure === 'fringe' || d.coiffure === 'bald' ? -0.41 : -0.17;
-  if (d.coiffure === 'cropped') {
-    for (const x of [-0.040, 0.039]) {
-      ellipsoid(head, [0.030, 0.027, 0.034], [x, noseY - 0.024, front(x, noseY) + 0.012], skin, small);
-    }
-  }
-
   const eyelids = [];
   const brows = [];
   for (const sign of [-1, 1]) {
@@ -242,18 +203,23 @@ export function build(who, { THREE: T }) {
     socket.rotation.y = sign * 0.14;
     head.add(socket);
     ellipsoid(socket, [ew + 0.011, eh + 0.010, 0.026], [0, 0, 0.001], skin);
-    const eye = ellipsoid(socket, [ew, eh, 0.023], [0, -0.001, 0.013], white);
-    const pupil = ellipsoid(socket, [ew * 0.23, eh * 0.47, 0.008], [0.005 * sign, 0, 0.035], dark, small);
-    const upper = ellipsoid(socket, [ew * 1.02, 0.0145, 0.021],
-      [0, eh * 0.72, 0.020], skin, small);
-    const lower = ellipsoid(socket, [ew * 0.94, 0.009, 0.015],
-      [0, -eh * 0.75, 0.020], skin, small);
-    upper.rotation.z = -sign * 0.12;
-    lower.rotation.z = sign * 0.055;
-    eyelids.push({ eye, pupil, upper, lower, ew, eh, sign });
-    const browY = y + eh + (d.coiffure === 'cropped' ? 0.021 : 0.032);
-    const b = ellipsoid(head, [ew * 0.94, 0.013, 0.014], [x, browY, front(x, browY) + 0.004], hair, small);
-    brows.push({ b, x, y: browY, sign });
+    const eyeDepth = 0.025;
+    const eye = ellipsoid(socket, [ew, eh, eyeDepth], [0, -0.001, 0.010], white);
+    const pupil = ellipsoid(socket, [ew * 0.24, eh * 0.44, 0.005],
+      [0.004 * sign, 0, 0.034], dark, small);
+    const lid = () => {
+      const mesh = new T.Mesh(new T.SphereGeometry(1, 30, 16), skin);
+      mesh.scale.set(ew * 1.026, eh * 1.035, eyeDepth + 0.0035);
+      mesh.position.copy(eye.position);
+      socket.add(mesh);
+      return mesh;
+    };
+    eyelids.push({ pupil, upper: lid(), lower: lid(), ew, eh, eyeDepth });
+    const browY = y + eh + 0.024;
+    const eyebrow = new T.Mesh(small.clone(), hair);
+    head.add(eyebrow);
+    brows.push({ eyebrow, x, y: browY, sign, width: ew });
+
   }
 
   const mouthY = headCenter - sy * 0.57;
@@ -312,8 +278,8 @@ export function build(who, { THREE: T }) {
   }
   if (d.coiffure !== 'bald') hairCap(d.coiffure, d.coiffure === 'wrap' ? wrap : hair);
   if (d.coiffure === 'wrap') {
-    const wrapTail = ellipsoid(head, [0.058, 0.088, 0.045],
-      [-sx * 0.42, headCenter - 0.091, -0.104], wrap);
+    const wrapTail = ellipsoid(head, [0.058, 0.076, 0.045],
+      [-sx * 0.42, headCenter - 0.066, -0.104], wrap);
     wrapTail.rotation.z = 0.16;
     wrapTail.userData.part = 'headcloth';
     const seam = ellipsoid(head, [sx * 0.63, 0.028, 0.055],
@@ -334,49 +300,53 @@ export function build(who, { THREE: T }) {
       [0, headCenter - sy * 0.74, 0.082], hair);
     beard.name = 'beard';
   }
-  if (d.finished) {
-    const x = d.coiffure === 'wrap' ? -1 : 1;
-    if (d.coiffure === 'cropped') {
-      const geometry = new T.BoxGeometry(0.296, 0.251, 0.024, 14, 14, 1);
-      const p = geometry.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const u = p.getX(i) / 0.148;
-        const v = p.getY(i) / 0.1255;
-        p.setXYZ(i, p.getX(i) * (0.93 + 0.07 * v), p.getY(i) + 0.010 * u * u,
-          p.getZ(i) - 0.024 * u * u + 0.023 * (1 - v) / 2);
-      }
-      geometry.computeVertexNormals();
-      const apron = new T.Mesh(geometry, wrap);
-      apron.position.set(0.017, waist - 0.136, 0.170);
-      body.add(apron);
-    } else if (d.coiffure === 'wrap') {
-      const scarf = ellipsoid(body, [0.108, 0.073, 0.047],
-        [-0.025, span - 0.117, 0.074], wrap);
-      scarf.rotation.z = -0.37;
-    } else {
-      const facing = ellipsoid(body, [0.032, 0.087, 0.028],
-        [x * d.shoulder * 0.55, span - 0.118, d.shoulder * 0.44 + 0.015], wrap);
-      facing.rotation.z = x * 0.46;
+  function shapeLid(lid, upper, limit) {
+    const p = lid.geometry.attributes.position;
+    const uv = lid.geometry.attributes.uv;
+    const stop = Math.acos(T.MathUtils.clamp(limit, -0.97, 0.97));
+    for (let i = 0; i < p.count; i++) {
+      const azimuth = uv.getX(i) * Math.PI * 2;
+      const v = 1 - uv.getY(i);
+      const polar = upper ? stop * v : stop + (Math.PI - stop) * v;
+      const flat = Math.sin(polar);
+      p.setXYZ(i, -Math.cos(azimuth) * flat, Math.cos(polar), Math.sin(azimuth) * flat);
     }
+    p.needsUpdate = true;
+    lid.geometry.computeVertexNormals();
+    lid.geometry.computeBoundingSphere();
   }
 
   function setFace(f = {}) {
     const { lid = 0, raise = 0, sad = 0, angry = 0, joy = 0, open = 0, look = [0, 0] } = f;
     for (const a of eyelids) {
-      const squeeze = T.MathUtils.clamp(0.92 - lid * 0.64 - angerBlend(angry), 0.05, 1.15);
-      a.eye.scale.y = a.eh * squeeze;
-      a.pupil.scale.y = a.eh * Math.min(0.47, squeeze * 0.71);
-      a.pupil.position.x = a.ew * (0.08 + 0.40 * T.MathUtils.clamp(look[0], -1, 1));
-      a.pupil.position.y = a.eh * squeeze * T.MathUtils.clamp(look[1] * 0.38, -0.26, 0.26);
-      a.pupil.visible = squeeze > 0.11;
-      a.upper.position.y = a.eh * squeeze * (0.84 + 0.05 * a.sign * angry);
-      a.upper.rotation.z = -a.sign * (0.08 + angry * 0.14 - sad * 0.15);
-      a.lower.position.y = -a.eh * squeeze * 0.90;
+      const upperCut = T.MathUtils.clamp(0.54 + 0.36 * raise - 0.68 * lid - 0.30 * angry, -0.78, 0.94);
+      const lowerCut = -0.77 + 0.13 * joy;
+      shapeLid(a.upper, true, Math.max(lowerCut, upperCut));
+      shapeLid(a.lower, false, lowerCut);
+      const opening = Math.max(0, (upperCut - lowerCut) * a.eh);
+      const pupilHeight = Math.min(a.eh * 0.44, opening * 0.44);
+      const px = a.ew * (0.06 + 0.40 * T.MathUtils.clamp(look[0], -1, 1));
+      const py = T.MathUtils.clamp(a.eh * look[1] * 0.37,
+        lowerCut * a.eh + pupilHeight, Math.max(lowerCut, upperCut) * a.eh - pupilHeight);
+      a.pupil.position.set(px, py, 0.010 + a.eyeDepth *
+        Math.sqrt(Math.max(0, 1 - (px / a.ew) ** 2 - ((py + 0.001) / a.eh) ** 2)) + 0.0016);
+      a.pupil.scale.y = pupilHeight;
+      a.pupil.visible = opening > 0.005;
     }
-    for (const { b, x, y, sign } of brows) {
-      b.position.y = y + raise * 0.025 + sad * 0.009 - angry * 0.014;
-      b.position.z = front(x, b.position.y) + 0.004;
-      b.rotation.z = sign * (0.10 - sad * 0.39 + angry * 0.39 - joy * 0.10);
+    for (const { eyebrow, x, y, sign, width } of brows) {
+      const p = eyebrow.geometry.attributes.position;
+      const unit = small.attributes.position;
+      const height = y + raise * 0.026 + sad * 0.011 - angry * 0.015;
+      for (let i = 0; i < p.count; i++) {
+        const u = unit.getX(i);
+        const xx = x + u * width * 0.89;
+        const yy = height + unit.getY(i) * 0.012
+          + sign * u * (0.002 - sad * 0.017 + angry * 0.019 - joy * 0.005) - u * u * 0.010;
+        p.setXYZ(i, xx, yy, front(xx, yy) + unit.getZ(i) * 0.009 - 0.001);
+      }
+      p.needsUpdate = true;
+      eyebrow.geometry.computeVertexNormals();
+      eyebrow.geometry.computeBoundingSphere();
     }
     const opening = 0.004 + open * 0.048;
     const emotion = 0.030 * joy - 0.025 * sad - 0.006 * angry;
@@ -399,14 +369,15 @@ export function build(who, { THREE: T }) {
 
   function setArm(side, pose = {}) {
     const a = arms[side === 'L' ? 0 : 1];
-    const { fwd = 0.025, out = 0.22, bend = 0.27, twist = 0 } = pose;
-    const safeOut = Math.max(0.19, out);
+    const { fwd = 0.025, out = 0.22, bend = 0.27, twist = 0, curl = 0.30 } = pose;
+    const safeOut = Math.max(d.hip > d.shoulder ? 0.27 : 0.20, out);
+    a.hand.set(curl);
     a.shoulder.rotation.set(-fwd, twist, a.sign * safeOut);
     const flex = bend * 0.68;
     a.elbow.rotation.x = -flex;
     const end = a.lower - 0.034;
     const curve = new T.CatmullRomCurve3([
-      new T.Vector3(-a.sign * 0.021, 0.024, 0),
+      new T.Vector3(-a.sign * 0.080, 0.027, -0.004),
       new T.Vector3(0, -a.upper * 0.60, 0),
       new T.Vector3(0, -a.upper, 0),
       new T.Vector3(0, -a.upper - end * Math.cos(flex), end * Math.sin(flex)),
@@ -442,7 +413,7 @@ export function build(who, { THREE: T }) {
     const phase = dist / step * Math.PI * 2;
     for (const leg of legs) {
       const u = Math.sin(phase + (leg.sign > 0 ? Math.PI : 0));
-      leg.g.rotation.x = -u * strength * (d.hem > 0.25 ? 0.20 : 0.095);
+      leg.g.rotation.x = -u * strength * (d.hem > 0.25 ? 0.113 : 0.071);
       leg.foot.rotation.x = -leg.g.rotation.x * 0.77;
       leg.g.position.y = leg.hipY;
       const floor = root.getWorldPosition(new T.Vector3()).y;
@@ -450,13 +421,13 @@ export function build(who, { THREE: T }) {
       const soleY = new T.Box3().setFromObject(leg.foot, true).min.y;
       leg.g.position.y += floor - soleY + Math.max(0, u) * 0.029 * strength;
     }
-    return { swing: Math.sin(phase) * 0.145, sway: Math.cos(phase) * 0.021,
-      twist: Math.sin(phase) * 0.067, bob: Math.abs(Math.sin(phase)) * 0.010 };
+    const swing = Math.sin(phase) * 0.145 * strength;
+    return { swing, armL: { fwd: 0.025 + swing }, armR: { fwd: 0.025 - swing },
+      sway: Math.cos(phase) * 0.021, twist: Math.sin(phase) * 0.067,
+      bob: Math.abs(Math.sin(phase)) * 0.010 };
   }
 
   setArm('L'); setArm('R'); setFace(); setHead();
   return { root, head, body, arms, feet: legs.map(l => l.foot), robeParts: { up: garment },
     setFace, setArm, stride, setHead, setBody };
 }
-
-const angerBlend = amount => amount * 0.13;
