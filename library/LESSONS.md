@@ -596,3 +596,48 @@ Kerry about the old ones: "I feel like it wasn't our best work." Flat pale ovals
 - **Beard and moustache may connect** around the corners of the mouth, if the mouth stays free.
 - **A chest never runs inward** on a round or old person: cloth hangs from the fullest point.
 - **Good:** a child's front curls sunk partly into the head, with gaps between them.
+
+## L156: One nation in one order; weight instead of tricks
+- **Kerry:** in the coming shot the people stand loosely, in the next one crowded, and through the door other people stand in front. Each shot had its own list of people and its own places. Now `NATION` in `kit/acting_town.js` is the one order, `COME`, `STAND`, `LATER` are the same rows moved along. A new outside shot takes these, never its own list.
+- **Kerry:** "we have been taking steps to get around things instead of actual solutions". True for the veil: it was a fixed shape kept away from the body. `kit/cloth.js` lays it down: gravity pulls, the body holds. Every render gives the same film, because it only depends on the frames before.
+  - Cut the opening for the face: cloth that was pulled up to the forehead fell over the chest like a scarf.
+  - The neck is thin: points at the back keep to their own side of the body (`core`), or the cloth slips through.
+  - A bag must not bump against the hand that holds it. Step and bag have nearly the same rhythm: it swings itself up without enough drag, and an arm that carries swings less.
+- **A blow** (`keys`): every joint has its own time. Hips and chest first, then shoulder, elbow, last the wrist; it arrives fast, stops dead, and the stop runs back. The stump stands where the blade arrives, not the other way round.
+
+## L157: Detail with a reason
+- Guards were a tunic, a helmet and a spear. What they wear now comes from Samuel and Kings (`production/rehoboam/GUARDS.md`), and says who they are: one has seen three kings, one is in his first year. Look for the source first, then design.
+
+## L158: Rules of touch (Kerry: "clear rules so something can't go into specific things but they still have the freedom to move around")
+First the wall, then the freedom inside it. Everything a person has is one of four (`kit/cloth.js`):
+| | The wall | The freedom |
+|---|---|---|
+| **HELD** (`carry`) | fixed in the closed fist; the strap runs through it, the hand is inside the loop | swings with the arm, inside a limited angle, braked near the limit |
+| **WORN** (`girth`, `coat`, `sword` in `kit/guards.js`) | lies on the MEASURED body, a fixed distance above it | moves along with the body |
+| **LAID** (`layVeil`) | the body holds the cloth, the back stays at the back | gravity, folds, lagging behind |
+| **SWUNG** (`clearPath`) | the whole path is measured against head and body before it is walked, and led around | every joint its own time |
+- **What went wrong first:** the bag hung from a point NEAR the hand and followed its own way, up to horizontal and through the fingers. The axe went 13 cm through the head on the way up.
+- **A swing with a tool:** the arm goes up long and beside the head, bends only when the hand is up, and is long again before it comes down. Curves without corners; only the blow stops dead.
+- **The body audit knew only the body.** The guards were "clean" with a sword through the skirt and a hand 3 cm inside the chest. New gear is checked with `gear_test.html` (DBG=1: every piece against every part, in mm) and with the gate of the shot, and looked at close from four sides.
+
+## L159: Something inside that holds the body together (Kerry's own diagnosis, and it was right)
+- **Kerry:** "parts are trying to keep up with other parts instead of moving together"; "there isn't something within the body holding things together". True: from hips to neck our people were ONE stiff block, the legs two posts under it, without hip or knee.
+- **`kit/skeleton.js`:** feet stand on the ground; ankle, knee, hip carry the pelvis; the spine bends and turns up to the chest; the chest carries shoulders, arms, neck, head. Move one, and what hangs on it comes along. Cloth is bent along the same spine.
+- **Words for it:** *rig* or *skeleton* (the bones), *IK* (the foot stays, the knee finds its own place), *weight shift* (over which leg the body stands), *kinetic chain* (hips first, then chest, shoulder, elbow, wrist), *overlap / follow-through* (not everything starts and stops at once).
+- **A strike is made by the whole body.** Weight on the back leg, hips turn, back follows, arm last; on the blow the knees give way and the back heel lifts. The head stays on the target.
+- **A walk:** heel, sole, ball, off. Pelvis with the leading leg, chest against it. The height of the pelvis comes FROM the legs (`ride`).
+- **Attach bones first, then what hangs on them,** or a cuff is lost.
+- **Armour is a second skin** (`secondSkin` in `kit/guards.js`), cut from the surface of his own tunic with hem, neckline and armholes. Kerry: the first one was "just a box around them": a tube measured round the chest, and the arms simply went through it. Numbers and gates did not complain; the eye did.
+
+## L160: What is worn is fitted again in every frame
+- **Kerry:** straps go through the legs, the belt through the robe, a little line under the boy's robe, belts of the soldiers through their clothes; and "the animations look good but their faces don't react".
+- **Causes:** the skeleton gave the boy a new leg but his straps kept the old size; the belt was an oval from a formula and stayed stiff while the robe bent; the belt ends were straight sticks; the push of the leg on the skirt began at once and drew an edge.
+- **Fix:** straps are laid on the leg as it is in this frame (`skinAt`), belt, knot and ends on the measured cloth (`kit/girdle.js`, for everybody), and skirt and belt are bent together. Faces have keys of their own (`FACE2`, `FACE3` in `motion_test.html`).
+- **Checked per frame,** not on one still. The rules are in `library/MOTION_STANDARD.md`.
+
+## L161: A robe hangs, it is not stretched
+- **Kerry:** "it seems like you are stretching the bottom of their robes which looks meh", and before: feet glitched through the hem. "If we give the capability to freely move while the feet have boundaries so they can't get through."
+- **Before:** the foot pushed a dent into a fixed shape. The hem followed the toes like rubber.
+- **Now (`hangSkirt` in `kit/cloth.js`, used by `kit/skeleton.js` for everybody):** the robe hangs from the belt with its own length; gravity pulls; thighs, shins and feet are walls. A point that gets into a leg goes back to ITS side of the robe, never through to the other. The thick robe follows this net, belt and ends are laid on top.
+- **In a long robe one walks flat:** toes are lifted less and steps are shorter, or the hem catches on them.
+- **For the whole cast:** `bring(R)` gives any standing person the skeleton; `R.cloth(t)` once per picture lets robe and head cloth go on.
