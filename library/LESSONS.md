@@ -543,3 +543,11 @@ The first joining of the whole story started while clips were still being cleane
 - **A falling thing is watched the whole way down**, not at the start and the end. The scroll lay across the armrest with one end over his lap; it could only fall through him. It lies along the armrest now.
 - **One place.** A door shows the real place behind it, never a painted substitute. Kerry sees at once that the hills are other hills.
 - **The same crowd comes and goes.** Count the people in the shots that answer each other.
+
+### L149: How they walk
+Kerry: "the characters moving side to side in a way. Not in an obvious way but fake sneaky." Antigravity found: the body tipped as one stiff block with the big head on top, and only 7 mm of weight. Then measured in the kit: **every arm swung with the leg of its own side** (a camel's walk), in every video so far.
+- `kit/walk.js` (five ways of walking: king, farmer, elder, mother, boy; by Antigravity): hips shift over the standing foot, the body drops onto the front foot, the head stays level and turns against the chest, arms swing against the legs and a little late.
+- **Measure a movement, do not only look at it:** where is the left hand when the left foot is in front? One line of numbers showed what nobody could name.
+- **A crowd that walks takes steps.** Frozen figures that glide read as robots. `loadWalkers` bakes twelve moments of one double step for each person.
+- **The same nation comes, stands and leaves** (`nation()` in kit/film_shechem.js): ten tribes, one quiet dye each, families of one to four with gaps.
+- **A face is saved for its name.** Do not open on somebody close and introduce him six seconds later.
