@@ -651,3 +651,13 @@ The build exposes `userData.anchor.seats`, `tableTop`, `door` and `lamps` plus t
 I inspected table and stool from two angles and the room from both requested cameras. I moved the visible right lamp into the gap between the seated figures so its flame reads in both views. The stools and both room seeds passed the piece check. The table’s radial boards stop inside the outer rim. The piece checker flags the corners of their bounding boxes in its poke heuristic. The tray jug and reserve jar have two inherited open handle tube ends buried in their joins. The room’s set and open-end audits report zero crossings and zero visible openings.
 
 The wide view measured 565 parts, 11 surface classes and brightness percentiles 30 / 124 / 193. The close view measured 308 parts, 11 classes and 67 / 128 / 200. The close shadow percentile is above the wide-view reference range. Dressed floor stones are separate meshes and count under parts.
+
+## Shechem beyond the square
+
+The same city geometry sits beside the palace for shots 6, 7, 9/28, 24 and 29. The street continues through the south gate and bends between close houses. The town rises in terraces to either side, and the reverse view catches the higher northern district above the palace. The foreground square and crowd marks stay clear. The shot 7 angle is low enough that the existing near wall masks most of the city, as the supplied camera shows.
+
+Hide these four existing nodes when adding the city: `Gerizim and Ebal`, `Northern ridge behind palace`, `House beyond gate west`, and `House beyond gate east`. The builder exports this list as `REPLACES`. It leaves `outside_palace.js` untouched. The five review stills use the actual square and temporary neutral light; the crowd stays with the scene.
+
+[Shot 6](img/Rehoboam-city-06.jpg) · [Shot 7](img/Rehoboam-city-07.jpg) · [Shots 9 and 28](img/Rehoboam-city-09.jpg) · [Shot 24](img/Rehoboam-city-24.jpg) · [Shot 29](img/Rehoboam-city-29.jpg)
+
+Seed 9 measured 107,835 triangles and 0.39 s build time in headless Chromium. For the next visual pass I would give the gate street a more pronounced, flatter turning landing so the climb reads in stages.
