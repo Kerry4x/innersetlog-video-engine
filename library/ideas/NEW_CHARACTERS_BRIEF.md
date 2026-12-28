@@ -64,3 +64,6 @@ Never copied from an existing show or character.
 ## Hand in
 The file, the picture between ours, the black shapes, the five faces of each person, and one honest line per person about what is still weak. Then two sentences: what did you try that our cast does not have, and what should the kit learn from it?
 Say openly which references you studied. Principles only, never a design.
+
+## One person, all the way (agreed with Kerry, 29 December)
+Kerry: one team asks what works for this person, the other "has a vision but is being half hearted with how its executed". What we change: one person at a time; first who they are in a few sentences, every part follows from that; before handing in, stand them next to our people, write down the three weakest places and fix them; only then our review. Long lists for several people at once get ticked off, not understood.
