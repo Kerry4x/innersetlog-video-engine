@@ -628,3 +628,9 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **A walk:** heel, sole, ball, off. Pelvis with the leading leg, chest against it. The height of the pelvis comes FROM the legs (`ride`).
 - **Attach bones first, then what hangs on them,** or a cuff is lost.
 - **Armour is a second skin** (`secondSkin` in `kit/guards.js`), cut from the surface of his own tunic with hem, neckline and armholes. Kerry: the first one was "just a box around them": a tube measured round the chest, and the arms simply went through it. Numbers and gates did not complain; the eye did.
+
+## L160: What is worn is fitted again in every frame
+- **Kerry:** straps go through the legs, the belt through the robe, a little line under the boy's robe, belts of the soldiers through their clothes; and "the animations look good but their faces don't react".
+- **Causes:** the skeleton gave the boy a new leg but his straps kept the old size; the belt was an oval from a formula and stayed stiff while the robe bent; the belt ends were straight sticks; the push of the leg on the skirt began at once and drew an edge.
+- **Fix:** straps are laid on the leg as it is in this frame (`skinAt`), belt, knot and ends on the measured cloth (`kit/girdle.js`, for everybody), and skirt and belt are bent together. Faces have keys of their own (`FACE2`, `FACE3` in `motion_test.html`).
+- **Checked per frame,** not on one still. The rules are in `library/MOTION_STANDARD.md`.
