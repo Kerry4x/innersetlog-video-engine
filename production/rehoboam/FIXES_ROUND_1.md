@@ -20,3 +20,4 @@
 | 16 | New things need our textures and care (`library/MAKING_STANDARD.md`) | street, palace front, people | Codex, Antigravity |
 | 17 | Buildings, floors and tree not smooth like the old works | the street | done: grain everywhere, doors, windows, beams (Codex), road, bark and leaves; L152, `for_kerry/95` and `97` |
 | 18 | Bare green slopes still in the corners (found in my motion test) | 6, 24, the street | done: Gerizim and Ebal with terraces, rock and olives; L154 |
+| 19 | Checks after all changes | all 31 shots' changed ones | pass, except 5 (one fingertip on a jewel, 1 to 5 mm) and 31 (cup against a belt that is not in the picture); waiting for Kerry's yes on `for_kerry/102` before the clips are rendered |
