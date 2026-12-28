@@ -2,7 +2,7 @@
 // Geometry matches look_tests/clayref.html; every moving part sits on its own pivot so it can act.
 // Rig: body (lean/sway/bob), head (nod/turn/tilt), eyes (look), upper+lower lids (blink/squint/widen),
 // brows (raise/angry/sad), jaw (talk; carries the beard), arms (shoulder/elbow/wrist), fingers (curl/point), feet (walk).
-import * as THREE from 'three';
+import * as THREE from 'three'; import { crownPiece } from './crown.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ridge, onHeight, wrapLids } from './ridge.js';
 
@@ -270,11 +270,7 @@ function buildHead({ skin, hair, browC, bald, beard, beardLen = 0.1, beardDepth 
         const zs = [a0.z - 0.035, a0.z - 0.07, a0.z - 0.105, 0.08, 0.05]; zs.forEach((z, i) => { const u = (i + 1) / zs.length, q = skin(0.336 - 0.008 * u, z, 0.0105); if (Math.abs(q.x) < Math.abs(a0.x) + 0.004 * (i + 1)) q.x = (Math.abs(a0.x) + 0.004 * (i + 1)) * s; if (i < 3) q.x += [0.013, 0.013, 0.005][i] * s; /* clear of the eyelid's corner */ P.push(q); }); P.push(skin(0.327, 0.018, 0.015), skin(0.322, -0.015, 0.016), skin(0.306, -0.038, 0.012), skin(0.28, -0.05, 0.006), skin(0.25, -0.055, 0.002)); sk0.material.side = side; }
       const c = new THREE.CatmullRomCurve3(P, false, 'centripetal'); M(new THREE.TubeGeometry(c, 60, 0.0068, 14), gm, g); for (const e of [0, 1]) M(new THREE.SphereGeometry(0.0068, 14, 10), gm, g).position.copy(c.getPoint(e)); } } /* each arm runs from the rim along the temple to the ear: no floating stub */ /* glasses: rings in front of the eyes, arms back to the ears */
   if (crown) { /* the band sits ON the hair: tapered to the skull at y 0.46-0.54, squashed front-to-back like the head (no floating gap) */
-    const cg = new THREE.Group(); cg.position.y = 0.515; cg.scale.z = SZ * 1.03; g.add(cg); const gold = clay('#d6a640', { roughness: 0.38, side: THREE.DoubleSide });
-    M(new THREE.CylinderGeometry(0.222, 0.245, 0.085, 64, 1, true), gold, cg);
-    for (const [y, r] of [[0.0425, 0.222], [-0.0425, 0.245]]) { const rim = M(new THREE.TorusGeometry(r, 0.0095, 12, 72), gold, cg); rim.rotation.x = Math.PI / 2; rim.position.y = y; }
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const k = M(new THREE.ConeGeometry(0.026, 0.09, 16), clay('#d6a640', { roughness: 0.38 }), cg); k.scale.x = 0.36; k.rotation.y = -a; k.position.set(Math.cos(a) * 0.222, 0.08, Math.sin(a) * 0.222); /* L57: a flat point growing out of the rim, base sunk 7 mm (the round cones stood half beside the band) */
-      const gem = M(new THREE.SphereGeometry(0.014, 12, 10), clay('#8a1c2a', { roughness: 0.25, bumpScale: 0 }), cg); gem.position.set(Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24); } }
+    const cg = new THREE.Group(); cg.position.y = 0.515; cg.scale.z = SZ * 1.03; g.add(cg); cg.add(crownPiece()); /* one piece, shared with the crown on the cushion (kit/crown.js, L148) */ }
   HP = HP_BASE; FACE = { muzzle: 0, chin: 0, s: null }; return g;
 }
 
