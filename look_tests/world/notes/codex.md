@@ -732,3 +732,11 @@ On the basket mender, the chest and belly now carry the drape forward. Her short
 The body audit and wardrobe check passed. A sampled contact check across 24 walking poses found no strap intersections with the tunic, sash, sleeves or hand. The loom keeper's shuttle and wool and the runner's pouch also cleared the sampled hand surfaces. The runner retained over 10 mm of rear shin clearance in the 24-pose walk check.
 
 [Before and after](img/Codex-cast-fit-before-after.jpg) · [Head, neck and shoulders beside the farmer and tall elder](img/Codex-cast-head-neck-shoulders.jpg) · [Basket fit and expressions](img/Codex-basket-mender-fit.jpg) · [Hem turnarounds](img/Codex-cast-hem-turnarounds.jpg)
+
+## Keep the original designs
+
+The previous pass changed the expression of the original sculpts by reshaping their noses and placing all three heads on a taller, similarly shaped neck. I returned to each original nose silhouette and earlier hair shape. The loom keeper and runner have a shallow transition where the wing meets the bridge. The mender keeps her original rounded nose character, with a small lift at the tip and just enough reduction in depth to make room for the mouth.
+
+I fit each neck from the collar to the underside of its own jaw. The runner has a narrower join, the loom keeper's jaw has its own depth over the collar, and the mender's neck comes forward underneath the head and meets a neckline sewn into her garment. The mender stands closer to upright, with a slight curve through her upper back. Her hips sit above a lightly staggered stance. The previous clothing trim, hands and props remain in use. I fitted the shoulder straps again around the new posture and grip. The body and wardrobe checks passed, and the sampled straps and handholds cleared their meshes through 24 walking poses.
+
+[Same-angle face and neck comparison](img/Codex-cast-jaw-neck-comparison.jpg) · [The mender in profile and walking](img/Codex-basket-mender-posture.jpg) · [Lineup beside the existing cast](img/Codex-cast-touchup-lineup.jpg)

@@ -7,7 +7,7 @@ import { timber, WOOD } from '../kit/craft.js';
 export const DESIGNS = {
   loomkeeper: {
     title: 'The loom keeper', story: 'A small, older dyer who can tell whose cloth is coming by its footsteps.',
-    height: 1.61, hem: 0.185, shoulder: 0.136, hip: 0.191, reach: 0.42, stance: 0.077,
+    height: 1.61, neck: [0.035, 0.066, 0.051, 0.048], hem: 0.185, shoulder: 0.136, hip: 0.191, reach: 0.42, stance: 0.077,
     skull: [0.174, 0.220, 0.148], jaw: -0.23, crown: 0.08, slope: 0.093,
     nose: [-0.044, 0.043, 0.081, 0.070], eye: [0.077, 0.023, 0.058, 0.033],
     ear: [0.033, 0.058, 0.030], mouth: 0.117, pose: [0.128, 0.064],
@@ -16,7 +16,7 @@ export const DESIGNS = {
   },
   runner: {
     title: 'The steps runner', story: 'A narrow, rangy messenger who listens with her head already turning toward the stairs.',
-    height: 1.87, hem: 0.445, shoulder: 0.152, hip: 0.142, reach: 0.49, stance: 0.067,
+    height: 1.87, neck: [0.052, 0.057, 0.045, 0.043], hem: 0.445, shoulder: 0.152, hip: 0.142, reach: 0.49, stance: 0.067,
     skull: [0.149, 0.236, 0.151], jaw: -0.17, crown: 0.20, slope: -0.045,
     nose: [-0.005, 0.036, 0.070, 0.075], eye: [0.061, 0.038, 0.053, 0.042],
     ear: [0.031, 0.059, 0.028], mouth: 0.099, pose: [-0.026, 0.067],
@@ -25,10 +25,10 @@ export const DESIGNS = {
   },
   basketmender: {
     title: 'The basket mender', story: 'A stooped older woman carries repaired baskets home to the households they came from.',
-    height: 1.56, hem: 0.195, shoulder: 0.194, hip: 0.268, reach: 0.435, stance: 0.112,
+    height: 1.56, neck: [0.039, 0.078, 0.052, 0.058], hem: 0.195, shoulder: 0.194, hip: 0.268, reach: 0.435, stance: 0.112,
     skull: [0.205, 0.178, 0.153], jaw: 0.19, crown: -0.23, slope: 0.13,
-    nose: [-0.05, 0.047, 0.081, 0.088], eye: [0.089, 0.035, 0.050, 0.030],
-    ear: [0.033, 0.052, 0.034], mouth: 0.107, pose: [0.172, -0.09], stoop: 0.045,
+    nose: [-0.043, 0.047, 0.075, 0.082], eye: [0.089, 0.035, 0.050, 0.030],
+    ear: [0.033, 0.052, 0.034], mouth: 0.107, pose: [0.105, -0.09],
     skin: '#985f46', garment: '#645872', trim: '#9c775e', mantle: '#a79a83', hair: '#c5b8a4',
     coiffure: 'cropped', finished: true,
   },
@@ -93,10 +93,10 @@ export function build(who, { THREE: T }) {
   const [sx, sy, sz] = d.skull;
   const lightLip = material(new T.Color(d.skin).lerp(new T.Color('#93624e'), 0.19));
   const span = d.height - sy * 2 - 0.09;
-  const neckY = span + (finished ? 0.063 : -0.02);
+  const neckY = span + (d.neck?.[0] ?? -0.02);
   const backCurve = y => {
     const t = T.MathUtils.smoothstep(y, 0.47, span);
-    return who === 'basketmender' ? -0.066 * Math.sin(Math.PI * t) + 0.053 * t * t : 0;
+    return who === 'basketmender' ? -0.032 * Math.sin(Math.PI * t) + 0.027 * t * t : 0;
   };
   const bodyDepth = y => d.pose[0] * Math.max(0, (y - d.hem) / (span - d.hem)) * 0.62 + backCurve(y);
   const headCenter = sy - 0.032;
@@ -126,10 +126,24 @@ export function build(who, { THREE: T }) {
   }
   skullShape.computeVertexNormals();
   head.add(new T.Mesh(skullShape, skin));
-  const neck = new T.Mesh(new T.CylinderGeometry(sx * 0.38, sx * 0.46, 0.145, 44), skin);
+  const [, neckBase, neckThroat, neckDepth] = d.neck ?? [0, sx * 0.42, sx * 0.35, sz * 0.49];
+  const neckRows = [[span - 0.087, 0, 0], [span - 0.073, neckBase, 0],
+    [span - 0.030, neckBase * 0.96, 0.12], [span + 0.006, neckThroat, 0.40],
+    [Math.max(span + 0.013, neckY + 0.024), neckThroat * 0.98, 0.76], [neckY + 0.052, neckThroat * 1.11, 1],
+    [neckY + 0.062, 0, 1]];
+  const neckGeometry = new T.LatheGeometry(neckRows.map(([y, radius]) => new T.Vector2(radius, y)), 48);
+  const neckPoints = neckGeometry.attributes.position;
+  const neckRoot = bodyDepth(span);
+  const underJaw = head.position.z + depthShift(-0.80) - 0.013;
+  for (let i = 0; i < neckPoints.count; i++) {
+    const [, , t] = neckRows[i % neckRows.length];
+    const radialDepth = neckPoints.getZ(i);
+    const depth = radialDepth * neckDepth / neckBase;
+    neckPoints.setZ(i, T.MathUtils.lerp(neckRoot, underJaw, t) + depth);
+  }
+  neckGeometry.computeVertexNormals();
+  const neck = new T.Mesh(neckGeometry, skin);
   neck.name = 'neck';
-  neck.position.set(0, (span + neckY) / 2, (bodyDepth(span) + head.position.z) / 2);
-  neck.rotation.x = Math.atan2(head.position.z - bodyDepth(span), 0.14);
   body.add(neck);
 
   // A solid, elliptical tunic with integrated shoulder and hem forms.
@@ -149,13 +163,16 @@ export function build(who, { THREE: T }) {
         ? (Math.cos(4 * theta + 0.65 + 4 * y) * 0.048 + Math.cos(7 * theta - 0.8 - 5 * y) * 0.026)
           * (1 - T.MathUtils.smoothstep(y, waist - 0.09, waist + 0.02)) : 0;
       const fullness = who === 'basketmender' && rz > 0 && row[1] > 0
-        ? 0.083 * (rz / row[1]) * Math.exp(-(((y - breast) / 0.23) ** 2)) : 0;
+        ? 0.055 * (rz / row[1]) * Math.exp(-(((y - breast) / 0.23) ** 2)) : 0;
       const beltStand = who === 'basketmender' && part === 'woven sash' && row[1] > 0
         ? 0.014 * rz / row[1] : 0;
       const depth = rz * row[2] * (1 + beltPull + folds) + bodyDepth(y) + fullness + beltStand;
-      const hemLevel = who === 'basketmender' ? Math.tan(d.stoop * 0.84) * depth
-        * (1 - T.MathUtils.smoothstep(y, d.hem + 0.045, waist - 0.08)) : 0;
-      p.setXYZ(i, rx * (1 + hemFold + beltPull + folds), y + hemFold * rz + hemLevel, depth);
+      const frontOpening = finished && row[1] > 0
+        && (part === 'closed tunic' || part === 'closed bound collar')
+        ? Math.max(0, rz / row[1]) * T.MathUtils.smoothstep(y, span - 0.082, span - 0.008)
+          * (who === 'basketmender' ? 0.026 : who === 'loomkeeper' ? 0.019 : 0.013)
+        : 0;
+      p.setXYZ(i, rx * (1 + hemFold + beltPull + folds), y + hemFold * rz - frontOpening, depth);
     }
     meshGeometry.computeVertexNormals();
     const mesh = new T.Mesh(meshGeometry, surface);
@@ -174,20 +191,23 @@ export function build(who, { THREE: T }) {
     [span * 0.915, d.shoulder * 1.14, 0.73], [span - 0.053, d.shoulder * 1.03, 0.74],
     [span - 0.030, d.shoulder * 0.78, 0.79], [span - 0.011, sx * 0.45, 0.92],
     [span, sx * 0.34, 0.90], [span, 0, 0.8]];
-  const garment = tunic(garmentRows, [cloth, wrap], 'closed tunic');
+  const garment = tunic(garmentRows, [cloth, wrap, trim], 'closed tunic');
   // The undersurface and rolled edge belong to the tunic's own closed profile.
   // No separate band can sink into the fold or end before either corner.
   const hemSegments = 3;
   const segmentCount = garmentRows.length - 1;
   const indices = garment.geometry.index.array;
-  const lowerIndices = [], clothIndices = [];
+  const lowerIndices = [], clothIndices = [], collarIndices = [];
+  const collarStart = who === 'basketmender' ? segmentCount - 3 : segmentCount;
   for (let base = 0; base < indices.length; base += segmentCount * 6) {
     lowerIndices.push(...indices.subarray(base, base + hemSegments * 6));
-    clothIndices.push(...indices.subarray(base + hemSegments * 6, base + segmentCount * 6));
+    clothIndices.push(...indices.subarray(base + hemSegments * 6, base + collarStart * 6));
+    collarIndices.push(...indices.subarray(base + collarStart * 6, base + segmentCount * 6));
   }
-  garment.geometry.setIndex([...lowerIndices, ...clothIndices]);
+  garment.geometry.setIndex([...lowerIndices, ...clothIndices, ...collarIndices]);
   garment.geometry.addGroup(0, lowerIndices.length, 1);
   garment.geometry.addGroup(lowerIndices.length, clothIndices.length, 0);
+  if (collarIndices.length) garment.geometry.addGroup(lowerIndices.length + clothIndices.length, collarIndices.length, 2);
   const seamMaterial = material(new T.Color(d.garment).lerp(new T.Color(d.trim), 0.42));
   const caster = new T.Raycaster();
   garment.updateMatrixWorld(true);
@@ -209,14 +229,16 @@ export function build(who, { THREE: T }) {
     [waist + 0.043, girdle * 1.025, 0.77], [waist + 0.043, 0, 0.77]], trim, 'woven sash');
   sash.userData.part = 'belt';
   let collar;
-  if (finished) {
+  if (finished && who !== 'basketmender') {
     collar = tunic([[span - 0.048, 0, 0.86], [span - 0.046, sx * 0.56, 1.06],
       [span - 0.031, sx * 0.57, 1.16], [span - 0.016, sx * 0.53, 1.12],
       [span - 0.009, sx * 0.46, 1.10], [span - 0.009, 0, 1]], trim, 'closed bound collar');
     collar.userData.part = 'collar';
+  }
+  if (finished) {
     const knotX = who === 'loomkeeper' ? -0.075 : 0.065;
     const knotZ = bodyDepth(waist) + girdle * 0.79
-      + (who === 'basketmender' ? 0.083 * Math.exp(-(((waist - breast) / 0.23) ** 2)) : 0);
+      + (who === 'basketmender' ? 0.055 * Math.exp(-(((waist - breast) / 0.23) ** 2)) : 0);
     ellipsoid(body, [0.037, 0.023, 0.025], [knotX, waist + 0.008, knotZ], trim, small);
     for (const side of [-1, 1]) {
       const tail = ellipsoid(body, [0.014, 0.060, 0.016],
@@ -271,7 +293,8 @@ export function build(who, { THREE: T }) {
     const leg = new T.Group();
     root.add(leg);
     const hipY = Math.max(0.51, waist - 0.12);
-    leg.position.set(sign * d.stance, hipY, who === 'runner' ? 0.016 : -0.022);
+    const stepStance = who === 'basketmender' ? sign * 0.024 : 0;
+    leg.position.set(sign * d.stance, hipY, (who === 'runner' ? 0.016 : -0.022) + stepStance);
     const footScale = d.coiffure === 'wrap' ? 0.82 : 0.91;
     const foot = sandalFoot(d.skin, { side: sign, leg: (d.hem + 0.095) / footScale, wrap: d.coiffure === 'swept' });
     foot.scale.setScalar(footScale);
@@ -358,7 +381,7 @@ export function build(who, { THREE: T }) {
     load.name = 'Nest of three repaired baskets';
     load.userData.role = 'attached to';
     load.position.set(0.030, 0.43, -0.398);
-    load.rotation.set(-0.37, 0.018, -0.067);
+    load.rotation.set(-0.31, 0.018, -0.067);
     body.add(load);
     for (const [height, radius, offset] of [[0.38, 0.373, 0], [0.37, 0.337, 0.145], [0.32, 0.303, 0.282]]) {
       const profile = [[0, 0], [0.61, 0], [0.68, 0.08], [0.84, 0.43], [1, 0.96],
@@ -430,12 +453,12 @@ export function build(who, { THREE: T }) {
       if (fittedHand && gripEnds.every((point, i) => point.distanceToSquared(fittedHand[i]) < 1e-10)) return;
       fittedHand = gripEnds;
       const gripAxis = gripEnds[1].clone().sub(gripEnds[0]).normalize();
-      const torso = [garment, sash, collar, neck];
+      const torso = [garment, sash, collar, neck].filter(Boolean);
       body.updateWorldMatrix(true, true);
       const world = new T.Vector3(), direction = new T.Vector3(), from = new T.Vector3();
       for (const [index, sign] of [-1, 1].entries()) {
-        const x = sign * 0.087;
-        const shoulderY = span - 0.007;
+        const x = sign * (sign < 0 ? 0.087 : 0.073);
+        const shoulderY = span + (sign < 0 ? -0.007 : 0.004);
         const surface = bodyDepth(shoulderY);
         const upper = new T.Vector3(x, load.position.y + 0.29, load.position.z + 0.225);
         const overShoulder = new T.Vector3(x, shoulderY, surface - 0.024);
@@ -522,36 +545,20 @@ export function build(who, { THREE: T }) {
 
   const [ny, nw, nh, nd] = d.nose;
   const noseY = headCenter + ny;
-  if (finished) {
-    // Build the bridge and tip along the existing face, leaving the skull and its proportions alone.
-    const noseDepth = who === 'basketmender' ? nd * 0.68 : nd * 0.88;
-    const bridgeHeight = who === 'basketmender' ? nh * 0.72 : nh;
-    const noseProfile = [[-0.81, 0], [-0.63, 0.65], [-0.37, 0.88], [-0.10, 0.80],
-      [0.13, 0.56], [0.47, 0.52], [0.84, 0.39], [1, 0]]
-      .map(([y, r]) => new T.Vector2(r, y));
-    const bridge = new T.LatheGeometry(noseProfile, 44);
-    const pos = bridge.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      const tip = 1 - T.MathUtils.smoothstep(y, -0.48, 0.53);
-      const yy = noseY + y * bridgeHeight;
-      const x = pos.getX(i) * nw;
-      const z = front(x, yy) - 0.011 + noseDepth * (0.28 + 0.78 * tip) * pos.getZ(i);
-      pos.setXYZ(i, x, yy, z);
+  let noseSurface = sphere;
+  if (who === 'loomkeeper' || who === 'runner') {
+    noseSurface = new T.SphereGeometry(1, 48, 32);
+    const points = noseSurface.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
+      // A light crease between the bridge and the wing, inside the existing profile.
+      const wing = Math.exp(-(((Math.abs(x) - 0.61) / 0.21) ** 2 + ((y + 0.22) / 0.24) ** 2));
+      points.setZ(i, z - Math.max(0, z) * wing * 0.055);
     }
-    bridge.computeVertexNormals();
-    head.add(new T.Mesh(bridge, skin));
-    const wingY = noseY - bridgeHeight * 0.39;
-    for (const sign of [-1, 1]) {
-      const x = sign * nw * 0.62;
-      const wing = ellipsoid(head, [nw * 0.50, bridgeHeight * 0.26, noseDepth * 0.44],
-        [x, wingY, front(x, wingY) - 0.004], skin, small);
-      wing.rotation.z = sign * 0.27;
-    }
-  } else {
-    const nose = ellipsoid(head, [nw, nh, nd], [0, noseY, front(0, noseY) - nd * 0.24], skin);
-    nose.rotation.x = d.coiffure === 'fringe' || d.coiffure === 'bald' ? -0.41 : -0.17;
+    noseSurface.computeVertexNormals();
   }
+  const nose = ellipsoid(head, [nw, nh, nd], [0, noseY, front(0, noseY) - nd * 0.24], skin, noseSurface);
+  nose.rotation.x = d.coiffure === 'fringe' || d.coiffure === 'bald' ? -0.41 : -0.17;
   const eyelids = [];
   const brows = [];
   for (const sign of [-1, 1]) {
@@ -583,7 +590,7 @@ export function build(who, { THREE: T }) {
 
   }
 
-  const mouthY = headCenter - sy * (who === 'basketmender' ? 0.61 : 0.57);
+  const mouthY = headCenter - sy * (who === 'basketmender' ? 0.64 : 0.57);
   const mouthLayers = [dark, lightLip].map(surface => {
     const geometry = small.clone();
     const mesh = new T.Mesh(geometry, surface);
@@ -643,13 +650,11 @@ export function build(who, { THREE: T }) {
     piece.userData.hair = style !== 'wrap';
     if (style === 'wrap') piece.userData.part = 'headcloth';
     head.add(piece);
-    if (style === 'swept' || style === 'wrap' || style === 'cropped') {
+    if (style === 'swept' || style === 'wrap') {
       const bands = style === 'swept'
-        ? [[-0.62, 0.66, 1.58], [-0.13, 0.50, 1.82], [0.40, 0.38, 2.05], [2.88, 0.53, 3.58]]
-        : style === 'cropped' ? [[-0.91, 0.68, -0.34], [-0.09, 0.60, 0.66],
-          [0.85, 0.57, 1.33], [2.13, 0.52, 2.71], [2.96, 0.54, 3.55]]
+        ? [[-0.43, 0.58, 1.70], [-0.10, 0.45, 1.84], [0.28, 0.37, 1.97]]
         : [[-1.22, 0.61, 1.42], [-1.45, 0.77, 1.15]];
-      const accent = style === 'wrap' ? material(new T.Color(d.mantle).multiplyScalar(1.17)) : hair;
+      const accent = material(new T.Color(style === 'wrap' ? d.mantle : d.hair).multiplyScalar(1.17));
       const trace = new T.Raycaster();
       const origin = new T.Vector3(0, headCenter, 0);
       const onCap = (p, n) => {
@@ -663,9 +668,9 @@ export function build(who, { THREE: T }) {
       for (const [from, row, to] of bands) {
         const path = [0, 0.22, 0.49, 0.75, 1].map(t =>
           hairSurface(T.MathUtils.lerp(from, to, t), row - 0.16 * Math.sin(Math.PI * t) + 0.19 * t));
-        const strand = new T.Mesh(ridge(path, { on: onCap, r: style === 'wrap' ? 0.013 : 0.022,
-          sink: style === 'wrap' ? 0.48 : 0.34, flat: style === 'wrap' ? 0.70 : 0.91, taper: [0.33, 0.57], N: 22, S: 10 }), accent);
-        strand.userData.hair = style !== 'wrap';
+        const strand = new T.Mesh(ridge(path, { on: onCap, r: style === 'swept' ? 0.014 : 0.013,
+          sink: 0.48, flat: 0.70, taper: [0.4, 0.72], N: 22, S: 10 }), accent);
+        strand.userData.hair = style === 'swept';
         if (style === 'wrap') strand.userData.part = 'headcloth';
         head.add(strand);
       }
@@ -756,7 +761,7 @@ export function build(who, { THREE: T }) {
         const x = u * d.mouth * (index ? 0.41 : 0.50);
         const y = mouthY + (emotion * u * u + (joy ? 0.003 * u : 0))
           + unit.getY(i) * (index ? 0.008 : opening) - (index ? opening + 0.004 : 0);
-        const z = front(x, y) + 0.003 + unit.getZ(i) * (index ? 0.009 : 0.006);
+        const z = front(x, y) + (who === 'basketmender' ? 0.006 : 0.003) + unit.getZ(i) * (index ? 0.009 : 0.006);
         p.setXYZ(i, x, y, z);
       }
       p.needsUpdate = true;
@@ -769,7 +774,7 @@ export function build(who, { THREE: T }) {
     const a = arms[side === 'L' ? 0 : 1];
     const carried = props.has(side);
     const strapHand = who === 'basketmender' && side === 'L';
-    const { fwd = strapHand ? -0.34 : carried ? 0.11 : 0.025,
+    const { fwd = strapHand ? -0.20 : carried ? 0.11 : 0.025,
       out = who === 'basketmender' && side === 'R' ? 0.34 : 0.22,
       bend = strapHand ? 2.48 : carried ? 0.18 : 0.27,
       twist = strapHand ? 0.52 : 0, curl = carried || strapHand ? 'pole' : 0.30 } = pose;
@@ -808,12 +813,13 @@ export function build(who, { THREE: T }) {
   }
 
   function setHead({ nod = 0, turn = 0, tilt = 0 } = {}) {
-    head.rotation.set(nod + (who === 'basketmender' ? -0.018 : d.pose[0] * 0.29), turn, tilt + d.pose[1], 'YXZ');
+    head.rotation.set(nod + (who === 'basketmender' ? -0.026 : d.pose[0] * 0.29), turn, tilt + d.pose[1], 'YXZ');
   }
 
   function setBody({ lean = 0, sway = 0, twist = 0, bob = 0 } = {}) {
     body.position.set(sway * 0.12, bob, 0);
-    body.rotation.set((lean + (d.stoop || 0)) * 0.84, twist * 0.28, sway * 0.57);
+    const pitch = who === 'basketmender' ? lean * 0.32 : lean * 0.84;
+    body.rotation.set(pitch, twist * 0.28, sway * 0.57);
   }
 
   function stride(dist, strength = 1, step = 0.5) {
@@ -831,7 +837,7 @@ export function build(who, { THREE: T }) {
     }
     const swing = Math.sin(phase) * 0.145 * strength;
     const armSwing = (side, direction) => ({
-      fwd: who === 'basketmender' ? side === 'L' ? -0.34 : 0.025 + swing * direction * 0.21
+      fwd: who === 'basketmender' ? side === 'L' ? -0.20 : 0.025 + swing * direction * 0.14
         : props.has(side) ? 0.11 + swing * direction * 0.40 : 0.025 + swing * direction,
     });
     return { swing, armL: armSwing('L', 1), armR: armSwing('R', -1),
