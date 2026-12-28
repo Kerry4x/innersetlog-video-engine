@@ -740,3 +740,11 @@ The previous pass changed the expression of the original sculpts by reshaping th
 I fit each neck from the collar to the underside of its own jaw. The runner has a narrower join, the loom keeper's jaw has its own depth over the collar, and the mender's neck comes forward underneath the head and meets a neckline sewn into her garment. The mender stands closer to upright, with a slight curve through her upper back. Her hips sit above a lightly staggered stance. The previous clothing trim, hands and props remain in use. I fitted the shoulder straps again around the new posture and grip. The body and wardrobe checks passed, and the sampled straps and handholds cleared their meshes through 24 walking poses.
 
 [Same-angle face and neck comparison](img/Codex-cast-jaw-neck-comparison.jpg) · [The mender in profile and walking](img/Codex-basket-mender-posture.jpg) · [Lineup beside the existing cast](img/Codex-cast-touchup-lineup.jpg)
+
+## Hair and fitted props
+
+The runner and basket mender each have 40 shaped locks. The runner's layers sweep forward from an off-centre crown, with two lifted locks at the cowlick. The mender's thicker rear locks gather into a coiled nape knot. The loom keeper has three modeled turns of cloth, with folds, tied ends and hair at the temples. I looked at the back in grey to check the layering without colour. The ears have a rolled outer rim, a recessed bowl and a lower lobe.
+
+The wool and pouch hang from their necks under the closed fists. I fitted the fixed section of each cord through the kit grip and left room for the two ends to move with the load. The kit's carry solver drives the swing. The mender's harness joins at a chest clasp, and the worn basket rests along the robe across its lower wall and nearby bindings. I eased the sleeve into the shoulder. Across two walk cycles the contact check found no crossings deeper than 4 mm in the sampled grips, cords or harness. Both held objects reset to their first pose after a cut. The lowest basket wall and three nearby bindings measure 1.5 to 2 mm from the robe at their closest points.
+
+[Colour front, three-quarter, side and rear views](img/Codex-cast-hair-colour.jpg) · [The same views in grey](img/Codex-cast-hair-grey.jpg) · [Walking views and harness close-up](img/Codex-cast-held-worn.jpg)

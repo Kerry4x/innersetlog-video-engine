@@ -2,6 +2,8 @@
 import { buildCharacter, clay, knit, poleAt } from '../kit/claychar.js';
 import { sandalFoot } from '../kit/feet.js';
 import { hold } from '../kit/hold.js';
+import { bodyOf, carry } from '../kit/cloth.js';
+import { dressHead } from './codex_hair.js';
 import { ridge } from '../kit/ridge.js';
 import { timber, WOOD } from '../kit/craft.js';
 export const DESIGNS = {
@@ -304,18 +306,71 @@ export function build(who, { THREE: T }) {
   }
 
   const props = new Map();
+  const suspended = [];
+  let lastClothTime = null;
+  function hangProp(side, bag, name, strap, length, neck) {
+    bag.name = name;
+    bag.userData.role = 'held by';
+    bag.userData.heldThing = true;
+    const arm = arms[side === 'L' ? 0 : 1];
+    const [x, y] = poleAt(0.0128);
+    const grip = new T.Vector3(-arm.s * x, y, 0);
+    const half = 0.073;
+    const bridge = new T.Mesh(new T.CapsuleGeometry(0.0058, (2 * half - 0.012) / arm.hand.g.scale.x, 6, 14)
+      .rotateX(Math.PI / 2), strap);
+    bridge.name = name + ' grip cord';
+    bridge.position.copy(grip);
+    bridge.userData.heldThing = true;
+    arm.hand.g.add(bridge);
+    const layer = new T.Group();
+    layer.matrixAutoUpdate = false;
+    root.add(layer);
+    layer.add(bag);
+    // The cloth solver emits world coordinates. An inverse root layer keeps those
+    // coordinates valid while its bag and ropes still belong to the character.
+    const adapter = {
+      root: { parent: layer, matrixWorld: root.matrixWorld, worldToLocal: v => root.worldToLocal(v) },
+      arms: arms.map(a => ({ ...a, el: a.elbow })),
+    };
+    const gripSurfaces = new Set();
+    arm.hand.g.traverse(o => {
+      if (o.isMesh && !o.userData.heldThing) gripSurfaces.add(o);
+    });
+    const B = bodyOf({ root }, { every: 3, skip: o => o !== garment && o !== sash
+      && !o.name.endsWith('sleeve') && !gripSurfaces.has(o) });
+    let solver;
+    function resetCarry() {
+      for (const rope of solver?.cords ?? []) {
+        rope.geometry.dispose();
+        rope.removeFromParent();
+      }
+      solver = carry(adapter, side, bag, { length, half, neck, grip, strap, B,
+        along: 0.28, across: 0.15, middle: () => root.getWorldPosition(new T.Vector3()), follow: 0.25 });
+      for (const rope of solver.cords) {
+        rope.name = name + ' drop cord';
+        rope.userData.heldThing = true;
+      }
+    }
+    props.set(side, bag);
+    suspended.push({ step(elapsed) {
+      root.updateWorldMatrix(true, true);
+      layer.matrix.copy(root.matrixWorld).invert();
+      layer.updateMatrixWorld(true);
+      B.step();
+      const fresh = !solver || elapsed <= 0 || elapsed > 0.21;
+      if (fresh) resetCarry();
+      const dt = fresh ? 1 / 24 : elapsed;
+      const steps = Math.max(1, Math.round(dt * 24));
+      for (let i = 0; i < steps; i++) solver.step(dt / steps);
+    } });
+  }
+
   function bindProp(side, object, name) {
     object.name = name;
     object.userData.role = 'held by';
     object.userData.heldThing = true;
     hold({ arms }, side, object, { grip: 'pole' });
     props.set(side, object);
-  }
-  function cord(group, coordinates, radius, surface, closed = false) {
-    const path = new T.CatmullRomCurve3(coordinates.map(p => new T.Vector3(...p)), closed);
-    const line = new T.Mesh(new T.TubeGeometry(path, 32, radius, 10, closed), surface);
-    group.add(line);
-    return line;
   }
   const leather = material('#7e5137', 0.91);
   if (who === 'runner') {
@@ -333,16 +388,12 @@ export function build(who, { THREE: T }) {
     }
     leatherBody.computeVertexNormals();
     const flask = new T.Mesh(leatherBody, sewnHide);
-    flask.rotation.x = -Math.PI / 2;
-    flask.position.set(0.034, 0, 0.245);
+    flask.position.y = -0.145;
     pouch.add(flask);
-    const tie = new T.Mesh(new T.TorusGeometry(0.029, 0.007, 10, 36), drawstring);
-    tie.position.set(0.034, 0, 0.106);
-    tie.scale.y = 0.80;
+    const tie = new T.Mesh(new T.TorusGeometry(0.026, 0.006, 10, 36).rotateX(-Math.PI / 2), drawstring);
+    tie.scale.z = 0.80;
     pouch.add(tie);
-    cord(pouch, [[0, -0.057, 0], [0, 0.057, 0], [0.010, 0.059, 0.047],
-      [0.031, 0.014, 0.112], [0.031, -0.017, 0.112], [0.011, -0.055, 0.051]], 0.006, drawstring, true);
-    bindProp('R', pouch, 'Drawstring messenger pouch');
+    hangProp('R', pouch, 'Drawstring messenger pouch', drawstring, 0.123, 0.020);
   }
   if (who === 'loomkeeper') {
     const shuttle = new T.Group();
@@ -361,7 +412,7 @@ export function build(who, { THREE: T }) {
 
     const yarn = new T.Group();
     const ochre = woven('#c7995b', [5, 4], 0.018);
-    const wound = ellipsoid(yarn, [0.063, 0.059, 0.067], [-0.025, 0, 0.139], ochre);
+    const wound = ellipsoid(yarn, [0.063, 0.059, 0.067], [0, -0.048, 0], ochre);
     for (const angle of [-0.64, 0.24, 0.95]) {
       const geometry = new T.TorusGeometry(0.059, 0.0044, 8, 44);
       const winding = new T.Mesh(geometry, ochre);
@@ -369,9 +420,9 @@ export function build(who, { THREE: T }) {
       winding.position.copy(wound.position);
       yarn.add(winding);
     }
-    cord(yarn, [[0, -0.053, 0], [0, 0.053, 0], [-0.012, 0.057, 0.060],
-      [-0.025, 0.020, 0.101], [-0.026, -0.029, 0.102], [-0.016, -0.055, 0.061]], 0.0040, ochre, true);
-    bindProp('L', yarn, 'Tied ball of dyed wool');
+    const knot = ellipsoid(yarn, [0.021, 0.012, 0.024], [0, 0, 0], ochre, small);
+    knot.name = 'Wool tie';
+    hangProp('L', yarn, 'Tied ball of dyed wool', ochre, 0.099, 0.019);
   }
   let fitHarness;
   if (who === 'basketmender') {
@@ -379,7 +430,7 @@ export function build(who, { THREE: T }) {
     const bindings = material('#886441');
     const load = new T.Group();
     load.name = 'Nest of three repaired baskets';
-    load.userData.role = 'attached to';
+    load.userData.role = 'worn';
     load.position.set(0.030, 0.43, -0.398);
     load.rotation.set(-0.31, 0.018, -0.067);
     body.add(load);
@@ -424,8 +475,8 @@ export function build(who, { THREE: T }) {
         point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
         const facing = T.MathUtils.smoothstep(point.z - load.position.z, 0.072, 0.228);
         const center = 1 - T.MathUtils.smoothstep(Math.abs(point.x - load.position.x), 0.105, 0.218);
-        const fade = T.MathUtils.smoothstep(point.y, 0.51, 0.62)
-          * (1 - T.MathUtils.smoothstep(point.y, 0.78, 0.96));
+        const fade = T.MathUtils.smoothstep(point.y, 0.48, 0.57)
+          * (1 - T.MathUtils.smoothstep(point.y, 0.84, 0.98));
         if (facing * center * fade === 0) continue;
         caster.set(new T.Vector3(point.x, point.y, -1), back);
         const hit = caster.intersectObject(garment, false)[0];
@@ -443,6 +494,9 @@ export function build(who, { THREE: T }) {
       body.add(mesh);
       return mesh;
     });
+    const junction = new T.Mesh(new T.TorusGeometry(0.022, 0.005, 10, 28), leather);
+    junction.name = 'Harness front clasp';
+    body.add(junction);
     let fittedHand;
     fitHarness = () => {
       const left = arms[0].hand.g;
@@ -464,7 +518,7 @@ export function build(who, { THREE: T }) {
         const overShoulder = new T.Vector3(x, shoulderY, surface - 0.024);
         const shoulderRoute = [upper, new T.Vector3(x, shoulderY - 0.058, surface - 0.095),
           overShoulder, new T.Vector3(x, shoulderY - 0.058, surface + 0.070)];
-        const fastenerY = waist + 0.060;
+        const fastenerY = waist + 0.031;
         const fastener = new T.Vector3(sign * 0.022, fastenerY, bodyDepth(fastenerY) + 0.226);
         const radiusAt = p => index === 0
           ? 0.0049 + 0.0104 * T.MathUtils.smoothstep(p.distanceTo(grip), 0.048, 0.115) : 0.0153;
@@ -496,6 +550,11 @@ export function build(who, { THREE: T }) {
         // Fit the strap outside the sewn tunic and belt before and after smoothing.
         const centerline = route.getSpacedPoints(94);
         for (const point of centerline) keepOutside(point, 0.005);
+        if (index === 1) {
+          junction.position.copy(centerline.at(-1));
+          junction.position.x = 0;
+          keepOutside(junction.position, 0.011);
+        }
         const curve = new T.CatmullRomCurve3(centerline);
         const geometry = new T.TubeGeometry(curve, 96, 0.019, 12);
         const vertices = geometry.attributes.position;
@@ -537,10 +596,44 @@ export function build(who, { THREE: T }) {
     const x = sign * (sx + ex * 0.03);
     const y = headCenter - 0.022 + (d.coiffure === 'bald' ? 0.018 : 0);
     const z = d.coiffure === 'swept' ? 0.013 : -0.008;
-    const ear = ellipsoid(head, [ex, ey, ez], [x, y, z], skin);
+    if (!finished) {
+      const ear = ellipsoid(head, [ex, ey, ez], [x, y, z], skin);
+      ear.name = 'ear';
+      ear.rotation.z = -sign * 0.24;
+      ellipsoid(ear, [0.43, 0.55, 0.33], [sign * 0.16, -0.01, 0.82], earInside, small);
+      continue;
+    }
+    // Roll the helix inward around a recessed bowl. The front root and
+    // smaller lower lobe sit inside the head, where the auricle is attached.
+    const outline = [], triangles = [];
+    const sections = 40, rings = [[0, 0.34], [0.24, 0.24], [0.51, 0.32],
+      [0.69, 0.54], [0.84, 0.91], [0.93, 1.03], [1, 0.73], [0.88, 0.04], [0, -0.82]];
+    for (const [j, [r, lift]] of rings.entries()) {
+      for (let i = 0; i < sections; i++) {
+        const a = i * Math.PI * 2 / sections;
+        const v = Math.cos(a), u = Math.sin(a);
+        const lobe = T.MathUtils.smoothstep(-v, 0.39, 1);
+        const root = T.MathUtils.smoothstep(u, 0.35, 1) * (1 - 0.78 * lobe);
+        const rounded = 0.52 + 0.48 * Math.sqrt(Math.max(0, 1 - v * v));
+        const rim = lift * rounded * (1 - root * 0.59) + lobe * 0.11;
+        outline.push(sign * (rim * ex - 0.008 * root), r * v * ey, r * u * ez * (1 - 0.32 * lobe) - 0.13 * v * ey);
+        if (j < rings.length - 1) {
+          const q = j * sections + i, k = j * sections + (i + 1) % sections;
+          const tri = [q, k, q + sections, k, k + sections, q + sections];
+          if (sign > 0) triangles.push(...tri);
+          else triangles.push(tri[0], tri[2], tri[1], tri[3], tri[5], tri[4]);
+        }
+      }
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.Float32BufferAttribute(outline, 3));
+    geometry.setIndex(triangles);
+    geometry.computeVertexNormals();
+    const ear = new T.Mesh(geometry, skin);
     ear.name = 'ear';
-    ear.rotation.z = -sign * 0.24;
-    ellipsoid(ear, [0.43, 0.55, 0.33], [sign * 0.16, -0.01, 0.82], earInside, small);
+    ear.position.set(x - sign * 0.007, y, z);
+    ear.rotation.z = -sign * 0.19;
+    head.add(ear);
   }
 
   const [ny, nw, nh, nd] = d.nose;
@@ -599,7 +692,7 @@ export function build(who, { THREE: T }) {
   });
 
   // Shape a closed hair shell directly over this head's surface. Each style has its own hairline.
-  function hairCap(style, surface) {
+  function proposalHairCap(style, surface) {
     const columns = 96;
     const rings = 19;
     const points = [];
@@ -676,8 +769,9 @@ export function build(who, { THREE: T }) {
       }
     }
   }
-  if (d.coiffure !== 'bald') hairCap(d.coiffure, d.coiffure === 'wrap' ? wrap : hair);
-  if (d.coiffure === 'wrap') {
+  if (finished) dressHead(T, head, d.coiffure, { sx, sy, sz, width, depthShift, center: headCenter, hair, wrap });
+  else if (d.coiffure !== 'bald') proposalHairCap(d.coiffure, d.coiffure === 'wrap' ? wrap : hair);
+  if (!finished && d.coiffure === 'wrap') {
     const knot = ellipsoid(head, [0.061, 0.038, 0.054],
       [-sx * 0.67, headCenter - 0.080, -0.112], wrap);
     knot.rotation.z = 0.28;
@@ -689,7 +783,7 @@ export function build(who, { THREE: T }) {
       tail.userData.part = 'headcloth';
     }
   }
-  if (d.coiffure === 'cropped' || d.coiffure === 'coils') {
+  if (!finished && (d.coiffure === 'cropped' || d.coiffure === 'coils')) {
     const count = d.coiffure === 'coils' ? 9 : 6;
     for (let i = 0; i < count; i++) {
       const theta = 2.2 + i / (count - 1) * 1.95;
@@ -775,7 +869,8 @@ export function build(who, { THREE: T }) {
     const carried = props.has(side);
     const strapHand = who === 'basketmender' && side === 'L';
     const { fwd = strapHand ? -0.20 : carried ? 0.11 : 0.025,
-      out = who === 'basketmender' && side === 'R' ? 0.34 : 0.22,
+      out = who === 'loomkeeper' && side === 'L' ? 0.40
+        : who === 'basketmender' && side === 'R' ? 0.34 : 0.22,
       bend = strapHand ? 2.48 : carried ? 0.18 : 0.27,
       twist = strapHand ? 0.52 : 0, curl = carried || strapHand ? 'pole' : 0.30 } = pose;
     const safeOut = Math.max(d.hip > d.shoulder ? 0.27 : 0.20, out);
@@ -798,7 +893,7 @@ export function build(who, { THREE: T }) {
     for (let i = 0; i < p.count; i++) {
       const [x, y, z] = a.meshSource.subarray(i * 3, i * 3 + 3);
       const t = 0.5 - y;
-      const shoulderRound = 0.68 + 0.32 * T.MathUtils.smoothstep(t, 0.015, 0.18);
+      const shoulderRound = 0.64 + 0.36 * T.MathUtils.smoothstep(t, 0.018, 0.19);
       const elbowFold = 0.045 * Math.cos(30 * (t - 0.47)) * Math.exp(-(((t - 0.47) / 0.15) ** 2));
       const radius = T.MathUtils.lerp(a.armR, a.forearmR, T.MathUtils.smoothstep(t, 0.38, 0.64))
         * shoulderRound * (1 + elbowFold - 0.25 * T.MathUtils.smoothstep(t, 0.70, 1));
@@ -816,10 +911,17 @@ export function build(who, { THREE: T }) {
     head.rotation.set(nod + (who === 'basketmender' ? -0.026 : d.pose[0] * 0.29), turn, tilt + d.pose[1], 'YXZ');
   }
 
-  function setBody({ lean = 0, sway = 0, twist = 0, bob = 0 } = {}) {
+  function setBody({ lean = 0, sway = 0, twist = 0, bob = 0, dt = 1 / 24 } = {}) {
     body.position.set(sway * 0.12, bob, 0);
     const pitch = who === 'basketmender' ? lean * 0.32 : lean * 0.84;
     body.rotation.set(pitch, twist * 0.28, sway * 0.57);
+    if (lastClothTime === null) for (const prop of suspended) prop.step(dt);
+  }
+
+  function stepCloth(time) {
+    const dt = lastClothTime === null ? 0 : time - lastClothTime;
+    lastClothTime = time;
+    for (const prop of suspended) prop.step(dt);
   }
 
   function stride(dist, strength = 1, step = 0.5) {
@@ -848,5 +950,5 @@ export function build(who, { THREE: T }) {
   setArm('L'); setArm('R'); setFace(); setHead(); setBody();
   followStride(0, 0);
   return { root, head, body, arms, feet: legs.map(l => l.foot), robeParts: { up: garment },
-    setFace, setArm, stride, setHead, setBody };
+    setFace, setArm, stride, setHead, setBody, cloth: stepCloth };
 }
