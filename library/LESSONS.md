@@ -619,3 +619,12 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **What went wrong first:** the bag hung from a point NEAR the hand and followed its own way, up to horizontal and through the fingers. The axe went 13 cm through the head on the way up.
 - **A swing with a tool:** the arm goes up long and beside the head, bends only when the hand is up, and is long again before it comes down. Curves without corners; only the blow stops dead.
 - **The body audit knew only the body.** The guards were "clean" with a sword through the skirt and a hand 3 cm inside the chest. New gear is checked with `gear_test.html` (DBG=1: every piece against every part, in mm) and with the gate of the shot, and looked at close from four sides.
+
+## L159: Something inside that holds the body together (Kerry's own diagnosis, and it was right)
+- **Kerry:** "parts are trying to keep up with other parts instead of moving together"; "there isn't something within the body holding things together". True: from hips to neck our people were ONE stiff block, the legs two posts under it, without hip or knee.
+- **`kit/skeleton.js`:** feet stand on the ground; ankle, knee, hip carry the pelvis; the spine bends and turns up to the chest; the chest carries shoulders, arms, neck, head. Move one, and what hangs on it comes along. Cloth is bent along the same spine.
+- **Words for it:** *rig* or *skeleton* (the bones), *IK* (the foot stays, the knee finds its own place), *weight shift* (over which leg the body stands), *kinetic chain* (hips first, then chest, shoulder, elbow, wrist), *overlap / follow-through* (not everything starts and stops at once).
+- **A strike is made by the whole body.** Weight on the back leg, hips turn, back follows, arm last; on the blow the knees give way and the back heel lifts. The head stays on the target.
+- **A walk:** heel, sole, ball, off. Pelvis with the leading leg, chest against it. The height of the pelvis comes FROM the legs (`ride`).
+- **Attach bones first, then what hangs on them,** or a cuff is lost.
+- **Armour is a second skin** (`secondSkin` in `kit/guards.js`), cut from the surface of his own tunic with hem, neckline and armholes. Kerry: the first one was "just a box around them": a tube measured round the chest, and the arms simply went through it. Numbers and gates did not complain; the eye did.
