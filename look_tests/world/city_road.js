@@ -110,13 +110,13 @@ function place(group, geometry, material, x, y, z) {
 function streetPoint() { return 0; }
 
 function road(group, material, stones) {
-  const Z0 = 32.7, Z1 = OAK_Z - 3.2, NZ = 150, NX = 26, P = [], I = [], half = z => 2.55 + 0.1 * Math.sin(z * 0.48) + 0.05 * Math.sin(z * 1.7);
+  const Z0 = 30.6, Z1 = OAK_Z - 3.2, NZ = 150, NX = 26, P = [], I = [], half = z => 2.55 + 0.1 * Math.sin(z * 0.48) + 0.05 * Math.sin(z * 1.7);
   for (let i = 0; i <= NZ; i++) for (let j = 0; j <= NX; j++) { const z = Z0 + (Z1 - Z0) * i / NZ, u = j / NX * 2 - 1, x = u * half(z), rut = [-0.72, 0.72].reduce((m, c) => m + Math.exp(-(((x - c - 0.09 * Math.sin(z * 0.31)) / 0.15) ** 2)), 0), edge = Math.max(0, Math.abs(u) - 0.86) / 0.14;
-    P.push(x, Math.max(GROUND + 0.002, terrainY(x, z)) + 0.075 - 0.034 * rut * (0.65 + 0.35 * Math.sin(z * 0.9 + x)) + 0.014 * Math.sin(x * 3.1 + z * 1.3) * Math.sin(z * 2.2 - x) - 0.05 * edge * edge, z); }
+    P.push(x, Math.max(GROUND + 0.002, terrainY(x, z)) + 0.075 * THREE.MathUtils.smoothstep(z, 30.6, 34.5) - 0.034 * rut * THREE.MathUtils.smoothstep(z, 31.5, 35) * (0.65 + 0.35 * Math.sin(z * 0.9 + x)) + 0.014 * Math.sin(x * 3.1 + z * 1.3) * Math.sin(z * 2.2 - x) - 0.05 * edge * edge, z); }
   for (let i = 0; i < NZ; i++) for (let j = 0; j < NX; j++) { const a = i * (NX + 1) + j, b = a + NX + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); geometry.setIndex(I); geometry.computeVertexNormals(); place(group, geometry, material, 0, 0, 0).name = 'Road to the palace';
   /* kerb: low field stones, no two alike, a gap here and there where one has gone; a few big worn slabs in the road itself */ const q = seeded(4177), sets = stones.map(() => []), lay = (g, x, y, z, ry, k) => { g.rotateY(ry); g.translate(x, y, z); sets[k % sets.length].push(g); }; let k = 0;
-  for (const side of [-1, 1]) for (let z = Z0 + 0.6; z < Z1; ) { const l = line(q, 0.42, 0.95), w = line(q, 0.24, 0.36), h = line(q, 0.15, 0.24); if (q() > 0.12) { const x = side * (half(z + l / 2) + 0.05 + 0.05 * q()); lay(carved(w, h, l - 0.03, { seed: ++k, bevel: 0.026, cuts: 0.006, chip: 0.5, tone: 0.7 }), x, terrainY(x, z + l / 2) + h / 2 - 0.02, z + l / 2, line(q, -0.07, 0.07), k); } z += l; }
+  for (const side of [-1, 1]) for (let z = 33.15; z < Z1; ) { const l = line(q, 0.42, 0.95), w = line(q, 0.24, 0.36), h = line(q, 0.15, 0.24); if (q() > 0.12) { const x = side * (half(z + l / 2) + 0.05 + 0.05 * q()); lay(carved(w, h, l - 0.03, { seed: ++k, bevel: 0.026, cuts: 0.006, chip: 0.5, tone: 0.7 }), x, terrainY(x, z + l / 2) + h / 2 - 0.02, z + l / 2, line(q, -0.07, 0.07), k); } z += l; }
   for (let i = 0; i < 22; i++) { const z = line(q, Z0 + 1, Z1 - 1), x = line(q, -1.9, 1.9), w = line(q, 0.6, 1.15), d = line(q, 0.55, 1.0); lay(carved(w, 0.1, d, { seed: 400 + i, bevel: 0.02, cuts: 0.004, chip: 0.6, tone: 0.5 }), x, Math.max(GROUND, terrainY(x, z)) + 0.045, z, line(q, -0.2, 0.2), i); }
   sets.forEach((L, i) => { if (!L.length) return; const m = place(group, mergeGeometries(L), stones[i], 0, 0, 0); m.name = 'Kerb and worn slabs'; m.castShadow = true; for (const g of L) g.dispose(); });
 }
@@ -165,8 +165,26 @@ function buildHouse(r, materials, x, z, azimuth, distance, details = '', o = {})
   const doorH = Math.min(h - 0.4, line(r, 1.66, 1.91));
   const jambLeft = doorX - doorW / 2;
   const jambRight = doorX + doorW / 2;
+  const openingX = doorX > 0 ? -w * 0.30 : w * 0.30;
+  const windowY = Math.min(doorH - 0.33, 1.39);
+  const openingW = Math.min(0.57, Math.abs(openingX - doorX) - doorW / 2 - 0.15);
   for (const [left, right] of [[-w / 2, jambLeft], [jambRight, w / 2]]) {
-    block(right - left + 0.008, doorH, 0.33, (left + right) / 2, doorH / 2, front - 0.165);
+    const cut = o.craft && openingW > 0.28 && openingX - openingW / 2 > left && openingX + openingW / 2 < right;
+    if (!cut) {
+      block(right - left + 0.008, doorH, 0.33, (left + right) / 2, doorH / 2, front - 0.165);
+      continue;
+    }
+    for (const [a, b, low, high] of [[left, openingX - openingW / 2, 0, doorH],
+      [openingX + openingW / 2, right, 0, doorH], [openingX - openingW / 2, openingX + openingW / 2, 0, windowY - 0.24],
+      [openingX - openingW / 2, openingX + openingW / 2, windowY + 0.25, doorH]]) {
+      block(b - a + 0.008, high - low, 0.33, (a + b) / 2, (low + high) / 2, front - 0.165);
+    }
+    for (const side of [-1, 1]) block(0.095, 0.47, 0.15,
+      openingX + side * (openingW / 2 - 0.035), windowY, front - 0.015, stone);
+    for (const [y, h, depth] of [[windowY - 0.245, 0.10, 0.33], [windowY + 0.258, 0.12, 0.27]]) {
+      block(openingW + 0.18, h, depth, openingX, y, front - 0.04, stone);
+    }
+    block(openingW, 0.47, 0.05, openingX, windowY, front - 0.48, materials.interior);
   }
   block(w, h - doorH, 0.33, 0, doorH + (h - doorH) / 2, front - 0.165);
   block(w - 0.58, h - 0.11, 0.31, 0, (h - 0.11) / 2, -front + 0.155);
@@ -183,7 +201,7 @@ function buildHouse(r, materials, x, z, azimuth, distance, details = '', o = {})
   place(house, lintel, materials.wood, doorX, doorH + 0.052, front - 0.13);
   for (const side of [-1, 1]) block(0.19, doorH, 0.37,
     doorX + side * (doorW / 2 + 0.069), doorH / 2, front - 0.125, stone);
-  for (const dx of [-w * 0.31, w * 0.31]) {
+  if (!o.craft) for (const dx of [-w * 0.31, w * 0.31]) {
     if (Math.abs(dx - doorX) < 0.63) continue;
     // A small surround with a shadowed sill instead of a painted dark mark.
     block(0.48, 0.45, 0.079, dx, Math.min(h - 0.34, 1.65), front + 0.022, stone);
@@ -194,6 +212,46 @@ function buildHouse(r, materials, x, z, azimuth, distance, details = '', o = {})
     const bx = w * ((i + 0.5) / 6 - 0.5);
     const beam = timber(0.11, 0.105, 0.50, { fine: false, seed: seed + i, depth: 0.001 });
     place(house, beam, materials.wood, bx, h - 0.073, front - 0.15);
+  }
+  if (o.craft) {
+    const door = new THREE.Group();
+    door.position.set(jambLeft + 0.026, 0.036, front - 0.29);
+    door.rotation.y = o.variant % 3 === 0 ? -0.31 : -0.045;
+    house.add(door);
+    const span = doorW - 0.052;
+    const pitch = span / 5;
+    const worked = (group, w, h, d, x, y, z, n) => place(group,
+      timber(w, h, d, { fine: false, seed: seed + n, bevel: 0.008, depth: 0.0016 }), materials.wood, x, y, z);
+    for (let i = 0; i < 5; i++) worked(door, pitch - 0.005, doorH - 0.092, 0.054,
+      (i + 0.5) * pitch, (doorH - 0.092) / 2, 0, i);
+    for (const y of [0.39, doorH - 0.38]) worked(door, span - 0.015, 0.085, 0.049, span / 2, y, 0.041, 7);
+    worked(door, 0.087, 0.052, 0.067, span - 0.15, 0.81, 0.064, 8);
+    block(doorW + 0.22, 0.12, 0.52, doorX, 0.054, front + 0.095, stone);
+    for (const s of [-1, 1]) {
+      if ((s + o.variant) % 3 === 0) continue;
+      worked(house, 0.15, 0.15, 0.68, s * w * 0.40, h - 0.086, front + 0.03, 18 + s);
+    }
+    const yard = new THREE.Group();
+    yard.position.set(doorX < 0 ? w * 0.24 : -w * 0.24, 0, front + 0.57);
+    house.add(yard);
+    house.updateMatrixWorld(true);
+    const feet = yard.getWorldPosition(new THREE.Vector3());
+    const y = terrainY(feet.x, feet.z) - base.ground + 0.045;
+    yard.position.y = y;
+    if (o.variant % 4 === 0) {
+      for (const s of [-1, 1]) worked(yard, 0.13, 0.38, 0.32, s * 0.52, 0.175, 0, 64);
+      worked(yard, 1.46, 0.103, 0.37, 0, 0.413, 0, 65);
+    } else if (o.variant % 4 === 1) {
+      for (const s of [-1, 1]) worked(yard, 0.087, 1.29, 0.09, s * 0.464, 0.62, 0, 51 + s);
+      for (const h of [0.40, 1.14]) worked(yard, 1.025, 0.080, 0.085, 0, h, 0, 52);
+      place(yard, new THREE.BoxGeometry(0.815, 0.57, 0.029), materials.linen, 0, 0.83, 0.022);
+      worked(yard, 1.25, 0.090, 0.78, 0, 1.37, 0.10, 53);
+      place(yard, new THREE.BoxGeometry(1.28, 0.036, 0.79), materials.reed, 0, 1.43, 0.10);
+    } else {
+      const profile = [[0, 0], [0.14, 0], [0.22, 0.14], [0.224, 0.31], [0.12, 0.44], [0.091, 0.50],
+        [0.064, 0.50], [0.064, 0.47], [0.12, 0.40], [0, 0.38]];
+      place(yard, new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 24), materials.clay, 0, 0, 0);
+    }
   }
   if (details) dressHouse(house, materials, details, w, d, h + cap, seed, r);
   return house;
@@ -221,7 +279,7 @@ function dressHouse(house, mat, kind, w, d, roof, seed, r) {
       beam(0.61, 0.047, 0.063, w * 0.30, y, front + 0.39 + (y - (roof + 0.18) / 2) * Math.sin(tilt));
     }
   } else if (kind === 'awning') {
-    for (const x of [-1.08, 1.08]) beam(0.077, 1.87, 0.066, x, 0.935, front + 1.16);
+    for (const x of [-1.08, 1.08]) beam(0.09, 2.6, 0.08, x, 0.57, front + 1.16); // down into the ground, which lies lower than the house
     for (const z of [front + 1.13, front + 0.16]) beam(2.32, 0.087, 0.065, 0, z > front + 1 ? 1.82 : 1.98, z);
     const woven = place(house, new THREE.BoxGeometry(2.36, 0.041, 1.14), [mat.reed, mat.madder, mat.indigo][seed % 3], 0, 1.917, front + 0.64);
     woven.rotation.x = 0.161;
@@ -275,7 +333,7 @@ export function build({ seed = 1 } = {}) {
   for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
     const z = 38.6 + i * 6.7 + (side > 0 ? 2.1 : 0) + line(r, -0.4, 0.4);
     if (z > OAK_Z - 9) continue;
-    city.add(buildHouse(r, m, side * line(r, 5.35, 5.75), z, -side * Math.PI / 2 + line(r, -0.09, 0.09), 0, DET[side][i], { colour: COL[side][i], upper: UP[side][i], h: line(r, 2.05, 2.5) }));
+    city.add(buildHouse(r, m, side * line(r, 5.35, 5.75), z, -side * Math.PI / 2 + line(r, -0.09, 0.09), 0, DET[side][i], { colour: COL[side][i], upper: UP[side][i], h: line(r, 2.05, 2.5), craft: i < 4, variant: i + (side > 0 ? 2 : 0) }));
   }
   // A second, looser row behind, then only a few on the slopes
   for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
@@ -285,11 +343,21 @@ export function build({ seed = 1 } = {}) {
   }
   // At the end: the oak of Shechem on its small square, a ring of stones to sit on, the well; two houses close the square
   { const y = terrainY(0, OAK_Z - 1), oak = oldTree({ seed: seed + 4 }); oak.scale.setScalar(1.75); oak.position.set(0.2, y - 0.05, OAK_Z); oak.name = 'Oak of Shechem'; city.add(oak);
+    const bark = oak.children[0].material;
+    { /* bark: long ridges that follow the twist, a grain of its own; the olive's small grey leaves are taken off (L152) */ oak.updateMatrixWorld(true); const q = new THREE.MeshPhysicalMaterial({ color: '#8a7356', roughness: 0.95 }); q.name = 'oak bark'; roughen(q, { kind: 'stone', size: 0.9, relief: 0.022, colour: 0.42, layers: 0.2 }); const inv = oak.matrixWorld.clone().invert(); [...oak.children].forEach((o, i) => o.traverse(c => { if (!c.isMesh) return; if ([].concat(c.material)[0] !== bark) { c.visible = false; return; } const P = c.geometry.attributes.position, N = c.geometry.attributes.normal, to = inv.clone().multiply(c.matrixWorld), v = new THREE.Vector3(); for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(to); const a = Math.atan2(v.z, v.x) + v.y * 1.1, d = 0.016 * Math.sin(a * 13 + 2 * Math.sin(v.y * 3)) + 0.009 * Math.sin(a * 29 + v.y * 5); P.setXYZ(k, P.getX(k) + N.getX(k) * d, P.getY(k) + N.getY(k) * d, P.getZ(k) + N.getZ(k) * d); } P.needsUpdate = true; c.geometry.computeVertexNormals(); c.material = q; })); }
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      const root = place(oak, timber(0.72 + 0.12 * (i % 3), 0.18, 0.24, {
+        fine: false, seed: seed + 81 + i, bevel: 0.024, depth: 0.005,
+      }), m.wood, 0.37 * Math.cos(a), 0.052, 0.37 * Math.sin(a));
+      root.rotation.y = -a;
+      root.rotation.z = -0.15;
+    }
     // the olive's trunk, but an oak's crown: dense, round, one mass with a few soft lobes
     const LOBES = []; for (let i = 0; i < 34; i++) { const t = i / 34, a = i * 2.39996, up = 1 - Math.pow(t, 0.8), rad = 2.5 * Math.sqrt(1 - up * up * 0.86), g0 = new THREE.IcosahedronGeometry(line(r, 0.78, 1.12), 4); g0.deleteAttribute('normal'); g0.deleteAttribute('uv'); const g = mergeVertices(g0, 1e-3), q = g.attributes.position; for (let k = 0; k < q.count; k++) { const X = q.getX(k), Y = q.getY(k), Z = q.getZ(k), f = 1 + 0.07 * Math.sin(X * 7 + i) * Math.sin(Y * 6 + 2 * i) * Math.cos(Z * 7); q.setXYZ(k, X * f, Y * f * 0.8, Z * f); } g.computeVertexNormals(); const at = new THREE.Vector3(Math.cos(a) * rad, 3.35 + up * 1.75, Math.sin(a) * rad * 0.92), l = place(oak, g, m.olive[i % 3], at.x, at.y, at.z); l.castShadow = true; LOBES.push([at, g]); }
     { /* leaves in small tufts, thick as clay, only where the lobe looks outward; three greens, lighter on top */ const tuft = new THREE.IcosahedronGeometry(1, 1), C0 = new THREE.Vector3(0, 3.3, 0), M = m.olive.map(() => []), v = new THREE.Vector3(), nn = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), qt = new THREE.Quaternion(), spin = new THREE.Quaternion(); for (const [at, g] of LOBES) { const P = g.attributes.position, N = g.attributes.normal; for (let k = 0; k < 95; k++) { const j = Math.floor(r() * P.count); v.fromBufferAttribute(P, j).add(at); nn.fromBufferAttribute(N, j); if (nn.dot(v.clone().sub(C0).normalize()) < 0.12) continue; if (LOBES.some(([o, h]) => o !== at && v.distanceTo(o) < 0.72)) continue; const s1 = line(r, 0.085, 0.15); qt.setFromUnitVectors(Z, nn); spin.setFromAxisAngle(Z, r() * 6.28); M[Math.min(2, Math.max(0, Math.round(1 + nn.y * -0.6 + line(r, -0.8, 0.8))))].push(new THREE.Matrix4().compose(v.clone().addScaledVector(nn, s1 * 0.12), qt.clone().multiply(spin), new THREE.Vector3(s1 * 1.35, s1 * 0.8, s1 * 0.5))); } }
       M.forEach((L, i) => { if (!L.length) return; const im = new THREE.InstancedMesh(tuft, m.leaves[i], L.length); L.forEach((q, j) => im.setMatrixAt(j, q)); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = 'oak leaves'; oak.add(im); }); }
-    for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + 0.2; const st = place(city, carved(line(r, 0.75, 1.0), 0.42, 0.5, { seed: seed + i, cuts: 0.002, bevel: 0.03, tone: 0.3 }), m.stones[i % 3], 0.2 + Math.sin(a) * 2.1, y + 0.2, OAK_Z + Math.cos(a) * 2.1); st.rotation.y = a; }
+    for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + 0.33; const st = place(city, carved(line(r, 0.81, 1.08), 0.37, 0.54, { seed: seed + i, cuts: 0.002, bevel: 0.03, tone: 0.3 }), m.stones[i % 3], 0.2 + Math.sin(a) * 2.1, terrainY(0.2 + Math.sin(a) * 2.1, OAK_Z + Math.cos(a) * 2.1) + 0.165, OAK_Z + Math.cos(a) * 2.1); st.rotation.y = a; }
     const w = well({ seed: seed + 9 }); w.position.set(-4.3, terrainY(-4.3, OAK_Z - 3.4), OAK_Z - 3.4); city.add(w);
     city.add(buildHouse(r, m, -8.6, OAK_Z + 4.5, 0.62 + Math.PI, 0, '', { colour: 5, h: 2.3 }), buildHouse(r, m, 8.4, OAK_Z + 4.0, -0.6 + Math.PI, 0, '', { colour: 0, h: 2.2, upper: 1 }));
     const t = watchtower({ seed: seed + 2 }); t.position.set(-21, terrainY(-21, OAK_Z + 36) - 0.2, OAK_Z + 36); t.rotation.y = Math.PI - 0.3; city.add(t); }

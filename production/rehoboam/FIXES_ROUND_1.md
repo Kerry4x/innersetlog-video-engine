@@ -18,3 +18,4 @@
 | 14 | His face first, then his name seconds later: no close face at the start. The old man's face on "the perfect answer" stays | 1, 2, 4 | 1 stops halfway, 4 goes to his face on his name |
 | 15 | Skies and clouds are outdated: new ones with volume and moods | all outside shots | Antigravity |
 | 16 | New things need our textures and care (`library/MAKING_STANDARD.md`) | street, palace front, people | Codex, Antigravity |
+| 17 | Buildings, floors and tree not smooth like the old works | the street | done: grain everywhere, doors, windows, beams (Codex), road, bark and leaves; L152, `for_kerry/95` and `97` |
