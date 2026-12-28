@@ -1,8 +1,9 @@
-New people. One file per maker (`codex.js`, `antigravity.js`):
+New people, designed freely. One file per maker (`codex.js`, `antigravity.js`). Read `library/ideas/NEW_CHARACTERS_BRIEF.md` first.
 
-    import * as THREE from 'three';
-    export const PEOPLE = { guard_old: { label: 'Old guard', skin: '#...', headShape: 'egg', tunic: '#...', ... } };   // same fields as kit/cast_town.js
-    export function dress(R, who, { THREE, clay, M, lathe }) { }   // optional: your own noses, ears, brows, hair, helmets, added to R.head / R.body
+    export const WHO = ['door_wide', 'question_mark'];                               // names of your own designs
+    export function build(who, { THREE, clay, M, lathe }) { return { root, head }; }   // your own person, from an empty page
+    // more, as soon as somebody shall act: body, setFace(face), setArm('L' | 'R', pose), stride(dist)
 
-Look at them: `person_test.html?file=codex&who=guard_old,...` (see `library/ideas/NEW_CHARACTERS_BRIEF.md`).
-`example.js` shows the smallest possible file.
+On our own body (quick, but it looks like us): `PEOPLE` and `dress()`, see `example.js`.
+
+Look at them: `person_test.html?file=codex&who=door_wide,question_mark`

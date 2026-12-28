@@ -2,37 +2,44 @@
 
 Kerry: "we could give anti gravity and codex the freedom to create us new characters because Im curious about what they can do because currently our characters is very limited and we would versatility. The characters just have to look like they belong in the same world. Its like how shows will have their own unique art style but characters can look different. The way our noses and ears are is our own taste but we gotta see whats beyond that."
 
-Second job after the city (Codex) and the walk (Antigravity), but with the same care. Finished people, not sketches: what you hand in should only need small touch-ups.
+Second job after the city (Codex) and the walk (Antigravity), but with the same care.
 
 ## What makes it one world (fixed)
 - Clay: matte, rounded, thick forms, one clear colour per surface, no fine wrinkles, no lines.
-- Big heads, large white eyes with one black pupil and real lids: the eyes do the acting.
-- The same light, the same hands, clothes that are one body with real folds only where a joint bends.
-- They work in our scenes: same rig (head, eyes, lids, brows, jaw, arms), so they can act with the others.
+- Heads that are large for the body, and white eyes with a black pupil and real lids that do the acting. Size, shape and place of the eyes may differ.
+- The same light, clothes that are one body with real folds only where a joint bends.
+- They can act beside the others: head, eyes, lids, brows, mouth and arms can move. How they are built inside is up to you.
 
 ## What is free
-Noses, ears, mouths, brows, head shapes, body builds, ages, heights, hair, how somebody stands. No nose or ear has to look like the ones we have.
+Noses, ears, eyes and how they sit in the face, mouths, brows, head shapes, body builds, proportions, ages, heights, hair, how somebody stands. No nose or ear has to look like the ones we have.
 
 ## The test
-Each makes THREE people as different from ours and from each other as they dare, black silhouette first. One picture: their three between three of ours, in the hall.
+Black silhouette first, as different from ours and from each other as you dare. One picture: your best three between three of ours.
 1. Does a stranger believe they are in the same show? 2. Do you recognise each one from the silhouette alone? 3. Does the face carry sad, smug and afraid? 4. `body_audit.mjs` clean, seen from all sides.
 Kerry chooses. What is chosen goes into the kit, so every later person can use it.
 Never copied from an existing show or character.
 
-## Who makes whom
-**Codex**, three people:
-1. **The older palace guard.** We need him in this video, at the palace door (shots 24 to 30). He has seen three kings. Spear, helmet, a guard's body, a face that hides what he thinks.
-2. **The young guard** beside him: his first year, stands too straight, looks where he should not.
-3. **One person of your own choice** for the town: somebody we would remember after one second.
+## Propose, do not rebuild (corrected 28 December)
+**We do not want variations of our cast. We want designs we would not have thought of.** Our people are all built from one body, one skull and one way of making noses and ears, and that is exactly the box we want out of. So:
 
-**Antigravity**, three people:
-1. and 2. **The two women who came before Solomon** (1 Kings 3:16 to 28), for a later video. Same age, same poor street, and still one sees at once that they are two different people. The faces have to carry fear, lying and love. They are mothers in grief: dignified, plain clothes that cover them.
-3. **One person of your own choice**: an old person or a child, as far from our cast as you dare.
+- **Start from an empty page**, not from our builder. Your own skulls, bodies, proportions, eyes, noses, ears, mouths, hair, hands if you like. A tall thin one with a tiny head, one as wide as a door, one who is almost all beard, somebody bent like a question mark: as long as it lives in the same clay world.
+- **Same world, different people.** Think of a show in which every person has a shape of their own, and still one sees in a second which show it is. What holds them together: matte clay, thick rounded forms, clear colours, the light, eyes that do the acting. Everything else is yours, also what this brief does not mention.
+- **Tell us what you think.** Where is our cast boring? Which kinds of people are missing? If you would change something we consider fixed, show it beside the fixed version and say why.
+
+### Two steps
+1. **Proposals: at least six different designs each.** Simple models are enough here: front, side, black shape, one face with feeling. Make them as different from each other as from ours. Name each one and say in one sentence who this is.
+2. **Take your best three all the way**: finished from every side, five faces, clean. These should only need small touch-ups from us.
+
+### People we could use (ideas, not orders)
+- Codex: the palace guards of this video (an old one who has seen three kings, a young one in his first year); merchants, soldiers, craftsmen.
+- Antigravity: the two women who came before Solomon (1 Kings 3:16 to 28: same street, same age, and one sees at once they are different people; dignified, plainly dressed, mothers in grief); children, the very old.
+- Whoever you want to show us. If your best design is none of these, bring that one.
 
 ## How to build
-- File `look_tests/cast_new/codex.js` or `cast_new/antigravity.js`, format in `cast_new/README.md`, smallest sample in `cast_new/example.js`.
-- Start from the kit's body (`buildPerson`): it brings hands, lids, brows, the talking mouth, the walk. Your own noses, ears, brows, hair, helmets and tools go into `dress()`. If the kit cannot do something you need (another skull, another build), write down exactly what is missing instead of working around it. Please do not edit `kit/`.
-- What moves with the head hangs on `R.head`, what moves with the body on `R.body`.
+- File `look_tests/cast_new/codex.js` or `cast_new/antigravity.js`. Two ways, mix them as you like:
+  - **your own person:** `export function build(who, { THREE, clay, M, lathe })` returning `{ root, head, body, setFace(face), setArm(side, pose), stride(dist) }`. Only `root` and `head` are needed for a proposal; the rest makes a finished one act and walk. `setFace` gets `{ look: [x, y], lid, raise, sad, angry, joy, open }`, each 0 to 1.
+  - **on our body:** a description in `PEOPLE` as in `kit/cast_town.js`, plus own parts in `dress()`. Quick, but it looks like us; fine for a comparison, not the goal.
+- About 1.5 to 1.9 m tall, feet on y = 0, looking toward +z. Please do not edit `kit/`; what is good we build into it together.
 
 ## Look at them the way we do
 `node look_tests/tools/film_stills.mjs "person_test.html?file=codex&who=a,b,c" OUT 1,2,30,31,32,40,41,42,50,51,52,60,61,62 1`
@@ -45,7 +52,7 @@ Never copied from an existing show or character.
 3. A sleeve one can see through between wrist and cuff; the skull showing behind; hair that ends in a hard helmet edge.
 4. Lines on hands, wrinkled cloth, swelling under the eyes, laughing faces. A small knowing smile is as far as it goes.
 5. Lids, brows and mouth that do not lie on the skin when the face changes. Check all five faces.
-6. Twins. Different means at least three of: head shape, height, build, hair, headwear, length of clothes, colour. Recolouring somebody is not a new person.
+6. Twins, also of our own people. Recolouring somebody is not a new person.
 7. Somebody else with a crown, a gold band or the king's blue and red.
 8. A round or thick part standing out over the edge of what it sits on (the points of the crown). Parts that belong together are one piece.
 9. Too real or too smooth. Matte clay, clear shapes, nothing that shines like plastic.
