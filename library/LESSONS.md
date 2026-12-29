@@ -715,3 +715,27 @@ In 34, 43 and 44 the man's forearm went in behind his back and came out of his b
 - `R.armIn(side)` (kit/modern_body.js) measures elbow and forearm against the body itself. Every arm search now pays for it, and `tools/arm_check.mjs <room>` runs every shot from start to end and must report nothing.
 - Two places of one movement are solved from each other, so the arm keeps one position all the way. Solved separately, both ends were right and the way between went through the body (38, 39).
 - **Every time parts are melted into one, ask which check just went blind.**
+
+### L174: The beard ran on under the skin (29 December, Kerry on the whole video: "is this glitchy thing there or just low quality?"; "it's like the line didn't completely")
+It was there. The beard had no end at the back: it went on under jaw and neck at a flat angle, and the skin came through between its strands as teeth and loose white bits (old man from behind, 3 and 12) and as a small patch beside the king's jaw (10). The light lines in the king's beard (21) looked like gaps and were not: a lamp behind him lit the edge of every strand like polished plastic. The rule that lays a beard on the collar also had hard limits (points inside moved, their neighbours did not); that is smooth now too.
+- **Now:** the beard ends in one round edge from the sideburn to the collar, it is solid under the jaw (as a shell one looked into it from behind), it shines from the front but not at its edges, and one smooth rule pushes it forward that never changes front and back (`sculptBeard`, `R.beardSolid` in `kit/claychar.js`).
+- **Zoom in before naming a cause:** at 7 times the size it was clear in a second that a "gap" was a reflection.
+- **Check:** `beard_test.html?who=...` turns the head in four ways, looks from 24 sides, and `__dbg()` counts loose pieces and holes.
+- **Rule:** whatever lies on a body has an END, a visible round edge. Nothing "runs out" under the skin.
+
+### L175: Swinging hips and watery robes (29 December, Kerry: "like they are swinging their hips"; "too watery", "too jiggly", "even the men who stand still")
+The walk was built from books: hips turn, tilt and shift, chest against them. True for a runner in shorts; on a big-headed clay figure in a robe it reads as a catwalk, also because both feet were set on nearly one line. And the cloth kept 82 % of its speed from picture to picture, so every breath rocked on in the hem.
+- **Now** (`gait` in `kit/skeleton.js`): hip turn 0.15 -> 0.05, tilt 0.05 -> 0.008, spine sideways 0.065 -> 0.01, each foot under its own hip. The walk is carried by legs, arms and the rise and fall. `hangSkirt`: 43 % of its speed is kept: it follows, settles, is still.
+- **Rule:** cloth and hips are heard like spice: if one notices them, it is too much. `sway_test.html?who=...` measures it in millimetres (king: belt 41 -> 13, hem 113 -> 49, cloak 134 -> 21; shoulders 2.2 -> 0.5 degrees). Stills cannot show it.
+
+### L176: The sweater was pushed up, and hard against the head (29 December, Kerry: "just pushed up and stretched"; "their head has a very soft look while the sweater is just hard")
+The hem was a slanting plane, low behind and high in front; leaning forward, its front stood 13 cm above the lap. The collar was fixed to the chest while the jaw went through it.
+- **Now** (`kit/modern_body.js`): the hem goes nearly level round the waist and lies on the lap. The collar knows the underside of this person's own jaw: where it comes down, the wool gives way and is pushed outward.
+- **Rule:** where a hard and a soft thing meet, the soft one gives way, in every frame.
+
+### L177: Legs closer together than the body (29 December, Kerry: "his legs go inward while his body above is wider")
+All feet stood 9.7 cm from the middle, whatever the person. Now hips and feet grow with chest and hips of the person.
+
+### L178: The music stays steady (29 December, Kerry: "that sound is just bad and it ruins things ... the music should stay steady. We shouldn't be changing our background sounds but we can use sound effects over it")
+The score had an idea: a tune that broke off, its own music for the friends, a chord on "yes". One hears the idea instead of the story.
+- **Now:** one bed, one quiet figure, one soft drum from start to end. `sound.py` measures it: loudest and quietest 5 seconds at most 4 dB apart. Effects (the two cups) are welcome on top.
