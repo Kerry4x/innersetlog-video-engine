@@ -693,3 +693,14 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 ## L170: A posture belongs to the person
 - **Kerry on the basket mender in 27:** "her head should be positioned the way we created her. The whole style of her works cuz of that."
 - The shot told everybody "head back", so she lost her neck, her mouth and her age. **Now (`low` in `kit/guests.js`):** her head hangs low in front of the chest in every shot; she nods and turns a little, but looks up only with her eyes. What a shot asks for goes THROUGH the person, it does not replace them.
+
+### L171: The people of today get what the Bible people have (29 December, Kerry)
+Kerry: "A lot has changed since we did the still for those so you will need to apply a lot of new stuff." And on the first pictures: the curtain goes through the window board, the cafe's furniture looks like a miniature beside them, her hair is a stiff block, jeans and shoes go into each other, clothes should lie on the body and not be stiff.
+- **Body** (`kit/modern_body.js`, `buildToday`): the sweater is ONE sculpted surface computed from the joints (it was a turned vase with two tubes), it knows the shape of hips and lap below it and lies over them, a soft roll above the hem, sleeves hang a little from the arm, a few millimetres of delay after a movement (never more than 9). Same names as the king's body, so `kit/move_people.js` acts with them.
+- **Hem and shoe:** the trouser leg knows the shoe: laid round it, cut along one line, low behind the heel and higher over the laces (`overShoe`). Two shapes that meet are made from each other, not beside each other (L121 again).
+- **Hair** (`kit/hair_today.js`): fixed on the skull, free below the ears; it rests on neck and shoulders (it asks the sweater itself where the shoulder is) and never swings more than 7 cm. A short bob keeps its shape (`stiff`).
+- **Hands that rest stay** (`kit/hands_rest.js`): a place on table, lap or cup is solved once on the real surface; in every frame the arm finds back to it while the body breathes and leans.
+- **Phone:** in pictures with a face he holds it in his own clay hand (`gripPhone`: fingers close until they touch, thumb over the edge on the glass). Seen through his eyes (33) it is the shaped hand Kerry approved for exactly that (`kit/phone_hand.js`). The two never share a picture.
+- **Room size:** L122 was applied to the living room only. The cafe was still in real size while our people are 1.17 times as tall. A rule about sizes is applied to ALL rooms on the day it is written.
+- **Curtains** end above the window board (or in front of it, down to the floor). In every room: what hangs, and where does it end?
+- An arm search needs several starts and must be allowed to cross the body: with `out` limited to positive values the hand "could not reach" and stayed at the chest.

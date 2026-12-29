@@ -568,5 +568,238 @@
     ]
    }
   }
+ },
+ "32": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 32,
+   "from": 0,
+   "to": 2.0416667,
+   "dur": 1.6,
+   "blink": {
+    "man": [
+     0.62
+    ]
+   }
+  }
+ },
+ "33": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 33,
+   "from": 0,
+   "to": 2.5416667,
+   "dur": 1.6
+  }
+ },
+ "34": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 34,
+   "from": 0,
+   "to": 1.5,
+   "dur": 1.5,
+   "blink": {
+    "man": [
+     0.3
+    ]
+   }
+  }
+ },
+ "35": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 35,
+   "from": 0,
+   "to": 1.4166667,
+   "dur": 1.42,
+   "talk": {
+    "woman": [
+     [
+      0,
+      0.98
+     ]
+    ]
+   },
+   "blink": {
+    "sister": [
+     0.55
+    ],
+    "woman": [
+     1.1
+    ]
+   }
+  }
+ },
+ "36": {
+  "page": "film_modern.html?room=cafe",
+  "o": {
+   "n": 36,
+   "from": 0,
+   "to": 1.1666667,
+   "dur": 1.17,
+   "talk": {
+    "man": [
+     [
+      0,
+      0.78
+     ]
+    ]
+   },
+   "blink": {
+    "cafe_friend": [
+     0.5
+    ],
+    "man": [
+     0.9
+    ]
+   }
+  }
+ },
+ "37": {
+  "page": "film_modern.html?room=night",
+  "o": {
+   "n": 37,
+   "from": 0,
+   "to": 1.25,
+   "dur": 1.25,
+   "talk": {
+    "night_caller": [
+     [
+      0,
+      0.7
+     ]
+    ]
+   },
+   "blink": {
+    "night_caller": [
+     0.85
+    ]
+   }
+  }
+ },
+ "38": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 38,
+   "from": 0,
+   "to": 0.9583333,
+   "dur": 0.96,
+   "blink": {
+    "sister": [
+     0.12
+    ]
+   }
+  }
+ },
+ "39": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 39,
+   "from": 0,
+   "to": 2.3333333,
+   "dur": 1.6,
+   "talk": {
+    "woman": [
+     [
+      0.94,
+      1.24
+     ],
+     [
+      1.44,
+      1.88
+     ]
+    ]
+   },
+   "blink": {
+    "woman": [
+     0.3
+    ]
+   }
+  }
+ },
+ "40": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 40,
+   "from": 0,
+   "to": 1.6666667,
+   "dur": 1.6,
+   "blink": {
+    "sister": [
+     0.9
+    ]
+   }
+  }
+ },
+ "41": {
+  "page": "film_modern.html?room=cafe",
+  "o": {
+   "n": 41,
+   "from": 0,
+   "to": 1.4166667,
+   "dur": 1.42,
+   "blink": {
+    "cafe_friend": [
+     0.25
+    ],
+    "man": [
+     0.7
+    ]
+   }
+  }
+ },
+ "42": {
+  "page": "film_modern.html?room=cafe",
+  "o": {
+   "n": 42,
+   "from": 0,
+   "to": 3.2916667,
+   "dur": 1.6,
+   "blink": {
+    "yes_friend": [
+     0.7,
+     3.0
+    ]
+   }
+  }
+ },
+ "43": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 43,
+   "from": 0,
+   "to": 2.5833333,
+   "dur": 1.6,
+   "blink": {
+    "man": [
+     1.25
+    ]
+   }
+  }
+ },
+ "44": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 44,
+   "from": 0,
+   "to": 0.5833333,
+   "dur": 0.58
+  }
+ },
+ "45": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 45,
+   "from": 0,
+   "to": 2.8333333,
+   "dur": 1.6,
+   "blink": {
+    "elder_tall": [
+     0.42,
+     2.3
+    ]
+   }
+  }
  }
 }
