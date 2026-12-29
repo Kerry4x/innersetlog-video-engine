@@ -672,3 +672,8 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - Two shots with nearly the same time looked like one fast turn, the veils whirled up like umbrellas. **Cause fixed:** every shot has its own time (`kit/move_people.js`). **Limit added:** a veil never gets farther out than its widest place plus 16 cm (`leash` in `kit/cloth.js`), whatever happens.
 - A page that is still loading must not see files change (`SNAP` in `tools/film_stills.mjs`): it threw the saved crowd away and baked for half an hour, twice.
 - Test pictures without the far crowd (`?nocrowd`) are marked as tests when Kerry can see them: "Why the group behind the old man look smaller now?"
+
+## L167: Accepting is work too
+- I accepted Antigravity's four people from a small sheet. Kerry looked closer: beard and hair like helmets, sleeves running through the cuff into the hand, a bare arm ending inside the hand.
+- **Before anybody's work is accepted, ours too:** head close from four sides, hand and wrist close from six (`person_test.html`, shots 5k and 7k), waist, hem. The sheet somebody hands in shows what they looked at, not what they missed.
+- **Wrist:** cloth ends at the cuff, the cuff is wider than the wrist and sits over it. Bare arm and hand are one skin.
