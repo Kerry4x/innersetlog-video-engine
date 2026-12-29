@@ -576,3 +576,16 @@ I did not edit any of Claude's or Codex's files.
 - **Proof sheets (unlabeled, plain light & plain background of `person_test.html`):**
   - `look_tests/doc/MENDER_TURNAROUND.png` (front, 3/4, side, back)
   - `look_tests/doc/MENDER_CLOSEUPS.png` (head front/3/4/side/back + shoulder/collar, hand/strap, side torso/basket, waist/sash)
+
+
+---
+
+### `cast_new/antigravity.js` — Crowd Four Upgrade (`miriam`, `tamar`, `gideon_wide`, `ezra_reed`, 29 Dec)
+- Kept `boaz_old` and `naomi_child` 100% untouched; restored all four other designs from `d217349` in `look_tests/cast_new/antigravity.js` (`WHO = ['miriam', 'tamar', 'boaz_old', 'gideon_wide', 'naomi_child', 'ezra_reed']`) at the exact same rest-pose finish standard:
+  1. **Seamless shoulders & sleeves:** One continuous calm `kit/sculpt.js` `smin`-blended garment per character (belt-hidden two-tone vertex colors for `miriam` ivory-over-sage and `tamar` ochre-over-rust; calm cloth, zero slanting waves).
+  2. **Hair with few broad sculpted forms:** Growing cleanly out of the skull (zero smooth black balls, zero cylinder lid, zero fine grooves): `miriam` center-parted nape hair + solid ivory headband with zero forehead gap; `tamar` sculpted crown/forehead puffs + coiled low bun + teal headband; `gideon_wide` short tufted hair + square sculpted beard; `ezra_reed` bald crown with crescent hair tufts growing out of his head.
+  3. **Ears:** Same smooth thick rounded `buildClayEar` as `boaz_old` on all four (`miriam`'s covered by her side hair).
+  4. **Lips:** Warm natural clay tones seated flush ON the face (no standing-off red beads).
+  5. **Clothes:** Real collars, tied belts flush on the cloth, rounded hems; `gideon_wide`'s fitted leather apron hugs his measured torso with a real leather neck strap and tied knot at the back.
+  6. **Hands & feet:** Relaxed kit hands (`kit/claychar.js`) hanging with palms toward thighs + kit sandal feet (`kit/feet.js`).
+- **Proof sheet:** `look_tests/doc/FOUR_CROWD_UPGRADE.png` (top: all four beside `farmer` and `mother`; rows below: per person `d217349` original next to upgraded front, side, back).
