@@ -1,5 +1,6 @@
 import re,glob,os,shutil
-import sys; S=sys.argv[1].rstrip('/')+'/'  # folder with the cleaned clips k1 .. k31 (clean_dots.py must have finished: L147); st={}
+import sys; S=sys.argv[1].rstrip('/')+'/'  # folder with the cleaned clips k1 .. k31 (clean_dots.py must have finished: L147)
+st={}
 for l in open('production/rehoboam/SHOTLIST.md'):
     m=re.match(r'\| (\d+) \| ([\d.]+) \|',l)
     if m: st[int(m[1])]=float(m[2])
