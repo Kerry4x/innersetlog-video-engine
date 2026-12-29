@@ -554,3 +554,25 @@ I did not edit any of Claude's or Codex's files.
   5. **`naomi_child` front curls:** Faded high-frequency hairline noise at the forehead border and seated smooth rounded front curls flush ON her forehead curve and merged solidly into her main hairline (zero rough edge, zero stand-off, zero isolated dots).
   6. **Seamless sleeve-to-body join (both):** Unified torso + sleeves into ONE `kit/sculpt.js` `smin`-blended clay garment (`updateRobe()` rebuilds cleanly with geometry caching when arms move), eliminating the visible shoulder seam on both characters.
 - **Proof sheets:** `look_tests/doc/BOAZ_NAOMI_L158_AUDIT.png` (one row per person: ear from side, staff grip from 3 sides, front curls side & 3/4, robe/dress at belt front/side/back), `look_tests/doc/BOAZ_NAOMI_LINEUP.png`, `look_tests/doc/BOAZ_NAOMI_TURNAROUND.png`, `look_tests/doc/BOAZ_NAOMI_SIDES_CLOSE.png`, and harness `look_tests/doc/boaz_naomi_audit.html`.
+
+
+---
+
+### `cast_new/antigravity_mender.js` — "The basket mender" (`basketmender`, 28 Dec)
+
+#### 1. Look first, build later (rendered `codex/world` `17b8018` beside `farmer` and `old_woman`)
+- **What is right about her (kept intact):** Her low, heavy, grounded 1.56 m silhouette, broad hips, slightly stooped stance, warm muted purple wool dress (`#645872`) with cream trim (`#a79a83`) and tan sash (`#9c775e`), dark terracotta skin (`#985f46`), grey-white hair (`#c5b8a4`), and the three stacked woven reed baskets carried on leather shoulder straps with a front chest clasp steadied by her closed fist. From a distance her story reads immediately.
+- **What does not belong to her yet, and why:**
+  1. **Hair & low nape knot:** Her hair reads as flat, smooth overlapping petals glued onto a dark dome, and the back knot reads as two tiny peanut-shaped lumps rather than a real gathered bun. Swept grey hair should flow back in soft combed strands with volume and gather into a real coiled low chignon tucked cleanly into the nape.
+  2. **Eyes, brows & mouth:** Her eyes are too small and wide-set beside `farmer` and `old_woman`, making her look slightly startled instead of warmly appraising; her brows are thin flat stickers; and her mouth is a dark razor slit hidden under her nose shadow with no clay lower lip.
+  3. **Collar smear:** The neckline binding bleeds as a blurry tan vertex-painted patch across her upper purple chest instead of sitting as a real sculpted clay collar roll.
+  4. **Boxy chest, vertical seam, belt/clasp crowding & ragged hem:** Her upper torso has square boxy shoulder corners, a vertical crease down the front chest, a lumpy hip shelf where the clasp overlaps the top of the waist belt, and a rough jittery bottom hem trim.
+  5. **Ears:** Her ears have a thin vertical slit hollow instead of a broad, fleshy, rounded clay ear matching our cast.
+
+#### 2. What I decided to build (`look_tests/cast_new/antigravity_mender.js`)
+- **Same woman, same proportions & palette:** Preserved her 1.56 m low heavy proportions, dark skin, purple dress, cream collar/cuffs/hem, tan sash, grey-white hair with low off-centre knot, generous rounded nose, heavy patient upper eyelids, and her exact nest of three woven baskets with raycast-fitted leather straps, front clasp, and closed `poleAt(0.0128)` kit fist.
+- **Head:** Rebuilt as a 64×64 smooth spline skull with closer, properly scaled clay eyes carrying her patient low upper eyelids, flush curved grey-white brows, warm terracotta clay lips seated cleanly on the face, broad fleshy rounded `kit/sculpt.js` ears, one continuous combed grey-white hair cap sweeping cleanly over and behind both ears (ears 100% uncovered), and a full two-coil low off-centre nape knot with a subtle leather tie.
+- **Dress:** Rebuilt as ONE continuous calm `kit/sculpt.js` `smin`-blended purple wool dress + sloping seamless sleeves (zero shoulder seam, zero boxy corners, zero vertical chest crease, zero cloth wrinkles), a real sculpted cream collar roll seated flush on the neckline, crisp rolled cream cuffs and hem, and a clean tied tan waist sash sitting cleanly below the front chest clasp.
+- **Proof sheets (unlabeled, plain light & plain background of `person_test.html`):**
+  - `look_tests/doc/MENDER_TURNAROUND.png` (front, 3/4, side, back)
+  - `look_tests/doc/MENDER_CLOSEUPS.png` (head front/3/4/side/back + shoulder/collar, hand/strap, side torso/basket, waist/sash)
