@@ -11,7 +11,7 @@ const pas = new THREE.Group(), wall = mat('plaster', { repeat: [2, 2] }); scene.
 /* four people on their seats */
 const SEAT = { rehoboam: 'king', friend_broad: 'loud', friend_copy: 'small', friend_sly: 'quiet' }, FK = {}, laps = {};
 for (const k in SEAT) { const s = A.seats[SEAT[k]], c = { ...CAST[k], sculpted: true, ...(CAST[k].v2 || {}), seated: true }, R = buildPerson(c); R.root.position.set(s.position[0], s.position[1] - 0.55 + 0.012, s.position[2]); R.root.rotation.y = Math.atan2(s.facing[0], s.facing[2]); scene.add(R.root); pose(R, c, HOLD); FK[k] = R; }
-scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.updateMatrixWorld(true);
+scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.updateMatrixWorld(true); /* L174: the lamps of this room stand behind the king: less shine still at the edges of a beard, the same from the front */ for (const k in FK) for (const m of FK[k].beardMeshes || []) { m.material.specularIntensity = 0.07; m.material.specularColor.setScalar(3.2); }
 /* where a resting hand lies: on top of the thigh, measured on each robe */
 for (const k in FK) { const R = FK[k]; laps[k] = {}; const wide = R.lapWide > 1.1, v = V(0, 0, 0), G = 0.015, top = new Map(), key = (x, z) => Math.round(x / G) + ',' + Math.round(z / G), lp = R.lapMesh.geometry.attributes.position; R.root.updateMatrixWorld(true);
   for (let i = 0; i < lp.count; i++) { v.fromBufferAttribute(lp, i).applyMatrix4(R.lapMesh.matrixWorld); const q = key(v.x, v.z); if (!(top.get(q) > v.y)) top.set(q, v.y); } /* height map of the lap, 15 mm */
