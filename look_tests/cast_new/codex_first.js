@@ -381,7 +381,7 @@ export function build(who, { THREE: T }) {
 
   }
 
-  const mouthY = headCenter - sy * 0.57;
+  const mouthY = headCenter - sy * (who === 'basketmender' ? 0.72 : 0.57) /* her nose hung over her mouth: open, only two black corners were seen */;
   const mouthLayers = [dark, lightLip].map(surface => {
     const geometry = small.clone();
     const mesh = new T.Mesh(geometry, surface);
