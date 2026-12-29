@@ -709,3 +709,9 @@ Kerry: "A lot has changed since we did the still for those so you will need to a
 In 28 the first nine frames showed the people nearly standing. The plan said 0.92 m/s from the first frame, the picture gave a third of it. Cause: three.js's CatmullRom curve with only TWO points eases in and out (its two helper points overwrite each other). Every straight walk had it: the nation coming (6), the tribes leaving (28), the king to the door (24).
 - `kit/move_people.js`: a way with two points is a straight line now.
 - **Check:** compare frame 0 and frame 8 of every walking shot and MEASURE the distance. Looking at single stills cannot show it, and the first frames of a cut are where one sees it most.
+
+### L173: One-piece clothing hides an arm in the belly (29 December, own find while zooming in)
+In 34, 43 and 44 the man's forearm went in behind his back and came out of his belly. All checks passed: sleeve and sweater are one surface, so there was nothing left to collide.
+- `R.armIn(side)` (kit/modern_body.js) measures elbow and forearm against the body itself. Every arm search now pays for it, and `tools/arm_check.mjs <room>` runs every shot from start to end and must report nothing.
+- Two places of one movement are solved from each other, so the arm keeps one position all the way. Solved separately, both ends were right and the way between went through the body (38, 39).
+- **Every time parts are melted into one, ask which check just went blind.**
