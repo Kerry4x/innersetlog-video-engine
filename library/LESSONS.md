@@ -704,3 +704,8 @@ Kerry: "A lot has changed since we did the still for those so you will need to a
 - **Room size:** L122 was applied to the living room only. The cafe was still in real size while our people are 1.17 times as tall. A rule about sizes is applied to ALL rooms on the day it is written.
 - **Curtains** end above the window board (or in front of it, down to the floor). In every room: what hangs, and where does it end?
 - An arm search needs several starts and must be allowed to cross the body: with `out` limited to positive values the hand "could not reach" and stayed at the chest.
+
+### L172: "Already walking" was not walking (29 December, own find; Kerry had seen it on the first viewing: "they only start walking when we get there")
+In 28 the first nine frames showed the people nearly standing. The plan said 0.92 m/s from the first frame, the picture gave a third of it. Cause: three.js's CatmullRom curve with only TWO points eases in and out (its two helper points overwrite each other). Every straight walk had it: the nation coming (6), the tribes leaving (28), the king to the door (24).
+- `kit/move_people.js`: a way with two points is a straight line now.
+- **Check:** compare frame 0 and frame 8 of every walking shot and MEASURE the distance. Looking at single stills cannot show it, and the first frames of a cut are where one sees it most.
