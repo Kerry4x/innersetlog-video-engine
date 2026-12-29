@@ -647,3 +647,10 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Cause:** when a page jumps to another shot, the cloth was put on her head again, but her body still remembered its old place. For one instant it swept across the square and took the cloth along.
 - **Now:** `settle` in `kit/cloth.js` sets the body's "before" to "now" first. The same rule for anything that swings or hangs: on a cut, set position AND memory.
 - **Saved time:** a kit edit normally means baking the whole nation again. If one person baked again is byte for byte the same (`cmp`), `tools/rekey_crowd.mjs` gives the saved people their new names. Never without that proof.
+
+## L163: Write down what is good BEFORE anything is changed
+- **Kerry:** Codex's first versions "were in a good position but everytime we gave it something it made changes without taking what was good into consideration". The old lady "has changed so much that she looks less like an old lady and more like someone else".
+- **What happened** (`production/for_kerry/104_old_lady_first_and_today.jpg`): five rounds, every single note was right and was carried out. Nobody had written down what made her HER: head low between the shoulders, bent back, hair as one full mass with small buns, face low under it. Each round took a little of it away.
+- **Our part:** our reviews listed faults only. A list without a "keep" list tells people everything else is free to change.
+- **Kerry's example of doing it right:** the noses floated from the side but were good from the front. The side was solved and the front stayed.
+- **Now, for every change to a person:** 1. the version Kerry liked is named (commit). 2. KEEP: three to six things that make this person, in words. 3. FIX: the faults, nothing else. 4. Afterwards both versions side by side from the front, the side and close. If one asks "who is that?", the change goes back, even if the fault is solved.
