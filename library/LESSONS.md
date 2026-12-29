@@ -739,3 +739,8 @@ All feet stood 9.7 cm from the middle, whatever the person. Now hips and feet gr
 ### L178: The music stays steady (29 December, Kerry: "that sound is just bad and it ruins things ... the music should stay steady. We shouldn't be changing our background sounds but we can use sound effects over it")
 The score had an idea: a tune that broke off, its own music for the friends, a chord on "yes". One hears the idea instead of the story.
 - **Now:** one bed, one quiet figure, one soft drum from start to end. `sound.py` measures it: loudest and quietest 5 seconds at most 4 dB apart. Effects (the two cups) are welcome on top.
+
+### L179: Robes hang, feet step out under them (29 December, Kerry again: "the motion of the bottom of their robes ... its too strong")
+After L175 the hem still moved too much, and I had only measured one number and not looked at the hem itself. Frame by frame it was plain: every foot punched into a thin sheet; it crumpled, clung to the foot and sprang out again twice a second. Less bounce could not cure that, because it was not bounce.
+- **Now** (`quietSkirt` in `kit/cloth.js`): the robe is a bell, taut from the belt over the legs to the hem, wide enough for the WHOLE step from the start (`S.envelope`, the legs at all moments of the step). The legs are always inside it, the hem lies over the instep and the foot comes out under it. A few soft folds, always at the same places. King's hem in millimetres: 113, after L175 49, now 14.
+- **Rule:** when Kerry says "too strong", look at the thing itself frame by frame, enlarged, old above new, before saying it is done. A number that went down is not proof that the fault is gone.
