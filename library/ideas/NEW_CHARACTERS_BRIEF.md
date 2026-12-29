@@ -70,3 +70,11 @@ Kerry: one team asks what works for this person, the other "has a vision but is 
 
 ## Keep, then fix (Kerry, 29 December, L163)
 Before a person is changed: name the version Kerry liked, write down what makes them who they are, change only the fault. Show old and new side by side. A solved fault does not count if the person is lost on the way.
+
+## Who gets which work (Kerry, 29 December)
+- **Codex:** when every small detail is known and written down with sizes and places. Houses, doors, windows, floors, objects. Takes words literally, so nothing may be left open.
+- **Antigravity:** when somebody has to understand WHY. People, faces, moods, looking at somebody else's work.
+- **Claude:** film, kit, movement, and all touch-ups that are faster done than described. No note goes out for something that takes less time to do.
+- **Kept for the Solomon story (two mothers, one child, 1 Kings 3:16-28):** `miriam` and `tamar`. They do NOT stand in the Rehoboam crowd: whoever plays a main part is not seen as a passer-by before.
+- **For our assets, any story:** `ezra_reed`, `gideon_wide`, and the woman Antigravity made out of the basket mender.
+- **Into the Rehoboam crowd:** `boaz_old`, `naomi_child`, `basketmender`, `loomkeeper`, `runner`.
