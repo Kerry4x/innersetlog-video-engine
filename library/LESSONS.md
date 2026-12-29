@@ -746,3 +746,9 @@ After L175 the hem still moved too much, and I had only measured one number and 
 - **Rule:** when Kerry says "too strong", look at the thing itself frame by frame, enlarged, old above new, before saying it is done. A number that went down is not proof that the fault is gone.
 - **The foot came through the cloth** (Kerry saw it in a still before I did): the new robe made room for the leg but not for the instep with its strap, and curved back in at the hem. Now the instep is part of what it lies over, cloth hangs straight below its lowest support, and the front hem lifts 6 cm in a step. `sway_test.html` counts foot points that cross the cloth: must be `through: 0`.
 - **A head cloth walks along** (own find in 13): it was braked by the still air of the room, as if he walked into a gale, and bunched up round the face at every step. Now it is carried along with the body (`GO` in `layVeil`) and moves only against it. `veil_test.html` shows twelve moments of nod, turn, step and stop.
+
+### L180: The edge of the robe cut across the foot (29 December, Kerry: "I can see the robe slightly go through his foot")
+The check said 0 and was wrong: it looked at 6 moments of a full step and at a few sample points. The cuts were at the toes of the front foot and at the heel of the back foot when it lifts, up to 4 cm.
+- **Now:** in every picture the hem looks at the feet below it (heel, sole, toes, instep) and stays above them (`overFeet` in `quietSkirt`).
+- **Check:** `sway_test.html`: every point of foot, sandal and strap, 24 moments, full and half-hearted steps and standing: `cuts: 0`.
+- **Rule:** a check that says 0 is first tried on something that IS wrong. If it stays at 0 there, it is blind. Then the picture itself is looked at, enlarged, before Kerry sees it.
