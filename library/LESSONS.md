@@ -641,3 +641,22 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Now (`hangSkirt` in `kit/cloth.js`, used by `kit/skeleton.js` for everybody):** the robe hangs from the belt with its own length; gravity pulls; thighs, shins and feet are walls. A point that gets into a leg goes back to ITS side of the robe, never through to the other. The thick robe follows this net, belt and ends are laid on top.
 - **In a long robe one walks flat:** toes are lifted less and steps are shorter, or the hem catches on them.
 - **For the whole cast:** `bring(R)` gives any standing person the skeleton; `R.cloth(t)` once per picture lets robe and head cloth go on.
+
+## L162: After a cut nobody "travels"
+- **Seen in stills:** the old woman's veil flew out sideways in shot 6 and folded up in 28. In a clip that starts on its own shot it hung right.
+- **Cause:** when a page jumps to another shot, the cloth was put on her head again, but her body still remembered its old place. For one instant it swept across the square and took the cloth along.
+- **Now:** `settle` in `kit/cloth.js` sets the body's "before" to "now" first. The same rule for anything that swings or hangs: on a cut, set position AND memory.
+- **Saved time:** a kit edit normally means baking the whole nation again. If one person baked again is byte for byte the same (`cmp`), `tools/rekey_crowd.mjs` gives the saved people their new names. Never without that proof.
+
+## L163: Write down what is good BEFORE anything is changed
+- **Kerry:** Codex's first versions "were in a good position but everytime we gave it something it made changes without taking what was good into consideration". The old lady "has changed so much that she looks less like an old lady and more like someone else".
+- **What happened** (`production/for_kerry/104_old_lady_first_and_today.jpg`): five rounds, every single note was right and was carried out. Nobody had written down what made her HER: head low between the shoulders, bent back, hair as one full mass with small buns, face low under it. Each round took a little of it away.
+- **Our part:** our reviews listed faults only. A list without a "keep" list tells people everything else is free to change.
+- **Kerry's example of doing it right:** the noses floated from the side but were good from the front. The side was solved and the front stayed.
+- **Now, for every change to a person:** 1. the version Kerry liked is named (commit). 2. KEEP: three to six things that make this person, in words. 3. FIX: the faults, nothing else. 4. Afterwards both versions side by side from the front, the side and close. If one asks "who is that?", the change goes back, even if the fault is solved.
+
+## L164: Whoever leads the crowd is in every crowd shot
+- **Kerry:** "Shot 7 and 27 got the same crowd behind the old man but its not the same crowd as all the other images ... in the shot where the tribes walk away, that old man is nowhere to be found even though he's supposed to be the leading one."
+- **Cause:** L156 gave the people in the BACK one order. The four in front were still written into each shot by hand: 7 and 27 had only the speaker, 9 and 28 had the other three without him. My check looked at each picture for faults and never asked "who is missing?".
+- **Now:** `front()` and `square()` in `kit/film_shechem.js`: the same four on the same spots, the same people behind them, in 7, 9, 24, 27 and 28. The speaker bows first in 9 and walks fastest in 28: he led them here, he leads them away.
+- **Check before showing:** put all shots of one place side by side and count the people we know in each one.
