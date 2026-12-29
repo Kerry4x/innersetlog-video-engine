@@ -1,0 +1,17 @@
+# Outro and handle in the picture (Kerry's ideas, 29 December). Nothing decided yet
+
+## Outro
+- Kerry: a short outro of our own that invites people to the next story. **Two versions: "subscribe" for YouTube, "follow" for all other platforms.** YouTube comes first, because long videos are planned.
+- Not a copied app screen in clay: that belongs to one platform and is somebody else's idea.
+- Proposal: it stays in our world. 1.5 to 2 seconds, the last picture goes on. Something in it carries the word: a scroll that unrolls, a seal pressed into clay. The object can come from the story just told, the movement is always the same, so people know it.
+- Only the last seconds differ, everything before is rendered once. Build the word as its own object with two texts.
+- The last sentence of the script must land first. In a short every second after the end costs viewers and breaks the loop: test with and without, look at the numbers.
+- What it says needs a voice or only sound: open (voiceovers are used as generated, so an extra line would be a file of its own).
+
+## Handle in the scenes
+- Kerry: against stealing. Not over the picture, not in the whole video: hidden in single scenes, there if one looks closely.
+- In the material, like a maker's mark: cut into a stone of the wall, pressed into the rim of a jar, woven into the edge of a rug; today: a cup, a shop sign, a receipt, a sticker on a laptop.
+- Two or three shots per video. At least once near the MIDDLE of the picture and on something that cannot be cropped or covered without spoiling the shot.
+- Never on a KJV quote, never on a face, never where the story is heaviest.
+- It does not stop a thief, but it shows whose it is and brings people back.
+- It must be the same handle on all platforms, or one sign is wrong somewhere.
