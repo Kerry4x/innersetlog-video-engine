@@ -654,3 +654,9 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Our part:** our reviews listed faults only. A list without a "keep" list tells people everything else is free to change.
 - **Kerry's example of doing it right:** the noses floated from the side but were good from the front. The side was solved and the front stayed.
 - **Now, for every change to a person:** 1. the version Kerry liked is named (commit). 2. KEEP: three to six things that make this person, in words. 3. FIX: the faults, nothing else. 4. Afterwards both versions side by side from the front, the side and close. If one asks "who is that?", the change goes back, even if the fault is solved.
+
+## L164: Whoever leads the crowd is in every crowd shot
+- **Kerry:** "Shot 7 and 27 got the same crowd behind the old man but its not the same crowd as all the other images ... in the shot where the tribes walk away, that old man is nowhere to be found even though he's supposed to be the leading one."
+- **Cause:** L156 gave the people in the BACK one order. The four in front were still written into each shot by hand: 7 and 27 had only the speaker, 9 and 28 had the other three without him. My check looked at each picture for faults and never asked "who is missing?".
+- **Now:** `front()` and `square()` in `kit/film_shechem.js`: the same four on the same spots, the same people behind them, in 7, 9, 24, 27 and 28. The speaker bows first in 9 and walks fastest in 28: he led them here, he leads them away.
+- **Check before showing:** put all shots of one place side by side and count the people we know in each one.
