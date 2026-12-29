@@ -660,3 +660,20 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Cause:** L156 gave the people in the BACK one order. The four in front were still written into each shot by hand: 7 and 27 had only the speaker, 9 and 28 had the other three without him. My check looked at each picture for faults and never asked "who is missing?".
 - **Now:** `front()` and `square()` in `kit/film_shechem.js`: the same four on the same spots, the same people behind them, in 7, 9, 24, 27 and 28. The speaker bows first in 9 and walks fastest in 28: he led them here, he leads them away.
 - **Check before showing:** put all shots of one place side by side and count the people we know in each one.
+
+## L165: Their head, our body
+- **Kerry:** "Do you think we might be wasting time? The fixes aren't anything crazy and you are capable."
+- Five rounds of notes tried to teach two other teams shoulders, sleeves, belts, lean and straps, all of which our own bodies already do right. What made their people special was always the HEAD and the idea.
+- **Now (`kit/guests.js`, `kit/cast_guests.js`):** the head exactly as designed goes on our body, in the colours and the build of the design. Skeleton, hanging robe, belt, hands and feet come for free. Whatever is worn on top (straps) is laid on the measured wool with `userData.warp` before the skeleton comes in, so it bends with it.
+- From the first try to five finished people: one evening. Ask first: "which part of this is the design, and which part do we already have?"
+
+## L166: Cloth has a limit
+- **Kerry:** "the ladies head wrap just swinging going into people so limits will have to be set on them."
+- Two shots with nearly the same time looked like one fast turn, the veils whirled up like umbrellas. **Cause fixed:** every shot has its own time (`kit/move_people.js`). **Limit added:** a veil never gets farther out than its widest place plus 16 cm (`leash` in `kit/cloth.js`), whatever happens.
+- A page that is still loading must not see files change (`SNAP` in `tools/film_stills.mjs`): it threw the saved crowd away and baked for half an hour, twice.
+- Test pictures without the far crowd (`?nocrowd`) are marked as tests when Kerry can see them: "Why the group behind the old man look smaller now?"
+
+## L167: Accepting is work too
+- I accepted Antigravity's four people from a small sheet. Kerry looked closer: beard and hair like helmets, sleeves running through the cuff into the hand, a bare arm ending inside the hand.
+- **Before anybody's work is accepted, ours too:** head close from four sides, hand and wrist close from six (`person_test.html`, shots 5k and 7k), waist, hem. The sheet somebody hands in shows what they looked at, not what they missed.
+- **Wrist:** cloth ends at the cuff, the cuff is wider than the wrist and sits over it. Bare arm and hand are one skin.
