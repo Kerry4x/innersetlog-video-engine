@@ -1,0 +1,10 @@
+// kit/cast_guests.js: the partners' people as members of our cast (L165). Heads: kit/guests.js. Body, clothes, belt: ours, in the colours and builds of the first designs.
+import { CAST } from './cast_rehoboam.js'; import { TOWN } from './cast_town.js';
+const side = { L: { fwd: 0.1, out: 0.17, bend: 0.35, curl: 0.4 }, R: { fwd: 0.14, out: 0.19, bend: 0.42, curl: 0.45 } }, bare = { holds: undefined, staff: undefined, mantle: undefined, headwear: undefined, bald: true, beard: false, stache: undefined, v2: undefined, fold: false, head: undefined };
+export const GUESTS = {
+  /* Codex: an old woman who carries repaired baskets home */ basketmender: { ...CAST.old_woman, ...bare, label: 'Basket mender', guest: 1, skin: '#985f46', tunic: '#645872', trim: '#a79a83', sash: '#9c775e', belly: 0.07, broad: 0.03, tall: 0.86, stoop: 0.24, hem: 0.2, pose: side, face: { lid: 0.12 } },
+  /* Codex: a dyer who knows whose cloth is coming by its footsteps */ loomkeeper: { ...CAST.old_woman, ...bare, label: 'Loom keeper', guest: 1, skin: '#ad7254', tunic: '#676652', trim: '#8b646a', sash: '#b98c5d', belly: 0.0, broad: 0, tall: 0.9, stoop: 0.05, hem: 0.2, pose: side, face: { lid: 0.08 } },
+  /* Codex: a messenger, always half on the way to the stairs */ runner: { ...TOWN.tall_youth, ...bare, label: 'Runner', guest: 1, skin: '#b88061', tunic: '#a28c4f', trim: '#747753', sash: '#747753', belly: -0.01, broad: -0.02, tall: 1.03, stoop: 0, hem: 0.44, pose: side, face: { lid: 0 } },
+  /* Antigravity: a small old man with a big beard and a staff */ boaz_old: { ...TOWN.grandfather, ...bare, label: 'Old Boaz', guest: 1, skin: '#c98a5e', tunic: '#7a6347', trim: '#3f3226', sash: '#2f261e', staff: { h: 1.45 }, tall: 0.88, stoop: 0.1, hem: 0.18, pose: { L: side.L, R: { fwd: 0.6, out: 0.28, bend: 1.05, curl: 1 } }, face: { lid: 0.08 } },
+  /* Antigravity: a child */ naomi_child: { ...TOWN.water_girl, ...bare, label: 'Naomi', guest: 1, skin: '#d59a68', tunic: '#cfae55', trim: '#a8752f', sash: '#7a4436', belly: 0, broad: -0.02, tall: 0.62, stoop: 0, hem: 0.36, pose: side, face: { lid: 0.02 } },
+};
