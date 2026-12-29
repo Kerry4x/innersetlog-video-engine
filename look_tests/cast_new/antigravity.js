@@ -147,7 +147,7 @@ function computeArmPoints(THREE, cfg, sideSign, { fwd = 0.12, out = 0.14, bend =
 
 // Build wrist/hand/cuff + optional bare forearm for an arm whose clothed sleeve is smin-blended into the torso SDF!
 function buildSculptedArmEnd(THREE, M, cfg, parent, sideSign, kitHandObj) {
-  const { rEl, rWr, skinMat, bareForearm = false, cuffHex = null, handScale = 1.0, clay, uprightPole = false } = cfg;
+  const { rEl, rWr, skinMat, bareForearm = false, cuffHex = null, handScale = 1.0, clay, uprightPole = false, cleanWrist = false } = cfg;
 
   const rootG = new THREE.Group();
   parent.add(rootG);
@@ -155,7 +155,7 @@ function buildSculptedArmEnd(THREE, M, cfg, parent, sideSign, kitHandObj) {
   let foreMesh = null;
   if (bareForearm) {
     // Smooth tapered bare forearm emerging from inside the short sleeve cuff down to the wrist
-    const segsU = 14, segsV = 20;
+    const segsU = 18, segsV = 24;
     const geo = new THREE.BufferGeometry();
     const verts = new Float32Array((segsU + 1) * (segsV + 1) * 3);
     const uvs = new Float32Array((segsU + 1) * (segsV + 1) * 2);
@@ -181,13 +181,21 @@ function buildSculptedArmEnd(THREE, M, cfg, parent, sideSign, kitHandObj) {
 
   let cuffRing = null;
   if (cuffHex) {
-    const cuffR = bareForearm ? rEl * 1.12 : rWr * 1.16;
-    cuffRing = M(new THREE.TorusGeometry(cuffR, cuffR * 0.25, 14, 28), clay(cuffHex), rootG);
+    const cuffR = bareForearm ? rEl * (cleanWrist ? 1.22 : 1.12) : rWr * (cleanWrist ? 1.25 : 1.16);
+    cuffRing = M(new THREE.TorusGeometry(cuffR, cuffR * (cleanWrist ? 0.34 : 0.25), 16, 32), clay(cuffHex), rootG);
   }
 
   const wrG = new THREE.Group();
   rootG.add(wrG);
-  M(new THREE.SphereGeometry(rWr * 0.88, 16, 12), skinMat, wrG);
+  if (cleanWrist && !bareForearm) {
+    // Slim tapered skin wrist emerging cleanly out of the wide cuff opening into the hand root (no cloth below cuff!)
+    const sc = 1.22 * handScale;
+    const wristCyl = M(new THREE.CylinderGeometry(rWr * 0.72, 0.035 * sc, 0.095, 22), skinMat, wrG);
+    wristCyl.scale.set(0.72, 1.0, 1.0);
+    wristCyl.position.y = 0.044;
+  } else if (!cleanWrist) {
+    M(new THREE.SphereGeometry(rWr * 0.88, 16, 12), skinMat, wrG);
+  }
   kitHandObj.g.scale.setScalar(1.22 * handScale);
   kitHandObj.g.position.set(0, 0.004, 0);
   wrG.add(kitHandObj.g);
@@ -201,48 +209,68 @@ function buildSculptedArmEnd(THREE, M, cfg, parent, sideSign, kitHandObj) {
     const { p0, p1, p2, p3 } = pts;
     const curve = new THREE.CatmullRomCurve3([p0, p1, p2, p3], false, 'centripetal', 0.5);
 
+    const down = curve.getTangentAt(1.0).normalize();
+    let basis;
+    let xAxis, yAxis, zAxis;
+    if (uprightPole && pose.curl === 'pole') {
+      zAxis = new THREE.Vector3(0.015 * sideSign, 1.0, 0.035).normalize();
+      yAxis = down.clone().negate();
+      yAxis.addScaledVector(zAxis, -yAxis.dot(zAxis)).normalize();
+      xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
+      basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+    } else {
+      yAxis = down.clone().negate();
+      const fwdHint = new THREE.Vector3(0, 0, 1);
+      xAxis = new THREE.Vector3().crossVectors(yAxis, fwdHint).normalize();
+      zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+      basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+    }
+
     if (foreMesh) {
       const geo = foreMesh.geometry;
       const pos = geo.attributes.position;
-      const segsU = 14, segsV = 20;
+      const segsU = 18, segsV = 24;
       const tStart = 0.44, tEnd = 1.0;
       const p = new THREE.Vector3(), n = new THREE.Vector3(), b = new THREE.Vector3();
+      const sc = 1.22 * handScale;
+      // Slightly tucked inside kit palm upper dome so zero faint rim seam appears on the palm!
+      const palmRx = 0.0290 * sc;
+      const palmRz = 0.0445 * sc;
       for (let i = 0; i <= segsU; i++) {
         const u = i / segsU;
         const t = tStart + (tEnd - tStart) * u;
         curve.getPointAt(t, p);
         const tang = curve.getTangentAt(t).normalize();
-        const ref = Math.abs(tang.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
-        n.crossVectors(tang, ref).normalize();
-        b.crossVectors(tang, n).normalize();
-        const rad = rEl * 0.88 + (rWr - rEl * 0.88) * u;
-        for (let j = 0; j <= segsV; j++) {
-          const ang = (j / segsV) * Math.PI * 2;
-          const ca = Math.cos(ang) * rad, sa = Math.sin(ang) * rad;
-          const k = i * (segsV + 1) + j;
-          pos.setXYZ(k, p.x + n.x * ca + b.x * sa, p.y + n.y * ca + b.y * sa, p.z + n.z * ca + b.z * sa);
+        if (cleanWrist) {
+          n.copy(xAxis);
+          b.copy(zAxis);
+          if (u > 0.85) p.addScaledVector(down, ((u - 0.85) / 0.15) * 0.008);
+          const wristDip = Math.exp(-Math.pow((u - 0.78) / 0.16, 2));
+          const flare = sm(u, 0.78, 1.0);
+          const baseRad = rEl * 0.90 + (rWr * 0.78 - rEl * 0.90) * u;
+          const rx = baseRad * (1 - 0.12 * wristDip) * (1 - flare) + palmRx * flare;
+          const rz = baseRad * (1 - 0.04 * wristDip) * (1 - flare) + palmRz * flare;
+          for (let j = 0; j <= segsV; j++) {
+            const ang = (j / segsV) * Math.PI * 2;
+            const ca = Math.cos(ang) * rx, sa = Math.sin(ang) * rz;
+            const k = i * (segsV + 1) + j;
+            pos.setXYZ(k, p.x + n.x * ca + b.x * sa, p.y + n.y * ca + b.y * sa, p.z + n.z * ca + b.z * sa);
+          }
+        } else {
+          const ref = Math.abs(tang.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+          n.crossVectors(tang, ref).normalize();
+          b.crossVectors(tang, n).normalize();
+          const rad = rEl * 0.88 + (rWr - rEl * 0.88) * u;
+          for (let j = 0; j <= segsV; j++) {
+            const ang = (j / segsV) * Math.PI * 2;
+            const ca = Math.cos(ang) * rad, sa = Math.sin(ang) * rad;
+            const k = i * (segsV + 1) + j;
+            pos.setXYZ(k, p.x + n.x * ca + b.x * sa, p.y + n.y * ca + b.y * sa, p.z + n.z * ca + b.z * sa);
+          }
         }
       }
       pos.needsUpdate = true;
       geo.computeVertexNormals();
-    }
-
-    const down = curve.getTangentAt(1.0).normalize();
-    let basis;
-    if (uprightPole && pose.curl === 'pole') {
-      // Align hand.g's local +Z (the kit poleAt() hole axis!) upright along the walking stick!
-      // Thumb at top (+Z -> up), pinky at bottom, palm facing inward (+X for s = -1 right hand).
-      const zAxis = new THREE.Vector3(0.015 * sideSign, 1.0, 0.035).normalize();
-      const yAxis = down.clone().negate();
-      yAxis.addScaledVector(zAxis, -yAxis.dot(zAxis)).normalize();
-      const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
-      basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
-    } else {
-      const yAxis = down.clone().negate();
-      const fwdHint = new THREE.Vector3(0, 0, 1);
-      const xAxis = new THREE.Vector3().crossVectors(yAxis, fwdHint).normalize();
-      const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
-      basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
     }
 
     wrG.position.copy(p3);
@@ -251,10 +279,17 @@ function buildSculptedArmEnd(THREE, M, cfg, parent, sideSign, kitHandObj) {
     if (pose.curl !== undefined && pose.curl !== null) kitHandObj.set(pose.curl);
 
     if (cuffRing) {
-      const ct = bareForearm ? 0.50 : 0.89;
-      cuffRing.position.copy(curve.getPointAt(ct));
-      const cTan = curve.getTangentAt(ct).normalize();
-      cuffRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), cTan);
+      if (cleanWrist && !bareForearm) {
+        // Seat wide cuff directly AT the sleeve termination (0.76 of elbow->wrist) so ZERO sleeve cloth extends below cuff!
+        cuffRing.position.copy(p2.clone().lerp(p3, 0.76));
+        const cTan = p3.clone().sub(p2).normalize();
+        cuffRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), cTan);
+      } else {
+        const ct = bareForearm ? (cleanWrist ? 0.48 : 0.50) : 0.89;
+        cuffRing.position.copy(curve.getPointAt(ct));
+        const cTan = curve.getTangentAt(ct).normalize();
+        cuffRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), cTan);
+      }
     }
   }
 
@@ -289,19 +324,17 @@ function buildUnifiedSculptedRobe(THREE, M, parent, spec) {
       return;
     }
 
-    const { rSh, rEl, rWr } = armCfg;
+    const { rSh, rEl, rWr, cleanWrist = false } = armCfg;
     const sleeves = [];
     for (const { p0, p1, p2, p3 } of [pL, pR]) {
-      // Smooth upper-arm cone from inside torso -> shoulder -> elbow
       const midSh = p0.clone().lerp(p1, 0.55);
       sleeves.push(cone([midSh.x, midSh.y, midSh.z], [p1.x, p1.y, p1.z], rSh * 1.18, rSh * 1.05));
       if (bareForearm) {
-        // Short sleeve ends cleanly at mid-upper-arm (t = 0.52 of shoulder->elbow)
-        const sEnd = p1.clone().lerp(p2, 0.52);
+        const sEnd = p1.clone().lerp(p2, cleanWrist ? 0.42 : 0.52);
         sleeves.push(cone([p1.x, p1.y, p1.z], [sEnd.x, sEnd.y, sEnd.z], rSh * 1.04, rEl * 1.08));
       } else {
-        // Full sleeve ends cleanly inside the wrist cuff (0.86 of elbow->wrist)
-        const wrBack = p2.clone().lerp(p3, 0.86);
+        // When cleanWrist: stop sleeve cone at 0.65 so its rounded cap ends strictly INSIDE the cuff at 0.76 (ZERO cloth below cuff!)
+        const wrBack = p2.clone().lerp(p3, cleanWrist ? 0.65 : 0.86);
         sleeves.push(cone([p1.x, p1.y, p1.z], [p2.x, p2.y, p2.z], rSh * 1.04, rEl * 1.02));
         sleeves.push(cone([p2.x, p2.y, p2.z], [wrBack.x, wrBack.y, wrBack.z], rEl * 1.02, rWr * 1.04));
       }
@@ -1091,8 +1124,9 @@ function buildMiriam({ THREE, clay, M }) {
     });
   }
 
-  // HAIR GROWING OUT OF FOREHEAD WITH FEW BROAD SCULPTED FORMS TO THE NAPE (no smooth black ball, no fine grooves!)
-  const hairGeo = new THREE.SphereGeometry(1, 80, 64);
+  // HAIR PARTED IN THE MIDDLE, FALLING IN BROAD LOCKS, PRESSED IN UNDER BAND AND SWELLING OUT BELOW IT!
+  const bandYAt = a => 0.285 + 0.085 * Math.cos(a);
+  const hairGeo = new THREE.SphereGeometry(1, 88, 72);
   hairGeo.rotateY(Math.PI);
   const hPos = hairGeo.attributes.position;
   const bv = new THREE.Vector3();
@@ -1100,19 +1134,27 @@ function buildMiriam({ THREE, clay, M }) {
     bv.fromBufferAttribute(hPos, i);
     const dir = bv.clone().normalize();
     const uY = dir.y * 0.5 + 0.5;
-    const y = 0.03 + uY * 0.458; // reaches cleanly to nape (0.03) and crown (0.488)
+    const y = 0.03 + uY * 0.460;
     const sr = skullR(Math.min(0.478, Math.max(0.05, y)));
     const a = Math.atan2(dir.x, dir.z);
     const front = Math.max(0, Math.cos(a));
     // Clean center-parted hairline over forehead sweeping smoothly down past ears to nape
-    const partDip = 0.014 * Math.exp(-Math.pow(a / 0.25, 2));
-    const hairlineY = 0.035 + 0.305 * Math.pow(front, 0.82) - partDip;
+    const partDip = 0.022 * Math.exp(-Math.pow(a / 0.22, 2));
+    const hairlineY = 0.035 + 0.300 * Math.pow(front, 0.80) - partDip;
     const hairMask = sm(y, hairlineY - 0.014, hairlineY + 0.022);
-    // Few broad sculpted wave forms (6 broad lobes around head, zero fine grooves!)
     const poleSin = Math.sqrt(Math.max(0, 1 - dir.y * dir.y));
-    const broadWave = 0.010 * Math.cos(a * 6 + y * 5) * poleSin * sm(0.44 - y, 0, 0.12);
-    const napeVolume = 0.024 + 0.018 * sm(0.24 - y, 0, 0.18) * sm(-Math.cos(a), -0.2, 0.6);
-    const offset = -0.014 + hairMask * (0.014 + napeVolume + broadWave);
+
+    // Distinct center-part groove on top of crown + broad locks sweeping to both sides!
+    const partGroove = -0.012 * Math.exp(-Math.pow((Math.sin(a) * sr) / 0.018, 2)) * sm(y, 0.32, 0.46);
+    const lockSweep = Math.abs(a) * 4.5 + (0.45 - y) * 3.5;
+    const broadLocks = 0.013 * Math.pow(0.5 + 0.5 * Math.cos(lockSweep * 2.2), 1.2) * sm(0.47 - y, 0, 0.08);
+    // Pressed in gently UNDER the headband and swelling out softly BELOW it!
+    const bY = bandYAt(a);
+    const bandPress = -0.012 * Math.exp(-Math.pow((y - bY) / 0.026, 2));
+    const belowSwell = 0.020 * sm(bY - 0.015, y, bY - 0.095) * sm(y, 0.06, 0.14);
+
+    const vol = 0.024 + partGroove + broadLocks + bandPress + belowSwell;
+    const offset = -0.014 + hairMask * (0.014 + vol);
     const hScale = Math.min(1, poleSin * 2.5);
     const rx = Math.max(0.0004, (sr * 0.94 + offset) * hScale);
     const rz = Math.max(0.0004, (sr * 1.02 + offset) * hScale);
@@ -1123,34 +1165,36 @@ function buildMiriam({ THREE, clay, M }) {
   smoothSeams(hairGeo);
   M(hairGeo, hairM, head);
 
-  // Two broad sculpted side-part locks framing temples cleanly down to nape
+  // Broad sculpted locks sweeping outward from center part, tucking cleanly under band and swelling below to nape!
   for (const s of [-1, 1]) {
-    const lock = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.425, 0.115),
-      new THREE.Vector3(s * 0.105, 0.375, 0.100),
-      new THREE.Vector3(s * 0.155, 0.250, 0.018),
-      new THREE.Vector3(s * 0.145, 0.095, -0.045),
-    ]);
-    M(new THREE.TubeGeometry(lock, 24, 0.034, 16, false), hairM, head);
+    for (const [zOff, rLock, outX] of [[0.00, 0.026, 0.148], [-0.045, 0.028, 0.146]]) {
+      const lock = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(s * 0.014, 0.438, 0.068 + zOff),
+        new THREE.Vector3(s * 0.095, 0.390, 0.080 + zOff),
+        new THREE.Vector3(s * (outX - 0.020), 0.305, 0.036 + zOff), // tucked cleanly under band!
+        new THREE.Vector3(s * (outX + 0.012), 0.195, 0.008 + zOff), // swells out softly below band!
+        new THREE.Vector3(s * 0.140, 0.082, -0.040 + zOff),
+      ]);
+      M(new THREE.TubeGeometry(lock, 28, rLock, 16, false), hairM, head);
+    }
   }
 
-  // Solid ivory headband hugging the hair crown cleanly (ZERO hole or skin poking through forehead!)
+  // Solid ivory headband lying cleanly OVER the hair all the way round (zero lock poke-through!)
   const bandPts = [];
-  for (let i = 0; i <= 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const front = Math.cos(a);
-    const by = 0.290 + 0.082 * front;
+  for (let i = 0; i <= 56; i++) {
+    const a = (i / 56) * Math.PI * 2;
+    const by = bandYAt(a);
     const sr = skullR(Math.min(0.46, Math.max(0.06, by)));
-    const brx = sr * 0.94 + 0.028;
+    const brx = sr * 0.94 + 0.029;
     const brz = sr * 1.02 + 0.028;
     bandPts.push(new THREE.Vector3(Math.sin(a) * brx, by, Math.cos(a) * brz));
   }
   const bandCurve = new THREE.CatmullRomCurve3(bandPts, true);
   M(new THREE.TubeGeometry(bandCurve, 56, 0.017, 14, true), ivoryM, head);
 
-  // Natural warm clay lips seated flush ON face (no standing-off red bead!)
+  // Natural warm clay lips seated INTO/ON face (zero standing off from side!)
   const mouthY = 0.110;
-  const mouthZ = skullR(mouthY) * 1.02 + 0.002;
+  const mouthZ = skullR(mouthY) * 1.02 - 0.007;
   const faceRig = buildFaceRig(THREE, clay, M, head, {
     skinHex, browHex: hairHex, lipHex: '#a6694a',
     eyeX: 0.054, eyeY: 0.244, eyeZ: 0.138, eyeR: 0.035, eyeSquashY: 0.90, eyeTiltZ: 0.07,
@@ -1158,14 +1202,14 @@ function buildMiriam({ THREE, clay, M }) {
     mouthY, mouthZ, mouthW: 0.046,
   });
 
-  // Seamless smin-blended sleeves + relaxed kit hands (palms toward thighs!)
+  // Seamless smin-blended sleeves + clean wide cuffs + relaxed kit hands (palms toward thighs!)
   const kh = makeKitHands(skinHex);
   const armCfg = {
     p0x: 0.105, p0y: 1.125, p0z: 0.0,
     sx: 0.172, sy: 1.110, sz: 0.0,
     upperLen: 0.26, foreLen: 0.24,
     rSh: 0.044, rEl: 0.036, rWr: 0.029,
-    skinMat: skM, bareForearm: false, cuffHex: robeHex, handScale: 0.90, clay,
+    skinMat: skM, bareForearm: false, cuffHex: robeHex, handScale: 0.90, clay, cleanWrist: true,
   };
   const armL = buildSculptedArmEnd(THREE, M, armCfg, body, 1, kh.L);
   const armR = buildSculptedArmEnd(THREE, M, armCfg, body, -1, kh.R);
@@ -1248,8 +1292,8 @@ function buildTamar({ THREE, clay, M }) {
     });
   }
 
-  // HAIR GROWING OUT OF FOREHEAD WITH FEW BROAD SCULPTED FORMS + BIG COILED LOW BUN (no smooth black ball!)
-  const hairGeo = new THREE.SphereGeometry(1, 80, 64);
+  // THICK CURLY HAIR PULLED BACK FROM FOREHEAD OVER CROWN INTO THE BUN (no smooth cap, no tongue below ear!)
+  const hairGeo = new THREE.SphereGeometry(1, 88, 72);
   hairGeo.rotateY(Math.PI);
   const hPos = hairGeo.attributes.position;
   const bv = new THREE.Vector3();
@@ -1257,71 +1301,81 @@ function buildTamar({ THREE, clay, M }) {
     bv.fromBufferAttribute(hPos, i);
     const dir = bv.clone().normalize();
     const uY = dir.y * 0.5 + 0.5;
-    const y = 0.08 + uY * 0.390;
-    const sr = skullR(Math.min(0.454, Math.max(0.06, y)));
+    const y = 0.12 + uY * 0.352;
+    const sr = skullR(Math.min(0.454, Math.max(0.08, y)));
     const a = Math.atan2(dir.x, dir.z);
     const front = Math.max(0, Math.cos(a));
-    const hairlineY = 0.100 + 0.215 * Math.pow(front, 0.78);
+    // Clean high hairline behind ears (y >= 0.165 at nape/sides -> ZERO thin black tongue below ear!)
+    const hairlineY = 0.165 + 0.155 * Math.pow(front, 0.78);
     let hairMask = sm(y, hairlineY - 0.014, hairlineY + 0.020);
     // Keep ears cleanly uncovered!
     const ex = Math.abs(Math.sin(a) * sr * 1.04);
     const ez = Math.cos(a) * sr * 0.98;
-    const earClear = Math.hypot((ex - 0.176) / 0.060, (y - 0.192) / 0.066, (ez + 0.006) / 0.062);
+    const earClear = Math.hypot((ex - 0.176) / 0.062, (y - 0.192) / 0.068, (ez + 0.006) / 0.064);
     hairMask *= sm(earClear, 0.72, 1.32);
 
     const poleSin = Math.sqrt(Math.max(0, 1 - dir.y * dir.y));
-    // Broad sculpted volume lobes (5 broad soft waves, NOT fine grooves and NOT a smooth ball!)
-    const broadForm = 0.011 * Math.cos(a * 5 + y * 4) * poleSin * sm(0.42 - y, 0, 0.12);
-    const vol = 0.024 + 0.012 * sm(y, 0.25, 0.42);
-    const offset = -0.014 + hairMask * (0.014 + vol + broadForm);
+    // Broad pulled-back curly ridges sweeping from forehead OVER THE CROWN straight toward the bun!
+    const pullCoord = Math.atan2(dir.x, dir.y - 0.05);
+    const pullRidges = 0.013 * Math.pow(0.5 + 0.5 * Math.cos(pullCoord * 9.5 + dir.z * 3.5), 1.15);
+    const curlTex = 0.0055 * Math.sin(dir.x * 16 + dir.z * 11) * Math.cos(dir.y * 15 - dir.z * 9);
+    const vol = 0.026 + 0.012 * sm(y, 0.25, 0.42);
+    const offset = -0.014 + hairMask * (0.014 + vol + (pullRidges + curlTex) * (0.35 + 0.65 * poleSin));
     const hScale = Math.min(1, poleSin * 2.5);
     const rx = Math.max(0.0004, (sr * 1.04 + offset) * hScale);
     const rz = Math.max(0.0004, (sr * 0.98 + offset) * hScale);
-    const crownLift = 0.022 * sm(dir.y, 0.72, 1.0);
+    const crownLift = 0.024 * sm(dir.y, 0.72, 1.0);
     hPos.setXYZ(i, Math.sin(a) * rx, y + crownLift, Math.cos(a) * rz);
   }
   hairGeo.computeVertexNormals();
   smoothSeams(hairGeo);
   M(hairGeo, hairM, head);
 
-  // Three broad rounded forehead puffs growing solidly out of the front hairline
-  for (const [x, y, z, rx, ry, rz] of [
-    [-0.086, 0.340, 0.114, 0.050, 0.036, 0.034],
-    [ 0.000, 0.354, 0.122, 0.054, 0.038, 0.036],
-    [ 0.086, 0.340, 0.114, 0.050, 0.036, 0.034],
+  // Broad pulled-back curly ridges running visibly from forehead OVER crown straight into the bun!
+  for (const [x0, y0, z0, xTop, yTop, r] of [
+    [-0.086, 0.338, 0.110, -0.092, 0.432, 0.028],
+    [-0.029, 0.352, 0.118, -0.032, 0.452, 0.030],
+    [ 0.029, 0.352, 0.118,  0.032, 0.452, 0.030],
+    [ 0.086, 0.338, 0.110,  0.092, 0.432, 0.028],
   ]) {
-    const p = M(new THREE.SphereGeometry(1, 22, 18), hairM, head);
-    p.scale.set(rx, ry, rz); p.position.set(x, y, z);
+    const pullLock = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x0, y0, z0),
+      new THREE.Vector3(xTop, yTop, 0.010),
+      new THREE.Vector3(xTop * 0.82, 0.372, -0.122),
+      new THREE.Vector3(xTop * 0.42, 0.220, -0.175),
+    ]);
+    M(new THREE.TubeGeometry(pullLock, 26, r, 14, false), hairM, head);
   }
 
-  // Big sculpted low bun (broad coiled twists rooted solidly into back of head, not a plain ball!)
+  // Big sculpted low bun (broad coiled twists rooted solidly into back of head!)
   const bunG = new THREE.Group();
-  bunG.position.set(0, 0.185, -0.192);
+  bunG.position.set(0, 0.195, -0.188);
   head.add(bunG);
-  const bunBase = M(new THREE.SphereGeometry(0.095, 28, 22), hairM, bunG);
+  const bunBase = M(new THREE.SphereGeometry(0.092, 28, 22), hairM, bunG);
   bunBase.scale.set(1.12, 0.96, 0.88);
   for (const phase of [0, Math.PI * 0.67, Math.PI * 1.33]) {
     const pts = [];
     for (let i = 0; i <= 20; i++) {
-      const t = i / 20, ang = phase + t * Math.PI * 1.35, r = 0.086 * (1 - 0.28 * t);
-      pts.push(new THREE.Vector3(Math.cos(ang) * r * 1.08, Math.sin(ang) * r * 0.94, -0.015 - 0.045 * Math.sin(t * Math.PI)));
+      const t = i / 20, ang = phase + t * Math.PI * 1.35, r = 0.084 * (1 - 0.28 * t);
+      pts.push(new THREE.Vector3(Math.cos(ang) * r * 1.08, Math.sin(ang) * r * 0.94, -0.015 - 0.044 * Math.sin(t * Math.PI)));
     }
     M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.032, 14, false), hairM, bunG);
   }
 
-  // Teal-slate headband hugging the sculpted hair crown cleanly
+  // Teal-slate headband lying 100% CONTINUOUS & FLUSH ON the hair ALL THE WAY ROUND (zero breaks, zero air gap!)
   const bandPts = [];
-  for (let i = 0; i <= 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
+  for (let i = 0; i <= 56; i++) {
+    const a = (i / 56) * Math.PI * 2;
     const front = Math.cos(a);
-    const by = 0.255 + 0.125 * front;
-    const sr = skullR(Math.min(0.44, Math.max(0.08, by)));
-    bandPts.push(new THREE.Vector3(Math.sin(a) * (sr * 1.04 + 0.030), by, Math.cos(a) * (sr * 0.98 + 0.030)));
+    const by = 0.305 + 0.082 * front;
+    const sr = skullR(Math.min(0.45, Math.max(0.10, by)));
+    const frontPad = 0.012 * Math.max(0, front);
+    bandPts.push(new THREE.Vector3(Math.sin(a) * (sr * 1.04 + 0.032 + frontPad), by, Math.cos(a) * (sr * 0.98 + 0.032 + frontPad)));
   }
-  M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bandPts, true), 56, 0.019, 14, true), bandM, head);
+  M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bandPts, true), 56, 0.018, 14, true), bandM, head);
 
   const mouthY = 0.104;
-  const mouthZ = skullR(mouthY) * 0.98 + 0.002;
+  const mouthZ = skullR(mouthY) * 0.98 - 0.007;
   const faceRig = buildFaceRig(THREE, clay, M, head, {
     skinHex, browHex: hairHex, lipHex: '#7e462c',
     eyeX: 0.054, eyeY: 0.232, eyeZ: 0.146, eyeR: 0.040, eyeSquashY: 1.0, eyeTiltZ: -0.02,
@@ -1335,7 +1389,7 @@ function buildTamar({ THREE, clay, M }) {
     sx: 0.198, sy: 0.958, sz: 0.0,
     upperLen: 0.23, foreLen: 0.21,
     rSh: 0.050, rEl: 0.041, rWr: 0.033,
-    skinMat: skM, bareForearm: false, cuffHex: dressHex, handScale: 0.92, clay,
+    skinMat: skM, bareForearm: false, cuffHex: dressHex, handScale: 0.92, clay, cleanWrist: true,
   };
   const armL = buildSculptedArmEnd(THREE, M, armCfg, body, 1, kh.L);
   const armR = buildSculptedArmEnd(THREE, M, armCfg, body, -1, kh.R);
@@ -1475,8 +1529,8 @@ function buildGideonWide({ THREE, clay, M }) {
     });
   }
 
-  // SHORT-CROPPED HAIR GROWING OUT OF SKULL (sunk into skin at hairline — zero cylinder lid with hard edge!)
-  const hairGeo = new THREE.SphereGeometry(1, 76, 60);
+  // SHORT, DENSE, SLIGHTLY ROUGH HAIR TAPERING SMOOTHLY INTO BACK OF NECK (no straight cut lid!)
+  const hairGeo = new THREE.SphereGeometry(1, 84, 68);
   hairGeo.rotateY(Math.PI);
   const hPos = hairGeo.attributes.position;
   const bv = new THREE.Vector3();
@@ -1484,52 +1538,60 @@ function buildGideonWide({ THREE, clay, M }) {
     bv.fromBufferAttribute(hPos, i);
     const dir = bv.clone().normalize();
     const uY = dir.y * 0.5 + 0.5;
-    const y = 0.14 + uY * 0.300;
-    const sr = skullR(Math.min(0.422, y));
+    const y = 0.05 + uY * 0.390; // reaches smoothly down nape to y = 0.05!
+    const sr = skullR(Math.min(0.422, Math.max(0.04, y)));
     const a = Math.atan2(dir.x, dir.z);
     const front = Math.max(0, Math.cos(a));
-    const hairlineY = 0.165 + 0.155 * Math.pow(front, 0.72);
-    let hairMask = sm(y, hairlineY - 0.014, hairlineY + 0.018);
-    // Keep ears completely clear
+    // High forehead hairline (y ~ 0.315), stepping smoothly down into sideburns in front of ears and tapering low into nape (y ~ 0.065)!
+    const hairlineY = 0.065 + 0.252 * Math.pow(front, 0.78);
+    let hairMask = sm(y, hairlineY - 0.018, hairlineY + 0.032);
+    // Keep ears cleanly uncovered!
     const ex = Math.abs(Math.sin(a) * sr * 1.04);
     const ez = Math.cos(a) * sr * 0.96;
-    const earClear = Math.hypot((ex - 0.178) / 0.058, (y - 0.228) / 0.062, (ez + 0.008) / 0.058);
+    const earClear = Math.hypot((ex - 0.178) / 0.058, (y - 0.228) / 0.064, (ez + 0.008) / 0.058);
     hairMask *= sm(earClear, 0.72, 1.30);
 
     const poleSin = Math.sqrt(Math.max(0, 1 - dir.y * dir.y));
-    // Few broad blocky clay tufts (zero fine grooves, zero hard cylinder edge!)
-    const tuft = 0.009 * Math.cos(a * 7 + y * 9) * poleSin;
-    const offset = -0.014 + hairMask * (0.014 + 0.020 + tuft);
+    // Broad strong rough clay tufts (short & dense, tapering smoothly thin into the back of the neck!)
+    const napeFade = sm(y, 0.06, 0.22);
+    const tuft = (0.010 * Math.cos(a * 9 + y * 14) + 0.005 * Math.sin(a * 17 - y * 11)) * poleSin * (0.25 + 0.75 * napeFade);
+    const thick = (0.004 + 0.020 * napeFade) * hairMask;
+    const offset = -0.014 + hairMask * 0.014 + thick + tuft * hairMask;
     const hScale = Math.min(1, poleSin * 2.5);
     const rx = Math.max(0.0004, (sr * 1.04 + offset) * hScale);
     const rz = Math.max(0.0004, (sr * 0.96 + offset) * hScale);
-    const crownLift = 0.020 * sm(dir.y, 0.72, 1.0);
+    const crownLift = 0.022 * sm(dir.y, 0.72, 1.0);
     hPos.setXYZ(i, Math.sin(a) * rx, y + crownLift, Math.cos(a) * rz);
   }
   hairGeo.computeVertexNormals();
   smoothSeams(hairGeo);
   M(hairGeo, hairM, head);
 
-  // SQUARE SCULPTED BEARD GROWING OUT OF JAW/CHEEKS (sunk cleanly into skin at cheek border, clear mouth!)
-  const beardGeo = new THREE.SphereGeometry(1, 72, 56);
+  // THICK, SHORT, BROAD-TUFTED SQUARE BEARD COMING DOWN FROM HAIR IN FRONT OF EARS (zero flat plate!)
+  const beardGeo = new THREE.SphereGeometry(1, 80, 64);
   const bPos = beardGeo.attributes.position;
   for (let i = 0; i < bPos.count; i++) {
     bv.fromBufferAttribute(bPos, i);
     const dir = bv.clone().normalize();
     const uY = dir.y * 0.5 + 0.5;
-    const y = -0.030 + uY * 0.245;
+    const y = -0.032 + uY * 0.330; // reaches up to y = 0.298 in front of ears to connect directly into his hair!
     const a = Math.atan2(dir.x, dir.z);
     const absX = Math.abs(Math.sin(a));
-    const cheekH = 0.088 + 0.105 * Math.pow(absX, 1.6);
-    const upperFade = 1 - sm(y, cheekH - 0.024, cheekH + 0.008);
-    const frontMask = sm(Math.cos(a), -0.25, 0.25);
-    const mouthDist = Math.hypot((Math.sin(a) * 0.17) / 0.068, (y - 0.114) / 0.036);
+    // High connected sideburns right in front of the ears (y ~ 0.285), swooping organically down cheeks to mouth corners!
+    const sideburnH = 0.112 + 0.175 * Math.pow(absX, 1.45) + 0.008 * Math.sin(a * 11 + 0.5);
+    const upperFade = 1 - sm(y, sideburnH - 0.026, sideburnH + 0.010);
+    // Keep front & sideburns full, cleanly stopping just in front of the ears (cos(a) > -0.10)
+    const frontMask = sm(Math.cos(a), -0.22, 0.12);
+    // Open field of skin around his visible seated mouth
+    const mouthDist = Math.hypot((Math.sin(a) * 0.17) / 0.064, (y - 0.114) / 0.034);
     const mouthClear = sm(mouthDist, 0.72, 1.15);
     const mask = upperFade * frontMask * mouthClear;
 
-    const baseR = y >= 0.03 ? skullR(y) : skullR(0.03) * Math.pow(Math.max(0.001, (y + 0.030) / 0.060), 0.45);
-    const broadTuft = 0.007 * Math.cos(a * 9 + y * 6) * sm(cheekH - y, 0.01, 0.05);
-    const offset = -0.014 + mask * (0.014 + 0.018 + broadTuft);
+    const baseR = y >= 0.03 ? skullR(y) : skullR(0.03) * Math.pow(Math.max(0.001, (y + 0.032) / 0.062), 0.48);
+    // Broad strong dense tufts on jaw & chin (like boaz_old, shorter & rougher!)
+    const jawThick = 0.012 + 0.018 * sm(0.16 - y, 0, 0.12);
+    const tufts = (0.0085 * Math.pow(0.5 + 0.5 * Math.sin(a * 12 + y * 9 + 0.4), 1.4) + 0.0045 * Math.sin(a * 24 - y * 12)) * sm(sideburnH - y, 0.01, 0.05);
+    const offset = -0.014 + mask * (0.014 + jawThick + tufts);
     const rx = Math.max(0.001, baseR * 1.04 + offset);
     const rz = Math.max(0.001, baseR * 0.96 + offset);
     bPos.setXYZ(i, Math.sin(a) * rx, y, Math.cos(a) * rz);
@@ -1538,23 +1600,48 @@ function buildGideonWide({ THREE, clay, M }) {
   smoothSeams(beardGeo);
   M(beardGeo, hairM, head);
 
+  // SHORT THICK MOUSTACHE BELONGING TO THE BEARD (seated flush on upper lip, flowing around mouth into beard!)
+  const beardSide = [-1, 1].map(s => {
+    const g = new THREE.Group();
+    g.position.set(s * 0.016, 0.146, skullR(0.146) * 0.96 - 0.004);
+    head.add(g);
+    const mCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.002, 0.004),
+      new THREE.Vector3(s * 0.042, -0.002, -0.004),
+      new THREE.Vector3(s * 0.072, -0.026, -0.022),
+      new THREE.Vector3(s * 0.080, -0.050, -0.036),
+    ]);
+    const mGeo = new THREE.TubeGeometry(mCurve, 24, 0.0155, 14, false);
+    const mp = mGeo.attributes.position;
+    for (let i = 0; i < mp.count; i++) {
+      const x = mp.getX(i), y = mp.getY(i), z = mp.getZ(i);
+      const gr = 0.0028 * Math.sin(x * 130 + y * 80);
+      mp.setXYZ(i, x, y + gr * 0.5, z + gr);
+    }
+    mGeo.computeVertexNormals();
+    M(mGeo, hairM, g);
+    M(new THREE.SphereGeometry(0.0145, 12, 10), hairM, g).position.copy(mCurve.getPoint(0));
+    return { g, s, y0: 0.146 };
+  });
+
   const mouthY = 0.114;
-  const mouthZ = skullR(mouthY) * 0.96 + 0.003;
+  const mouthZ = skullR(mouthY) * 0.96 - 0.006;
   const faceRig = buildFaceRig(THREE, clay, M, head, {
     skinHex, browHex: hairHex, lipHex: '#80482b',
     eyeX: 0.056, eyeY: 0.252, eyeZ: 0.150, eyeR: 0.035, eyeSquashY: 0.90,
     browY: 0.296, browZ: 0.158, browW: 0.062, browThick: 0.0155,
-    mouthY, mouthZ, mouthW: 0.056,
+    mouthY, mouthZ, mouthW: 0.054,
+    beardSide,
   });
 
-  // Huge broad shoulders + seamless smin-blended short sleeves + muscular bare forearms + relaxed kit hands!
+  // Huge broad shoulders + seamless short sleeves + bare forearms flowing smoothly into kit palm root!
   const kh = makeKitHands(skinHex);
   const armCfg = {
     p0x: 0.205, p0y: 1.245, p0z: 0.0,
     sx: 0.325, sy: 1.225, sz: 0.0,
     upperLen: 0.30, foreLen: 0.28,
     rSh: 0.082, rEl: 0.066, rWr: 0.048,
-    skinMat: skM, bareForearm: true, cuffHex: apronHex, handScale: 1.18, clay,
+    skinMat: skM, bareForearm: true, cuffHex: apronHex, handScale: 1.18, clay, cleanWrist: true,
   };
   const armL = buildSculptedArmEnd(THREE, M, armCfg, body, 1, kh.L);
   const armR = buildSculptedArmEnd(THREE, M, armCfg, body, -1, kh.R);
@@ -1635,31 +1722,33 @@ function buildEzraReed({ THREE, clay, M }) {
     });
   }
 
-  // BALD CROWN + CRESCENT FRINGE OF HAIR GROWING OUT OF SIDES & BACK OF SKULL (zero floating side balls!)
-  const fringeGeo = new THREE.SphereGeometry(1, 72, 56);
+  // THIN OLD HAIR: soft feathered horseshoe fringe wrapping above both ears & across nape, fading cleanly into skin at top & neck!
+  const fringeGeo = new THREE.SphereGeometry(1, 80, 64);
   const fPos = fringeGeo.attributes.position;
   const bv = new THREE.Vector3();
   for (let i = 0; i < fPos.count; i++) {
     bv.fromBufferAttribute(fPos, i);
     const dir = bv.clone().normalize();
-    const y = 0.08 + (dir.y * 0.5 + 0.5) * 0.22; // y = 0.08..0.30
-    const sr = skullR(y);
+    const y = 0.06 + (dir.y * 0.5 + 0.5) * 0.26; // y = 0.06..0.32
+    const sr = skullR(Math.min(0.40, Math.max(0.04, y)));
     const a = Math.atan2(dir.x, dir.z);
-    // Hair lives around the sides above ears & across the back of the head (top crown bald!)
-    const backMask = sm(-dir.z, -0.22, 0.22);
-    const topTaper = 1 - sm(y, 0.235, 0.285);
-    const lowMask = sm(y, 0.115, 0.165);
-    let mask = backMask * topTaper * lowMask;
+    // Wraps cleanly around sides above ears (cos(a) < 0.25) and across the back!
+    const backMask = sm(-Math.cos(a), -0.30, 0.18);
+    const topEdge = 0.248 + 0.006 * Math.sin(a * 7 + 0.4);
+    const botEdge = 0.105 + 0.045 * Math.pow(Math.max(0, Math.abs(Math.sin(a)) - 0.55), 1.2) + 0.005 * Math.cos(a * 9);
+    const topFade = 1 - sm(y, topEdge - 0.045, topEdge + 0.012);
+    const lowFade = sm(y, botEdge - 0.015, botEdge + 0.045);
+    let mask = backMask * topFade * lowFade;
     // Keep ears cleanly uncovered!
     const ex = Math.abs(Math.sin(a) * sr * 0.92);
     const ez = Math.cos(a) * sr * 1.04;
-    const earClear = Math.hypot((ex - 0.104) / 0.044, (y - 0.194) / 0.050, (ez + 0.006) / 0.046);
-    mask *= sm(earClear, 0.72, 1.28);
+    const earClear = Math.hypot((ex - 0.104) / 0.045, (y - 0.194) / 0.052, (ez + 0.006) / 0.046);
+    mask *= sm(earClear, 0.72, 1.30);
 
-    // Few broad sculpted tuft lobes flaring gently above ears & around nape
-    const broadTuft = 0.011 * Math.pow(0.5 + 0.5 * Math.cos(a * 7 + 0.4), 1.3);
-    const sideFlare = 0.014 * sm(Math.abs(Math.sin(a)), 0.55, 0.95) * sm(y, 0.20, 0.25);
-    const offset = -0.012 + mask * (0.012 + 0.014 + broadTuft + sideFlare);
+    // Gentle soft wispy tufts fading smoothly to 0 at both upper & lower borders
+    const softTuft = 0.006 * Math.pow(0.5 + 0.5 * Math.cos(a * 11 + y * 14), 1.2);
+    const sideFlare = 0.010 * sm(Math.abs(Math.sin(a)), 0.65, 0.96) * sm(y, 0.19, 0.24) * (1 - sm(y, 0.24, 0.28));
+    const offset = -0.010 + mask * (0.010 + 0.009 + softTuft + sideFlare);
     const rx = Math.max(0.001, sr * 0.92 + offset);
     const rz = Math.max(0.001, sr * 1.04 + offset);
     fPos.setXYZ(i, Math.sin(a) * rx, y, Math.cos(a) * rz);
@@ -1669,7 +1758,7 @@ function buildEzraReed({ THREE, clay, M }) {
   M(fringeGeo, hairM, head);
 
   const mouthY = 0.094;
-  const mouthZ = skullR(mouthY) * 1.04 + 0.002;
+  const mouthZ = skullR(mouthY) * 1.04 - 0.006;
   const faceRig = buildFaceRig(THREE, clay, M, head, {
     skinHex, browHex: hairHex, lipHex: '#b27b56',
     eyeX: 0.038, eyeY: 0.232, eyeZ: 0.104, eyeR: 0.030, eyeSquashY: 0.95,
@@ -1677,14 +1766,14 @@ function buildEzraReed({ THREE, clay, M }) {
     mouthY, mouthZ, mouthW: 0.038,
   });
 
-  // Seamless smin-blended long slender sleeves + relaxed kit hands (palms toward thighs!)
+  // Seamless smin-blended long slender sleeves + clean wide cuffs + relaxed kit hands (palms toward thighs!)
   const kh = makeKitHands(skinHex);
   const armCfg = {
     p0x: 0.088, p0y: 1.375, p0z: 0.0,
     sx: 0.148, sy: 1.360, sz: 0.0,
     upperLen: 0.34, foreLen: 0.32,
     rSh: 0.037, rEl: 0.031, rWr: 0.025,
-    skinMat: skM, bareForearm: false, cuffHex: sashHex, handScale: 0.86, clay,
+    skinMat: skM, bareForearm: false, cuffHex: sashHex, handScale: 0.86, clay, cleanWrist: true,
   };
   const armL = buildSculptedArmEnd(THREE, M, armCfg, body, 1, kh.L);
   const armR = buildSculptedArmEnd(THREE, M, armCfg, body, -1, kh.R);

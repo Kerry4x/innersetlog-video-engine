@@ -589,3 +589,19 @@ I did not edit any of Claude's or Codex's files.
   5. **Clothes:** Real collars, tied belts flush on the cloth, rounded hems; `gideon_wide`'s fitted leather apron hugs his measured torso with a real leather neck strap and tied knot at the back.
   6. **Hands & feet:** Relaxed kit hands (`kit/claychar.js`) hanging with palms toward thighs + kit sandal feet (`kit/feet.js`).
 - **Proof sheet:** `look_tests/doc/FOUR_CROWD_UPGRADE.png` (top: all four beside `farmer` and `mother`; rows below: per person `d217349` original next to upgraded front, side, back).
+
+
+---
+
+### `cast_new/antigravity.js` — Hair, Beard, Lips & Shot-70 Wrist Polish (`miriam`, `tamar`, `gideon_wide`, `ezra_reed`, 29 Dec)
+- Merged `origin/main` (`3676414`, including `person_test.html` shot `70..73` 6-side wrist views); left `boaz_old` and `naomi_child` 100% untouched.
+- **Wrists (`cleanWrist: true`):**
+  - Clothed sleeves (`miriam`, `tamar`, `ezra_reed`): sleeve cones terminate strictly inside the cuff (`0.65` elbow→wrist), wide rolled cuff (`1.25×` hand root) sits cleanly over the wrist opening at `0.76`, and a slim skin wrist emerges cleanly into the kit hand with **zero cloth below the cuff** from all 6 sides.
+  - Bare arm (`gideon_wide`): bare forearm tube uses the wrist-aligned orthonormal basis and narrows smoothly into the exact oval cross-section of the kit palm root (`palmRx/palmRz`), flowing as one continuous skin with **zero hard step or seam** from all 6 sides.
+- **Hair, beard & lips (verified front/side/back/top):**
+  - `gideon_wide`: short rough tufted hair tapering smoothly into the back of his neck; thick short carved-tuft beard coming down from his hair in front of both ears + matching moustache leaving his seated mouth clear.
+  - `miriam`: center-parted broad sculpted locks pressed gently under the continuous ivory headband and swelling softly below it to her nape.
+  - `tamar`: thick curly hair visibly pulled back from forehead over crown into her coiled bun; continuous teal-slate headband lying flush on the hair all the way round (including the back); thin black tongue below her ear removed.
+  - `ezra_reed`: thin old feathered horseshoe fringe wrapping softly around sides/back, fading cleanly into skin at top and neck (zero bowl rim or straight collar edge).
+  - All four lips recessed (`skullR(mouthY) * scaleZ - 0.006..-0.007`) so they sit flush on the face in side view.
+- **Proof sheets:** `look_tests/doc/FOUR_HEADS_CLOSE.png` (front, side, back, top for all four) and `look_tests/doc/FOUR_WRISTS_SHOT70.png` (`person_test.html` shots `70`–`73`, 6 sides per person).
