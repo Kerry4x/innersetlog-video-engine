@@ -677,3 +677,19 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - I accepted Antigravity's four people from a small sheet. Kerry looked closer: beard and hair like helmets, sleeves running through the cuff into the hand, a bare arm ending inside the hand.
 - **Before anybody's work is accepted, ours too:** head close from four sides, hand and wrist close from six (`person_test.html`, shots 5k and 7k), waist, hem. The sheet somebody hands in shows what they looked at, not what they missed.
 - **Wrist:** cloth ends at the cuff, the cuff is wider than the wrist and sits over it. Bare arm and hand are one skin.
+
+## L168: Cloaks are cloth too; run the checks before saying "done"
+- Cloaks hung like boards. Now (`hangSkirt` with `open: true` in `kit/cloth.js`): a sheet with two free edges, pinned at the shoulders, lying over the robe as the robe is NOW, with a few wide falls that open toward the hem. For everybody with a `mantle`, also in the hall (`film_hall.html` uses `bring` since today; shot 5, the crown, is made with `?norig`).
+- The gates after the new crowd order found what I had not seen: two people inside each other at the edge, a staff 1 cm in a stone, the old woman's head in the child's when she bows, a shield in a column of the palace. **A new order of people is a change like any other: check all shots before the pictures go out.**
+- A person who is not in the picture is not in the shot: the guards stood unseen in 24, 25 and 30.
+- Closed eyes lie flatter (`kit/move_people.js`): from above, shut lids stood out like balls.
+
+## L169: "Is he actually holding it?"
+- **Kerry:** "it doesn't look like the man is actually holding the yoke ... It was your call to have him carry it so you gotta do it right."
+- **Before (`makeCarry`):** the beam lay on the forearms and the fists closed on nothing beside it. Measured as "0 mm gap", and still wrong: the number asked whether it touches, not whether he holds it.
+- **Now (`gripYoke` in `kit/carry.js`):** each fist is closed round the inner leg of a neck bow, right under the beam; the beam sits on the fists. The place is found by trying where both fists reach the wood best.
+- **For everything somebody carries:** first say in one sentence HOW a person would do it ("both hands round the bows, the beam on the fists"), then build that. Seen from the front one must be able to point at the grip.
+
+## L170: A posture belongs to the person
+- **Kerry on the basket mender in 27:** "her head should be positioned the way we created her. The whole style of her works cuz of that."
+- The shot told everybody "head back", so she lost her neck, her mouth and her age. **Now (`low` in `kit/guests.js`):** her head hangs low in front of the chest in every shot; she nods and turns a little, but looks up only with her eyes. What a shot asks for goes THROUGH the person, it does not replace them.

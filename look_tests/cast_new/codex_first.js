@@ -28,7 +28,7 @@ export const DESIGNS = {
     title: 'The basket mender', story: 'A stooped older woman carries repaired baskets home to the households they came from.',
     height: 1.56, hem: 0.195, shoulder: 0.194, hip: 0.268, reach: 0.435, stance: 0.112,
     skull: [0.205, 0.178, 0.153], jaw: 0.19, crown: -0.23, slope: 0.13,
-    nose: [-0.05, 0.047, 0.078, 0.092], eye: [0.089, 0.035, 0.050, 0.030],
+    nose: [-0.034, 0.047, 0.066, 0.092], eye: [0.089, 0.035, 0.050, 0.030],
     ear: [0.033, 0.052, 0.034], mouth: 0.107, pose: [0.188, -0.09], stoop: 0.30,
     skin: '#985f46', garment: '#645872', trim: '#9c775e', mantle: '#a79a83', hair: '#c5b8a4',
     coiffure: 'cropped', finished: true,
@@ -381,7 +381,7 @@ export function build(who, { THREE: T }) {
 
   }
 
-  const mouthY = headCenter - sy * 0.57;
+  const mouthY = headCenter - sy * (who === 'basketmender' ? 0.615 : 0.57) /* her nose hung over her mouth: open, only two black corners were seen */;
   const mouthLayers = [dark, lightLip].map(surface => {
     const geometry = small.clone();
     const mesh = new T.Mesh(geometry, surface);
