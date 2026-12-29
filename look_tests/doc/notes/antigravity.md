@@ -605,3 +605,36 @@ I did not edit any of Claude's or Codex's files.
   - `ezra_reed`: thin old feathered horseshoe fringe wrapping softly around sides/back, fading cleanly into skin at top and neck (zero bowl rim or straight collar edge).
   - All four lips recessed (`skullR(mouthY) * scaleZ - 0.006..-0.007`) so they sit flush on the face in side view.
 - **Proof sheets:** `look_tests/doc/FOUR_HEADS_CLOSE.png` (front, side, back, top for all four) and `look_tests/doc/FOUR_WRISTS_SHOT70.png` (`person_test.html` shots `70`–`73`, 6 sides per person).
+
+---
+
+## Combined Hand-In: Four Crowd Final Surgical Polish + New Woman (`antigravity_trader.js`)
+
+### Part B — Who she is (The market trader — `look_tests/cast_new/antigravity_trader.js`)
+
+Talia is a sharp-eyed woman in her late forties who runs a small cloth stall near the gate and weighs every silver coin twice before she lets go of her goods. She is no villain and no joke — just a grounded person from the crowd who has kept her household fed through lean years by noticing what everyone else misses. She stands tall and straight (1.68 m) with her weight settled evenly, wearing a calm deep slate-indigo wool dress (`#3d5a6c`) with a warm sand-ochre rolled collar, matching wide cuffs and hem (`#cbb38a`), and a dark oiled leather belt (`#4e3424`) with a small leather coin pouch knotted at her right hip (no baskets). Her thick matte dark-chestnut hair (`#3c261b`) is swept cleanly back from her forehead in broad sculptural waves into a full high folded chignon at the back of her crown, leaving her ears and her exact half-lidded appraising gaze from `antigravity_mender.js` completely clear.
+
+**What stayed from `antigravity_mender.js`:**
+- Exact skull profile, skin tone (`#985f46`), generous rounded nose, curved terracotta lips (`#7c4835`), broad sculpted clay ears, and her signature half-lidded appraising eye rig (`baseLid: 0.17`).
+- Clean `kit/sculpt.js` `smin`-blended continuous shoulders & sleeves, real sculpted rolled collar, calm cloth, and physical-metre cuff alignment (`wrBack = p3 - fDir * rWr * 1.95`, `cuffPos = p3 - fDir * rWr * 1.45`).
+
+**What changed:**
+- **New hair:** ONE unified `kit/sculpt.js` `smin` SDF hairpiece with volume, few broad smooth sculpted forms, clean arched forehead hairline, full folded high chignon with sand-ochre ribbon — zero fine even grooves and zero flat ring.
+- **New body & wardrobe:** Taller (1.68 m vs 1.56 m), leaner, upright posture (zero stoop), deep slate-indigo & sand-ochre palette, leather belt + coin pouch, zero baskets.
+- **Angry face fixed:** `setFace({ angry: 0.8, lid: 0.12 })` now keeps her upper eyelids clearly OPEN (`topClose` clamped `<= -0.18` when `angry > 0.15` and `lid < 0.25`) under sharply angled brows.
+
+### Part A — Final surgical fixes on `miriam`, `tamar`, `gideon_wide`, `ezra_reed` (`look_tests/cast_new/antigravity.js`)
+*(With `boaz_old` and `naomi_child` 100% untouched.)*
+
+1. **Headbands (`miriam`, `tamar`):** Closed `CatmullRomCurve3` with `i < 56` and seam placed at the back (`a = Math.PI`) — forehead slit completely eliminated; `miriam`'s band cleared cleanly over her side locks.
+2. **`miriam`:** Center-parted broad locks start right off the crown top, tuck cleanly under the band, swell below, with smooth lower side hairline and pole-faded crown top.
+3. **`ezra_reed`:** Thin arched crescent back hair feathered smoothly in both thickness (`0.0042 m` peak, flushing into skull) and vertex color toward scalp skin at top, sides, and nape; sleeves aligned by physical-metre offset so they terminate cleanly inside the cuffs (zero bracelet gap in shot `73`).
+4. **`gideon_wide`:** Hair + sideburns + square beard + moustache rebuilt as ONE unified `kit/sculpt.js` `smin` SDF growth (`gideonHairSDF`) with clear brow-to-temple skin strip, smooth nape taper, solid sculpted crown dome (bounding box raised to `y = 0.50`), and smoothed bare forearm-to-palm wrist transition (shot `72`).
+5. **`tamar`:** Cuff color changed to teal (`#53686c`) matching headband & belt; wider arm clearance (`sx: 0.214`, `out: 0.28`) so zero sleeve sinks into her wide skirt; two-tone sleeve-vs-skirt color determined by exact SDF membership (`sleeveMinSDF < torsoSDF`).
+6. **Hair color & matte finish:** Lightened one step (`#2f2018`–`#32231a`, `roughness: 0.92`) so sculptural forms read clearly in back and shaded views.
+
+### Proof sheets checked
+- `look_tests/cast_new/FOUR_HEADS_CLOSE.png` — `miriam`, `tamar`, `gideon_wide`, `ezra_reed` from front, side, back, and top under front + rear fill light.
+- `look_tests/cast_new/FOUR_PARTS_CHECK.png` — color-coded part-separation check across all four crowd characters (head front, head 3/4, body front, body 3/4).
+- `look_tests/cast_new/FOUR_WRISTS_SHOT70.png` — `person_test.html` shots `70..73` (6-side wrist inspection for all four).
+- `look_tests/cast_new/TRADER_SHEET.png` — `trader` standing beside `farmer`, `mother`, and `antigravity_mender`, plus 3/4 & back full body, plus front/side/back/top head close-ups and `ANGRY` open-eye check.
