@@ -82,3 +82,5 @@ Before a person is changed: name the version Kerry liked, write down what makes 
 ## State of the partners' people (29 December)
 - **In the film:** `boaz_old`, `naomi_child`, `basketmender`, `loomkeeper`, `runner` (heads theirs, bodies ours: `kit/guests.js`).
 - **On the shelf, branch `antigravity/doc`, commit `e3724ba`:** `miriam`, `tamar` (Solomon and the two mothers), `ezra_reed`, `gideon_wide`, `antigravity_trader.js`. Bodies, faces, wrists are good. **Hair is still to be done by Claude before one of them is used:** gideon = front and moustache of `5e6e530` + the one-piece growth of `e3724ba`, ear free; miriam and the trader need form on top of the head; ezra's back hair must fade out.
+  - **Ezra, KEEP from his FIRST version (`d217349`), Kerry:** the thick grey tufts beside the ears, "you could see them from the front which actually gave him that old man look". Flat hair makes him "just a bald dude and he looks young". So: tufts back, thick, seen from the front, only with form in them and grown out of the head.
+  - **Gideon:** Kerry sees the look, it exists in real life, but it can be done better.
