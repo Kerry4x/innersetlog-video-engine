@@ -78,3 +78,7 @@ Before a person is changed: name the version Kerry liked, write down what makes 
 - **Kept for the Solomon story (two mothers, one child, 1 Kings 3:16-28):** `miriam` and `tamar`. They do NOT stand in the Rehoboam crowd: whoever plays a main part is not seen as a passer-by before.
 - **For our assets, any story:** `ezra_reed`, `gideon_wide`, and the woman Antigravity made out of the basket mender.
 - **Into the Rehoboam crowd:** `boaz_old`, `naomi_child`, `basketmender`, `loomkeeper`, `runner`.
+
+## State of the partners' people (29 December)
+- **In the film:** `boaz_old`, `naomi_child`, `basketmender`, `loomkeeper`, `runner` (heads theirs, bodies ours: `kit/guests.js`).
+- **On the shelf, branch `antigravity/doc`, commit `e3724ba`:** `miriam`, `tamar` (Solomon and the two mothers), `ezra_reed`, `gideon_wide`, `antigravity_trader.js`. Bodies, faces, wrists are good. **Hair is still to be done by Claude before one of them is used:** gideon = front and moustache of `5e6e530` + the one-piece growth of `e3724ba`, ear free; miriam and the trader need form on top of the head; ezra's back hair must fade out.
