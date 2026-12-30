@@ -6,3 +6,6 @@
 - The gallows, their idea, fifty cubits (about 75 feet), "the thing pleased Haman": 5:14. Hanged on it himself: 7:10.
 - Left out on purpose: his plan against all the Jews (chapter 3), and why he fell (chapters 6 and 7). To say in the caption: there is more to the story.
 - "He gave it to the one man": our reading of 5:13.
+
+# People (first look 30 December: `look_tests/cast_new/haman.js`, `person_test.html?file=haman`)
+Haman: tall court cap, plum and gold, chest out. Mordecai: broad, low, plain wool, calm and dignified, an ordinary face, never a joke about him. Zeresh, his wife. Still missing: the king and queen of Persia (only if the script needs them), the gate with the bowing servants (they need a bow: `bow_test.html` exists), Haman's house with friends at the table, the gallows seen from afar, the bed at night with the phone (exists).
