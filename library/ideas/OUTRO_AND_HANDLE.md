@@ -15,3 +15,9 @@
 - Never on a KJV quote, never on a face, never where the story is heaviest.
 - It does not stop a thief, but it shows whose it is and brings people back.
 - It must be the same handle on all platforms, or one sign is wrong somewhere.
+
+## Decided so far (Kerry, 30 December)
+- The look: a scroll opens before the last picture. No voice, the last sentence keeps the last word. 2.4 seconds.
+- Kerry on the first try: the text was all over the place; the username is not the point (the platform shows it anyway), **following / subscribing is**; and the letters looked slapped on like an overlay "with no works done to them".
+- So: ONE big word. Letters belong to their material: pressed in wax, soaked in as ink, or laid as clay (`look_tests/outro2.html?v=A|B|C`). Above it one small line. No username.
+- Username in the scenes: `@thenonewthing`, first place: the chalk board of the cafe.
