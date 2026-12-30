@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Picture finish of the Rehoboam short: captions, one blow on "scorpions.".   finish.py FRAMES_DIR FROM TO OUT.mp4 [SOUND.wav]   FRAMES_DIR/0000.png ... (join.py), FROM / TO are frames of the whole video; FIRST=1568 if the folder starts later"""
-import sys, os, subprocess; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../../..'); sys.path[:0] = [ROOT + '/post', HERE]
+import sys, os, glob, subprocess; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../../..'); sys.path[:0] = [ROOT + '/post', HERE]
 from PIL import Image; import vfx; from captions import Captions; from words import WORDS, KEEP, Y
 D, A, B, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; SND = sys.argv[5] if len(sys.argv) > 5 else None; F0 = int(os.environ.get('FIRST', 0)); CAP = Captions(WORDS, Y, KEEP); SIZE = (1080 * vfx.K, 1920 * vfx.K)
+OUTRO = sorted(glob.glob(os.environ['OUTRO_DIR'] + '/*.png')) if os.environ.get('OUTRO_DIR') else []; END = 2182  # the outro (outro.html, SUBSCRIBE or FOLLOW) follows after the last shot, without captions
 def frame(i):
+    if i >= END: im = Image.open(OUTRO[min(i - END, len(OUTRO) - 1)]).convert('RGB'); return im if im.size == SIZE else im.resize(SIZE, Image.LANCZOS)
     t = (i + .5) / 24; im = Image.open(f'{D}/{i - F0:04d}.png').convert('RGB'); im = im if im.size == SIZE else im.resize(SIZE, Image.LANCZOS); dx, dy = vfx.shake(t, [(56.30, 12, .4)])
     if dx or dy: im = vfx.camera(im, 1.02, dx, dy, .4)
     c = CAP.at(t)

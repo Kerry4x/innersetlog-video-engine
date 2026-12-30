@@ -8,3 +8,4 @@
 - Then: `join.py hq 1-45`, `OUTRO=2.4 finish/sound.py`, `SCALE=2 CRF=15 finish.py` for YouTube (4K, SUBSCRIBE), 1080 for TikTok, Instagram, Facebook (FOLLOW).
 - Then the posting pack (library/POSTING_PLAYBOOK.md).
 - **Before a shot counts as good:** `python3 production/rehoboam/tools/frames_ok.py hq/kN` (no black, no stuck frames: when memory runs out the browser goes on writing black pictures and still says done). No test pages while three lanes run.
+- Last step: `OUTRO_DIR=<outro frames SUBSCRIBE> SCALE=2 CRF=15 python3 production/rehoboam/finish/finish.py hq/full 0 2240 OUT.mp4 SOUND.wav` (2182 frames + 58 of the outro; SOUND made with OUTRO=2.4). Cover: `posting/make_cover.py` (done, from shot 4).
