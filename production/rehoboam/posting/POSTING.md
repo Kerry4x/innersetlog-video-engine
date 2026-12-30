@@ -1,5 +1,5 @@
 # Rehoboam: posting pack
-Video: `REHOBOAM_YOUTUBE_4K.mp4` for YouTube (ends on SUBSCRIBE), `REHOBOAM_TIKTOK_INSTAGRAM_FACEBOOK.mp4` for the rest (ends on FOLLOW). 1:33, 9:16, no watermark. Cover: `cover.jpg`. YouTube subtitles: `captions.srt`.
+Video: `REHOBOAM_YOUTUBE_4K_V2.mp4` for YouTube (ends on SUBSCRIBE), `REHOBOAM_TIKTOK_INSTAGRAM_FACEBOOK_V2.mp4` for the rest (ends on FOLLOW). 1:33, 9:16, no watermark. Cover: `cover.jpg`. YouTube subtitles: `captions.srt`.
 Upload the original file to every app. Never download it from one app to post on another: that adds a watermark, which can cut reach.
 
 ## YouTube Shorts
