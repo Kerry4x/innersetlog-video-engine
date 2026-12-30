@@ -771,3 +771,9 @@ Every second of sound was in the file; the 1080p file with the same sound played
 
 ## L184 (30 December, Kerry): "We never figured out a look that fits the women in our videos"
 Our women of the Bible were the men's recipe (tube eyes with heavy lids, the same nose) with a cloth on top. **The recipe now** (`look_tests/cast_new/women.js`): the face of our modern women (softer eyes, small wedge nose, real lips, arched brows), hair that is SEEN, slim neck and shoulders, something fine on the head (a band that lies on the hair) instead of a tent. A calm face carries a trace of a smile. The idea of visible hair and calmer eyes came from Antigravity's Miriam and Tamar. Tried and dropped: hair up with a fringe (looks like a boy). Open: a fine veil behind the hair falls stiffly.
+
+## L185 (31 December, Kerry): "her hair stands up ... her body and the pose she's in looks like the men"
+- **Hair:** hung straight out at the sides like a wig. `kit/hair_today.js` has `close` (comes in to the neck below the cheeks) and `even` (ends cut evenly instead of in points); robes now give `R.clothF`, so long hair feels the shoulder and lies on it, and follows every turn of the head.
+- **Body:** a woman wore the men's trunk, only a little narrower. `fem: true` in `buildPerson`: own outline (waist in, hips out, soft chest), slim arms, neck, cuffs and collar, hands 0.86, a finer belt that lies on the waist. Men are unchanged to the pixel.
+- **Pose:** arms hanging beside the body or one fist in front = the men's stand. Hers: weight on one leg (sway, twist, shift), hands resting in each other in front of the waist (`HOLD.reach`), head a little tilted. See `look_tests/women_move.html`.
+- **For every woman from now on:** `cast_new/women.js` is the starting point.

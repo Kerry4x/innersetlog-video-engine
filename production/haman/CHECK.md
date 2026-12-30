@@ -1,3 +1,5 @@
+**Script v1 approved by Kerry (31 December). Kerry records the voiceover.** Haman and his cap approved. Zeresh: face and hair direction approved; open: hair must lie down, body and pose of her own.
+
 # Haman: where every sentence comes from (KJV)
 - Put above every other prince: Esther 3:1. Everybody at the gate bowed, Mordecai did not: 3:2.
 - The best day: "joyful and with a glad heart" 5:9 (the words "best day" are ours). The queen's dinner, only he and the king: 5:12.
