@@ -1,7 +1,7 @@
 # Final render in 4K (started 30 December)
 
 - One shot: `production/rehoboam/tools/render_clip.sh SHOT OUTDIR 2` (2160x3840). Lanes: `<scratchpad>/hq/lane.sh ID shots...` writes `hq/kN/*.jpg` (quality 97, 4:4:4), `hq/okN` when a shot is ready, `hq/lockN` while it runs. After a crash: remove the lockN of shots without okN whose pid is dead, start the lane again.
-- At most two crowd shots (6 7 8 9 10 24 25 26 27 28 29 30) at once: memory.
+- Only ONE crowd shot (6 7 8 9 10 24 25 26 27 28 29 30) at a time, next to two others: with two, memory ran out twice. `hq/tail.sh` makes the missing crowd shots one after the other.
 - A tracked background watcher must always run, else the machine sleeps and the renders die.
 - Look at every shot when it is ready (first, middle, last frame, enlarged): the same picture as the approved round 2, only sharper. Shot 10 carries the username cut into the step.
 - Outro: `outro.html?word=SUBSCRIBE|FOLLOW` with ss 2, frames 0 to 57 (2.4 s), after shot 45. Text approved by Kerry: line 97, light brown.
