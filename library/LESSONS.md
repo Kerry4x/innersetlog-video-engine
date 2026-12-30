@@ -757,3 +757,8 @@ The check said 0 and was wrong: it looked at 6 moments of a full step and at a f
 Two dark specks on the bent elbow of the yellow sweater and a ragged hem. Single points of the sculpted sweater had a light direction measured across a kink of the shape, and a few triangles were folded over.
 - **Now:** `mend()` in `kit/modern_body.js`: such points take the mean of their neighbours, folded triangles are drawn flat.
 - **Rule:** look at one 4K frame of every shot, enlarged, before the final render goes through.
+
+## L182 (30 December): two more things only 4K shows
+- **Rings on the wall round a head:** the soft contact shadow is measured in steps, the same for every pixel. `kit/soft_ao.js` starts them at another place in every pixel: one gradient, same strength. Used in `film_modern`, `film_hall`, `film_friends`; every new page with a GTAOPass calls `softAO(ao)`.
+- **Ragged collar under the chin:** the jaw was measured on a coarse grid; the measure is smoothed now (`kit/modern_body.js`).
+- **Memory:** next to a crowd render only ONE test page at a time (two killed 45 minutes of work). `hq/guard.sh` lets the test page die first.
