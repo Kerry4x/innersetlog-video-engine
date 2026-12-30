@@ -5,7 +5,7 @@ THE MUSIC IS STEADY (Kerry, L178: "the music should stay steady. We shouldn't be
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../post'))
 import numpy as np, audio as A
 from audio import note, put, pan, db, raw, n_
-T = 2182 / 24; N = n_(T); bed = np.zeros((N + n_(5), 2)); mel = np.zeros_like(bed); drm = np.zeros_like(bed); fx = np.zeros_like(bed); B = .625
+OUT = float(os.environ.get('OUTRO', 0)); T = 2182 / 24 + OUT; N = n_(T); bed = np.zeros((N + n_(5), 2)); mel = np.zeros_like(bed); drm = np.zeros_like(bed); fx = np.zeros_like(bed); B = .625
 # ---- the bed: four chords, 5 s each, round and round, always equally strong: (start, end, cello + viola notes over the low D, strength)
 LOOP = [(50, 57, 62, 65), (50, 58, 62, 65), (53, 57, 60, 65), (50, 58, 62, 67)]; CH = [(a, min(a + 5, T), LOOP[i % 4] if a + 5 < T else (50, 57, 62, 65), .8) for i, a in enumerate(np.arange(0, T, 5.0))]
 for i, (a, b, ns, s) in enumerate(CH):
@@ -38,6 +38,7 @@ add(75.75, 'foley-paper-slide', -18, -.15); add(77.0, 'foley-wood-touch', -18, .
 for i, t in enumerate((78.7, 79.23, 79.77, 80.3)): add(t, 'foley-wood-touch', -23 - i * 1.5, .15 * i, .72)     # she goes
 add(80.75, 'foley-paper-slide', -18, -.1);                                                       # another answer. On YES: nothing, his arms are enough
 add(86.9, 'foley-paper-slide', -24, .3); add(88.25, 'whoosh-medium-soft', -21); add(89.0, 'foley-paper-slide', -18)        # the first answer comes toward us
+if OUT: add(90.95 + .12, 'foley-paper-slide', -13); add(90.95 + .74, 'impact-medium-soft', -13); add(90.95 + .74, 'foley-wood-touch', -14, 0, .8)   # the outro: the scroll opens, the seal is pressed (outro.html: 0.62 to 0.75 s)
 # ================= mix
 v = np.zeros((N, 2)); vo = A.load('assets/voice/rehoboam_vo.mp3'); k = min(N, len(vo)); v[:k] = vo[:k]; raw_rms = A.rms(v[:k][np.abs(v[:k]).max(1) > .02]); VG = db(float(os.environ.get('VG', -17.3 - raw_rms))); v *= VG; e = A.speaking(v / VG); sp = e > .85        # one constant volume for the whole voice, nothing else
 music = A.hp(music[:N], 28); BED = float(os.environ.get('BED', -12.6)); music *= db(A.rms(v[sp]) + BED - A.rms(music[sp])); music *= db(-1.5 * e)[:, None] / db(-1.5)
