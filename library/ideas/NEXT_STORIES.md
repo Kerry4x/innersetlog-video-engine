@@ -1,4 +1,5 @@
-# Next stories (collected 30 December). Kerry chooses; nothing here is decided
+# Next stories (collected 30 December). 
+**Decided (Kerry, 30 December): Haman is next.** His own words for why: one small thing is enough to ruin somebody's day, even though plenty of good happens, and that small thing may have lasted 5 seconds. The five seconds belong into the script. The other ideas: Kerry is giving thoughts on the full list; nothing there is decided
 Every quote was checked against a KJV text. "Have / missing" is what our kit holds today. Where the Bible does not say what somebody felt, it is marked as our reading.
 
 | # | Story | The human nature | Quote (exact) | Today | Work |

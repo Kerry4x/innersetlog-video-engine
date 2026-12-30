@@ -3,10 +3,8 @@ Video: `REHOBOAM_YOUTUBE_4K.mp4` for YouTube (ends on SUBSCRIBE), `REHOBOAM_TIKT
 Upload the original file to every app. Never download it from one app to post on another: that adds a watermark, which can cut reach.
 
 ## YouTube Shorts
-**Title** (Kerry chooses)
-1. The King Who Got the Perfect Answer *(recommended: it makes one ask what went wrong, and it does not tell)*
-2. He Lost Ten Tribes With One Sentence
-3. The King Who Asked the Wrong Friends
+**Title**
+The King Who Got the Perfect Answer
 
 **Description**
 The story of King Rehoboam, the son of Solomon (1 Kings 12).

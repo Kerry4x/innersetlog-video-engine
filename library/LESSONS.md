@@ -763,3 +763,8 @@ Two dark specks on the bent elbow of the yellow sweater and a ragged hem. Single
 - **Ragged collar under the chin:** the jaw was measured on a coarse grid; the measure is smoothed now (`kit/modern_body.js`).
 - **Squares in a soft shadow** (cups in front of the blue robe): a 1024 shadow map is too coarse for 4K; 4096 with the radius raised by the same measure (4 -> 14) looks equally soft.
 - **Memory:** next to a crowd render only ONE test page at a time (two killed 45 minutes of work). `hq/guard.sh` lets the test page die first.
+
+## L183 (30 December, Kerry): the sound of the 4K file "goes out around 16 seconds"
+Every second of sound was in the file; the 1080p file with the same sound played well. At 16 s the crowd walks in and the picture ran at about 35 to 40 Mbit/s, most likely too much for the player. Not proven.
+- **Now:** the 4K file is made in one piece with a ceiling (`MAXRATE=20M` in `finish/finish.py`), a full picture every 2 seconds, and sound without gaps (packets checked: loudnorm had left a hole of 0.1 s at 90.4 s, closed with `aresample=async=1`).
+- **Check before sending:** gaps between sound packets, loudness every 4 seconds to the end, highest bit rate of any second.
