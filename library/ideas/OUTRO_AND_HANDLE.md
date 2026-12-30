@@ -22,3 +22,4 @@
 - So: ONE big word. Letters belong to their material: pressed in wax, soaked in as ink, or laid as clay (`look_tests/outro2.html?v=A|B|C`). Above it one small line. No username.
 - Username in the scenes: `@thenonewthing`, first place: the chalk board of the cafe.
 - **Second round, Kerry:** the wax, ink and clay versions were "too strong": dark tones, too much engraving. Wanted: the light first scroll and the way it rolls out, `@thenonewthing` small at the bottom exactly as it was, the line "The next story is already written.", the button pushed back a little (less border, less shadow), the text a little closer to the paper. **Balance: text and button meet in the middle, neither goes to an extreme.** -> `look_tests/outro.html?word=SUBSCRIBE|FOLLOW`
+- **Fourth round, Kerry:** no line above the button at all. Only the button and `@thenonewthing` in the light brown (#5a3820), the same space above and below, the scroll a little lower (the old man looks over it).
