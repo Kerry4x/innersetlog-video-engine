@@ -777,3 +777,9 @@ Our women of the Bible were the men's recipe (tube eyes with heavy lids, the sam
 - **Body:** a woman wore the men's trunk, only a little narrower. `fem: true` in `buildPerson`: own outline (waist in, hips out, soft chest), slim arms, neck, cuffs and collar, hands 0.86, a finer belt that lies on the waist. Men are unchanged to the pixel.
 - **Pose:** arms hanging beside the body or one fist in front = the men's stand. Hers: weight on one leg (sway, twist, shift), hands resting in each other in front of the waist (`HOLD.reach`), head a little tilted. See `look_tests/women_move.html`.
 - **For every woman from now on:** `cast_new/women.js` is the starting point.
+
+## L186 (31 December, Kerry): "remove the little dot on her nose", head and arms do not fit her body, "the middle of nowhere"
+- **Nose:** the dot was a ball set on the point of the wedge nose. `softNose()` in `cast_new/women.js`: one piece, measured on this face and melted into the skin, no part put on top. (The modern people still have the ball: change them the same way when they are next used.)
+- **Head:** a narrow body needs a narrower, smaller head: `egg`, scale 0.86, `softJaw()` runs from the cheeks to a small chin. A square jaw belongs to the men.
+- **Arms:** hers get thinner from shoulder to wrist (his are as thick below as above); hands 0.78. **When a body is changed, every part of it is changed: trunk, neck, head, arms, hands.**
+- **Places:** an open gate or window always shows something behind it: street, houses, trees, hills.
