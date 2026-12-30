@@ -761,4 +761,5 @@ Two dark specks on the bent elbow of the yellow sweater and a ragged hem. Single
 ## L182 (30 December): two more things only 4K shows
 - **Rings on the wall round a head:** the soft contact shadow is measured in steps, the same for every pixel. `kit/soft_ao.js` starts them at another place in every pixel: one gradient, same strength. Used in `film_modern`, `film_hall`, `film_friends`; every new page with a GTAOPass calls `softAO(ao)`.
 - **Ragged collar under the chin:** the jaw was measured on a coarse grid; the measure is smoothed now (`kit/modern_body.js`).
+- **Squares in a soft shadow** (cups in front of the blue robe): a 1024 shadow map is too coarse for 4K; 4096 with the radius raised by the same measure (4 -> 14) looks equally soft.
 - **Memory:** next to a crowd render only ONE test page at a time (two killed 45 minutes of work). `hq/guard.sh` lets the test page die first.
