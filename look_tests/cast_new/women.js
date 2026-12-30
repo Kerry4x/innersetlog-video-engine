@@ -6,6 +6,8 @@ const Z = { ...FACE, outfit: 'robe', sculpted: true, skin: '#c07c52', hair: '#24
 export const WHO = ['open'];
 export const PEOPLE = {
   open: { ...Z, label: 'A: long hair, gold band', hairStyle: 'wavy', longHair: 1.14 },
+  maid: { ...Z, label: 'maid at the gate', hairStyle: 'wavy', longHair: 1.14, tunic: '#5f7f8c', trim: '#d8ccb0', sash: '#8a6238', skin: '#b06c44', hair: '#3b2416', browC: '#3b2416', lips: '#9c4a44', earrings: null, tall: 0.95 },
+  neighbour: { ...Z, label: 'neighbour', hairStyle: 'wavy', longHair: 1.14, tunic: '#c08a4a', trim: '#7a4a34', sash: '#7a4a34', skin: '#d0946a', hair: '#5a3620', browC: '#5a3620', lips: '#a9515a', earrings: null, nose: 0.52, eyeR: 0.068, tall: 0.92 },
   up: { ...Z, label: 'B: hair up, big earrings', hairStyle: 'swept', longHair: false, tunic: '#2f6f6b', skin: '#c07c52' },
   veil: { ...Z, label: 'C: hair and a fine veil behind it', hairStyle: 'wavy', longHair: 1.14, tunic: '#a8432f', mantle: null },
 };
