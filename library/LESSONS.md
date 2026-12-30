@@ -768,3 +768,6 @@ Two dark specks on the bent elbow of the yellow sweater and a ragged hem. Single
 Every second of sound was in the file; the 1080p file with the same sound played well. At 16 s the crowd walks in and the picture ran at about 35 to 40 Mbit/s, most likely too much for the player. Not proven.
 - **Now:** the 4K file is made in one piece with a ceiling (`MAXRATE=20M` in `finish/finish.py`), a full picture every 2 seconds, and sound without gaps (packets checked: loudnorm had left a hole of 0.1 s at 90.4 s, closed with `aresample=async=1`).
 - **Check before sending:** gaps between sound packets, loudness every 4 seconds to the end, highest bit rate of any second.
+
+## L184 (30 December, Kerry): "We never figured out a look that fits the women in our videos"
+Our women of the Bible were the men's recipe (tube eyes with heavy lids, the same nose) with a cloth on top. **The recipe now** (`look_tests/cast_new/women.js`): the face of our modern women (softer eyes, small wedge nose, real lips, arched brows), hair that is SEEN, slim neck and shoulders, something fine on the head (a band that lies on the hair) instead of a tent. A calm face carries a trace of a smile. The idea of visible hair and calmer eyes came from Antigravity's Miriam and Tamar. Tried and dropped: hair up with a fringe (looks like a boy). Open: a fine veil behind the hair falls stiffly.
