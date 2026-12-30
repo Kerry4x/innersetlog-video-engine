@@ -752,3 +752,4 @@ The check said 0 and was wrong: it looked at 6 moments of a full step and at a f
 - **Now:** in every picture the hem looks at the feet below it (heel, sole, toes, instep) and stays above them (`overFeet` in `quietSkirt`).
 - **Check:** `sway_test.html`: every point of foot, sandal and strap, 24 moments, full and half-hearted steps and standing: `cuts: 0`.
 - **Rule:** a check that says 0 is first tried on something that IS wrong. If it stays at 0 there, it is blind. Then the picture itself is looked at, enlarged, before Kerry sees it.
+| L181 | 4K shows what half size hid: two dark specks on a bent elbow, a ragged hem | single points of the sculpted sweater had a light direction measured across a kink of the shape; a few triangles were folded over | `mend()` in `kit/modern_body.js`: such points take the mean of their neighbours, folded triangles are drawn flat. **Look at one 4K frame of every shot, enlarged, before the final render goes through** |
