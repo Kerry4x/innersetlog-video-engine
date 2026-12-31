@@ -6,7 +6,7 @@ Made by `make_shots.py`. The good day has gold light; it leaves when it took Ham
 | 1 | 0.00 | 2.54 | A man had the best day of his life, | palace door | Haman steps into the gold light, chest out, breathes in, eyes shut for a moment |
 | 2 | 2.54 | 3.12 | and one person who stayed in his seat ruined it. | gate, low | behind many bowed backs one man sits |
 | 3 | 5.67 | 1.75 | His name was Haman. | palace door | close: Haman, smug, the cap fills the picture |
-| 4 | 7.42 | 3.21 | The king of Persia had put him above every other prince, | hall | a row of princes bows its heads; his chair stands one step higher than theirs |
+| 4 | 7.42 | 3.21 | The king of Persia had put him above every other prince, | palace steps | Haman walks up between the princes, turns round on top, they all bow together (Esther 3:1) |
 | 5 | 10.62 | 2.92 | and that day the queen had invited him to dinner. | shadow on the curtain | the queen gives him the invitation, he bows |
 | 6 | 13.54 | 1.83 | Just him and the king. | shadow on the curtain | the king and Haman, two cups |
 | 7 | 15.38 | 1.92 | He walked out smiling. | palace door | from behind, walking into the light, almost dancing |
@@ -24,7 +24,7 @@ Made by `make_shots.py`. The good day has gold light; it leaves when it took Ham
 | 19 | 48.00 | 1.50 | And he liked that idea. | Haman's house | his eyes follow her finger, the smile comes back, and it is not a nice one |
 | 20 | 49.50 | 3.92 | So he had it built for Mordecai, seventy-five feet high. | dusk over the roofs | far away a thin tall post, higher than every house |
 | 21 | 53.42 | 2.46 | But nobody ever hanged Mordecai. | gate, day | Haman has to lead Mordecai on the king's horse through the city, in royal clothes; the princes bow to him (Esther 6:11) |
-| 22 | 55.88 | 2.12 | The king gave him Haman's place. | shadow on the curtain | the king puts his ring into the hand of Mordecai (Esther 8:2) |
+| 22 | 55.88 | 2.12 | The king gave him Haman's place. | palace steps | the same steps, the same princes: now Mordecai stands on top in blue and white with the gold crown (Esther 8:2, 8:15) |
 | 23 | 58.00 | 3.88 | And Haman? They hanged him on the gallows he built himself. | dusk, sand | his cap in the sand, far behind it the thin post. Nobody is shown |
 | 24 | 61.88 | 2.46 | You see, nobody took that day away from him. | gate, evening | everybody has gone home, Mordecai still sits there, he never knew |
 | 25 | 64.33 | 3.33 | He gave it to the one man who wouldn't bow. | gate, his eyes | the moment again: Haman looks at the one, behind him all the bowed backs he does not see |

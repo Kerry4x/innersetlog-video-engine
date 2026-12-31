@@ -28,8 +28,8 @@
 },
 {
 "shot": 4,
-"page": "haman_gate.html?place=palace",
-"n": 14,
+"page": "haman_gate.html?place=palace&steps=1",
+"n": 26,
 "frames": 77,
 "from": 0,
 "to": 3.2083,
@@ -262,8 +262,8 @@
 },
 {
 "shot": 22,
-"page": "haman_shadow.html",
-"n": 7,
+"page": "haman_gate.html?place=palace&steps=1",
+"n": 27,
 "frames": 51,
 "from": 0,
 "to": 2.125,
