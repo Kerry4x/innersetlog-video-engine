@@ -55,7 +55,7 @@
 },
 {
 "shot": 7,
-"page": "haman_gate.html",
+"page": "haman_gate.html?rise=1",
 "n": 8,
 "frames": 46,
 "from": 0,
@@ -64,7 +64,7 @@
 },
 {
 "shot": 8,
-"page": "haman_gate.html",
+"page": "haman_gate.html?rise=1",
 "n": 18,
 "frames": 42,
 "from": 0,

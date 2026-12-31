@@ -32,3 +32,4 @@ Steps built: haman_gate.html?place=palace&steps=1, view 26 (shot 4, Haman walks 
 Shot 14 done (friends come in at the door, wife in the picture). Open: 20 (post pulled up with ropes), 23 (hat rolls in).
 Shots 20 (post, view 28) and 23 (hat rolls in) built, sounds moved. Open: look at all moving shots, join, send.
 **Kerry (night):** "Why did they teleport into standing up?": they stand by the benches from the start (shots 7 and 8 on the crowd page), only Mordecai sits (L198).
+**Kerry (night):** "they could slowly stand up as he walks and once we get to the front shot they bow" (built, rise=1, shots 7 and 8) and: keep the clear shot of Mordecai, but not one crowded side with people hardly shown (six people now: four left, two behind him; L199). Rendering again: 8, 7, 9, 10, 2, 25 (qv.sh), then join.
