@@ -40,8 +40,8 @@
   "start": 10.625,
   "end": 13.542,
   "dur": 2.92,
-  "place": "hall, table",
-  "picture": "the queen's hand puts a sealed invitation into his (only hands and sleeves)",
+  "place": "shadow on the curtain",
+  "picture": "the queen gives him the invitation, he bows",
   "words": "and that day the queen had invited him to dinner."
  },
  {
@@ -49,8 +49,8 @@
   "start": 13.542,
   "end": 15.375,
   "dur": 1.83,
-  "place": "hall, table",
-  "picture": "a small table: three cups, no fourth. He looks at it like at a treasure",
+  "place": "shadow on the curtain",
+  "picture": "the king and Haman, two cups",
   "words": "Just him and the king."
  },
  {
@@ -68,7 +68,7 @@
   "end": 19.042,
   "dur": 1.75,
   "place": "gate",
-  "picture": "the gate from far, he walks in from below, the people see him",
+  "picture": "all sit on the benches; he comes, they see him",
   "words": "Then he came to the gate."
  },
  {
@@ -112,8 +112,8 @@
   "start": 27.5,
   "end": 30.542,
   "dur": 3.04,
-  "place": "street",
-  "picture": "the same way home, grey now. Far behind him, in the picture all the time, the seated man",
+  "place": "city, dusk",
+  "picture": "through the gate and home; in the thought bubble on the right the man who sits",
   "words": "And Haman carried it all the way home."
  },
  {
@@ -164,116 +164,134 @@
  {
   "n": 19,
   "start": 47.667,
-  "end": 49.083,
-  "dur": 1.42,
+  "end": 49.208,
+  "dur": 1.54,
   "place": "Haman's house",
   "picture": "his eyes follow her finger, the smile comes back, and it is not a nice one",
   "words": "And he liked that idea."
  },
  {
   "n": 20,
-  "start": 49.083,
-  "end": 51.667,
-  "dur": 2.58,
+  "start": 49.208,
+  "end": 53.083,
+  "dur": 3.88,
   "place": "dusk over the roofs",
   "picture": "far away a thin tall post, higher than every house",
-  "words": "He had it built seventy-five feet high."
+  "words": "So he had it built for Mordecai, seventy-five feet high."
  },
  {
   "n": 21,
-  "start": 51.667,
-  "end": 54.333,
-  "dur": 2.67,
-  "place": "dusk, sand",
-  "picture": "only his cap lies in the sand. Nobody is shown",
-  "words": "And in the end, that's where they hanged Haman."
+  "start": 53.083,
+  "end": 55.542,
+  "dur": 2.46,
+  "place": "gate, morning",
+  "picture": "Mordecai sits there as always, sun on his face",
+  "words": "But nobody ever hanged Mordecai."
  },
  {
   "n": 22,
-  "start": 54.333,
-  "end": 56.792,
+  "start": 55.542,
+  "end": 57.667,
+  "dur": 2.12,
+  "place": "shadow on the curtain",
+  "picture": "the king puts his ring into the hand of Mordecai (Esther 8:2)",
+  "words": "The king gave him Haman's place."
+ },
+ {
+  "n": 23,
+  "start": 57.667,
+  "end": 61.542,
+  "dur": 3.88,
+  "place": "dusk, sand",
+  "picture": "his cap in the sand, far behind it the thin post. Nobody is shown",
+  "words": "And Haman? They hanged him on the gallows he built himself."
+ },
+ {
+  "n": 24,
+  "start": 61.542,
+  "end": 64.0,
   "dur": 2.46,
   "place": "gate, evening",
   "picture": "everybody has gone home, Mordecai still sits there, he never knew",
   "words": "You see, nobody took that day away from him."
  },
  {
-  "n": 23,
-  "start": 56.792,
-  "end": 60.125,
+  "n": 25,
+  "start": 64.0,
+  "end": 67.333,
   "dur": 3.33,
   "place": "gate, his eyes",
   "picture": "the moment again: Haman looks at the one, behind him all the bowed backs he does not see",
   "words": "He gave it to the one man who wouldn't bow."
  },
  {
-  "n": 24,
-  "start": 60.125,
-  "end": 63.542,
+  "n": 26,
+  "start": 67.333,
+  "end": 70.75,
   "dur": 3.42,
   "place": "cafe, today",
   "picture": "the man in yellow among friends, they laugh, somebody claps his shoulder",
   "words": "And we still do the same thing. A whole good day,"
  },
  {
-  "n": 25,
-  "start": 63.542,
-  "end": 64.917,
+  "n": 27,
+  "start": 70.75,
+  "end": 72.125,
   "dur": 1.38,
   "place": "cafe, today",
   "picture": "one look from the next table",
   "words": "and then one look."
  },
  {
-  "n": 26,
-  "start": 64.917,
-  "end": 65.958,
+  "n": 28,
+  "start": 72.125,
+  "end": 73.167,
   "dur": 1.04,
   "place": "phone",
   "picture": "many kind comments, the thumb stops at one",
   "words": "One comment."
  },
  {
-  "n": 27,
-  "start": 65.958,
-  "end": 68.417,
+  "n": 29,
+  "start": 73.167,
+  "end": 75.625,
   "dur": 2.46,
   "place": "phone",
   "picture": "a chat, one bubble: k.",
   "words": "One text that just says \"k.\""
  },
  {
-  "n": 28,
-  "start": 68.417,
-  "end": 69.875,
+  "n": 30,
+  "start": 75.625,
+  "end": 77.083,
   "dur": 1.46,
   "place": "cafe, today",
-  "picture": "his face, as in shot 12: the smile stays, the light goes",
+  "picture": "his face, as when it took Haman five seconds: the smile stays, the light goes",
   "words": "Five seconds."
  },
  {
-  "n": 29,
-  "start": 69.875,
-  "end": 73.417,
+  "n": 31,
+  "start": 77.083,
+  "end": 80.625,
   "dur": 3.54,
   "place": "night room",
   "picture": "in bed, wide awake, the ceiling",
   "words": "And at night, we're not thinking about the people who were kind to us."
  },
  {
-  "n": 30,
-  "start": 73.417,
-  "end": 76.458,
-  "dur": 3.04,
+  "n": 32,
+  "start": 80.625,
+  "end": 83.625,
+  "dur": 3.0,
   "place": "night room",
   "picture": "phone light on his face, he whispers an answer to nobody",
   "words": "We're lying in bed, answering the one who wasn't."
  },
  {
-  "n": 31,
-  "start": 76.458,
-  "end": 78.68,
-  "dur": 2.22,
+  "n": 33,
+  "start": 83.625,
+  "end": 85.885,
+  "dur": 2.26,
   "place": "gate, morning",
   "picture": "the empty seat at the gate in gold light. Outro follows",
   "words": "So who did you give today to?"

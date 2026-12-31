@@ -37,8 +37,8 @@
  },
  {
   "shot": 5,
-  "page": "haman_gate.html?place=palace",
-  "n": 15,
+  "page": "haman_shadow.html",
+  "n": 5,
   "frames": 70,
   "from": 0,
   "to": 2.9167,
@@ -46,7 +46,7 @@
  },
  {
   "shot": 6,
-  "page": "film_haman_house.html",
+  "page": "haman_shadow.html",
   "n": 6,
   "frames": 44,
   "from": 0,
@@ -55,7 +55,7 @@
  },
  {
   "shot": 7,
-  "page": "haman_gate.html",
+  "page": "haman_gate.html?place=seated",
   "n": 8,
   "frames": 46,
   "from": 0,
@@ -64,7 +64,7 @@
  },
  {
   "shot": 8,
-  "page": "haman_gate.html",
+  "page": "haman_gate.html?place=seated",
   "n": 18,
   "frames": 42,
   "from": 0,
@@ -85,8 +85,8 @@
   "page": "haman_gate.html",
   "n": 1,
   "frames": 45,
-  "from": 2.38,
-  "to": 4.255,
+  "from": 2.375,
+  "to": 4.25,
   "dur": 1.875
  },
  {
@@ -109,7 +109,7 @@
  },
  {
   "shot": 13,
-  "page": "haman_gate.html",
+  "page": "haman_gate.html?place=palace",
   "n": 9,
   "frames": 73,
   "from": 0,
@@ -197,31 +197,49 @@
   "shot": 19,
   "page": "film_haman_house.html",
   "n": 19,
-  "frames": 34,
+  "frames": 37,
   "from": 0,
-  "to": 1.4167,
-  "dur": 1.417
+  "to": 1.5417,
+  "dur": 1.542
  },
  {
   "shot": 20,
   "page": "haman_gate.html?place=palace",
   "n": 10,
-  "frames": 62,
+  "frames": 93,
   "from": 0,
-  "to": 2.5833,
-  "dur": 2.583
+  "to": 3.875,
+  "dur": 3.875
  },
  {
   "shot": 21,
   "page": "haman_gate.html?place=palace",
-  "n": 11,
-  "frames": 64,
+  "n": 21,
+  "frames": 59,
   "from": 0,
-  "to": 2.6667,
-  "dur": 2.667
+  "to": 2.4583,
+  "dur": 2.458
  },
  {
   "shot": 22,
+  "page": "haman_shadow.html",
+  "n": 7,
+  "frames": 51,
+  "from": 0,
+  "to": 2.125,
+  "dur": 2.125
+ },
+ {
+  "shot": 23,
+  "page": "haman_gate.html?place=palace",
+  "n": 11,
+  "frames": 93,
+  "from": 0,
+  "to": 3.875,
+  "dur": 3.875
+ },
+ {
+  "shot": 24,
   "page": "haman_gate.html?place=palace",
   "n": 12,
   "frames": 59,
@@ -230,7 +248,7 @@
   "dur": 2.458
  },
  {
-  "shot": 23,
+  "shot": 25,
   "page": "haman_gate.html",
   "n": 16,
   "frames": 80,
@@ -239,7 +257,7 @@
   "dur": 3.333
  },
  {
-  "shot": 24,
+  "shot": 26,
   "page": "film_modern.html?room=cafe",
   "n": 24,
   "frames": 82,
@@ -256,7 +274,7 @@
   }
  },
  {
-  "shot": 25,
+  "shot": 27,
   "page": "film_modern.html?room=cafe",
   "n": 25,
   "frames": 33,
@@ -265,7 +283,7 @@
   "dur": 1.375
  },
  {
-  "shot": 26,
+  "shot": 28,
   "page": "film_modern.html?room=living",
   "n": 26,
   "frames": 25,
@@ -274,7 +292,7 @@
   "dur": 1.042
  },
  {
-  "shot": 27,
+  "shot": 29,
   "page": "film_modern.html?room=living",
   "n": 27,
   "frames": 59,
@@ -283,7 +301,7 @@
   "dur": 2.458
  },
  {
-  "shot": 28,
+  "shot": 30,
   "page": "film_modern.html?room=cafe",
   "n": 28,
   "frames": 35,
@@ -292,7 +310,7 @@
   "dur": 1.458
  },
  {
-  "shot": 29,
+  "shot": 31,
   "page": "film_modern.html?room=night&night=man",
   "n": 29,
   "frames": 85,
@@ -301,13 +319,13 @@
   "dur": 3.542
  },
  {
-  "shot": 30,
+  "shot": 32,
   "page": "film_modern.html?room=night&night=man",
   "n": 30,
-  "frames": 73,
+  "frames": 72,
   "from": 0,
-  "to": 3.0417,
-  "dur": 3.042,
+  "to": 3.0,
+  "dur": 3.0,
   "talk": {
    "night_caller": [
     [
@@ -322,12 +340,12 @@
   }
  },
  {
-  "shot": 31,
+  "shot": 33,
   "page": "haman_gate.html?place=palace",
   "n": 13,
-  "frames": 53,
+  "frames": 54,
   "from": 0,
-  "to": 2.2083,
-  "dur": 2.208
+  "to": 2.25,
+  "dur": 2.25
  }
 ]
