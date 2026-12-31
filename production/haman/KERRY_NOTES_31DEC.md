@@ -14,3 +14,6 @@ Own find: hiding the ends of the belt with traverse() had also hidden Mordecai's
 
 Second message: thought on the right side, Mordecai not in the background (later in the day, dusk): done. Clearer ending: `SCRIPT_v2_PROPOSAL.md`. Shots 5 and 6 as shadows: `look_tests/haman_shadow.html`, stills done.
 What else the chapters say: he kept it in at the gate (5:10); that very night the king could not sleep and Mordecai's old good deed was read to him (6:1 to 6:3); next morning Haman came to ask for Mordecai's death and had to lead him through the city on the king's horse instead (6:4 to 6:11); afterwards Mordecai went back to the gate, Haman home with his head covered (6:12).
+
+Voice v2 approved by Kerry ("The voiceover is good"): old recording to 49.00 s, new 5.31 to 17.715 s (-1.4 dB), old from 54.20 s. 85.9 s, 33 shots.
+Dinner two ways (`haman_shadow.html`): MOVE 8, 9 = Kerry's idea, through Haman's eyes, king and queen dark without faces; MOVE 5, 6 = shadows on the curtain in the palace; MOVE 7 = ring for Mordecai as shadow. Proposal: 8 and 9 for the dinner, 7 for the ring. `clips.json` uses 8 and 9 until Kerry decides.
