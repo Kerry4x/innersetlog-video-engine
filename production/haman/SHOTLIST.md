@@ -18,21 +18,21 @@ Made by `make_shots.py`. The good day has gold light; it leaves when it took Ham
 | 13 | 27.50 | 3.04 | And Haman carried it all the way home. | city, dusk | through the gate and home; in the thought bubble on the right the man who sits |
 | 14 | 30.54 | 2.83 | He called his wife and his friends together, and he told them about | Haman's house | wife and friends round the table, he stands and talks big |
 | 15 | 33.38 | 4.00 | his money, his children, his promotion, and the queen's dinner. | Haman's house | he counts on his fingers, each one more tired than the last |
-| 16 | 37.38 | 3.21 | And then he said, "Yet all this availeth me nothing, | Haman's house | he sits down, the friends stop smiling |
-| 17 | 40.58 | 3.79 | so long as I see Mordecai the Jew sitting at the king's gate." | Haman's house | close, quiet; in the wine of his cup the tiny man at the gate |
-| 18 | 44.38 | 3.29 | They told him, then build a gallows and have him hanged on it. | Haman's house | Zeresh leans to him and points up; the friends nod |
-| 19 | 47.67 | 1.54 | And he liked that idea. | Haman's house | his eyes follow her finger, the smile comes back, and it is not a nice one |
-| 20 | 49.21 | 3.88 | So he had it built for Mordecai, seventy-five feet high. | dusk over the roofs | far away a thin tall post, higher than every house |
-| 21 | 53.08 | 2.46 | But nobody ever hanged Mordecai. | gate, morning | Mordecai sits there as always, sun on his face |
-| 22 | 55.54 | 2.12 | The king gave him Haman's place. | shadow on the curtain | the king puts his ring into the hand of Mordecai (Esther 8:2) |
-| 23 | 57.67 | 3.88 | And Haman? They hanged him on the gallows he built himself. | dusk, sand | his cap in the sand, far behind it the thin post. Nobody is shown |
-| 24 | 61.54 | 2.46 | You see, nobody took that day away from him. | gate, evening | everybody has gone home, Mordecai still sits there, he never knew |
-| 25 | 64.00 | 3.33 | He gave it to the one man who wouldn't bow. | gate, his eyes | the moment again: Haman looks at the one, behind him all the bowed backs he does not see |
-| 26 | 67.33 | 3.42 | And we still do the same thing. A whole good day, | cafe, today | the man in yellow among friends, they laugh, somebody claps his shoulder |
-| 27 | 70.75 | 1.38 | and then one look. | cafe, today | one look from the next table |
-| 28 | 72.12 | 1.04 | One comment. | phone | many kind comments, the thumb stops at one |
-| 29 | 73.17 | 2.46 | One text that just says "k." | phone | a chat, one bubble: k. |
-| 30 | 75.62 | 1.46 | Five seconds. | cafe, today | his face, as when it took Haman five seconds: the smile stays, the light goes |
-| 31 | 77.08 | 3.54 | And at night, we're not thinking about the people who were kind to us. | night room | in bed, wide awake, the ceiling |
-| 32 | 80.62 | 3.00 | We're lying in bed, answering the one who wasn't. | night room | phone light on his face, he whispers an answer to nobody |
-| 33 | 83.62 | 2.26 | So who did you give today to? | gate, morning | the empty seat at the gate in gold light. Outro follows |
+| 16 | 37.38 | 3.42 | And then he said, "Yet all this availeth me nothing, | Haman's house | he sits down, the friends stop smiling |
+| 17 | 40.79 | 3.92 | so long as I see Mordecai the Jew sitting at the king's gate." | Haman's house | close, quiet; in the wine of his cup the tiny man at the gate |
+| 18 | 44.71 | 3.29 | They told him, then build a gallows and have him hanged on it. | Haman's house | Zeresh leans to him and points up; the friends nod |
+| 19 | 48.00 | 1.50 | And he liked that idea. | Haman's house | his eyes follow her finger, the smile comes back, and it is not a nice one |
+| 20 | 49.50 | 3.92 | So he had it built for Mordecai, seventy-five feet high. | dusk over the roofs | far away a thin tall post, higher than every house |
+| 21 | 53.42 | 2.46 | But nobody ever hanged Mordecai. | gate, morning | Mordecai sits there as always, sun on his face |
+| 22 | 55.88 | 2.12 | The king gave him Haman's place. | shadow on the curtain | the king puts his ring into the hand of Mordecai (Esther 8:2) |
+| 23 | 58.00 | 3.88 | And Haman? They hanged him on the gallows he built himself. | dusk, sand | his cap in the sand, far behind it the thin post. Nobody is shown |
+| 24 | 61.88 | 2.46 | You see, nobody took that day away from him. | gate, evening | everybody has gone home, Mordecai still sits there, he never knew |
+| 25 | 64.33 | 3.33 | He gave it to the one man who wouldn't bow. | gate, his eyes | the moment again: Haman looks at the one, behind him all the bowed backs he does not see |
+| 26 | 67.67 | 3.42 | And we still do the same thing. A whole good day, | cafe, today | the man in yellow among friends, they laugh, somebody claps his shoulder |
+| 27 | 71.08 | 1.38 | and then one look. | cafe, today | one look from the next table |
+| 28 | 72.46 | 1.04 | One comment. | phone | many kind comments, the thumb stops at one |
+| 29 | 73.50 | 2.46 | One text that just says "k." | phone | a chat, one bubble: k. |
+| 30 | 75.96 | 1.46 | Five seconds. | cafe, today | his face, as when it took Haman five seconds: the smile stays, the light goes |
+| 31 | 77.42 | 3.54 | And at night, we're not thinking about the people who were kind to us. | night room | in bed, wide awake, the ceiling |
+| 32 | 80.96 | 3.00 | We're lying in bed, answering the one who wasn't. | night room | phone light on his face, he whispers an answer to nobody |
+| 33 | 83.96 | 2.26 | So who did you give today to? | gate, morning | the empty seat at the gate in gold light. Outro follows |

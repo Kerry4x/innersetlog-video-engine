@@ -1,5 +1,5 @@
 """Times of the shots from the words of the voiceover: every cut lies just before the word that starts the shot.  python3 production/haman/make_shots.py -> shots.json, SHOTLIST.md"""
-import json, os, re; H = os.path.dirname(os.path.abspath(__file__)); W = json.load(open(H + '/voice_words.json')); END = 85.885; n = lambda t: re.sub(r"[^a-z0-9]", '', t.lower()); T = [n(w[2]) for w in W]
+import json, os, re; H = os.path.dirname(os.path.abspath(__file__)); W = json.load(open(H + '/voice_words.json')); END = 86.219; n = lambda t: re.sub(r"[^a-z0-9]", '', t.lower()); T = [n(w[2]) for w in W]
 S = [  # first words of the shot, place, picture
  ('a man had', 'palace door', 'Haman steps into the gold light, chest out, breathes in, eyes shut for a moment'),
  ('and one person', 'gate, low', 'behind many bowed backs one man sits'),

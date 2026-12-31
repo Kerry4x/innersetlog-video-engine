@@ -5,7 +5,7 @@ THE MUSIC IS STEADY (Kerry, L178: "the music should stay steady. We shouldn't be
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../post'))
 import numpy as np, audio as A
 from audio import note, put, pan, db, raw, n_
-OUT = float(os.environ.get('OUTRO', 0)); T = 2061 / 24 + OUT; N = n_(T); bed = np.zeros((N + n_(5), 2)); mel = np.zeros_like(bed); drm = np.zeros_like(bed); fx = np.zeros_like(bed); B = .625
+OUT = float(os.environ.get('OUTRO', 0)); T = 2069 / 24 + OUT; N = n_(T); bed = np.zeros((N + n_(5), 2)); mel = np.zeros_like(bed); drm = np.zeros_like(bed); fx = np.zeros_like(bed); B = .625
 # ---- the bed: four chords, 5 s each, round and round, always equally strong: (start, end, cello + viola notes over the low D, strength)
 LOOP = [(50, 57, 62, 65), (50, 58, 62, 65), (53, 57, 60, 65), (50, 58, 62, 67)]; CH = [(a, min(a + 5, T), LOOP[i % 4] if a + 5 < T else (50, 57, 62, 65), .8) for i, a in enumerate(np.arange(0, T, 5.0))]
 for i, (a, b, ns, s) in enumerate(CH):
@@ -33,13 +33,13 @@ add(18.75, 'foley-fabric-slide', -20, -.3)                                      
 for i, t in enumerate(np.arange(19.3, 20.9, .17)): add(t + rs.uniform(-.03, .03), 'foley-fabric-slide', -25, rs.uniform(-.6, .1), rs.uniform(.8, 1.1), .5)   # the wave
 add(26.75, 'impact-deep-soft', -10)                                                            # five seconds: the light leaves him
 for i, t in enumerate(np.arange(27.7, 30.4, .49)): add(t, 'impact-light-soft', -21, 0, .75)    # home, heavier
-add(41.6, 'reverse-whoosh-medium-soft', -21)                                                   # the man rises in the wine
-add(51.0, 'impact-deep-soft', -14)                                                             # how high it is
-add(56.55, 'bell', -21, 0, 1.9, .5)                                                            # the ring
-add(57.85, 'impact-medium-soft', -15); add(58.15, 'foley-wood-touch', -23, .1, .8)             # the cap comes to rest
-add(72.2, 'swipe-fast-soft', -23)                                                              # the comments run past
-add(75.13, 'click-tap-soft', -13); add(76.05, 'impact-deep-soft', -11)                          # k.   and the light leaves him too
-if OUT: add(85.875 + .12, 'foley-paper-slide', -13); add(85.875 + .74, 'impact-medium-soft', -13); add(85.875 + .74, 'foley-wood-touch', -14, 0, .8)   # the outro
+add(41.93, 'reverse-whoosh-medium-soft', -21)                                                   # the man rises in the wine
+add(51.33, 'impact-deep-soft', -14)                                                             # how high it is
+add(56.88, 'bell', -21, 0, 1.9, .5)                                                            # the ring
+add(58.18, 'impact-medium-soft', -15); add(58.48, 'foley-wood-touch', -23, .1, .8)             # the cap comes to rest
+add(72.53, 'swipe-fast-soft', -23)                                                              # the comments run past
+add(75.46, 'click-tap-soft', -13); add(76.38, 'impact-deep-soft', -11)                          # k.   and the light leaves him too
+if OUT: add(86.208 + .12, 'foley-paper-slide', -13); add(86.208 + .74, 'impact-medium-soft', -13); add(86.208 + .74, 'foley-wood-touch', -14, 0, .8)   # the outro
 # ================= mix
 v = np.zeros((N, 2)); vo = A.load(os.environ['VOICE']); k = min(N, len(vo)); v[:k] = vo[:k]; raw_rms = A.rms(v[:k][np.abs(v[:k]).max(1) > .02]); VG = db(float(os.environ.get('VG', -17.3 - raw_rms))); v *= VG; e = A.speaking(v / VG); sp = e > .85        # one constant volume for the whole voice, nothing else
 music = A.hp(music[:N], 28); BED = float(os.environ.get('BED', -12.6)); music *= db(A.rms(v[sp]) + BED - A.rms(music[sp])); music *= db(-1.5 * e)[:, None] / db(-1.5)
