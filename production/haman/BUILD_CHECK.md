@@ -27,3 +27,5 @@ Kerry, 31 December: "Make sure you look for things as you build ... Last video w
 | shot | A | B | C | D | open |
 |---|---|---|---|---|---|
 | 14-19 house | 18 found: hands 15 cm off the knee, round guest's hand 1.5 cm in his belly; both fixed, second run below | found and fixed: finger, belt sinking into the lap, pupils hidden, wires on the old man's forehead; room now its own (glazed band) | reactions stand | - | 17: the tiny man in the wine; motion |
+| 1, 3, 7 palace door | not run yet | found and fixed: palm shadow on his face, light through the joints, blue "blackboard" | gold light, same street as the gate | - | measured check; 7: he should walk |
+| 8-12 gate | not run yet (`?gate=N` is prepared) | found and fixed: Mordecai hidden by the front man, too stern, camera inside a person | he alone stays upright | - | 11: top of the cap was cut, camera raised to 1.16, look again; measured check |

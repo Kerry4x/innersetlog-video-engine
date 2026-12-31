@@ -1,6 +1,6 @@
 // Haman's house, the evening of his best day (shots 14 to 19 of production/haman/SHOTLIST.md). Same grammar as kit/film_friends.js: who = [START, END], each [left arm, right arm, face, head].
 // Seats: Haman in the middle, Zeresh on his left hand (right in the picture), two guests on the other side. He begins big and gets smaller; she is the only one who stays awake.
-const low = { fwd: 0.12, out: 0.2, bend: 1.42, curl: 0.95 }, big = { fwd: 0.75, out: 0.42, bend: 0.75, curl: 0.12 }, bigL = { fwd: 0.7, out: 0.5, bend: 0.8, curl: 0.12 }, count = { fwd: 0.55, out: 0.12, bend: 1.45, curl: 0.35 }, drop = { fwd: 0.35, out: 0.2, bend: 0.75, curl: 0.3 }, up = { fwd: 0.7, out: 0.3, bend: 1.8, curl: 0.9, point: true };
+const low = { fwd: 0.12, out: 0.2, bend: 1.42, curl: 0.95 }, big = { fwd: 0.75, out: 0.42, bend: 0.75, curl: 0.12 }, bigL = { fwd: 0.7, out: 0.5, bend: 0.8, curl: 0.12 }, count = { fwd: 0.55, out: 0.12, bend: 1.45, curl: 0.35 }, drop = { fwd: 0.35, out: 0.2, bend: 0.75, curl: 0.3 }, up = { fwd: 1.05, out: 0.42, bend: 1.5, curl: 0.9, point: true };
 const calm = { lid: 0.1, soft: 0.6 }, proud = { lid: 0.14, joy: 0.85, raise: 0.6, soft: 0.6 }, empty = { lid: 0.34, sad: 0.35, soft: 0.8 };
 export const CAMS = { wide: [[0.1, 1.95, 5.45], [-0.13, 1.06, -0.35], 52], mid: [[0.05, 1.75, 2.9], [0.05, 1.2, -1.1], 42], close: [[0.1, 1.72, 1.75], [0.03, 1.5, -1.16], 40] /* the cap is a third of his head: it needs its own room in the picture */, she: [[-0.5, 1.7, 3.1], [0.62, 1.22, -0.7], 42] };
 const lap = f => [['lap', 'lap', f, {}], ['lap', 'lap', f, {}]];
