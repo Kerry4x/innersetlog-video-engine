@@ -1,0 +1,18 @@
+# Kerry on the moving version with sound (31 December, evening)
+| # | shot | Kerry | plan |
+|---|---|---|---|
+| 1 | 1 | camera work at the start, as in Rehoboam (from round the door to him) | arc round the column to him |
+| 2 | 2 | camera stands, then a hard turn to Mordecai, not smooth | moving from the first picture, one even slow travel, no turn |
+| 3 | 2, 9, 10 | they bow in an awkward position, like robots | new bow: from the hip, knees give, one hand to the chest or both low, head last, everybody a little different, then small shifts of weight |
+| 4 | 2, 8 to 12, 21, 24 | Mordecai stiff like a robot, always the same pose | give him something to do and different ways to sit |
+| 5 | 4 | the two in front bow awkwardly and not together; something more interactive to show "above every prince" | open: idea to Kerry |
+| 6 | 7, 8 | people stand up quickly on "walked out smiling": bad timing | they rise after "Then he came to the gate", slower, one after the other |
+| 7 | 14 | "called his friends together": let them do something instead of already sitting | open: they arrive, short |
+| 8 | 16 | head goes down, barely talking; he should be angry. Kerry has an ANGRY voice take | angry acting; cut the take in |
+| 9 | 17 | man in the wine: "actually fire and I love it" | KEEP AS IT IS |
+| 10 | 20 to 25 | rest of the story needs extra effort: only Mordecai sitting and a shadow with the king | open: idea to Kerry |
+| 11 | 23 | the cap goes through the floor | lies on the ground in every picture |
+| 12 | 31 | the man's hand is through the sheet | raised after that version, look again enlarged |
+
+Done: 1 (arc round the column), 11 (hat measured onto the ground), 12 (hand on the blanket).
+**Ideas sent to Kerry, waiting:** 5 = Haman walks up the steps past the princes, each bows as he passes, his seat at the top is the highest (Esther 3:1 "set his seat above all the princes"). 7 = he waves, the friends come in through the door, his wife is already there. 10 = "So he had it built": men pull the post up with ropes, Haman watches; "But nobody ever hanged Mordecai": Haman himself has to lead Mordecai through the city on the king's horse (6:11); "The king gave him Haman's place": the same steps and the same princes as in 5, but now Mordecai stands on top, in blue and white with a gold crown (8:15); "And Haman?": the hat rolls into the picture. Needs a horse (not in the kit).
