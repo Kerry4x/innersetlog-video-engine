@@ -11,3 +11,6 @@
 | "That's where they hanged Haman" missed | 5:14, 7:9, 7:10 "on the gallows that he had prepared for Mordecai" | script: Kerry decides about one new sentence. In 7:9 it stood at Haman's own house |
 | Man in bed: hand twisted | - | done: no phone in 29, both hands on the blanket |
 Own find: hiding the ends of the belt with traverse() had also hidden Mordecai's fingers.
+
+Second message: thought on the right side, Mordecai not in the background (later in the day, dusk): done. Clearer ending: `SCRIPT_v2_PROPOSAL.md`. Shots 5 and 6 as shadows: `look_tests/haman_shadow.html`, stills done.
+What else the chapters say: he kept it in at the gate (5:10); that very night the king could not sleep and Mordecai's old good deed was read to him (6:1 to 6:3); next morning Haman came to ask for Mordecai's death and had to lead him through the city on the king's horse instead (6:4 to 6:11); afterwards Mordecai went back to the gate, Haman home with his head covered (6:12).
