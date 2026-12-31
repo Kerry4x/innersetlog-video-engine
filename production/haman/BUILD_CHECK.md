@@ -37,3 +37,4 @@ Kerry, 31 December: "Make sure you look for things as you build ... Last video w
 | motion 24-30, 14, 16 | - | found and fixed: camera stood still after 1.4 s (`dur` = length of the shot), her face at the start of 25, wide eyes in 30 | - | no jumps | tiny dark dots on the cafe table in 24: look in full size; 8: he comes nearer before anybody bows (needs its own view) |
 
 All shots with page, view, length and talking times: `clips.json`.
+| whole film small, 33 shots (31 December, sent to Kerry) | OPEN: measured checks of place=palace, place=seated and night 31 since the new stage | every shot looked at in 8 pictures; no black pictures, no jumps | map kept | 23 stood still for its last 0.3 s: fixed in the code, not yet in the small film | Kerry's approval, then checks, then 4K; music, effects, captions, outro |
