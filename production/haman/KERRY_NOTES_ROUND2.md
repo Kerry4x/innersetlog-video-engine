@@ -19,3 +19,5 @@ Done: 1 (arc round the column), 11 (hat measured onto the ground), 12 (hand on t
 
 **Kerry, second message:** opening from the FRONT, so one sees the front of the palace; shot 2 the same way, the camera comes in and moves through to Mordecai: both built (`haman_gate.html` views 6 and 17). Open: at the end of 2 he slides to the edge and the move is fastest at the end; let it settle with him in the middle. A horse, from a free model: built (`look_tests/kit/horse.js`, page `horse_test.html`; cage and bones Quaternius CC0, rounded and thickened, our own four-beat walk by IK; his walk clips are broken, only the hooves move). Open for the horse: eyes, fuller mane, bridle and royal cloth (Esther 6:8), Mordecai sitting on it, Haman leading it.
 No answer yet to ideas 5, 7 and 10 except the horse, which Kerry wants.
+
+State 31 December, evening: 2 settles with him in the middle; 3 new bow with the skeleton (seen in a small clip with three people, not yet with the whole crowd); 8 fury in 16 and 12 (12 not looked at yet). Next: 4 Mordecai alive, 6 rising later and slower, horse (eyes, mane, bridle, cloth, rider).

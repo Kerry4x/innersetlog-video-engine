@@ -427,7 +427,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
   R.setHead = ({ nod = 0, turn = 0, tilt = 0 } = {}) => R.head.rotation.set(nod, turn, tilt);
   R.joy = (j) => { (R.stache || []).forEach(([pv, s]) => { pv.rotation.z = s * 0.5 * j; pv.position.y = (pv.userData.y0 ??= pv.position.y) + 0.004 * j; }); /* the area under the eyes is left alone: raised cheeks and lids looked like swollen double bags (Kerry, L117) */ };
   // lid: + closes (1 = shut), - widens; squint raises the lower lid; brows: raise (up/down), angry (inner down), sad (inner up)
-  R.setFace = ({ lid = 0, blink = 0, look = [0, 0], squint = 0, raise = 0, angry = 0, sad = 0, open = 0, browL = 0, soft = 0, smile = 0, joy = 0 /* L117: a smile under a beard without a drawn mouth: only the moustache's ends go up. 0 = every face as it was */ } = {}) => {
+  R.setFace = ({ lid = 0, blink = 0, look = [0, 0], squint = 0, raise = 0, angry = 0, sad = 0, open = 0, browL = 0, soft = 0, smile = 0, fury = 0 /* L190: real anger, the INNER ends of the brows go down and together. 'angry' lifts them on the bearded faces and reads tired; it stays as it is because approved faces were made with it */, joy = 0 /* L117: a smile under a beard without a drawn mouth: only the moustache's ends go up. 0 = every face as it was */ } = {}) => {
     if (joy || R.joyOn) { R.joyOn = true; R.joy(joy); }
     R.faceState = { blink, lid }; /* read by the gate (G13 closed-lid integrity) */
     const close = Math.max(lid >= 0 ? lid * 0.75 : lid * 0.6, blink * 1.35); // expression lids stay readable; only a blink fully shuts
@@ -449,7 +449,7 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
         const rec = R.eyes.find(q => q.wrap === wrap); if (!shut && blink < 0.9 && wrap.visibleTop(st, az) < phi + 17) { pupil.position.z = pz - 0.015 * eR; pupil.scale.z = 0.26; } rec.seen = seen(); rec.front = (pupil.position.z + 0.27 * eR * pupil.scale.z) / eR; rec.under = wrap.visibleTop(st, az) < phi + 16;
         wrap.set(st); }
     });
-    R.brows.forEach(({ g, s, y0 }, i) => { const extra = i === 0 ? browL : 0; g.position.y = y0 + 0.03 * (raise + extra) - 0.018 * angry + 0.008 * sad; g.rotation.z = R.flatFace ? s * (0.35 * angry - 0.38 * sad - 0.1 * soft) : s * (-0.35 * angry + 0.35 * sad + 0.3 * soft); }); /* soft: relaxed brows (the resting brow reads stern) */
+    R.brows.forEach(({ g, s, y0 }, i) => { const extra = i === 0 ? browL : 0; g.position.y = y0 + 0.03 * (raise + extra) - 0.018 * angry + 0.008 * sad; g.rotation.z = R.flatFace ? s * (0.35 * angry - 0.38 * sad - 0.1 * soft) : s * (-0.35 * angry + 0.35 * sad + 0.3 * soft); }); if (fury) R.brows.forEach(({ g, s }) => { g.rotation.z += s * 0.62 * fury; g.position.y -= 0.03 * fury; }); /* soft: relaxed brows (the resting brow reads stern) */
     if (R.brows[0].g.userData.lay) { const top = Math.max(...R.brows.map(({ g }) => g.userData.lay())); if (R.wrinkles) R.wrinkles(top); }
     if (R.beardMeshes && R.opts && R.opts.beardMouth) { /* OFF: Kerry (24 Dec): the drawn-on mouth and teeth look off. The beard moves with the jaw, as in the David video */ if (!R.beardMouth) { R.beardMouth = beardMouth(R, skin); R.mouth.scale.setScalar(0.001); } R.beardMouth(open, smile, angry); (R.stache || []).forEach(([pv, s]) => { pv.rotation.z = -s * 0.2 * angry * Math.min(1, open * 2.5); }); R.jaw.position.y = 0.2 - 0.01 * open; }
     R.jaw.rotation.x = 0.16 * open; if (R.setMouth) { R.setMouth(open, smile); return; }

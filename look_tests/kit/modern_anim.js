@@ -8,7 +8,7 @@ export const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const sm = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 export const lerp = (a, b, k) => a + (b - a) * k;
 const back = (x, s = 1.2) => { x = clamp01(x); const c3 = s + 1; return 1 + c3 * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); }; /* overshoots a little, settles */
-const FACE0 = { lid: 0, squint: 0, raise: 0, angry: 0, sad: 0, open: 0, browL: 0, soft: 0, smile: 0, look: [0, 0] };
+const FACE0 = { fury: 0, lid: 0, squint: 0, raise: 0, angry: 0, sad: 0, open: 0, browL: 0, soft: 0, smile: 0, look: [0, 0] };
 export const faceN = (f = {}) => ({ ...FACE0, ...f, look: [...(f.look || [0, 0])] });
 const mixFace = (a, b, k) => { const o = {}; for (const key of Object.keys(FACE0)) { if (key === 'look') o.look = [lerp(a.look[0], b.look[0], k), lerp(a.look[1], b.look[1], k)]; else if (key === 'smile') o.smile = k < 0.5 ? a.smile : b.smile; else o[key] = lerp(a[key], b[key], k); } return o; };
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
