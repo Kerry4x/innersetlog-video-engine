@@ -16,16 +16,16 @@ Made by `make_shots.py`. The good day has gold light; it leaves when it took Ham
 | 11 | 23.29 | 2.83 | A man named Mordecai didn't even stand up. | gate | close: Mordecai, calm, looks at him, blinks once |
 | 12 | 26.12 | 1.38 | It took five seconds. | gate | Haman's face: the smile stays, the eyes go. The gold light leaves him |
 | 13 | 27.50 | 3.04 | And Haman carried it all the way home. | city, dusk | through the gate and home; in the thought bubble on the right the man who sits |
-| 14 | 30.54 | 2.83 | He called his wife and his friends together, and he told them about | Haman's house | wife and friends round the table, he stands and talks big |
+| 14 | 30.54 | 2.83 | He called his wife and his friends together, and he told them about | Haman's house | the friends come in at the door, his wife is there, he opens his arms |
 | 15 | 33.38 | 4.00 | his money, his children, his promotion, and the queen's dinner. | Haman's house | he counts on his fingers, each one more tired than the last |
 | 16 | 37.38 | 3.42 | And then he said, "Yet all this availeth me nothing, | Haman's house | he sits down, the friends stop smiling |
 | 17 | 40.79 | 3.92 | so long as I see Mordecai the Jew sitting at the king's gate." | Haman's house | close, quiet; in the wine of his cup the tiny man at the gate |
 | 18 | 44.71 | 3.29 | They told him, then build a gallows and have him hanged on it. | Haman's house | Zeresh leans to him and points up; the friends nod |
 | 19 | 48.00 | 1.50 | And he liked that idea. | Haman's house | his eyes follow her finger, the smile comes back, and it is not a nice one |
-| 20 | 49.50 | 3.92 | So he had it built for Mordecai, seventy-five feet high. | dusk over the roofs | far away a thin tall post, higher than every house |
+| 20 | 49.50 | 3.92 | So he had it built for Mordecai, seventy-five feet high. | dusk, open land | men pull the tall post up with a rope, Haman watches, the look climbs up the post |
 | 21 | 53.42 | 2.46 | But nobody ever hanged Mordecai. | gate, day | Haman has to lead Mordecai on the king's horse through the city, in royal clothes; the princes bow to him (Esther 6:11) |
 | 22 | 55.88 | 2.12 | The king gave him Haman's place. | palace steps | the same steps, the same princes: now Mordecai stands on top in blue and white with the gold crown (Esther 8:2, 8:15) |
-| 23 | 58.00 | 3.88 | And Haman? They hanged him on the gallows he built himself. | dusk, sand | his cap in the sand, far behind it the thin post. Nobody is shown |
+| 23 | 58.00 | 3.88 | And Haman? They hanged him on the gallows he built himself. | dusk, sand | his cap rolls into the picture and comes to rest, far behind it the thin post. Nobody is shown |
 | 24 | 61.88 | 2.46 | You see, nobody took that day away from him. | gate, evening | everybody has gone home, Mordecai still sits there, he never knew |
 | 25 | 64.33 | 3.33 | He gave it to the one man who wouldn't bow. | gate, his eyes | the moment again: Haman looks at the one, behind him all the bowed backs he does not see |
 | 26 | 67.67 | 3.42 | And we still do the same thing. A whole good day, | cafe, today | the man in yellow among friends, they laugh, somebody claps his shoulder |

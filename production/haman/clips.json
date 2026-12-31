@@ -244,8 +244,8 @@
 },
 {
 "shot": 20,
-"page": "haman_gate.html?place=palace",
-"n": 10,
+"page": "haman_gate.html?place=palace&post=1",
+"n": 28,
 "frames": 94,
 "from": 0,
 "to": 3.9167,

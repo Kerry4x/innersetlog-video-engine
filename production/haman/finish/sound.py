@@ -25,19 +25,23 @@ def add(t, k, g, p=0., rate=1., cut=None):
     m = np.abs(x).max(1).argmax() / A.SR; put(fx, pan(x, p) * db(g), t - m); E.append((round(t, 2), k))
 rs = np.random.default_rng(4)
 for t in (.15, .6): add(t, 'impact-light-soft', -24, 0, .85)                                    # he steps out of the door
-add(8.05, 'foley-fabric-slide', -22, .2)                                                       # the princes bow
+add(9.75, 'foley-fabric-slide', -17, -.2); add(9.8, 'foley-fabric-slide', -19, .2, .9)          # the two princes bow, together
+for i, t in enumerate(np.arange(7.55, 9.0, .39)): add(t, 'impact-light-soft', -22, 0, .85)     # up the steps
 add(11.82, 'foley-paper-slide', -17)                                                           # the invitation goes from hand to hand
 add(14.45, 'bell', -25, 0, 2.4, .4)                                                            # the cups
+for i, t in enumerate(np.arange(30.7, 32.6, .42)): add(t, 'impact-light-soft', -23, -.4, 1)     # the friends come in
 for i, t in enumerate(np.arange(15.6, 17.2, .46)): add(t, 'impact-light-soft', -23, -.1, .85)  # down the street
-add(18.75, 'foley-fabric-slide', -20, -.3)                                                     # they get up
 for i, t in enumerate(np.arange(19.3, 20.9, .17)): add(t + rs.uniform(-.03, .03), 'foley-fabric-slide', -25, rs.uniform(-.6, .1), rs.uniform(.8, 1.1), .5)   # the wave
 add(26.75, 'impact-deep-soft', -10)                                                            # five seconds: the light leaves him
 for i, t in enumerate(np.arange(27.7, 30.4, .49)): add(t, 'impact-light-soft', -21, 0, .75)    # home, heavier
 add(40.22, 'impact-medium-soft', -8); add(40.23, 'foley-wood-touch', -9, .1, .8); add(40.31, 'click-latch-soft', -18, 0, .9)   # the fist on the table, the cups jump
 add(41.93, 'reverse-whoosh-medium-soft', -21)                                                   # the man rises in the wine
-add(51.33, 'impact-deep-soft', -14)                                                             # how high it is
-add(56.88, 'bell', -21, 0, 1.9, .5)                                                            # the ring
-add(58.18, 'impact-medium-soft', -15); add(58.48, 'foley-wood-touch', -23, .1, .8)             # the cap comes to rest
+for i, t in enumerate((49.75, 50.67, 51.59)): add(t, 'foley-wood-touch', -17, .2, .55); add(t + .25, 'foley-fabric-slide', -22, .3, .7)   # three heaves on the rope
+add(52.2, 'impact-deep-soft', -12)                                                             # the post stands
+for i, t in enumerate(np.arange(53.5, 55.8, .34)): add(t, 'impact-light-soft', -19, .1, 1.25)      # the horse
+add(56.5, 'foley-fabric-slide', -17, -.2); add(56.55, 'foley-fabric-slide', -19, .2, .9)        # the same bow, now for Mordecai
+for i, t in enumerate((58.15, 58.42, 58.72)): add(t, 'foley-wood-touch', -25 + i, .5 - .2 * i, .7)   # the cap rolls in
+add(59.15, 'impact-medium-soft', -15); add(59.42, 'foley-wood-touch', -23, .1, .8)             # and comes to rest
 add(72.53, 'swipe-fast-soft', -23)                                                              # the comments run past
 add(75.46, 'click-tap-soft', -13); add(76.38, 'impact-deep-soft', -11)                          # k.   and the light leaves him too
 if OUT: add(86.208 + .12, 'foley-paper-slide', -13); add(86.208 + .74, 'impact-medium-soft', -13); add(86.208 + .74, 'foley-wood-touch', -14, 0, .8)   # the outro
