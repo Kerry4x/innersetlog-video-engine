@@ -21,7 +21,7 @@ S = [  # first words of the shot, place, picture
  ('they told him', "Haman's house", 'Zeresh leans to him and points up; the friends nod'),
  ('and he liked', "Haman's house", 'his eyes follow her finger, the smile comes back, and it is not a nice one'),
  ('so he had', 'dusk over the roofs', 'far away a thin tall post, higher than every house'),
- ('but nobody ever', 'gate, morning', 'Mordecai sits there as always, sun on his face'),
+ ('but nobody ever', 'gate, day', 'Haman has to lead Mordecai on the king\'s horse through the city, in royal clothes; the princes bow to him (Esther 6:11)'),
  ('the king gave', 'shadow on the curtain', 'the king puts his ring into the hand of Mordecai (Esther 8:2)'),
  ('and haman they', 'dusk, sand', 'his cap in the sand, far behind it the thin post. Nobody is shown'),
  ('you see nobody', 'gate, evening', 'everybody has gone home, Mordecai still sits there, he never knew'),

@@ -23,7 +23,7 @@ Made by `make_shots.py`. The good day has gold light; it leaves when it took Ham
 | 18 | 44.71 | 3.29 | They told him, then build a gallows and have him hanged on it. | Haman's house | Zeresh leans to him and points up; the friends nod |
 | 19 | 48.00 | 1.50 | And he liked that idea. | Haman's house | his eyes follow her finger, the smile comes back, and it is not a nice one |
 | 20 | 49.50 | 3.92 | So he had it built for Mordecai, seventy-five feet high. | dusk over the roofs | far away a thin tall post, higher than every house |
-| 21 | 53.42 | 2.46 | But nobody ever hanged Mordecai. | gate, morning | Mordecai sits there as always, sun on his face |
+| 21 | 53.42 | 2.46 | But nobody ever hanged Mordecai. | gate, day | Haman has to lead Mordecai on the king's horse through the city, in royal clothes; the princes bow to him (Esther 6:11) |
 | 22 | 55.88 | 2.12 | The king gave him Haman's place. | shadow on the curtain | the king puts his ring into the hand of Mordecai (Esther 8:2) |
 | 23 | 58.00 | 3.88 | And Haman? They hanged him on the gallows he built himself. | dusk, sand | his cap in the sand, far behind it the thin post. Nobody is shown |
 | 24 | 61.88 | 2.46 | You see, nobody took that day away from him. | gate, evening | everybody has gone home, Mordecai still sits there, he never knew |
