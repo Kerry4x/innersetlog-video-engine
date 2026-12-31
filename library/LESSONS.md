@@ -783,3 +783,9 @@ Our women of the Bible were the men's recipe (tube eyes with heavy lids, the sam
 - **Head:** the approved head stays; the corners of the jaw are only a little rounder (`jawIn: 0.1`).
 - **Long body, strange arms (Kerry's own diagnosis, right):** she was as tall as the men and a quarter narrower, so everything looked stretched. Shorter (`tall` 0.9), the head a little larger for her body, trunk and arms a little fuller, arms still thinner toward the wrist.
 - **Places:** an open gate or window always shows something behind it: street, houses, trees, hills.
+
+## L187 (31 December, own finds while building; Kerry: "look for things as you build")
+- **A slim body on tools made for broad ones.** Zeresh's hands hovered 15 to 20 cm over her knee: placed right, then pushed off by `solve()`, which knows only the broad body. A resting hand is now `fixed: 1` (film_haman_house.html); her lap keeps under a slim belt (`robe_sculpt.js`, fem). Whenever a new body is made: sit, rest the hands, measure the gap in the SHOWN pose, not in the solver's.
+- **Head turned AND eyes turned = no pupils** from the side. With the head at 0.4 the eyes get at most 0.2.
+- Lines on the forehead stand out like wires in profile: who is seen from the side gets none (`lidTop` under 0.33).
+- Checklist for every shot: `production/haman/BUILD_CHECK.md`.

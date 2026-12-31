@@ -1,0 +1,29 @@
+# While building: every shot goes through this BEFORE the next one is started
+Kerry, 31 December: "Make sure you look for things as you build ... Last video we had to address a lot of things and spot them." Every line is something that already went wrong once (number = lesson). A shot counts as built only when all lines are ticked in the table below.
+
+**A. Measured** (a tool says it)
+1. Nothing goes through anything: hands and own body, sleeves and table, feet and ground, people and people, robes and seats: `gate.mjs "<page>?shot=N"`, `set_audit.mjs`, `arm_check` (L57, L120, L158, L173)
+2. A resting hand touches (gap under 4 mm), a holding hand closes round the thing (L126, L142, L169)
+3. No open ends, no holes in sleeves (L66, L186); no black or stuck pictures
+
+**B. Looked at, enlarged, from the film camera** (4K crop, not the small picture)
+4. Every face: eyes look at the right thing; sad is not angry; nothing swells under the eyes; beard and hair end cleanly, also from the side and behind (L117, L130, L174)
+5. Every head shape and headwear sits: no hair through a cap, no gap at the neck, the whole cap in the picture (L116, L118)
+6. Every arm fits its body, every hand looks like a hand from THIS angle; a pointing finger points (L186)
+7. Every hem: covers the ankle, no foot through the cloth, feet stand on something (L179, L180)
+8. Every opening shows a world behind it (L129, L186). Stone is hard, nothing is one flat colour (L135)
+9. Shadow edges, rings, squares, specks: at ss 2 (L139, L181, L182)
+
+**C. As a viewer**
+10. Everybody in the picture knows something and reacts, nobody stares into nothing, nobody waits in a pose for the next word (L131, L134, the friend in orange)
+11. A thing that matters is recognised in one second (L133). One reason why this shot is here
+12. Same person, clothes, light, side of the room as in the shot before; the leader is where he was (L156, L164). Not the same room as in another film
+
+**D. In motion** (first a small clip, whole shot)
+13. First and last picture already move; nothing travels after a cut (L162, L172)
+14. Hips calm, robe hangs like a bell, hair and cloak follow late and settle (L175, L179, L185)
+15. No jump between two pictures (largest step measured), hands stay on what they touch (L141, L171)
+
+| shot | A | B | C | D | open |
+|---|---|---|---|---|---|
+| 14-19 house | 18 found: hands 15 cm off the knee, round guest's hand 1.5 cm in his belly; both fixed, second run below | found and fixed: finger, belt sinking into the lap, pupils hidden, wires on the old man's forehead; room now its own (glazed band) | reactions stand | - | 17: the tiny man in the wine; motion |
