@@ -28,3 +28,5 @@ Horse: eyes, lids, nostrils, mane of clay locks, forelock, royal cloth with gold
 Ride (6:11) built: haman_gate.html?place=palace&horse=1 view 25, shot 21 (kit/rider.js: royalty, crownOver, sideRide). Moving test still open. Next: steps (shots 4 and 22), door (14), post with ropes (20), hat rolls in (23).
 Steps built: haman_gate.html?place=palace&steps=1, view 26 (shot 4, Haman walks up, turns, all bow together) and 27 (shot 22, Mordecai on top). Moving test open. Next: door (14), post with ropes (20), hat rolls in (23).
 **Kerry (evening):** "his face doesn't look too angry when he says it" and "There's a gap between him and the horse": both fixed (L194, L195), the ride goes a little across the street so that one sees him sit. Pictures sent (154), moving versions in the queue (ql 16, qm 21, qn 4 and 22).
+**Kerry (night):** side of the head (L196) and "How many princes were mentioned? The steps feel a little crowded" (L197): Esther 3:1 gives no number (1:14 names seven, another scene); now two, one on each side, in 4 and 22.
+Shot 14 (friends come in at the door) built, second look open.
