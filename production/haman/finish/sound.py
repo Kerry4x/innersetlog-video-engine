@@ -33,6 +33,7 @@ add(18.75, 'foley-fabric-slide', -20, -.3)                                      
 for i, t in enumerate(np.arange(19.3, 20.9, .17)): add(t + rs.uniform(-.03, .03), 'foley-fabric-slide', -25, rs.uniform(-.6, .1), rs.uniform(.8, 1.1), .5)   # the wave
 add(26.75, 'impact-deep-soft', -10)                                                            # five seconds: the light leaves him
 for i, t in enumerate(np.arange(27.7, 30.4, .49)): add(t, 'impact-light-soft', -21, 0, .75)    # home, heavier
+add(40.22, 'impact-medium-soft', -8); add(40.23, 'foley-wood-touch', -9, .1, .8); add(40.31, 'click-latch-soft', -18, 0, .9)   # the fist on the table, the cups jump
 add(41.93, 'reverse-whoosh-medium-soft', -21)                                                   # the man rises in the wine
 add(51.33, 'impact-deep-soft', -14)                                                             # how high it is
 add(56.88, 'bell', -21, 0, 1.9, .5)                                                            # the ring
