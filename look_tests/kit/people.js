@@ -66,7 +66,7 @@ export function buildPerson(o) { const { belly, broad, tall = 1, stoop = 0, hem 
   /* L144: matte skin. The noon sun made bright discs on foreheads and noses (gate G6); a face of clay has a soft shine, no lamp in it */
   { const hex = new THREE.Color(c.skin || '#c8784e').getHexString(); R.root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color && m.color.getHexString() === hex) { m.roughness = Math.max(m.roughness, 0.8); if ('sheen' in m) m.sheen = Math.min(m.sheen, 0.03); } }); }
   if (sculpted && !c.seated) R.girdle = girdle(R, o.fem ? { y: 0.737, r: 0.0145, tail: 0.21 } : undefined); /* belt, knot and ends laid on the measured cloth (L160) */
-  if (o.fem) { for (const a of R.arms) a.hand.g.scale.multiplyScalar(0.78); for (const m of R.body.children) if (m.userData.part === 'collar') { m.scale.multiplyScalar(0.8); m.position.y -= 0.004; } if (R.updateRobe) R.updateRobe(); }
+  if (o.fem) { for (const a of R.arms) a.hand.g.scale.multiplyScalar(0.86); for (const m of R.body.children) if (m.userData.part === 'collar') { m.scale.multiplyScalar(0.8); m.position.y -= 0.004; } if (R.updateRobe) R.updateRobe(); }
   R.root.scale.setScalar(tall); if (stoop) { R.setBody && R.setBody({ lean: stoop }); }
   if (staff) { const W = new THREE.Group(), h = staff.h || 1.5; R.root.add(W); M(stick([[0, 0.0168], [h * 0.5, 0.0172], [h, 0.0195]], { seed: h * 3 }), WOOD('#6b4a2c'), W); R.staff = W; }
   return R; }

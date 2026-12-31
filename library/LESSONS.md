@@ -779,7 +779,7 @@ Our women of the Bible were the men's recipe (tube eyes with heavy lids, the sam
 - **For every woman from now on:** `cast_new/women.js` is the starting point.
 
 ## L186 (31 December, Kerry): "remove the little dot on her nose", head and arms do not fit her body, "the middle of nowhere"
-- **Nose:** the dot was a ball set on the point of the wedge nose. `softNose()` in `cast_new/women.js`: one piece, measured on this face and melted into the skin, no part put on top. (The modern people still have the ball: change them the same way when they are next used.)
-- **Head:** a narrow body needs a narrower, smaller head: `egg`, scale 0.86, `softJaw()` runs from the cheeks to a small chin. A square jaw belongs to the men.
-- **Arms:** hers get thinner from shoulder to wrist (his are as thick below as above); hands 0.78. **When a body is changed, every part of it is changed: trunk, neck, head, arms, hands.**
+- **First answer went too far (Kerry: "She looks like Momo"):** a new small nose, a narrow head and a pointed chin at once. **When Kerry likes somebody and names one small thing, change that one thing.** The dot was a ball on the point of the wedge nose: only the ball goes (`noDot()`), and the bridge rises more softly out of the forehead (`noseFade` 0.13).
+- **Head:** the approved head stays; the corners of the jaw are only a little rounder (`jawIn: 0.1`).
+- **Long body, strange arms (Kerry's own diagnosis, right):** she was as tall as the men and a quarter narrower, so everything looked stretched. Shorter (`tall` 0.9), the head a little larger for her body, trunk and arms a little fuller, arms still thinner toward the wrist.
 - **Places:** an open gate or window always shows something behind it: street, houses, trees, hills.
