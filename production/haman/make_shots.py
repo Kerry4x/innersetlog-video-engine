@@ -8,7 +8,7 @@ S = [  # first words of the shot, place, picture
  ('and that day', 'shadow on the curtain', 'the queen gives him the invitation, he bows'),
  ('just him and', 'shadow on the curtain', 'the king and Haman, two cups'),
  ('he walked out', 'palace door', 'from behind, walking into the light, almost dancing'),
- ('then he came', 'gate', 'all sit on the benches; he comes, they see him'),
+ ('then he came', 'gate', 'they stand by the benches, only one sits; he comes, one after the other they see him'),
  ('everybody at that', 'gate, his eyes', 'THE WAVE: they bow one after another, from the front to the back'),
  ('everybody but one', 'gate, his eyes', 'the wave stops: one man sits'),
  ('a man named', 'gate', 'close: Mordecai, calm, looks at him, blinks once'),

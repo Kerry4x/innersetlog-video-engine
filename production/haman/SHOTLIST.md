@@ -10,7 +10,7 @@ Made by `make_shots.py`. The good day has gold light; it leaves when it took Ham
 | 5 | 10.62 | 2.92 | and that day the queen had invited him to dinner. | shadow on the curtain | the queen gives him the invitation, he bows |
 | 6 | 13.54 | 1.83 | Just him and the king. | shadow on the curtain | the king and Haman, two cups |
 | 7 | 15.38 | 1.92 | He walked out smiling. | palace door | from behind, walking into the light, almost dancing |
-| 8 | 17.29 | 1.75 | Then he came to the gate. | gate | all sit on the benches; he comes, they see him |
+| 8 | 17.29 | 1.75 | Then he came to the gate. | gate | they stand by the benches, only one sits; he comes, one after the other they see him |
 | 9 | 19.04 | 2.38 | Everybody at that gate bowed to him. | gate, his eyes | THE WAVE: they bow one after another, from the front to the back |
 | 10 | 21.42 | 1.88 | Everybody but one. | gate, his eyes | the wave stops: one man sits |
 | 11 | 23.29 | 2.83 | A man named Mordecai didn't even stand up. | gate | close: Mordecai, calm, looks at him, blinks once |
