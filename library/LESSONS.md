@@ -792,3 +792,9 @@ Our women of the Bible were the men's recipe (tube eyes with heavy lids, the sam
 - **Nod and lean BEFORE pose().** The beard is laid on the chest in there; a nod set afterwards pushed the gold collar through it as three dots. Give them as `c.head` and `setBody` first.
 - **A sky is a dome, never `scene.background` with a picture:** the shadow pass took it for a thing and painted black over the ground.
 - A thing that is seen from below or lying down needs an inside (`DoubleSide`): the sand showed through the crown of his cap.
+
+## L188 (31 December, Kerry): "I don't know the full stage", "it doesn't look like a straight path"
+- **Before any shot: one plan of the stage from above**, with the way everybody goes, and check every shot against it (where does he come from, where does he go, what must be behind him). Haman walked home toward the palace he had come from. Map for Kerry: `production/for_kerry/137_haman_map.jpg`.
+- When Kerry asks "why does he ...", first look whether the STORY is wrong, not how it was cut together.
+- Read the whole chapter for who stands, sits, comes and goes: "stood not up" means the others had been sitting.
+- Never hide parts with `traverse()` by their shape: fingers and belt ends are both capsules.
