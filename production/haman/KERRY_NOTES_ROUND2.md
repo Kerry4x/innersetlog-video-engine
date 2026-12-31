@@ -34,3 +34,4 @@ Shots 20 (post, view 28) and 23 (hat rolls in) built, sounds moved. Open: look a
 **Kerry (night):** "Why did they teleport into standing up?": they stand by the benches from the start (shots 7 and 8 on the crowd page), only Mordecai sits (L198).
 **Kerry (night):** "they could slowly stand up as he walks and once we get to the front shot they bow" (built, rise=1, shots 7 and 8) and: keep the clear shot of Mordecai, but not one crowded side with people hardly shown (six people now: four left, two behind him; L199). Rendering again: 8, 7, 9, 10, 2, 25 (qv.sh), then join.
 Shot 14: hand of the second friend came through the first one: more distance, renders again (qw.sh).
+**Kerry (after midnight UTC):** straight path, hand on the rope, crown question, stairs too fast, same faces beside Mordecai, "bring in the old man Grav made": all built (L200 to L203). Rendering in four lanes: 20 | B 16 14 23 19 12 13 24 | C 8 9 10 7 2 25 | D 4 22 21, then fin.sh joins.
