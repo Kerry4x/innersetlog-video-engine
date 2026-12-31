@@ -1,8 +1,5 @@
 # Haman: posting draft (title and texts are Kerry's decision)
-**Title ideas**
-1. The Man Who Lost His Best Day in 5 Seconds
-2. He Built It for Someone Else
-3. Everybody Bowed But One
+**Title (chosen by Kerry, 31 December):** The Man Who Lost His Best Day in 5 Seconds
 
 ## YouTube Shorts
 The story of Haman and Mordecai (Esther 5 to 8).
