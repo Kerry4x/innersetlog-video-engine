@@ -38,3 +38,5 @@ Kerry, 31 December: "Make sure you look for things as you build ... Last video w
 
 All shots with page, view, length and talking times: `clips.json`.
 | whole film small, 33 shots (31 December, sent to Kerry) | OPEN: measured checks of place=palace, place=seated and night 31 since the new stage | every shot looked at in 8 pictures; no black pictures, no jumps | map kept | 23 stood still for its last 0.3 s: fixed in the code, not yet in the small film | Kerry's approval, then checks, then 4K; music, effects, captions, outro |
+
+**31 December, afternoon.** Sound (`finish/sound.py`, VOICE=path), captions (`finish/words.py`) and `finish/finish.py` made and tested small: music 12.6 dB under the voice, -14.3 LUFS. Measured checks of the new stage: palace 9150, 11050, 12100, 21080, 3250, 14200 pass; bed 32 passes, 31 only the sleeve in the soft pillow; seated crowd failed (feet in the air, hands in bellies), fixed, second run open. Then render small again: 7, 8, 31, 32. Outro still shows Rehoboam's hall behind the scroll: give it the gate with the empty bench.
