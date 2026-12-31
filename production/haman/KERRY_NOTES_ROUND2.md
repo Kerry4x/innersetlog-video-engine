@@ -21,3 +21,4 @@ Done: 1 (arc round the column), 11 (hat measured onto the ground), 12 (hand on t
 No answer yet to ideas 5, 7 and 10 except the horse, which Kerry wants.
 
 State 31 December, evening: 2 settles with him in the middle; 3 new bow with the skeleton (seen in a small clip with three people, not yet with the whole crowd); 8 fury in 16 and 12 (12 not looked at yet). Next: 4 Mordecai alive, 6 rising later and slower, horse (eyes, mane, bridle, cloth, rider).
+4 Mordecai: hands really on his legs, strokes his beard in 11 and stops when he sees Haman. 6: nobody gets up in 8 any more, they notice him one after the other; they stand at the cut to 9. Shots 1, 2, 7 to 11, 16 are being rendered small (scratchpad sq/, script qi.sh).
