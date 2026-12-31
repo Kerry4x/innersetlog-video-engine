@@ -34,3 +34,6 @@ Kerry, 31 December: "Make sure you look for things as you build ... Last video w
 | motion 1, 7, 13 | gate 1230, 6130, 9100, 12050, 28 pass (bowed faces are dark on purpose); 29, 30: 1 to 2 cm into pillow and blanket | hard hand shadow on the robe softened | - | steps from the distance covered, no jumps | look at the clips again |
 
 **Kerry, 31 December, on the walking clip: "How does he go from walking toward the little gate to away from it?"** The clip left out shots 8 to 12, but the turn is not shown in the film either. Proposal (waiting for Kerry): 13 begins with him turning his back on Mordecai, then he walks. Lesson: never glue shots from different places in the film together without saying so; show them in film order with the voice.
+| motion 24-30, 14, 16 | - | found and fixed: camera stood still after 1.4 s (`dur` = length of the shot), her face at the start of 25, wide eyes in 30 | - | no jumps | tiny dark dots on the cafe table in 24: look in full size; 8: he comes nearer before anybody bows (needs its own view) |
+
+All shots with page, view, length and talking times: `clips.json`.
