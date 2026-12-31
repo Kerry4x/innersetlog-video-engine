@@ -789,3 +789,6 @@ Our women of the Bible were the men's recipe (tube eyes with heavy lids, the sam
 - **Head turned AND eyes turned = no pupils** from the side. With the head at 0.4 the eyes get at most 0.2.
 - Lines on the forehead stand out like wires in profile: who is seen from the side gets none (`lidTop` under 0.33).
 - Checklist for every shot: `production/haman/BUILD_CHECK.md`.
+- **Nod and lean BEFORE pose().** The beard is laid on the chest in there; a nod set afterwards pushed the gold collar through it as three dots. Give them as `c.head` and `setBody` first.
+- **A sky is a dome, never `scene.background` with a picture:** the shadow pass took it for a thing and painted black over the ground.
+- A thing that is seen from below or lying down needs an inside (`DoubleSide`): the sand showed through the crown of his cap.
