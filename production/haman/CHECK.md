@@ -1,3 +1,5 @@
+**31 December:** voiceover arrived (78.7 s, every word as in SCRIPT_v1; the file itself stays out of the repo, times in `voice_words.json`). Zeresh approved (`cast_new/women.js` 'open'). Shots with times: `SHOTLIST.md`.
+
 **Script v1 approved by Kerry (31 December). Kerry records the voiceover.** Haman and his cap approved. Zeresh: face and hair direction approved; open: hair must lie down, body and pose of her own.
 
 # Haman: where every sentence comes from (KJV)
