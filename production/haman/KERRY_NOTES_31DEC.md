@@ -17,3 +17,4 @@ What else the chapters say: he kept it in at the gate (5:10); that very night th
 
 Voice v2 approved by Kerry ("The voiceover is good"): old recording to 49.00 s, new 5.31 to 17.715 s (-1.4 dB), old from 54.20 s. 85.9 s, 33 shots.
 Dinner two ways (`haman_shadow.html`): MOVE 8, 9 = Kerry's idea, through Haman's eyes, king and queen dark without faces; MOVE 5, 6 = shadows on the curtain in the palace; MOVE 7 = ring for Mordecai as shadow. Proposal: 8 and 9 for the dinner, 7 for the ring. `clips.json` uses 8 and 9 until Kerry decides.
+Kerry: B (shadows on the curtain) for all three; "the characters are just in the air floating": feet now at the bottom edge of the curtain, shadow runs on over the floor. 8 and 9 (his eyes) stay unused.

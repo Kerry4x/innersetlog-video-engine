@@ -798,3 +798,4 @@ Our women of the Bible were the men's recipe (tube eyes with heavy lids, the sam
 - When Kerry asks "why does he ...", first look whether the STORY is wrong, not how it was cut together.
 - Read the whole chapter for who stands, sits, comes and goes: "stood not up" means the others had been sitting.
 - Never hide parts with `traverse()` by their shape: fingers and belt ends are both capsules.
+- **A figure without ground floats, also as a shadow** (Kerry, 31 December). Feet end where the ground begins, and something of them lies on the ground. The same goes for chair backs and columns: nothing ends in the air.
