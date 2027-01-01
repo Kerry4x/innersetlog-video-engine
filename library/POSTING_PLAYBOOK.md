@@ -15,3 +15,9 @@ Copy the shape of `production/david/posting/`. Write each platform fresh; never 
 **Judgement, not a rule:** what each platform "leans on" above. Replace it with our own numbers after 5 videos.
 
 **After posting:** at 48 hours and 7 days write down views, average watch time, shares and new followers per platform. Change one thing at a time.
+
+## What the first two retention curves taught us (2 January 2027, two videos only: a hint, not a law)
+- People leave in two places: in the first 10 to 15 seconds, while the background is explained, and at the change from the story to today. The middle of the story holds almost everybody.
+- Rehoboam: a clear break on both platforms exactly at "And we still do the same thing." (65.3 s). David changes to today as well, but goes BACK to the story before the end: no cliff there, and about twice as many are left at the end.
+- The moment after the change is also where likes come: those who stay recognise themselves. So do not drop today, make the way into it softer.
+- To try: no sentence that announces the lesson; keep one question of the story open until after the modern part; go back to the story for the last line; something happens before second 6.
