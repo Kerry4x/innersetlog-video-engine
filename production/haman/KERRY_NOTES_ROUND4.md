@@ -9,3 +9,4 @@
 | 6 | 15 to 16 | hard cut at "yet" | 16 begins with the camera and pose with which 15 ends |
 
 Built 1 January: 1 (Haman stands there in view 17), 2 (`by`, `CLEAR`, small steps under long robes, wave with the free hand), 3 (lining in `courtCap`), 4 (`raise`: new grip, lean back, step back 0.46 m per heave, pupils), 5 and 6 (`production/haman/soft_cuts.py`: old shot runs on and melts into the new one; 16 begins with camera, pose and table of 15). Small renders of 2, 6, 14, 15, 16, 20 running. The hat lining is in all Haman shots from the next full render on.
+Sent: 179 (22 s: shots 2, 5+6, 14 to 16, 20 in motion with voice) and 180 (hat). Wall joints closed after that (L218, not in 179). Distance of the friend from the other one: at least 4.7 cm all the way. Waiting for Kerry: 4K yes or no. For 4K: all shots new (hat, wall), then `soft_cuts.py`, caption in 23 lower.

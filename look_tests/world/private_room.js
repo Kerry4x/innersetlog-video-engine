@@ -143,6 +143,9 @@ function cedarRun(group, a, b, z, wood, field, stone) {
   const width = b - a;
   const n = Math.ceil(width / 0.69);
   const pitch = width / n;
+  // behind the joints: a closed board and a closed stone, or the gap between two panels is a dark wire (L218)
+  box(group, width - 0.002, PANEL_TOP - 0.176, 0.05, wood, (a + b) / 2, 0.483, z + 0.022, 0.002);
+  box(group, width - 0.002, 0.172, 0.1, stone, (a + b) / 2, 0.088, z + 0.014, 0.002);
   for (let i = 0; i < n; i++) {
     const x = a + (i + 0.5) * pitch;
     box(group, pitch - 0.006, 0.177, 0.116, stone, x, 0.090, z + 0.012, 0.004);
