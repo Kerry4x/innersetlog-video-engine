@@ -38,3 +38,4 @@ Shot 14: hand of the second friend came through the first one: more distance, re
 
 **Version 2 of the whole film sent to Kerry (1 January 2027, 01:15 UTC): production/for_kerry/162_haman_whole_film_v2.mp4** (88.6 s, -14.3 LUFS, all 33 shots new or checked). Waiting for Kerry's notes or approval for 4K. Open before 4K: measured checks of steps, ride, post, gate; tiny white dots on the teal prince's sleeve in shot 4; cover; final posting texts.
 Measured checks (1 January, 01:30 UTC): steps 27150 and post 28200 pass; 26290 only light on bowed faces; ride: a prince stood in a bench (moved), gate: maid's sleeve 2 cm in the youth (moved). White dots in shot 4 exist only in the small size. Both fixes are in the code, NOT in the small film of version 2.
+Second check: ride, gate and getting up pass. Cover idea made (163, HE WOULDN’T BOW). Everything that can be done without Kerry is done: next is Kerry's answer to version 2, then 4K. Hourly check turned off.
