@@ -507,14 +507,14 @@ export function buildCharacter({ skin = '#c8784e', tunic, trim, mantle, sash, se
       const toBody = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld), back = new THREE.Matrix4().copy(toBody).invert();
       for (let i = 0; i < pos.count; i++) {
         P.set(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]); let ks = 1;
-        if (on && R.beardSolid) { /* L174: a one-piece beard is pushed forward by one smooth rule that never changes the order of front and back, and that fades out at its own limits. Before, points just inside a limit moved and their neighbours did not: light slits in the king's beard */
+        if (on && R.beardSolid && !R.work) { /* L174: a one-piece beard is pushed forward by one smooth rule that never changes the order of front and back, and that fades out at its own limits. Before, points just inside a limit moved and their neighbours did not: light slits in the king's beard */
           P.applyMatrix4(toBody); const s1 = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); }, yy = Math.min(P.y, 1.36), Rb = Math.max(bodyR(yy) + 0.015, 0.15 * s1((yy - 1.19) / 0.05)) + 0.012, w = s1((1.43 - P.y) / 0.08) * s1((Rb - Math.abs(P.x)) / 0.045); if (w > 0) { const zs = Math.sqrt(Math.max(0, Rb * Rb - P.x * P.x)) - 0.002, K = 0.026, t = (P.z - zs) / K; if (t < 5) P.z += (zs + K * Math.log(1 + Math.exp(t)) - P.z) * w; }
           P.applyMatrix4(back); }
-        else if (on && R.beardSoft) { /* L64: soft drape. The push starts gently (a hard start left a crease across the beard) and the back sheet stays 3 cm behind the front one, without strands (they nicked through the grooves) */
+        else if (on && R.beardSoft && !R.work) { /* L64: soft drape. The push starts gently (a hard start left a crease across the beard) and the back sheet stays 3 cm behind the front one, without strands (they nicked through the grooves) */
           P.applyMatrix4(toBody); Nn.set(nb[i * 3], nb[i * 3 + 1], nb[i * 3 + 2]).transformDirection(toBody); const f0 = Math.max(0, Math.min(1, (Nn.z + 0.35) / 0.6)), fr = f0 * f0 * (3 - 2 * f0);
           if (P.y < 1.4 && P.z > -0.08) { const Rb = surfaceR(P.x, Math.min(P.y, 1.36), P.z) + 0.012; if (Math.abs(P.x) < Rb) { const zs = Math.sqrt(Rb * Rb - P.x * P.x) - 0.018 + 0.032 * fr, d = zs - P.z, K = 0.04; if (d > K) P.z += d; else if (d > -K) P.z += (d + K) ** 2 / (4 * K); if (d > -K) ks = fr; } }
           P.applyMatrix4(back); }
-        else if (on) { P.applyMatrix4(toBody);
+        else if (on && !R.work) { P.applyMatrix4(toBody);
           if (P.y < 1.36 && P.z > -0.08) { const Rb = surfaceR(P.x, P.y, P.z) + 0.012; if (Math.abs(P.x) < Rb) { const zs = Math.sqrt(Rb * Rb - P.x * P.x); if (P.z < zs) { Nn.set(nb[i * 3], nb[i * 3 + 1], nb[i * 3 + 2]).transformDirection(toBody); P.z = zs + (Nn.z > 0 ? 0.012 : 0); } } } /* front surface stays ahead of the back surface: no flicker */
           P.applyMatrix4(back); }
         pos.setXYZ(i, P.x + gx[i] * ks, P.y, P.z + gz[i] * ks);

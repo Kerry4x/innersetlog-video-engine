@@ -2,7 +2,7 @@
 """Soft cuts (Kerry, 1 January: two hard cuts). A shot melts into the next: the last shot runs on for a few frames (EXTRA clip, rendered past its end) and fades out over the first frames of the new one.
 soft_cuts.py FRAMES_ROOT   FRAMES_ROOT/06/f0000.png ..., FRAMES_ROOT/05x/f0000.png ... (the extra frames). The untouched frames are kept in FRAMES_ROOT/06raw"""
 import sys, os, shutil; from PIL import Image
-SOFT = {6: (5, 11), 16: (15, 7)}  # new shot: (old shot, frames)
+SOFT = {16: (15, 7)}  # new shot: (old shot, frames). Only where camera and pose go on without a jump: two different pictures that melt look like a mistake (Kerry, 5 to 6; there a servant walks past the lamp now)
 if __name__ == '__main__':
     R = sys.argv[1]
     for new, (old, n) in SOFT.items():
