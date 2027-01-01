@@ -41,3 +41,8 @@ Shot 14: he does not sit down in the picture any more (body swap was a jump); he
 Princes on the steps: script in `STEPS.cast` (26: "him?", "what can one do", bows late; 27: glad, at once). Stills 174. Moving version open.
 Kerry's camera sent in motion with the voice (175, no jumps). Waiting for yes; then clips.json 7 to 10 and 2, 11, 12, 25 in the same square. Shots 4, 22 and 23 rendering small (lanes Q, R); 14 done.
 Shots 4 and 22 (princes with a story) rendered small, no jumps, sent as 176.
+**Kerry on 175 and 176:** "The walk is good. ... he doesn't acknowledge the people on the otherside which lowkey makes sense ... Mordecai still sitting there staring at blank looking clueless. Are we still gonna get the close shot of Mordecai face afterwards or?" and "The walk up the stairs shot is good but why are the two guys eyes blank?" ->
+- Gate walk approved. Haman ignores those who bow: keep. Close shot 11 stays after it (hand at the beard, liked).
+- Mordecai: `knowsM` (looks at those who bow, then holds Haman's eye, one slow blink). Haman stops level with him and turns his body to him.
+- Eyes: pupils kept in the picture (L212), princes play towards us. Hair through the hats fixed in the kit (L213).
+Rendering: 4, 22, gate parts 2 to 4.
