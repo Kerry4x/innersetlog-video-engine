@@ -35,3 +35,5 @@ Shots 20 (post, view 28) and 23 (hat rolls in) built, sounds moved. Open: look a
 **Kerry (night):** "they could slowly stand up as he walks and once we get to the front shot they bow" (built, rise=1, shots 7 and 8) and: keep the clear shot of Mordecai, but not one crowded side with people hardly shown (six people now: four left, two behind him; L199). Rendering again: 8, 7, 9, 10, 2, 25 (qv.sh), then join.
 Shot 14: hand of the second friend came through the first one: more distance, renders again (qw.sh).
 **Kerry (after midnight UTC):** straight path, hand on the rope, crown question, stairs too fast, same faces beside Mordecai, "bring in the old man Grav made": all built (L200 to L203). Rendering in four lanes: 20 | B 16 14 23 19 12 13 24 | C 8 9 10 7 2 25 | D 4 22 21, then fin.sh joins.
+
+**Version 2 of the whole film sent to Kerry (1 January 2027, 01:15 UTC): production/for_kerry/162_haman_whole_film_v2.mp4** (88.6 s, -14.3 LUFS, all 33 shots new or checked). Waiting for Kerry's notes or approval for 4K. Open before 4K: measured checks of steps, ride, post, gate; tiny white dots on the teal prince's sleeve in shot 4; cover; final posting texts.
