@@ -766,3 +766,11 @@ The first joined-sleeve render still gave the working shoulder a high bump, the 
 I repeated the full-body and close comparisons after fitting the wool under the harness. The bent sleeve now flows into the chest on the same continuous garment. The ears use a single closed sculpt each, and the broad locks sit over a closed grey layer. I used the fitted garment on the current grip and pose, with the harness and basket in their original positions. The closest sampled points on the basket wall and three low bindings are still about 2 mm from the garment. The 24-pose fit check measured a worst sampled contact depth of 2.4 mm, below the 4 mm limit. The tunic and both ears each measured as one connected, closed geometry.
 
 [Full-body comparison](img/Codex-mender-cast-comparison.jpg) · [Head, shoulder, hand and waist](img/Codex-mender-detail-comparison.jpg) · [Walk and expressions](img/Codex-mender-finished-walk.jpg)
+
+## Haman’s courtyard mast
+
+The mast stands 23 m tall in a house courtyard with a low blue-and-gold rosette course. Four cedar lengths meet at banded splices, and a short tied line marks the rope attachment near the crown. The pivot stays at the foot through the raise. The low stage rests on a timber trestle. The hinge assembly, woodwork and courtyard are conjectural.
+
+I inspected the three angles and checked five positions from resting to upright. The asset uses 45,446 triangles. In a second pass, I’d group the ground tools closer to the footing and give the hammer and offcuts clearer silhouettes. The front view reads the scale well, but those small details are easy to miss beside the jars.
+
+[Front at eye height](img/Haman-gallows-front.jpg) · [Looking up from below](img/Haman-gallows-below.jpg) · [Side](img/Haman-gallows-side.jpg)
