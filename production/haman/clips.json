@@ -412,7 +412,7 @@
 },
 {
 "shot": 24,
-"page": "haman_gate.html?place=palace",
+"page": "haman_gate.html?square=1",
 "n": 12,
 "frames": 59,
 "from": 0,
@@ -591,7 +591,7 @@
 },
 {
 "shot": 33,
-"page": "haman_gate.html?place=palace",
+"page": "haman_gate.html?square=1",
 "n": 13,
 "frames": 54,
 "from": 0,
