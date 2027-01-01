@@ -18,3 +18,5 @@
 
 Done 1 January: 7 (small bubbles beside the hat), 10 (beard and mouth, word by word), 14 (corner of the eye), new faces for 6, 8, 11 (tall_youth, new guest_round, stonecutter and potter). 12: brief for Codex in CODEX_GALLOWS.md, Kerry passes it on.
 Open, in this order: 1, 3, 4, 9 (life for everybody), then 2 (one take, small test), then 13 and 12 (hat and gallows in the courtyard).
+
+**12 and 13 built (1 January, morning):** gallows by Codex (batch 498a3ec, `look_tests/world/gallows.js`, taken over unchanged), in Haman's courtyard; the wall far behind, roofs, palms, clouds, rope tied near the top, no noose (views 28 and 29 of `?place=palace&post=1`, shots 20 and 23). Kerry during the work: no angle that looks like the middle of nowhere; not against the wall; feet on the ground: done. Moving test open.
