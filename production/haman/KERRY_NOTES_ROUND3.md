@@ -47,3 +47,4 @@ Shots 4 and 22 (princes with a story) rendered small, no jumps, sent as 176.
 - Eyes: pupils kept in the picture (L212), princes play towards us. Hair through the hats fixed in the kit (L213).
 Rendering: 4, 22, gate parts 2 to 4.
 **State 1 January, 11:20 UTC, towards version 3:** clips.json: 2, 7 to 11, 25 in the square; 21 (horse) with scripts and without leaf shadows. Rendering: 4, 22, 21, 2, 11, 25 and gate parts 2 to 4. When all is done: shots 7 to 10 = $S/qcall split 46 + 42 + 57 + 45 into sq/07 to sq/10, then wrap.sh as v3, look at the whole film, send (178).
+**Version 3 of the whole film sent (178), 1 January, 11:35 UTC.** 88.6 s, -14.3 LUFS, peak -1.4, no black pictures, only the outro stands still at its end. For the 4K finish: caption in shot 23 covers the hat ("he built himself"): lower it there (words.py Y). Waiting for Kerry: what still bothers, 4K yes or no. Hourly check off.
