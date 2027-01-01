@@ -9,4 +9,4 @@
 - Finish: `SCALE=2 CRF=15 OUTRO_DIR=... finish.py FRAMES 0 2127 OUT.mp4 haman_mix3.wav` (YouTube, 4K, SUBSCRIBE); 1080 with FOLLOW for the others. Sound: voice v3, OUTRO=2.4.
 - Then: cover from the new shot 16, `captions.srt`, POSTING.md, send to Kerry.
 - Checked by eye in 4K: 15, 20, 21 good.
-- **Open question to Kerry (test 183 sent):** leave out "And we still do the same thing."? If yes: `CUT=67.667,69.667` for sound.py and `SHORT=1` for finish.py, last picture 2079 instead of 2127, captions.srt 2 s shorter from there. Without a yes the sentence stays.
+- **DECIDED (Kerry on 183: "It works."): without "And we still do the same thing."** `CUT=67.667,69.667` for sound.py, `SHORT=1` for finish.py, last picture 2079 instead of 2127 (2021 + 58 of the outro, 86.6 s), captions.srt 2 s earlier from there on. All frames of shot 26 are rendered anyway, so the sentence can come back.
