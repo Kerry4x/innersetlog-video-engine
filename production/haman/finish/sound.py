@@ -5,7 +5,8 @@ THE MUSIC IS STEADY (Kerry, L178: "the music should stay steady. We shouldn't be
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../post'))
 import numpy as np, audio as A
 from audio import note, put, pan, db, raw, n_
-OUT = float(os.environ.get('OUTRO', 0)); T = 2069 / 24 + OUT; N = n_(T); bed = np.zeros((N + n_(5), 2)); mel = np.zeros_like(bed); drm = np.zeros_like(bed); fx = np.zeros_like(bed); B = .625
+CUT = [float(x) for x in os.environ.get('CUT', '0,0').split(',')]; CL = CUT[1] - CUT[0]  # CUT=from,to (seconds): this piece of the voice is left out, the music plays on, the effects behind it move forward
+OUT = float(os.environ.get('OUTRO', 0)); T = 2069 / 24 - CL + OUT; N = n_(T); bed = np.zeros((N + n_(5), 2)); mel = np.zeros_like(bed); drm = np.zeros_like(bed); fx = np.zeros_like(bed); B = .625
 # ---- the bed: four chords, 5 s each, round and round, always equally strong: (start, end, cello + viola notes over the low D, strength)
 LOOP = [(50, 57, 62, 65), (50, 58, 62, 65), (53, 57, 60, 65), (50, 58, 62, 67)]; CH = [(a, min(a + 5, T), LOOP[i % 4] if a + 5 < T else (50, 57, 62, 65), .8) for i, a in enumerate(np.arange(0, T, 5.0))]
 for i, (a, b, ns, s) in enumerate(CH):
@@ -20,6 +21,7 @@ music = A.verb(bed, 2.6, .22, 1800) + A.verb(mel, 2.6, .30, 3200) * 2.1 + A.verb
 # ================= effects: few, real, on something one sees
 E = []
 def add(t, k, g, p=0., rate=1., cut=None):
+    if CL: t = t if t < CUT[0] else t - CL
     x = raw('fx_' + k if os.path.exists(f'{A.D}/fx_{k}.ogg') else k); x = x if rate == 1 else np.stack([np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x[:, c]) for c in (0, 1)], 1)
     if cut: x = x[:n_(cut)].copy(); x[-n_(.05):] *= np.linspace(1, 0, n_(.05))[:, None]
     m = np.abs(x).max(1).argmax() / A.SR; put(fx, pan(x, p) * db(g), t - m); E.append((round(t, 2), k))
@@ -46,7 +48,10 @@ add(72.53, 'swipe-fast-soft', -23)                                              
 add(75.46, 'click-tap-soft', -13); add(76.38, 'impact-deep-soft', -11)                          # k.   and the light leaves him too
 if OUT: add(86.208 + .12, 'foley-paper-slide', -13); add(86.208 + .74, 'impact-medium-soft', -13); add(86.208 + .74, 'foley-wood-touch', -14, 0, .8)   # the outro
 # ================= mix
-v = np.zeros((N, 2)); vo = A.load(os.environ['VOICE']); k = min(N, len(vo)); v[:k] = vo[:k]; raw_rms = A.rms(v[:k][np.abs(v[:k]).max(1) > .02]); VG = db(float(os.environ.get('VG', -17.3 - raw_rms))); v *= VG; e = A.speaking(v / VG); sp = e > .85        # one constant volume for the whole voice, nothing else
+v = np.zeros((N, 2)); vo = A.load(os.environ['VOICE']);  
+if CL:
+    a, b, q = n_(CUT[0]), n_(CUT[1]), n_(.02); w = np.linspace(0, 1, q)[:, None]; vo = np.concatenate([vo[:a - q], vo[a - q:a] * (1 - w) + vo[b - q:b] * w, vo[b:]])  # both ends lie in silence, 20 ms overlap
+k = min(N, len(vo)); v[:k] = vo[:k]; raw_rms = A.rms(v[:k][np.abs(v[:k]).max(1) > .02]); VG = db(float(os.environ.get('VG', -17.3 - raw_rms))); v *= VG; e = A.speaking(v / VG); sp = e > .85        # one constant volume for the whole voice, nothing else
 music = A.hp(music[:N], 28); BED = float(os.environ.get('BED', -12.6)); music *= db(A.rms(v[sp]) + BED - A.rms(music[sp])); music *= db(-1.5 * e)[:, None] / db(-1.5)
 fx = A.verb(fx, 1.4, .16, 4000)[:N]; out = v + music + fx; q = n_(.5); out[-q:] *= (np.linspace(1, 0, q) ** 1.3)[:, None]
 o = sys.argv[1]; A.save(o, out); [A.save(o.replace('.wav', f'_{n}.wav'), x) for n, x in (('voice', v), ('music', music), ('fx', fx))]

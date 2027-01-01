@@ -3,10 +3,12 @@
 import sys, os, glob, subprocess; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../../..'); sys.path[:0] = [ROOT + '/post', HERE]
 from PIL import Image; import vfx; from captions import Captions; from words import WORDS, KEEP, Y
 D, A, B, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; SND = sys.argv[5] if len(sys.argv) > 5 else None; F0 = int(os.environ.get('FIRST', 0)); CAP = Captions(WORDS, Y, KEEP); SIZE = (1080 * vfx.K, 1920 * vfx.K)
-OUTRO = sorted(glob.glob(os.environ['OUTRO_DIR'] + '/*.png')) if os.environ.get('OUTRO_DIR') else []; END = 2069  # the outro (outro.html, SUBSCRIBE or FOLLOW) follows after the last shot, without captions
+OUTRO = sorted(glob.glob(os.environ['OUTRO_DIR'] + '/*.png')) if os.environ.get('OUTRO_DIR') else []; SHORT = os.environ.get('SHORT') == '1'  # without "And we still do the same thing." (67.667 to 69.667 s): 48 pictures less; shot 26 (82 pictures from 1624) keeps 34 of its own, from the sixth on, where he tells something. Sound: sound.py with CUT=67.667,69.667
+def src(i): return (i, i) if not SHORT or i < 1624 else (1630 + i - 1624, i + 48) if i < 1658 else (i + 48, i + 48)  # picture, moment of the caption
+END = 2069 - 48 * SHORT  # the outro (outro.html, SUBSCRIBE or FOLLOW) follows after the last shot, without captions
 def frame(i):
     if i >= END: im = Image.open(OUTRO[min(i - END, len(OUTRO) - 1)]).convert('RGB'); return im if im.size == SIZE else im.resize(SIZE, Image.LANCZOS)
-    t = (i + .5) / 24; im = Image.open(f'{D}/{i - F0:04d}.png').convert('RGB'); im = im if im.size == SIZE else im.resize(SIZE, Image.LANCZOS); dx = dy = 0
+    j, k = src(i); t = (k + .5) / 24; im = Image.open(f'{D}/{j - F0:04d}.png').convert('RGB'); im = im if im.size == SIZE else im.resize(SIZE, Image.LANCZOS); dx = dy = 0
     if dx or dy: im = vfx.camera(im, 1.02, dx, dy, .4)
     c = CAP.at(t)
     if c: im.paste(c[0].convert('RGB'), (c[1], c[2]), c[0].getchannel('A'))
