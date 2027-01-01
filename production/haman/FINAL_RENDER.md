@@ -1,9 +1,11 @@
 # Haman: final render in 4K (Kerry, 2 January: "You can.") RUNNING
 - Shots: `production/haman/render_4k.sh <scratchpad>/h4 shots...` (see its head). Three lanes:
   A `7 2 25 11 24 33` · B `20 21 4 22 23 1 13 3 12` · C `15 16 14 17 18 19 5 6 26 27 28 29 30 31 32`. `h4/okN` = ready and checked (right number, none black, none stuck). After a crash start the same lane again. `h4/trouble.log` = shots that failed.
+- `h4/kN` are PNG; `<scratchpad>/shrink.py` turns finished shots into JPG (quality 97), or the disk fills up. Keep it running.
 - No test pages while the lanes run. A tracked background watcher must always run, or the machine sleeps.
 - Look at every ready shot enlarged (first, middle, last picture): pupils, hands, feet, edges, hats.
 - Shot 7 is the whole gate take: split into 7 (46), 8 (42), 9 (57), 10 (45). Shot 15 has 103 pictures: the last 7 go to `15x`, then `EXT=jpg soft_cuts.py` (16 melts out of 15).
 - Outro: new `look_tests/brand/outro_bg_haman.jpg` from the last picture of the new 33 (blurred like the old one), then `outro.html?word=SUBSCRIBE|FOLLOW&bg=outro_bg_haman` with ss 2, 58 pictures.
 - Finish: `SCALE=2 CRF=15 OUTRO_DIR=... finish.py FRAMES 0 2127 OUT.mp4 haman_mix3.wav` (YouTube, 4K, SUBSCRIBE); 1080 with FOLLOW for the others. Sound: voice v3, OUTRO=2.4.
 - Then: cover from the new shot 16, `captions.srt`, POSTING.md, send to Kerry.
+- Checked by eye in 4K: 15, 20, 21 good.
