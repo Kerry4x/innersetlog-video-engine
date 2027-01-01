@@ -8,7 +8,7 @@ if __name__ == '__main__':
     for new, (old, n) in SOFT.items():
         d, raw, x = f'{R}/{new:02d}', f'{R}/{new:02d}raw', f'{R}/{old:02d}x'; os.makedirs(raw, exist_ok=True)
         for i in range(n):
-            f = f'f{i:04d}.png'
+            f = f'f{i:04d}.' + os.environ.get('EXT', 'png')
             if not os.path.exists(f'{raw}/{f}'): shutil.copy(f'{d}/{f}', f'{raw}/{f}')
-            k = (i + 1) / (n + 1); k = k * k * (3 - 2 * k); a = Image.open(f'{x}/{f}').convert('RGB'); b = Image.open(f'{raw}/{f}').convert('RGB'); Image.blend(a if a.size == b.size else a.resize(b.size), b, k).save(f'{d}/{f}')
+            k = (i + 1) / (n + 1); k = k * k * (3 - 2 * k); a = Image.open(f'{x}/{f}').convert('RGB'); b = Image.open(f'{raw}/{f}').convert('RGB'); Image.blend(a if a.size == b.size else a.resize(b.size), b, k).save(f'{d}/{f}', **({'quality': 97, 'subsampling': 0} if f.endswith('jpg') else {}))
         print(new, 'melts out of', old, n, 'frames')

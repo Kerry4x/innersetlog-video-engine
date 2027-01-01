@@ -18,3 +18,4 @@ Sent: 181 (same scenes, second time). Waiting for Kerry: 4K yes or no.
 **Kerry on 181:** "Its good. Im not sure if there's anything else I might've missed". -> The scenes are approved. Before the 4K: I look through the whole film myself for the kinds of faults Kerry has named.
 Own look through all shots (2 January): 24 and 33 were still in the old passage: now `?square=1` (the same bench, at the end empty). Caption in 23 above the hat (words.py). Faces, hands, eyes of 1, 3, 12, 13, 17 to 19, 26 to 32 enlarged: clean. For the 4K finish: make `brand/outro_bg_haman.jpg` new from the last picture of the new 33.
 Sent 182 (own finds). Asked Kerry once more for the clear yes to the 4K render; not started.
+**Kerry, 2 January: "You can." -> the 4K render is APPROVED and starts now.**

@@ -1,0 +1,604 @@
+{
+"1": {
+"page": "haman_gate.html?place=palace",
+"o": {
+"n": 6,
+"from": 0,
+"to": 2.54167,
+"dur": 2.542
+},
+"frames": 61
+},
+"2": {
+"page": "haman_gate.html?square=1",
+"o": {
+"n": 17,
+"from": 2.2,
+"to": 5.325,
+"dur": 3.125
+},
+"frames": 75
+},
+"3": {
+"page": "haman_gate.html?place=palace",
+"o": {
+"n": 7,
+"from": 0,
+"to": 1.75,
+"dur": 1.75
+},
+"frames": 42
+},
+"4": {
+"page": "haman_gate.html?place=palace&steps=1",
+"o": {
+"n": 26,
+"from": 0,
+"to": 3.20833,
+"dur": 3.208
+},
+"frames": 77
+},
+"5": {
+"page": "haman_shadow.html",
+"o": {
+"n": 5,
+"from": 0,
+"to": 2.91667,
+"dur": 2.917
+},
+"frames": 70
+},
+"6": {
+"page": "haman_shadow.html",
+"o": {
+"n": 6,
+"from": 0,
+"to": 1.83333,
+"dur": 1.833
+},
+"frames": 44
+},
+"7": {
+"page": "haman_gate.html?square=1",
+"o": {
+"n": 31,
+"from": 0,
+"to": 7.91667,
+"dur": 1.917
+},
+"frames": 190
+},
+"11": {
+"page": "haman_gate.html?square=1",
+"o": {
+"n": 3,
+"from": 1.5,
+"to": 4.33333,
+"dur": 2.833
+},
+"frames": 68
+},
+"12": {
+"page": "haman_gate.html?place=palace",
+"o": {
+"n": 5,
+"from": 0,
+"to": 1.375,
+"dur": 1.375
+},
+"frames": 33
+},
+"13": {
+"page": "haman_gate.html?place=palace",
+"o": {
+"n": 9,
+"from": 0,
+"to": 3.04167,
+"dur": 3.042
+},
+"frames": 73
+},
+"14": {
+"page": "film_haman_house.html",
+"o": {
+"n": 14,
+"from": 0,
+"to": 2.83333,
+"dur": 2.833,
+"talk": {
+"haman": [
+[
+0.52,
+0.78
+],
+[
+0.78,
+0.98
+],
+[
+0.98,
+1.14
+],
+[
+1.14,
+1.34
+],
+[
+1.34,
+1.74
+],
+[
+2.04,
+2.12
+],
+[
+2.12,
+2.22
+],
+[
+2.22,
+2.44
+],
+[
+2.44,
+2.62
+],
+[
+2.62,
+2.84
+]
+]
+},
+"blink": {
+"haman": [
+1.5
+],
+"zeresh": [
+0.9
+],
+"guest_round": [
+2.2
+],
+"guest_thin": [
+1.1
+]
+}
+},
+"frames": 68
+},
+"15": {
+"page": "film_haman_house.html",
+"o": {
+"n": 15,
+"from": 0,
+"to": 4.29167,
+"dur": 4.0,
+"talk": {
+"haman": [
+[
+0,
+0.01
+],
+[
+0.01,
+0.16
+],
+[
+0.16,
+0.55
+],
+[
+0.87,
+0.97
+],
+[
+0.97,
+1.34
+],
+[
+1.66,
+1.77
+],
+[
+1.77,
+2.33
+],
+[
+2.56,
+2.77
+],
+[
+2.77,
+2.95
+],
+[
+2.95,
+3.33
+],
+[
+3.33,
+3.59
+]
+]
+},
+"blink": {
+"haman": [
+0.75,
+1.85
+]
+}
+},
+"frames": 103
+},
+"16": {
+"page": "film_haman_house.html",
+"o": {
+"n": 16,
+"from": 0,
+"to": 3.41667,
+"dur": 3.416,
+"talk": {
+"haman": [
+[
+1.33,
+1.69
+],
+[
+1.69,
+1.98
+],
+[
+1.98,
+2.55
+],
+[
+2.55,
+2.7
+],
+[
+2.7,
+3.15
+]
+]
+},
+"blink": {
+"haman": [
+0.7,
+1.95
+],
+"zeresh": [
+1.4
+],
+"guest_round": [
+1.9
+]
+}
+},
+"frames": 82
+},
+"17": {
+"page": "film_haman_house.html",
+"o": {
+"n": 17,
+"from": 0,
+"to": 3.91667,
+"dur": 3.917
+},
+"frames": 94
+},
+"18": {
+"page": "film_haman_house.html",
+"o": {
+"n": 18,
+"from": 0,
+"to": 3.29167,
+"dur": 3.292,
+"talk": {
+"zeresh": [
+[
+0.46,
+0.72
+],
+[
+0.94,
+1.12
+],
+[
+1.12,
+1.34
+],
+[
+1.34,
+1.48
+],
+[
+1.48,
+1.86
+],
+[
+1.86,
+2.02
+],
+[
+2.02,
+2.2
+],
+[
+2.2,
+2.34
+],
+[
+2.34,
+2.54
+],
+[
+2.54,
+2.78
+],
+[
+2.78,
+3.04
+]
+]
+},
+"blink": {
+"haman": [
+1.2
+],
+"zeresh": [
+2.1
+]
+}
+},
+"frames": 79
+},
+"19": {
+"page": "film_haman_house.html",
+"o": {
+"n": 19,
+"from": 0,
+"to": 1.5,
+"dur": 1.5
+},
+"frames": 36
+},
+"20": {
+"page": "haman_gate.html?place=palace&post=1",
+"o": {
+"n": 28,
+"from": 0,
+"to": 3.91667,
+"dur": 3.917
+},
+"frames": 94
+},
+"21": {
+"page": "haman_gate.html?place=palace&horse=1",
+"o": {
+"n": 25,
+"from": 0,
+"to": 2.45833,
+"dur": 2.458
+},
+"frames": 59
+},
+"22": {
+"page": "haman_gate.html?place=palace&steps=1",
+"o": {
+"n": 27,
+"from": 0,
+"to": 2.125,
+"dur": 2.125
+},
+"frames": 51
+},
+"23": {
+"page": "haman_gate.html?place=palace&post=1",
+"o": {
+"n": 29,
+"from": 0,
+"to": 3.875,
+"dur": 3.875
+},
+"frames": 93
+},
+"24": {
+"page": "haman_gate.html?square=1",
+"o": {
+"n": 12,
+"from": 0,
+"to": 2.45833,
+"dur": 2.458
+},
+"frames": 59
+},
+"25": {
+"page": "haman_gate.html?square=1",
+"o": {
+"n": 16,
+"from": 2.2,
+"to": 5.53333,
+"dur": 3.333
+},
+"frames": 80
+},
+"26": {
+"page": "film_modern.html?room=cafe",
+"o": {
+"n": 24,
+"from": 0,
+"to": 3.41667,
+"dur": 3.417,
+"talk": {
+"man": [
+[
+0.14,
+0.36
+],
+[
+0.36,
+0.69
+],
+[
+0.69,
+0.91
+],
+[
+0.91,
+1.07
+],
+[
+1.07,
+1.3
+],
+[
+1.3,
+1.69
+],
+[
+2.07,
+2.22
+]
+]
+},
+"blink": {
+"man": [
+0.7,
+2.5
+],
+"cafe_friend": [
+1.4,
+3.0
+]
+}
+},
+"frames": 82
+},
+"27": {
+"page": "film_modern.html?room=cafe",
+"o": {
+"n": 25,
+"from": 0,
+"to": 1.375,
+"dur": 1.375,
+"blink": {
+"woman_up": [
+0.3
+]
+}
+},
+"frames": 33
+},
+"28": {
+"page": "film_modern.html?room=living",
+"o": {
+"n": 26,
+"from": 0,
+"to": 1.04167,
+"dur": 1.042
+},
+"frames": 25
+},
+"29": {
+"page": "film_modern.html?room=living",
+"o": {
+"n": 27,
+"from": 0,
+"to": 2.45833,
+"dur": 2.458
+},
+"frames": 59
+},
+"30": {
+"page": "film_modern.html?room=cafe",
+"o": {
+"n": 28,
+"from": 0,
+"to": 1.45833,
+"dur": 1.458,
+"blink": {
+"man": [
+0.55
+]
+}
+},
+"frames": 35
+},
+"31": {
+"page": "film_modern.html?room=night&night=man",
+"o": {
+"n": 29,
+"from": 0,
+"to": 3.54167,
+"dur": 3.542,
+"blink": {
+"night_caller": [
+0.85,
+1.85,
+2.9
+]
+}
+},
+"frames": 85
+},
+"32": {
+"page": "film_modern.html?room=night&night=man",
+"o": {
+"n": 30,
+"from": 0,
+"to": 3.0,
+"dur": 3.0,
+"talk": {
+"night_caller": [
+[
+0.39,
+0.62
+],
+[
+0.62,
+0.85
+],
+[
+1.14,
+1.45
+],
+[
+1.45,
+1.73
+],
+[
+1.73,
+1.93
+],
+[
+1.93,
+2.2
+],
+[
+2.2,
+2.7
+]
+]
+},
+"blink": {
+"night_caller": [
+0.2,
+1.5,
+2.75
+]
+}
+},
+"frames": 72
+},
+"33": {
+"page": "haman_gate.html?square=1",
+"o": {
+"n": 13,
+"from": 0,
+"to": 2.25,
+"dur": 2.25
+},
+"frames": 54
+}
+}
