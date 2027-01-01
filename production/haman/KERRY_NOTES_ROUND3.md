@@ -27,3 +27,4 @@ One-take test sent to Kerry (167, 7.9 s, small). Swing at 2.7 to 3.3 s is the fa
 - The bow is built ALONE first (`kit/bow.js`, `bow_test.html`), front and side. No bow goes into a scene before Kerry has said yes to it.
 - Time for the gate: too much happens in 7.9 s. One thing at a time. The getting up is over before we see them, or the bow alone is the event; the camera turns slowly or not at all.
 - Shots 2, 4, 22, 25 and the one take wait for this. Running: 14, 16, 30, 13 (no bows in them).
+Bow alone sent to Kerry (168): two seconds down, hold, up; no jumps measured. Waiting for yes or no, and for the plan of the gate (face, then one slow glide).
