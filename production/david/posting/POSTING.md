@@ -1,5 +1,5 @@
 # David and Nathan: posting pack
-Video: `production/david/DAVID_FINAL.mp4` (1:42, 9:16, no watermark). Cover: `cover.jpg`. YouTube subtitles: `captions.srt`.
+Video: `production/david/DAVID_V2_TIKTOK_INSTAGRAM_FACEBOOK.mp4`, for YouTube `DAVID_V2_YOUTUBE_4K.mp4` (1:42, 9:16, no watermark). Cover: `cover.jpg`. YouTube subtitles: `captions.srt`.
 Upload the original file to every app. Never download it from one app to post on another: that adds a watermark, which can cut reach.
 
 ## YouTube Shorts (people search, and videos keep being found for months)

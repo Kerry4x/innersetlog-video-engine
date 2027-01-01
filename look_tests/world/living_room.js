@@ -196,7 +196,7 @@ function frameWindow(room, { left, right, bottom, top }, wallZ, casing) {
     box(room, 0.047, 0.047, 0.160, bronze, px, rodY, wallZ + 0.065, 0.0025);
   }
   for (const [px, cw] of [[left + 0.12, 0.47], [right - 0.075, 0.30]]) {
-    const ch = h + 0.23;
+    const ch = rodY - bottom - 0.040; /* it ends just above the window board. It ran through the board (Kerry, L171) */
     const geometry = new THREE.BoxGeometry(cw, ch, 0.016, 36, 9, 1);
     const p = geometry.attributes.position;
     for (let i = 0; i < p.count; i++) {

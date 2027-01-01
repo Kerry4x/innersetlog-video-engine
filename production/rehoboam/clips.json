@@ -1,0 +1,805 @@
+{
+ "28": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 28,
+   "from": 0,
+   "to": 1.7083,
+   "dur": 1.7
+  }
+ },
+ "9": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 9,
+   "from": 0,
+   "to": 2.125,
+   "dur": 1.8
+  }
+ },
+ "6": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 6,
+   "from": 0,
+   "to": 3.0833334,
+   "dur": 3.1,
+   "blink": {
+    "speaker": [
+     1.0
+    ],
+    "mother": [
+     1.9
+    ],
+    "farmer": [
+     2.3
+    ]
+   }
+  }
+ },
+ "27": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 27,
+   "from": 0,
+   "to": 1.625,
+   "dur": 1.4,
+   "blink": {
+    "speaker": [
+     0.9
+    ]
+   }
+  }
+ },
+ "7": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 7,
+   "from": 0,
+   "to": 1.5834,
+   "dur": 1.4,
+   "talk": {
+    "speaker": [
+     [
+      0,
+      1.5
+     ]
+    ]
+   },
+   "blink": {
+    "speaker": [
+     0.3
+    ]
+   }
+  }
+ },
+ "24": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 24,
+   "from": 0,
+   "to": 3.5416667,
+   "dur": 3.5
+  }
+ },
+ "17": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 17,
+   "from": 0,
+   "to": 1.7084,
+   "dur": 1.4,
+   "delay": {
+    "elder_tall": 0.15,
+    "elder_round": 0.35,
+    "elder_bent": 0.5
+   }
+  }
+ },
+ "13": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 13,
+   "from": 0,
+   "to": 3.9167,
+   "dur": 2.7,
+   "talk": {
+    "elder_tall": [
+     [
+      3.08,
+      3.5
+     ]
+    ]
+   },
+   "blink": {
+    "elder_tall": [
+     0.6
+    ],
+    "elder_round": [
+     1.75
+    ],
+    "elder_bent": [
+     1.05
+    ]
+   },
+   "delay": {
+    "seat": 0
+   }
+  }
+ },
+ "25": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 25,
+   "from": 0,
+   "to": 2.625,
+   "dur": 2.0,
+   "talk": {
+    "rehoboam": [
+     [
+      0,
+      2.4
+     ]
+    ]
+   },
+   "blink": {
+    "rehoboam": [
+     0.4
+    ],
+    "friend_copy": [
+     0.75
+    ],
+    "friend_broad": [
+     0.6
+    ]
+   }
+  }
+ },
+ "10": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 10,
+   "from": 0,
+   "to": 2.2917,
+   "dur": 2.0,
+   "talk": {
+    "rehoboam": [
+     [
+      0.72,
+      1.7
+     ]
+    ]
+   },
+   "blink": {
+    "rehoboam": [
+     0.4
+    ]
+   }
+  }
+ },
+ "29": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 29,
+   "from": 0,
+   "to": 1.5416667,
+   "dur": 1.6
+  }
+ },
+ "30": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 30,
+   "from": 0,
+   "to": 2.4583334,
+   "dur": 2.4,
+   "blink": {
+    "rehoboam": [
+     0.42,
+     1.62
+    ]
+   }
+  }
+ },
+ "26": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 26,
+   "from": 0,
+   "to": 1.5,
+   "dur": 1.1,
+   "talk": {
+    "rehoboam": [
+     [
+      0,
+      1.45
+     ]
+    ]
+   }
+  }
+ },
+ "8": {
+  "page": "film_shechem.html?walk",
+  "o": {
+   "n": 8,
+   "from": 0,
+   "to": 1.2083,
+   "dur": 1.2
+  }
+ },
+ "19": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 19,
+   "from": 0,
+   "to": 2.7917,
+   "dur": 2.3,
+   "talk": {
+    "seat": [
+     [
+      1.42,
+      2.26
+     ]
+    ]
+   },
+   "blink": {
+    "seat": [
+     0.6
+    ],
+    "elder_round": [
+     1.2
+    ]
+   },
+   "delay": {
+    "seat": 0.3,
+    "elder_tall": 0.9,
+    "elder_round": 1.2,
+    "elder_bent": 1.5
+   }
+  }
+ },
+ "12": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 12,
+   "from": 0,
+   "to": 2.375,
+   "dur": 2.4,
+   "blink": {
+    "elder_tall": [
+     1.1
+    ],
+    "elder_round": [
+     1.4
+    ]
+   }
+  }
+ },
+ "14": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 14,
+   "from": 0,
+   "to": 1.5834,
+   "dur": 1.3,
+   "talk": {
+    "elder_tall": [
+     [
+      0,
+      1.5
+     ]
+    ]
+   },
+   "blink": {
+    "elder_tall": [
+     0.8
+    ],
+    "elder_round": [
+     0.4
+    ]
+   }
+  }
+ },
+ "11": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 11,
+   "from": 0,
+   "to": 2.9166667,
+   "dur": 2.9,
+   "talk": {
+    "seat_solomon": [
+     [
+      0.9,
+      2.2
+     ]
+    ]
+   },
+   "blink": {
+    "seat_solomon": [
+     0.6,
+     2.4
+    ]
+   }
+  }
+ },
+ "3": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 3,
+   "from": 0,
+   "to": 2.25,
+   "dur": 1.8
+  }
+ },
+ "2": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 2,
+   "from": 0,
+   "to": 1.625,
+   "dur": 1.5,
+   "talk": {
+    "elder_tall": [
+     [
+      0,
+      0.85
+     ]
+    ]
+   },
+   "blink": {
+    "elder_tall": [
+     1.15
+    ],
+    "elder_round": [
+     0.5
+    ]
+   }
+  }
+ },
+ "1": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 1,
+   "from": 0,
+   "to": 1.8333334,
+   "dur": 1.8,
+   "blink": {
+    "seat": [
+     1.35
+    ]
+   }
+  }
+ },
+ "4": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 4,
+   "from": 0,
+   "to": 1.9583334,
+   "dur": 1.9,
+   "blink": {
+    "seat": [
+     0.55
+    ]
+   }
+  }
+ },
+ "5": {
+  "page": "film_hall.html?norig",
+  "o": {
+   "n": 5,
+   "from": 0,
+   "to": 1.7916667,
+   "dur": 1.8
+  }
+ },
+ "15": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 15,
+   "from": 0,
+   "to": 1.9167,
+   "dur": 1.6,
+   "blink": {
+    "seat": [
+     0.55
+    ]
+   },
+   "delay": {
+    "seat": 0.2
+   }
+  }
+ },
+ "16": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 16,
+   "from": 0,
+   "to": 1.2917,
+   "dur": 0.9
+  }
+ },
+ "18": {
+  "page": "film_friends.html",
+  "o": {
+   "n": 18,
+   "from": 0,
+   "to": 2.0417,
+   "dur": 1.7,
+   "blink": {
+    "rehoboam": [
+     0.5
+    ],
+    "friend_sly": [
+     1.3
+    ],
+    "friend_copy": [
+     0.9
+    ]
+   },
+   "delay": {
+    "rehoboam": 0.3,
+    "friend_broad": 0.1,
+    "friend_copy": 0.45,
+    "friend_sly": 0.6
+   }
+  }
+ },
+ "20": {
+  "page": "film_friends.html",
+  "o": {
+   "n": 20,
+   "from": 0,
+   "to": 2.7084,
+   "dur": 2.1,
+   "talk": {
+    "rehoboam": [
+     [
+      1.58,
+      2.72
+     ]
+    ]
+   },
+   "blink": {
+    "rehoboam": [
+     0.7
+    ],
+    "friend_copy": [
+     1.6
+    ]
+   },
+   "delay": {
+    "rehoboam": 0.5
+   }
+  }
+ },
+ "21": {
+  "page": "film_friends.html",
+  "o": {
+   "n": 21,
+   "from": 0,
+   "to": 1.875,
+   "dur": 1.3,
+   "talk": {
+    "rehoboam": [
+     [
+      0,
+      1.42
+     ]
+    ]
+   },
+   "blink": {
+    "rehoboam": [
+     1.5
+    ]
+   },
+   "delay": {
+    "rehoboam": 0.1
+   }
+  }
+ },
+ "22": {
+  "page": "film_friends.html",
+  "o": {
+   "n": 22,
+   "from": 0,
+   "to": 1.75,
+   "dur": 1.6,
+   "talk": {
+    "friend_broad": [
+     [
+      0.92,
+      1.74
+     ]
+    ]
+   },
+   "blink": {
+    "friend_broad": [
+     0.5
+    ]
+   },
+   "delay": {
+    "friend_broad": 0
+   }
+  }
+ },
+ "23": {
+  "page": "film_friends.html",
+  "o": {
+   "n": 23,
+   "from": 0,
+   "to": 1.6667,
+   "dur": 1.4,
+   "talk": {
+    "friend_broad": [
+     [
+      0,
+      1.08
+     ]
+    ]
+   },
+   "blink": {
+    "friend_sly": [
+     0.4
+    ],
+    "rehoboam": [
+     0.8
+    ]
+   },
+   "delay": {
+    "friend_broad": 0,
+    "rehoboam": 0.2,
+    "friend_copy": 0.42,
+    "friend_sly": 0.3
+   }
+  }
+ },
+ "31": {
+  "page": "film_friends.html",
+  "o": {
+   "n": 31,
+   "from": 0,
+   "to": 2.0,
+   "dur": 2.0,
+   "blink": {
+    "rehoboam": [
+     0.35
+    ]
+   }
+  }
+ },
+ "32": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 32,
+   "from": 0,
+   "to": 2.0416667,
+   "dur": 1.6,
+   "blink": {
+    "man": [
+     0.62
+    ]
+   }
+  }
+ },
+ "33": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 33,
+   "from": 0,
+   "to": 2.5416667,
+   "dur": 1.6
+  }
+ },
+ "34": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 34,
+   "from": 0,
+   "to": 1.5,
+   "dur": 1.5,
+   "blink": {
+    "man": [
+     0.3
+    ]
+   }
+  }
+ },
+ "35": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 35,
+   "from": 0,
+   "to": 1.4166667,
+   "dur": 1.42,
+   "talk": {
+    "woman": [
+     [
+      0,
+      0.98
+     ]
+    ]
+   },
+   "blink": {
+    "sister": [
+     0.55
+    ],
+    "woman": [
+     1.1
+    ]
+   }
+  }
+ },
+ "36": {
+  "page": "film_modern.html?room=cafe",
+  "o": {
+   "n": 36,
+   "from": 0,
+   "to": 1.1666667,
+   "dur": 1.17,
+   "talk": {
+    "man": [
+     [
+      0,
+      0.78
+     ]
+    ]
+   },
+   "blink": {
+    "cafe_friend": [
+     0.5
+    ],
+    "man": [
+     0.9
+    ]
+   }
+  }
+ },
+ "37": {
+  "page": "film_modern.html?room=night",
+  "o": {
+   "n": 37,
+   "from": 0,
+   "to": 1.25,
+   "dur": 1.25,
+   "talk": {
+    "night_caller": [
+     [
+      0,
+      0.7
+     ]
+    ]
+   },
+   "blink": {
+    "night_caller": [
+     0.85
+    ]
+   }
+  }
+ },
+ "38": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 38,
+   "from": 0,
+   "to": 0.9583333,
+   "dur": 0.96,
+   "blink": {
+    "sister": [
+     0.12
+    ]
+   }
+  }
+ },
+ "39": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 39,
+   "from": 0,
+   "to": 2.3333333,
+   "dur": 1.6,
+   "talk": {
+    "woman": [
+     [
+      0.94,
+      1.24
+     ],
+     [
+      1.44,
+      1.88
+     ]
+    ]
+   },
+   "blink": {
+    "woman": [
+     0.3
+    ]
+   }
+  }
+ },
+ "40": {
+  "page": "film_modern.html?room=kitchen",
+  "o": {
+   "n": 40,
+   "from": 0,
+   "to": 1.6666667,
+   "dur": 1.6,
+   "blink": {
+    "sister": [
+     0.9
+    ]
+   }
+  }
+ },
+ "41": {
+  "page": "film_modern.html?room=cafe",
+  "o": {
+   "n": 41,
+   "from": 0,
+   "to": 1.4166667,
+   "dur": 1.42,
+   "blink": {
+    "cafe_friend": [
+     0.25
+    ],
+    "man": [
+     0.7
+    ]
+   }
+  }
+ },
+ "42": {
+  "page": "film_modern.html?room=cafe",
+  "o": {
+   "n": 42,
+   "from": 0,
+   "to": 3.2916667,
+   "dur": 1.6,
+   "blink": {
+    "yes_friend": [
+     0.7,
+     3.0
+    ]
+   }
+  }
+ },
+ "43": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 43,
+   "from": 0,
+   "to": 2.5833333,
+   "dur": 1.6,
+   "blink": {
+    "man": [
+     1.25
+    ]
+   }
+  }
+ },
+ "44": {
+  "page": "film_modern.html?room=living",
+  "o": {
+   "n": 44,
+   "from": 0,
+   "to": 0.5833333,
+   "dur": 0.58
+  }
+ },
+ "45": {
+  "page": "film_hall.html",
+  "o": {
+   "n": 45,
+   "from": 0,
+   "to": 2.8333333,
+   "dur": 1.6,
+   "blink": {
+    "elder_tall": [
+     0.42,
+     2.3
+    ]
+   }
+  }
+ }
+}

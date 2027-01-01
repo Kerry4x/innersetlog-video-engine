@@ -641,3 +641,179 @@ First the wall, then the freedom inside it. Everything a person has is one of fo
 - **Now (`hangSkirt` in `kit/cloth.js`, used by `kit/skeleton.js` for everybody):** the robe hangs from the belt with its own length; gravity pulls; thighs, shins and feet are walls. A point that gets into a leg goes back to ITS side of the robe, never through to the other. The thick robe follows this net, belt and ends are laid on top.
 - **In a long robe one walks flat:** toes are lifted less and steps are shorter, or the hem catches on them.
 - **For the whole cast:** `bring(R)` gives any standing person the skeleton; `R.cloth(t)` once per picture lets robe and head cloth go on.
+
+## L162: After a cut nobody "travels"
+- **Seen in stills:** the old woman's veil flew out sideways in shot 6 and folded up in 28. In a clip that starts on its own shot it hung right.
+- **Cause:** when a page jumps to another shot, the cloth was put on her head again, but her body still remembered its old place. For one instant it swept across the square and took the cloth along.
+- **Now:** `settle` in `kit/cloth.js` sets the body's "before" to "now" first. The same rule for anything that swings or hangs: on a cut, set position AND memory.
+- **Saved time:** a kit edit normally means baking the whole nation again. If one person baked again is byte for byte the same (`cmp`), `tools/rekey_crowd.mjs` gives the saved people their new names. Never without that proof.
+
+## L163: Write down what is good BEFORE anything is changed
+- **Kerry:** Codex's first versions "were in a good position but everytime we gave it something it made changes without taking what was good into consideration". The old lady "has changed so much that she looks less like an old lady and more like someone else".
+- **What happened** (`production/for_kerry/104_old_lady_first_and_today.jpg`): five rounds, every single note was right and was carried out. Nobody had written down what made her HER: head low between the shoulders, bent back, hair as one full mass with small buns, face low under it. Each round took a little of it away.
+- **Our part:** our reviews listed faults only. A list without a "keep" list tells people everything else is free to change.
+- **Kerry's example of doing it right:** the noses floated from the side but were good from the front. The side was solved and the front stayed.
+- **Now, for every change to a person:** 1. the version Kerry liked is named (commit). 2. KEEP: three to six things that make this person, in words. 3. FIX: the faults, nothing else. 4. Afterwards both versions side by side from the front, the side and close. If one asks "who is that?", the change goes back, even if the fault is solved.
+
+## L164: Whoever leads the crowd is in every crowd shot
+- **Kerry:** "Shot 7 and 27 got the same crowd behind the old man but its not the same crowd as all the other images ... in the shot where the tribes walk away, that old man is nowhere to be found even though he's supposed to be the leading one."
+- **Cause:** L156 gave the people in the BACK one order. The four in front were still written into each shot by hand: 7 and 27 had only the speaker, 9 and 28 had the other three without him. My check looked at each picture for faults and never asked "who is missing?".
+- **Now:** `front()` and `square()` in `kit/film_shechem.js`: the same four on the same spots, the same people behind them, in 7, 9, 24, 27 and 28. The speaker bows first in 9 and walks fastest in 28: he led them here, he leads them away.
+- **Check before showing:** put all shots of one place side by side and count the people we know in each one.
+
+## L165: Their head, our body
+- **Kerry:** "Do you think we might be wasting time? The fixes aren't anything crazy and you are capable."
+- Five rounds of notes tried to teach two other teams shoulders, sleeves, belts, lean and straps, all of which our own bodies already do right. What made their people special was always the HEAD and the idea.
+- **Now (`kit/guests.js`, `kit/cast_guests.js`):** the head exactly as designed goes on our body, in the colours and the build of the design. Skeleton, hanging robe, belt, hands and feet come for free. Whatever is worn on top (straps) is laid on the measured wool with `userData.warp` before the skeleton comes in, so it bends with it.
+- From the first try to five finished people: one evening. Ask first: "which part of this is the design, and which part do we already have?"
+
+## L166: Cloth has a limit
+- **Kerry:** "the ladies head wrap just swinging going into people so limits will have to be set on them."
+- Two shots with nearly the same time looked like one fast turn, the veils whirled up like umbrellas. **Cause fixed:** every shot has its own time (`kit/move_people.js`). **Limit added:** a veil never gets farther out than its widest place plus 16 cm (`leash` in `kit/cloth.js`), whatever happens.
+- A page that is still loading must not see files change (`SNAP` in `tools/film_stills.mjs`): it threw the saved crowd away and baked for half an hour, twice.
+- Test pictures without the far crowd (`?nocrowd`) are marked as tests when Kerry can see them: "Why the group behind the old man look smaller now?"
+
+## L167: Accepting is work too
+- I accepted Antigravity's four people from a small sheet. Kerry looked closer: beard and hair like helmets, sleeves running through the cuff into the hand, a bare arm ending inside the hand.
+- **Before anybody's work is accepted, ours too:** head close from four sides, hand and wrist close from six (`person_test.html`, shots 5k and 7k), waist, hem. The sheet somebody hands in shows what they looked at, not what they missed.
+- **Wrist:** cloth ends at the cuff, the cuff is wider than the wrist and sits over it. Bare arm and hand are one skin.
+
+## L168: Cloaks are cloth too; run the checks before saying "done"
+- Cloaks hung like boards. Now (`hangSkirt` with `open: true` in `kit/cloth.js`): a sheet with two free edges, pinned at the shoulders, lying over the robe as the robe is NOW, with a few wide falls that open toward the hem. For everybody with a `mantle`, also in the hall (`film_hall.html` uses `bring` since today; shot 5, the crown, is made with `?norig`).
+- The gates after the new crowd order found what I had not seen: two people inside each other at the edge, a staff 1 cm in a stone, the old woman's head in the child's when she bows, a shield in a column of the palace. **A new order of people is a change like any other: check all shots before the pictures go out.**
+- A person who is not in the picture is not in the shot: the guards stood unseen in 24, 25 and 30.
+- Closed eyes lie flatter (`kit/move_people.js`): from above, shut lids stood out like balls.
+
+## L169: "Is he actually holding it?"
+- **Kerry:** "it doesn't look like the man is actually holding the yoke ... It was your call to have him carry it so you gotta do it right."
+- **Before (`makeCarry`):** the beam lay on the forearms and the fists closed on nothing beside it. Measured as "0 mm gap", and still wrong: the number asked whether it touches, not whether he holds it.
+- **Now (`gripYoke` in `kit/carry.js`):** each fist is closed round the inner leg of a neck bow, right under the beam; the beam sits on the fists. The place is found by trying where both fists reach the wood best.
+- **For everything somebody carries:** first say in one sentence HOW a person would do it ("both hands round the bows, the beam on the fists"), then build that. Seen from the front one must be able to point at the grip.
+
+## L170: A posture belongs to the person
+- **Kerry on the basket mender in 27:** "her head should be positioned the way we created her. The whole style of her works cuz of that."
+- The shot told everybody "head back", so she lost her neck, her mouth and her age. **Now (`low` in `kit/guests.js`):** her head hangs low in front of the chest in every shot; she nods and turns a little, but looks up only with her eyes. What a shot asks for goes THROUGH the person, it does not replace them.
+
+### L171: The people of today get what the Bible people have (29 December, Kerry)
+Kerry: "A lot has changed since we did the still for those so you will need to apply a lot of new stuff." And on the first pictures: the curtain goes through the window board, the cafe's furniture looks like a miniature beside them, her hair is a stiff block, jeans and shoes go into each other, clothes should lie on the body and not be stiff.
+- **Body** (`kit/modern_body.js`, `buildToday`): the sweater is ONE sculpted surface computed from the joints (it was a turned vase with two tubes), it knows the shape of hips and lap below it and lies over them, a soft roll above the hem, sleeves hang a little from the arm, a few millimetres of delay after a movement (never more than 9). Same names as the king's body, so `kit/move_people.js` acts with them.
+- **Hem and shoe:** the trouser leg knows the shoe: laid round it, cut along one line, low behind the heel and higher over the laces (`overShoe`). Two shapes that meet are made from each other, not beside each other (L121 again).
+- **Hair** (`kit/hair_today.js`): fixed on the skull, free below the ears; it rests on neck and shoulders (it asks the sweater itself where the shoulder is) and never swings more than 7 cm. A short bob keeps its shape (`stiff`).
+- **Hands that rest stay** (`kit/hands_rest.js`): a place on table, lap or cup is solved once on the real surface; in every frame the arm finds back to it while the body breathes and leans.
+- **Phone:** in pictures with a face he holds it in his own clay hand (`gripPhone`: fingers close until they touch, thumb over the edge on the glass). Seen through his eyes (33) it is the shaped hand Kerry approved for exactly that (`kit/phone_hand.js`). The two never share a picture.
+- **Room size:** L122 was applied to the living room only. The cafe was still in real size while our people are 1.17 times as tall. A rule about sizes is applied to ALL rooms on the day it is written.
+- **Curtains** end above the window board (or in front of it, down to the floor). In every room: what hangs, and where does it end?
+- An arm search needs several starts and must be allowed to cross the body: with `out` limited to positive values the hand "could not reach" and stayed at the chest.
+
+### L172: "Already walking" was not walking (29 December, own find; Kerry had seen it on the first viewing: "they only start walking when we get there")
+In 28 the first nine frames showed the people nearly standing. The plan said 0.92 m/s from the first frame, the picture gave a third of it. Cause: three.js's CatmullRom curve with only TWO points eases in and out (its two helper points overwrite each other). Every straight walk had it: the nation coming (6), the tribes leaving (28), the king to the door (24).
+- `kit/move_people.js`: a way with two points is a straight line now.
+- **Check:** compare frame 0 and frame 8 of every walking shot and MEASURE the distance. Looking at single stills cannot show it, and the first frames of a cut are where one sees it most.
+
+### L173: One-piece clothing hides an arm in the belly (29 December, own find while zooming in)
+In 34, 43 and 44 the man's forearm went in behind his back and came out of his belly. All checks passed: sleeve and sweater are one surface, so there was nothing left to collide.
+- `R.armIn(side)` (kit/modern_body.js) measures elbow and forearm against the body itself. Every arm search now pays for it, and `tools/arm_check.mjs <room>` runs every shot from start to end and must report nothing.
+- Two places of one movement are solved from each other, so the arm keeps one position all the way. Solved separately, both ends were right and the way between went through the body (38, 39).
+- **Every time parts are melted into one, ask which check just went blind.**
+
+### L174: The beard ran on under the skin (29 December, Kerry on the whole video: "is this glitchy thing there or just low quality?"; "it's like the line didn't completely")
+It was there. The beard had no end at the back: it went on under jaw and neck at a flat angle, and the skin came through between its strands as teeth and loose white bits (old man from behind, 3 and 12) and as a small patch beside the king's jaw (10). The light lines in the king's beard (21) looked like gaps and were not: a lamp behind him lit the edge of every strand like polished plastic. The rule that lays a beard on the collar also had hard limits (points inside moved, their neighbours did not); that is smooth now too.
+- **Now:** the beard ends in one round edge from the sideburn to the collar, it is solid under the jaw (as a shell one looked into it from behind), it shines from the front but not at its edges, and one smooth rule pushes it forward that never changes front and back (`sculptBeard`, `R.beardSolid` in `kit/claychar.js`).
+- **Zoom in before naming a cause:** at 7 times the size it was clear in a second that a "gap" was a reflection.
+- **Check:** `beard_test.html?who=...` turns the head in four ways, looks from 24 sides, and `__dbg()` counts loose pieces and holes.
+- **Rule:** whatever lies on a body has an END, a visible round edge. Nothing "runs out" under the skin.
+
+### L175: Swinging hips and watery robes (29 December, Kerry: "like they are swinging their hips"; "too watery", "too jiggly", "even the men who stand still")
+The walk was built from books: hips turn, tilt and shift, chest against them. True for a runner in shorts; on a big-headed clay figure in a robe it reads as a catwalk, also because both feet were set on nearly one line. And the cloth kept 82 % of its speed from picture to picture, so every breath rocked on in the hem.
+- **Now** (`gait` in `kit/skeleton.js`): hip turn 0.15 -> 0.05, tilt 0.05 -> 0.008, spine sideways 0.065 -> 0.01, each foot under its own hip. The walk is carried by legs, arms and the rise and fall. `hangSkirt`: 43 % of its speed is kept: it follows, settles, is still.
+- **Rule:** cloth and hips are heard like spice: if one notices them, it is too much. `sway_test.html?who=...` measures it in millimetres (king: belt 41 -> 13, hem 113 -> 49, cloak 134 -> 21; shoulders 2.2 -> 0.5 degrees). Stills cannot show it.
+
+### L176: The sweater was pushed up, and hard against the head (29 December, Kerry: "just pushed up and stretched"; "their head has a very soft look while the sweater is just hard")
+The hem was a slanting plane, low behind and high in front; leaning forward, its front stood 13 cm above the lap. The collar was fixed to the chest while the jaw went through it.
+- **Now** (`kit/modern_body.js`): the hem goes nearly level round the waist and lies on the lap. The collar knows the underside of this person's own jaw: where it comes down, the wool gives way and is pushed outward.
+- **Rule:** where a hard and a soft thing meet, the soft one gives way, in every frame.
+
+### L177: Legs closer together than the body (29 December, Kerry: "his legs go inward while his body above is wider")
+All feet stood 9.7 cm from the middle, whatever the person. Now hips and feet grow with chest and hips of the person.
+
+### L178: The music stays steady (29 December, Kerry: "that sound is just bad and it ruins things ... the music should stay steady. We shouldn't be changing our background sounds but we can use sound effects over it")
+The score had an idea: a tune that broke off, its own music for the friends, a chord on "yes". One hears the idea instead of the story.
+- **Now:** one bed, one quiet figure, one soft drum from start to end. `sound.py` measures it: loudest and quietest 5 seconds at most 4 dB apart. Effects (the two cups) are welcome on top.
+
+### L179: Robes hang, feet step out under them (29 December, Kerry again: "the motion of the bottom of their robes ... its too strong")
+After L175 the hem still moved too much, and I had only measured one number and not looked at the hem itself. Frame by frame it was plain: every foot punched into a thin sheet; it crumpled, clung to the foot and sprang out again twice a second. Less bounce could not cure that, because it was not bounce.
+- **Now** (`quietSkirt` in `kit/cloth.js`): the robe is a bell, taut from the belt over the legs to the hem, wide enough for the WHOLE step from the start (`S.envelope`, the legs at all moments of the step). The legs are always inside it, the hem lies over the instep and the foot comes out under it. A few soft folds, always at the same places. King's hem in millimetres: 113, after L175 49, now 14.
+- **Rule:** when Kerry says "too strong", look at the thing itself frame by frame, enlarged, old above new, before saying it is done. A number that went down is not proof that the fault is gone.
+- **The foot came through the cloth** (Kerry saw it in a still before I did): the new robe made room for the leg but not for the instep with its strap, and curved back in at the hem. Now the instep is part of what it lies over, cloth hangs straight below its lowest support, and the front hem lifts 6 cm in a step. `sway_test.html` counts foot points that cross the cloth: must be `through: 0`.
+- **A head cloth walks along** (own find in 13): it was braked by the still air of the room, as if he walked into a gale, and bunched up round the face at every step. Now it is carried along with the body (`GO` in `layVeil`) and moves only against it. `veil_test.html` shows twelve moments of nod, turn, step and stop.
+
+### L180: The edge of the robe cut across the foot (29 December, Kerry: "I can see the robe slightly go through his foot")
+The check said 0 and was wrong: it looked at 6 moments of a full step and at a few sample points. The cuts were at the toes of the front foot and at the heel of the back foot when it lifts, up to 4 cm.
+- **Now:** in every picture the hem looks at the feet below it (heel, sole, toes, instep) and stays above them (`overFeet` in `quietSkirt`).
+- **Check:** `sway_test.html`: every point of foot, sandal and strap, 24 moments, full and half-hearted steps and standing: `cuts: 0`.
+- **Rule:** a check that says 0 is first tried on something that IS wrong. If it stays at 0 there, it is blind. Then the picture itself is looked at, enlarged, before Kerry sees it.
+
+## L181 (30 December): 4K shows what half size hid
+Two dark specks on the bent elbow of the yellow sweater and a ragged hem. Single points of the sculpted sweater had a light direction measured across a kink of the shape, and a few triangles were folded over.
+- **Now:** `mend()` in `kit/modern_body.js`: such points take the mean of their neighbours, folded triangles are drawn flat.
+- **Rule:** look at one 4K frame of every shot, enlarged, before the final render goes through.
+
+## L182 (30 December): two more things only 4K shows
+- **Rings on the wall round a head:** the soft contact shadow is measured in steps, the same for every pixel. `kit/soft_ao.js` starts them at another place in every pixel: one gradient, same strength. Used in `film_modern`, `film_hall`, `film_friends`; every new page with a GTAOPass calls `softAO(ao)`.
+- **Ragged collar under the chin:** the jaw was measured on a coarse grid; the measure is smoothed now (`kit/modern_body.js`).
+- **Squares in a soft shadow** (cups in front of the blue robe): a 1024 shadow map is too coarse for 4K; 4096 with the radius raised by the same measure (4 -> 14) looks equally soft.
+- **Memory:** next to a crowd render only ONE test page at a time (two killed 45 minutes of work). `hq/guard.sh` lets the test page die first.
+
+## L183 (30 December, Kerry): the sound of the 4K file "goes out around 16 seconds"
+Every second of sound was in the file; the 1080p file with the same sound played well. At 16 s the crowd walks in and the picture ran at about 35 to 40 Mbit/s, most likely too much for the player. Not proven.
+- **Now:** the 4K file is made in one piece with a ceiling (`MAXRATE=20M` in `finish/finish.py`), a full picture every 2 seconds, and sound without gaps (packets checked: loudnorm had left a hole of 0.1 s at 90.4 s, closed with `aresample=async=1`).
+- **Check before sending:** gaps between sound packets, loudness every 4 seconds to the end, highest bit rate of any second.
+
+## L184 (30 December, Kerry): "We never figured out a look that fits the women in our videos"
+Our women of the Bible were the men's recipe (tube eyes with heavy lids, the same nose) with a cloth on top. **The recipe now** (`look_tests/cast_new/women.js`): the face of our modern women (softer eyes, small wedge nose, real lips, arched brows), hair that is SEEN, slim neck and shoulders, something fine on the head (a band that lies on the hair) instead of a tent. A calm face carries a trace of a smile. The idea of visible hair and calmer eyes came from Antigravity's Miriam and Tamar. Tried and dropped: hair up with a fringe (looks like a boy). Open: a fine veil behind the hair falls stiffly.
+
+## L185 (31 December, Kerry): "her hair stands up ... her body and the pose she's in looks like the men"
+- **Hair:** hung straight out at the sides like a wig. `kit/hair_today.js` has `close` (comes in to the neck below the cheeks) and `even` (ends cut evenly instead of in points); robes now give `R.clothF`, so long hair feels the shoulder and lies on it, and follows every turn of the head.
+- **Body:** a woman wore the men's trunk, only a little narrower. `fem: true` in `buildPerson`: own outline (waist in, hips out, soft chest), slim arms, neck, cuffs and collar, hands 0.86, a finer belt that lies on the waist. Men are unchanged to the pixel.
+- **Pose:** arms hanging beside the body or one fist in front = the men's stand. Hers: weight on one leg (sway, twist, shift), hands resting in each other in front of the waist (`HOLD.reach`), head a little tilted. See `look_tests/women_move.html`.
+- **For every woman from now on:** `cast_new/women.js` is the starting point.
+
+## L186 (31 December, Kerry): "remove the little dot on her nose", head and arms do not fit her body, "the middle of nowhere"
+- **First answer went too far (Kerry: "She looks like Momo"):** a new small nose, a narrow head and a pointed chin at once. **When Kerry likes somebody and names one small thing, change that one thing.** The dot was a ball on the point of the wedge nose: only the ball goes (`noDot()`), and the bridge rises more softly out of the forehead (`noseFade` 0.13).
+- **Head:** the approved head stays; the corners of the jaw are only a little rounder (`jawIn: 0.1`).
+- **Long body, strange arms (Kerry's own diagnosis, right):** she was as tall as the men and a quarter narrower, so everything looked stretched. Shorter (`tall` 0.9), the head a little larger for her body, trunk and arms a little fuller, arms still thinner toward the wrist.
+- **Places:** an open gate or window always shows something behind it: street, houses, trees, hills.
+
+## L187 (31 December, own finds while building; Kerry: "look for things as you build")
+- **A slim body on tools made for broad ones.** Zeresh's hands hovered 15 to 20 cm over her knee: placed right, then pushed off by `solve()`, which knows only the broad body. A resting hand is now `fixed: 1` (film_haman_house.html); her lap keeps under a slim belt (`robe_sculpt.js`, fem). Whenever a new body is made: sit, rest the hands, measure the gap in the SHOWN pose, not in the solver's.
+- **Head turned AND eyes turned = no pupils** from the side. With the head at 0.4 the eyes get at most 0.2.
+- Lines on the forehead stand out like wires in profile: who is seen from the side gets none (`lidTop` under 0.33).
+- Checklist for every shot: `production/haman/BUILD_CHECK.md`.
+- **Nod and lean BEFORE pose().** The beard is laid on the chest in there; a nod set afterwards pushed the gold collar through it as three dots. Give them as `c.head` and `setBody` first.
+- **A sky is a dome, never `scene.background` with a picture:** the shadow pass took it for a thing and painted black over the ground.
+- A thing that is seen from below or lying down needs an inside (`DoubleSide`): the sand showed through the crown of his cap.
+
+## L188 (31 December, Kerry): "I don't know the full stage", "it doesn't look like a straight path"
+- **Before any shot: one plan of the stage from above**, with the way everybody goes, and check every shot against it (where does he come from, where does he go, what must be behind him). Haman walked home toward the palace he had come from. Map for Kerry: `production/for_kerry/137_haman_map.jpg`.
+- When Kerry asks "why does he ...", first look whether the STORY is wrong, not how it was cut together.
+- Read the whole chapter for who stands, sits, comes and goes: "stood not up" means the others had been sitting.
+- Never hide parts with `traverse()` by their shape: fingers and belt ends are both capsules.
+- **A figure without ground floats, also as a shadow** (Kerry, 31 December). Feet end where the ground begins, and something of them lies on the ground. The same goes for chair backs and columns: nothing ends in the air.
+| L189 | People bowed "like robots", awkward, all in the same way (Kerry, Haman round 2) | The gate page used bodies without the skeleton: a lean tipped the whole person from the feet like a board, everybody with one curve and one arm pose, then frozen | `bring(R)` from `kit/skeleton.js` for everybody who bows (hips go back, the spine bends). The bow has an order: breath, hand, hips, head last, a small settling, then breathing. Three ways and own depth, speed and delay per person (`bow` in `haman_gate.html`). Look at it from the FRONT with `?few=3` view 22 before the crowd is rendered |
+| L190 | "Shouldn't he be angry?" (Kerry): Haman looked tired while he complained | On bearded faces `angry` turns the brows the wrong way (inner ends UP), and heavy lids with a sunken head read as sleepy | New `fury` in `setFace`: inner ends of the brows down and together, eyes open, head up, fists closed. `angry` stays as it was for the faces that are already approved. An expression is judged in a close still by the feeling one reads, not by the name of the number |
+| L191 | Mordecai "just sitting there stiff like a robot" (Kerry circled his arms and lap) | Both arms the same mirrored pose, the hands hanging 5 cm above the lap, palms sideways; the same pose in every shot | Hands are laid on the robe itself (`restOn` from `kit/hands_rest.js`, height read from the lap mesh: `LAPREST` in `haman_gate.html`). Never the same pose left and right for long: one hand does something (he strokes his beard and stops when he sees who comes). |
+| L192 | With the new bow the shins came through the long robe, then the feet lay bare (seen in the small render, before Kerry saw it) | Bent knees and a lean from the hips swing the skirt of a long robe backwards | `setBody({ waist: 1 })` for robes with a hem below 0.25: the bend is in the waist, the skirt hangs straight; knees give only under a short tunic. After every change of a bow look at the longest AND the shortest robe (`haman_gate.html?only=elder_round`, view 24) |
+| L193 | A hairline of light in the middle of the carpet on the steps | Thin slivers of the carved stones came up through the carpet that lies 1.4 to 3.4 cm over them. Guesses (diamonds, a crack, the drawing order, the camera angle) all failed; hiding the parts one after another and counting bright pixels found it | Under a carpet the stones lie 6 cm deeper (`steps_royal.js`, `mid: false`). A fault that small is measured before and after: 37 pixels, then 0 |
+| L194 | "His face doesn't look too angry when he says it" (Kerry), after the brows were already turned | The lids stayed half shut and level: whatever the brows do, heavy lids read as tired | Anger = eyes WIDE (`lid` about -0.4), lids slanting to the nose, brows low and close together (`fury` 1), lower lids tight (`squint` 0.5), camera nearer. Faces are chosen on `face_test.html?f=[...]` (six expressions side by side in 20 s), not in the film scene |
+| L195 | "There's a gap between him and the horse" (Kerry) | The rider was put at a typed-in height, a seat for a bench, too far out over the flank | `sideRide` measures the underside of the robe against back and cloth and lets it sink 3 cm; the weight sits over the middle, the calves lie against the flank. Whoever sits on something is lowered until it is measured that he touches |
+| L196 | "Why the side of his head like that?" (Kerry): a smooth strip over the ear in curly hair, and a notch in the ear | The curl pattern ran over x and z: on the side of the head x hardly changes, so it became one upright strip; and a curl hung into the ear | Curls are laid out round the head (angle and height) at the side and back; hair keeps 16 mm from the ear (`robe_sculpt.js`). Every head is looked at from the side and from behind (`face_test.html`, SHOT 200 and 300) before it stands in a scene where one sees it that way |
+| L197 | "The steps feel a little crowded" (Kerry) | Four princes in a 9:16 picture | Two, one on each side: in a tall picture the main figure stands free and is found at once |
+| L198 | "Why did they teleport into standing up?" (Kerry) | They sat in one shot and stood in the next: the getting up was hidden in the cut (L191 said so, that was wrong) | What changes between two shots of the same place must be SEEN or must not change. Now they get up slowly while he walks (two bodies per person, the change where they are bent over their feet, `?rise=1`), one clock over both shots. At every cut in the same place compare the last picture with the first: who stands where, sits, holds what |
+| L199 | "One side being crowded and the people who are shown is barely shown" (Kerry, gate) | Eight on the left, near the camera and cut by the edge of the picture, three on the right | Few people, every one whole in the picture, on both sides, none nearer than the main figure; the width of a 9:16 picture is only 0.42 of the distance (fov 41), so side rows begin at his depth and stand nearer to the way the farther they are |
+| L200 | "They aren't walking in a straight path" and "holding the horse in an awkward way" (Kerry) | To show the rider's side I had turned the PATH; the arm was solved to a point before his belly, the elbow stood out | People walk along the road, the CAMERA moves to show something. Leading an animal: arm at the side, a little back, rope from the fist to the bridle |
+| L201 | "Why does Mordecai get a crown when he didn't become King?" (Kerry) | Esther 8:15 has a "great crown of gold", but ours had the spikes of a king | Honoured but not king = a broad gold band without points (`crownOver(R, { points: false })`); on the horse none (6:11) |
+| L202 | "Going up the stairs is like 1.5x-2x speed" (Kerry) | 2.55 m of steps in 1.6 s | First the speed, then the way: a walk is 0.7 to 1.0 m/s; too little time = he is already half way when the shot begins |
+| L203 | "We are overusing the face Mordecai has" (Kerry) | The crowd beside him came from the same recipe in other colours | Nobody next to a main figure has his recipe; the partners' heads (`GUESTS`: boaz_old by Antigravity, runner by Codex) stand there |
+| L204 | "Our last video had way better mouth movement" (Kerry) | Haman's long beard turned with the jaw and swung INTO his chest, so almost nothing moved and the collar showed through | A long beard drops in front of the chest, the moustache lifts against it (`setFace`, beardLen over 0.03); `talk` has one piece per spoken word, taken from voice_words.json. Before a speaking shot: three pictures closed, half, open on `face_test.html` |
+| L205 | Crossing lines in the corner of the eye (Kerry circled it) | Upper and lower lid rim ran on past the point where they meet | Both take the line between them from there on and thin out into the skin (`flatLids`) |
+| L206 | "They stand up and bow like robots", "they don't blink or anything", "they just stand there" (Kerry, whole crowd) | People had only the one action of their shot; before and after it they were statues | Everybody in a picture has a small life of his own all the time: blinks at his own times, eyes that go to what happens, a word to the neighbour, a shift of weight; and everybody REACTS when somebody comes, speaks or bangs the table |

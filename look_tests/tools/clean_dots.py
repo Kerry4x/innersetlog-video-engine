@@ -7,12 +7,17 @@ import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); L = sorted(glob.glob(src + '/*.png'))
-A = [np.asarray(Image.open(f).convert('RGB')).astype(np.int16) for f in L]
-G = [a.sum(2) for a in A]; big = max(6, round(14 * (A[0].shape[1] / 540) ** 2)); total = []
-for i, a in enumerate(A):
+KEEP = {}  # only the frames that are needed right now: a whole shot in 4K does not fit into memory
+def get(j):
+    if j not in KEEP: a = np.asarray(Image.open(L[j]).convert('RGB')).astype(np.int16); KEEP[j] = (a, a.sum(2, dtype=np.int16))
+    return KEEP[j]
+W = Image.open(L[0]).width; big = max(6, round(14 * (W / 540) ** 2)); reach = max(3, round(3 * W / 540) | 1); total = []  # reach: what moves, moves further in a bigger picture
+for i in range(len(L)):
+    for j in [j for j in KEEP if j < i - 2]: del KEEP[j]
+    a, Gi = get(i)
     med = np.asarray(Image.fromarray(a.astype('uint8')).filter(ImageFilter.MedianFilter(5))).astype(np.int16)
-    m = G[i] - med.sum(2) > 54
-    near = [j for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(A)]; gone = sum((G[i] - nd.maximum_filter(G[j], size=3) > 45).astype(int) for j in near)
+    m = Gi - med.sum(2) > 54
+    near = [j for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(L)]; gone = sum((Gi - nd.maximum_filter(get(j)[1], size=reach) > 45).astype(int) for j in near)
     m &= gone >= len(near) - 1 # missing in all neighbouring frames but one at most
     lab, n = nd.label(m, structure=np.ones((3, 3)))
     if n:

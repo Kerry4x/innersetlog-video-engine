@@ -17,3 +17,6 @@ Voice, bass, drums and the rest were split (demucs) in five clay parables, S08 t
 4. One silence, saved for the most important line.
 5. Put the big turns on bars: 96 bpm gives a bar of 2.5 s.
 6. Measure against this table before showing it. Then ask Kerry to listen: numbers cannot tell if it feels right.
+
+## Steady (Kerry, 29 December, L178)
+The background music does not change with the story: no stops, no new tune for a person, no chord on a word. One bed from start to end; what happens in the picture gets an effect on top, and only where it is good to hear.

@@ -1,0 +1,20 @@
+# Kerry on version 2 (1 January 2027)
+| # | shot | Kerry | plan |
+|---|---|---|---|
+| 1 | 2 | they bow like robots and do nothing else; Mordecai stares at nothing | life before, during and after the bow; Mordecai does something |
+| 2 | 7, 8, 9, 10 | "He walked out smiling": one continuous camera move, his face, then the people getting up, into the Mordecai shot? "Not sure if that would be too much" | one take over 7 to 10: test small first |
+| 3 | 4 | above every prince: the princes only stand there, no blink | eyes follow him, a glance at each other, blinks, weight shifts |
+| 4 | 8, 9 | people get up like robots and all just bow, no blinking | each his own reason and timing |
+| 5 | 11 | LIKES Mordecai touching his beard | keep |
+| 6 | 2, 8 to 10, 25 | the man at the end (runner) has a patch on his head | hair at the temple |
+| 7 | 13 | small thought bubble is behind the hat and moves behind him; push it out a little. DO NOT touch the big bubble | only the small ones move |
+| 8 | 14 | LIKES the friend walking in and waving, but he has Mordecai's look | other face |
+| 9 | 14 | after walking in they just stand, awkward; Haman and his wife do not react | they sit down or greet; both react |
+| 10 | 14, 15, 16 | mouth movement (beard and moustache) was better in the last video | compare with Rehoboam, same way |
+| 11 | 20 | two of the men have Mordecai's face | other faces |
+| 12 | 20 | gallows in the middle of nowhere? rope half way up, only a stick; "having codex build something" | place by the houses (7:9 "in the house of Haman"); brief for Codex |
+| 13 | 23 | hat: not with Mordecai behind it, near the gallows instead | the hat lies near the gallows, nobody shown |
+| 14 | 30 | (picture) crossing lines at the corner of his eye | lids end cleanly |
+
+Done 1 January: 7 (small bubbles beside the hat), 10 (beard and mouth, word by word), 14 (corner of the eye), new faces for 6, 8, 11 (tall_youth, new guest_round, stonecutter and potter). 12: brief for Codex in CODEX_GALLOWS.md, Kerry passes it on.
+Open, in this order: 1, 3, 4, 9 (life for everybody), then 2 (one take, small test), then 13 and 12 (hat and gallows in the courtyard).

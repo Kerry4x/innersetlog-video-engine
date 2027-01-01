@@ -1,0 +1,3 @@
+// the five partners' people on our own bodies, for person_test.html?file=guests&who=...
+import { GUESTS } from '../kit/cast_guests.js'; import { guestHead } from '../kit/guests.js';
+export const PEOPLE = GUESTS, WHO = Object.keys(GUESTS); export const dress = (R, k) => guestHead(k)(R);
