@@ -18,6 +18,25 @@ const DEF = {
 };
 /* GRIT (Kerry, 2 January: "texture of our gate wall, bench and dirt floor might be too soft"): stone and earth get a real surface, pits, grains and chisel unevenness, computed from the place in the world, so it is equally fine on every stone, however its picture lies on it. It fades out in the distance, where it would only shimmer. On with ?grit=1 until Kerry has decided */
 const GRIT = typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('grit') || 0);
+/* ?grit=2: THE IMAGE METHOD (Kerry, 2 January: "Where an image is placed over something to make it look like its actually there. Video games do it"). A photo of real sandstone and of trodden earth is projected from three sides onto the shape (so no seams and no stretching), its height picture makes the relief. Our own colour stays; the photo gives light and dark. Poly Haven, CC0, assets/tex */
+const PHOTO = GRIT === 2 ? await (async () => { const L = new THREE.TextureLoader(), g = async (n, c) => { const t = await L.loadAsync('./assets/tex/' + n + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; }; const [a, b, c, d] = await Promise.all([g('sandstone_cracks_col', 1), g('sandstone_cracks_high'), g('dirt_floor_col', 1), g('dirt_floor_high')]); return [[a, b], [c, d]]; })() : null;
+function photo(m, soil) { m.onBeforeCompile = sh => { sh.uniforms.gC = { value: PHOTO[soil][0] }; sh.uniforms.gH = { value: PHOTO[soil][1] };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    { vec4 gp = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      gp = instanceMatrix * gp;
+    #endif
+    vGP = (modelMatrix * gp).xyz; }`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 vGP; uniform sampler2D gC, gH; float gTone, gFade, gDx, gDy; vec3 gW() { vec3 n = abs(normalize(cross(dFdx(vGP), dFdy(vGP)))); n = pow(n, vec3(6.)); return n / (n.x + n.y + n.z); }
+    vec3 gTri(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).rgb * w.x + texture2D(t, p.xz).rgb * w.y + texture2D(t, p.xy).rgb * w.z; }`)
+   .replace('#include <map_fragment>', `${soil ? `#ifdef USE_MAP
+      diffuseColor *= texture2D(map, vGP.xz * .21);
+    #endif` : '#include <map_fragment>'}
+    { vec3 w = gW(), q = vGP * ${soil ? '.62' : '.9'}; gFade = 1. - smoothstep(.01, .05, length(fwidth(vGP))); vec3 c = gTri(gC, q, w); gTone = gTri(gH, q, w).r; gDx = gTri(gH, q + dFdx(q), w).r - gTone; gDy = gTri(gH, q + dFdy(q), w).r - gTone /* its own sample for every pixel: the difference of neighbours comes in blocks of 2 x 2 */; float l = dot(c, vec3(.3, .59, .11)) / ${soil ? '0.3099' : '0.4221'}; diffuseColor.rgb *= mix(1., clamp(l, .45, 1.5), ${soil ? '.62' : '.6'} /* half way: as rough as the photo it did not go with the smooth people */); }`)
+   .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float d = dot(sx, R1) * faceDirection; vec3 gr = sign(d) * (gDx * R1 + gDy * R2) * ${soil ? '.024' : '.022'}; normal = normalize(mix(normal, normalize(abs(d) * normal - gr), gFade)); }`); };
+  m.customProgramCacheKey = () => 'photo' + soil; }
 function grit(m, soil) { const before = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (before) before.call(m, sh, r);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP;').replace('#include <begin_vertex>', `#include <begin_vertex>
     { vec4 gp = vec4(transformed, 1.0);
@@ -32,7 +51,9 @@ function grit(m, soil) { const before = m.onBeforeCompile; m.onBeforeCompile = (
     float gHeight(vec3 p) { vec3 w = p + .035 * vec3(gn(p * 17.), gn(p * 17. + 7.), gn(p * 17. + 13.)); float big = gn(w * 11.) * .5 + gn(w.zxy * 24.) * .34, fine = gn(p.yzx * 95.) * .2 + gn(p * 210.) * .12;
       vec3 c = w.xzy * 34., ci = floor(c); float pit = 0.; for (int k = 0; k < 8; k++) { vec3 o = ci + vec3(k & 1, (k >> 1) & 1, (k >> 2) & 1) - step(fract(c), vec3(.5)); float r = gh(o + 3.); if (r > ${soil ? '.975' : '.9'}) { vec3 q = o + .5 + .3 * (vec3(gh(o), gh(o + 11.), gh(o + 23.)) - .5); pit = max(pit, 1. - smoothstep(.12, .2 + .28 * gh(o + 31.), length(c - q))); } } /* few round pores, no squares */
       return big * ${soil ? '.45' : '.9'} + fine * ${soil ? '1.7' : '1.25'} ${soil ? '+ pit * .35' : '- pit * .5'}; }`)
-   .replace('#include <map_fragment>', `#include <map_fragment>
+   .replace('#include <map_fragment>', `${soil ? `#ifdef USE_MAP
+      diffuseColor *= texture2D(map, vGP.xz * .21); /* from the place, not from the piece: two slabs of paving met with a line (Kerry circled it) */
+    #endif` : '#include <map_fragment>'}
     gFade = 1. - smoothstep(.006, .03, length(fwidth(vGP))); { float h = gHeight(vGP); gTone = h; diffuseColor.rgb *= mix(1., clamp(.80 + .46 * h, .62, 1.16), .${soil ? '55' : '62'} * mix(.45, 1., gFade)); }`)
    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
     { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float d = dot(sx, R1) * faceDirection; float hx = dFdx(gTone), hy = dFdy(gTone); vec3 gr = sign(d) * (hx * R1 + hy * R2) * ${soil ? '.006' : '.0085'}; normal = normalize(mix(normal, normalize(abs(d) * normal - gr), gFade)); }`); };
@@ -46,4 +67,4 @@ export function mat(name, { repeat = [1, 1], side, trodden = false /* paving and
   if (kind === 'stone') Object.assign(o, { map: tex(M1, ...repeat, true), bumpScale: 0.6 });
   if (kind === 'wood') Object.assign(o, { bumpMap: tex(G1, ...repeat), bumpScale: 1.6 });
   if (kind === 'cloth') Object.assign(o, { sheen: 0.25, sheenRoughness: 0.8 });
-  const m = clay(c, o).clone(); m.name = name; if (kind === 'stone' && GRIT) grit(m, trodden || name.startsWith('earth') ? 1 : 0); return cache[k] = m; }
+  const m = clay(c, o).clone(); m.name = name; if (kind === 'stone' && GRIT) (GRIT === 2 ? photo : grit)(m, trodden || name.startsWith('earth') ? 1 : 0); return cache[k] = m; }
