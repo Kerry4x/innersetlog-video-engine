@@ -4,7 +4,7 @@
 - `h4/kN` are PNG; `<scratchpad>/shrink.py` turns finished shots into JPG (quality 97), or the disk fills up. Keep it running.
 - No test pages while the lanes run. A tracked background watcher must always run, or the machine sleeps.
 - Look at every ready shot enlarged (first, middle, last picture): pupils, hands, feet, edges, hats.
-- Shot 7 is the whole gate take: split into 7 (46), 8 (42), 9 (57), 10 (45). Shot 15 has 103 pictures: the last 7 go to `15x`, then `EXT=jpg soft_cuts.py` (16 melts out of 15).
+- `assemble_4k.py <scratchpad>/h4 <scratchpad>/full4` does the splitting, the soft cut and the numbering; `make_srt.py` writes the subtitles (done).
 - DONE 2 January 02:40: background; frames in `o4_SUBSCRIBE`, `o4_FOLLOW` (out4.sh). Outro: new `look_tests/brand/outro_bg_haman.jpg` from the last picture of the new 33 (blurred like the old one), then `outro.html?word=SUBSCRIBE|FOLLOW&bg=outro_bg_haman` with ss 2, 58 pictures.
 - Finish: `SCALE=2 CRF=15 OUTRO_DIR=... finish.py FRAMES 0 2127 OUT.mp4 haman_mix3.wav` (YouTube, 4K, SUBSCRIBE); 1080 with FOLLOW for the others. Sound: voice v3, OUTRO=2.4.
 - Then: cover from the new shot 16, `captions.srt`, POSTING.md, send to Kerry.
