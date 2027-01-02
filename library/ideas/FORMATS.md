@@ -26,3 +26,5 @@ Haman is the obvious first one: what the short leaves out is the best part. Lots
 - Trial first: ONE part of 30 seconds. Count what Kerry still finds. Obvious faults left = no long film yet.
 
 **Size (Kerry, 2 January):** "We wouldn't need 4k for long form cuz Hd or like 1080 can work. Ive only been doing 4k cuz it looks so good while 1080 hasn't been able to catch the full depth of the whole style." So: long form need not be 4K; shorts stay 4K. To test on the 30-second part, side by side: 1080, 1440, and 1080 enlarged to 4K for the upload (YouTube presses 1080 uploads harder, which may be part of the lost depth).
+
+**Choosing test (2 January, after Aaron fell through):** tell the story in ONE plain sentence. If the listener asks "what does that mean?", it is the wrong story. If they ask "and then?", it is the right one. Offered next: Jacob, seven years for Rachel, and in the morning it was Leah (Genesis 29), after he had deceived his own father the same way (Genesis 27).

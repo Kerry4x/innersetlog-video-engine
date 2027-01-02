@@ -1,5 +1,8 @@
 # Video 4, plan (2 January 2027). Nothing here is decided: story, title and script are Kerry's.
 
+## Put aside (2 January)
+Kerry on version 2: "Maybe this is just not good. When Aaron said "I cast into the fire", Moses didn't ask what that meant? Even me reading this doesn't sound like it makes sense." The whole story hangs on one old sentence that has to be explained, and Exodus gives no answer from Moses. Do not repair it a third time. Lesson for choosing: a story must be clear in one sentence of plain words, with a real turn, before a script is written.
+
 ## Version 2 (after Kerry's first look; the script and the pictures further down are version 1 and no longer count)
 Kerry: "The Aaron story doesn't sound like it makes much sense. I get the idea that he hid the fact that he was also involved in the making of the bull but the rest of it just seems unnecessary almost like the story is all over the place"
 **Right: version 1 retold the chapter** (altar, feast, tablets, powder, prayer) and had two endings. One story, one point: what he did, then how he tells it. The same steps come twice, and the last one is different.
