@@ -1,5 +1,25 @@
 # Video 4, plan (2 January 2027). Nothing here is decided: story, title and script are Kerry's.
 
+## Version 2 (after Kerry's first look; the script and the pictures further down are version 1 and no longer count)
+Kerry: "The Aaron story doesn't sound like it makes much sense. I get the idea that he hid the fact that he was also involved in the making of the bull but the rest of it just seems unnecessary almost like the story is all over the place"
+**Right: version 1 retold the chapter** (altar, feast, tablets, powder, prayer) and had two endings. One story, one point: what he did, then how he tells it. The same steps come twice, and the last one is different.
+
+> Aaron had to tell his brother why there was a golden calf in the middle of the camp. And he almost told the truth.
+>
+> His brother Moses had been gone for forty days. The people got tired of waiting, and they told Aaron, make us a god.
+>
+> So he said, give me your gold. And they did. He melted it in the fire. Then he took a tool, and shaped it into a calf himself.
+>
+> And then Moses came back, and wanted to know how this happened.
+>
+> So Aaron told him. The people asked me for a god. That was true. I told them to bring their gold. That was true. They gave it to me. Also true. "Then I cast it into the fire, and there came out this calf."
+>
+> It just came out.
+>
+> You see, he told the whole story. He only left himself out of it.
+
+About 50 seconds. Exodus 32:1-4, 32:21-24, 24:18. Pictures: each step is seen once with him in it, and in his telling the same pictures come again WITHOUT him: the gold falls by itself, the calf rises out of the fire alone. Caption still says how heavy the chapter ends (32:28).
+
 ## Three choices
 | | Story | Way of telling | Why | Against |
 |---|---|---|---|---|

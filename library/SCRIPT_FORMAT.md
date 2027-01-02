@@ -18,3 +18,5 @@ Kerry's corrections (25 December):
 3. Examples are tiny MOMENTS everybody knows (a look, a sentence people say), never topics (a job, money, an ex). That is how it is broad and still about you.
 4. The steps of the story happen again in our life.
 5. The last line: for us a QUESTION the viewer has to answer alone, not a command (Kerry chose "ask yourself what was wrong with the first answer" over "Go back to the answer you didn't like").
+
+**One story, one point (Kerry, 2 January, on the first Aaron draft: "the rest of it just seems unnecessary almost like the story is all over the place"):** do not retell the chapter. Say the point in one sentence first; every sentence that does not lead to it goes out, however good it is. One ending, not two.
