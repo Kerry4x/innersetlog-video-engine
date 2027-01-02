@@ -24,3 +24,5 @@ Haman is the obvious first one: what the short leaves out is the best part. Lots
 - Kerry never goes through the whole film to find faults: parts of about 30 seconds, stills first, then motion, each approved part is locked and only comes back if something in it changed.
 - Nobody checks only their own work: who built a scene does not review it. Codex and Antigravity each look at the other's and at mine, in 4K zooms, with Kerry's list of faults (LESSONS.md) in hand, before Kerry sees it.
 - Trial first: ONE part of 30 seconds. Count what Kerry still finds. Obvious faults left = no long film yet.
+
+**Size (Kerry, 2 January):** "We wouldn't need 4k for long form cuz Hd or like 1080 can work. Ive only been doing 4k cuz it looks so good while 1080 hasn't been able to catch the full depth of the whole style." So: long form need not be 4K; shorts stay 4K. To test on the 30-second part, side by side: 1080, 1440, and 1080 enlarged to 4K for the upload (YouTube presses 1080 uploads harder, which may be part of the lost depth).
