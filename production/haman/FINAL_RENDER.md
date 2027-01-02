@@ -8,5 +8,5 @@
 - Outro: new `look_tests/brand/outro_bg_haman.jpg` from the last picture of the new 33 (blurred like the old one), then `outro.html?word=SUBSCRIBE|FOLLOW&bg=outro_bg_haman` with ss 2, 58 pictures.
 - Finish: `SCALE=2 CRF=15 OUTRO_DIR=... finish.py FRAMES 0 2127 OUT.mp4 haman_mix3.wav` (YouTube, 4K, SUBSCRIBE); 1080 with FOLLOW for the others. Sound: voice v3, OUTRO=2.4.
 - Then: cover from the new shot 16, `captions.srt`, POSTING.md, send to Kerry.
-- Checked by eye in 4K: 2, 4, 7 (to 10), 14, 15, 16, 20, 21, 22 good.
+- Checked by eye in 4K: 2, 4, 14, 15, 16, 20, 21, 22 good. 7 (gate take) is made AGAIN without the shadow stripes on his robe (`again7.sh` starts it after lane A; first version in `h4/old7` as a reserve).
 - **DECIDED (Kerry on 183: "It works."): without "And we still do the same thing."** `CUT=67.667,69.667` for sound.py, `SHORT=1` for finish.py, last picture 2079 instead of 2127 (2021 + 58 of the outro, 86.6 s), captions.srt 2 s earlier from there on. All frames of shot 26 are rendered anyway, so the sentence can come back.
