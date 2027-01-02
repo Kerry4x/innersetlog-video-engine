@@ -5,8 +5,8 @@
 - No test pages while the lanes run. A tracked background watcher must always run, or the machine sleeps.
 - Look at every ready shot enlarged (first, middle, last picture): pupils, hands, feet, edges, hats.
 - Shot 7 is the whole gate take: split into 7 (46), 8 (42), 9 (57), 10 (45). Shot 15 has 103 pictures: the last 7 go to `15x`, then `EXT=jpg soft_cuts.py` (16 melts out of 15).
-- Outro: new `look_tests/brand/outro_bg_haman.jpg` from the last picture of the new 33 (blurred like the old one), then `outro.html?word=SUBSCRIBE|FOLLOW&bg=outro_bg_haman` with ss 2, 58 pictures.
+- DONE 2 January 02:40: background; frames in `o4_SUBSCRIBE`, `o4_FOLLOW` (out4.sh). Outro: new `look_tests/brand/outro_bg_haman.jpg` from the last picture of the new 33 (blurred like the old one), then `outro.html?word=SUBSCRIBE|FOLLOW&bg=outro_bg_haman` with ss 2, 58 pictures.
 - Finish: `SCALE=2 CRF=15 OUTRO_DIR=... finish.py FRAMES 0 2127 OUT.mp4 haman_mix3.wav` (YouTube, 4K, SUBSCRIBE); 1080 with FOLLOW for the others. Sound: voice v3, OUTRO=2.4.
 - Then: cover from the new shot 16, `captions.srt`, POSTING.md, send to Kerry.
-- Checked by eye in 4K: 1, 2, 4, 14, 15, 16, 17, 20, 21, 22, 23, 25 good. 7 (gate take) is made AGAIN without the shadow stripes on his robe (`again7.sh` starts it after lane A; first version in `h4/old7` as a reserve).
+- Checked by eye in 4K: 1 to 4, 11 to 25, 33 good (not yet 5, 6, 26 to 32). 7 (gate take) is made AGAIN without the shadow stripes on his robe (`again7.sh` starts it after lane A; first version in `h4/old7` as a reserve).
 - **DECIDED (Kerry on 183: "It works."): without "And we still do the same thing."** `CUT=67.667,69.667` for sound.py, `SHORT=1` for finish.py, last picture 2079 instead of 2127 (2021 + 58 of the outro, 86.6 s), captions.srt 2 s earlier from there on. All frames of shot 26 are rendered anyway, so the sentence can come back.
