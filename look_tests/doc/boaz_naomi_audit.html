@@ -1,0 +1,114 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Exact L158 zoomed audit harness for boaz_old & naomi_child:
+   - Row boaz_old: ear from side, hand on staff from 3 sides (front, side, inside palm), robe at belt (front, side, back)
+   - Row naomi_child: ear from side, front curls (side + 3/4), dress & sleeves at belt (front, side, back) */
+import * as THREE from 'three';
+import { clay, M, lathe } from '../kit/claychar.js';
+import { build as buildAG } from '../cast_new/antigravity.js';
+
+const CW = 340, CH = 380;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#cfd8d8');
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2),
+  new THREE.MeshPhysicalMaterial({ color: '#e8cf9c', roughness: 1 })
+);
+scene.add(floor);
+
+const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
+sun.position.set(5, 7, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+scene.add(sun, new THREE.HemisphereLight('#e8f0fa', '#b98f5e', 1.5));
+
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(CW, CH, false);
+rn.shadowMap.enabled = true;
+rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+
+const out = document.getElementById('out');
+const g2 = out.getContext('2d');
+const cam = new THREE.PerspectiveCamera(26, CW / CH, 0.02, 50);
+
+const boaz = buildAG('boaz_old', { THREE, clay, M, lathe });
+const naomi = buildAG('naomi_child', { THREE, clay, M, lathe });
+const CHARS = { boaz_old: boaz, naomi_child: naomi };
+for (const k in CHARS) {
+  CHARS[k].root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  CHARS[k].root.visible = false;
+  scene.add(CHARS[k].root);
+}
+
+function drawPanel(i, pos, tgt, label) {
+  cam.position.set(...pos);
+  cam.lookAt(...tgt);
+  rn.render(scene, cam);
+  g2.drawImage(rn.domElement, i * CW, 0);
+  g2.fillStyle = 'rgba(255,255,255,0.78)';
+  g2.fillRect(i * CW + 6, 6, CW - 12, 26);
+  g2.font = 'bold 15px sans-serif';
+  g2.fillStyle = '#1a1a1a';
+  g2.fillText(label, i * CW + 12, 24);
+}
+
+window.renderAuditRow = (who) => {
+  for (const k in CHARS) CHARS[k].root.visible = (k === who);
+  const R = CHARS[who];
+  R.root.position.set(0, 0, 0);
+  R.root.rotation.set(0, 0, 0);
+  R.root.updateMatrixWorld(true);
+
+  if (who === 'boaz_old') {
+    const panels = [
+      // 1. Ear from side (left ear at +x)
+      { pos: [0.78, 1.38, 0.12], tgt: [0.14, 1.36, 0.13], lbl: 'boaz: ear (side)' },
+      // 2. Staff grip — front (right hand sits around x=-0.27, y=0.68, z=0.33)
+      { pos: [-0.26, 0.72, 0.96], tgt: [-0.26, 0.68, 0.34], lbl: 'boaz: grip (front)' },
+      // 3. Staff grip — outer side (-x)
+      { pos: [-0.92, 0.72, 0.34], tgt: [-0.26, 0.68, 0.34], lbl: 'boaz: grip (side)' },
+      // 4. Staff grip — inside the palm (+x looking toward -x!)
+      { pos: [0.22, 0.72, 0.56], tgt: [-0.26, 0.68, 0.34], lbl: 'boaz: grip (inside palm)' },
+      // 5. Robe & shoulders at belt — front
+      { pos: [0.0, 0.78, 2.35], tgt: [0.0, 0.72, 0.0], lbl: 'boaz: robe/belt (front)' },
+      // 6. Robe & shoulders at belt — side
+      { pos: [2.35, 0.78, 0.05], tgt: [0.0, 0.72, 0.0], lbl: 'boaz: robe/belt (side)' },
+      // 7. Robe & shoulders at belt — back
+      { pos: [0.0, 0.78, -2.35], tgt: [0.0, 0.72, 0.0], lbl: 'boaz: robe/belt (back)' },
+    ];
+    out.width = CW * panels.length;
+    out.height = CH;
+    g2.clearRect(0, 0, out.width, out.height);
+    panels.forEach((p, i) => drawPanel(i, p.pos, p.tgt, p.lbl));
+    return out.toDataURL('image/png');
+  }
+
+  if (who === 'naomi_child') {
+    const panels = [
+      // 1. Ear from side (+x)
+      { pos: [0.76, 1.02, 0.04], tgt: [0.16, 1.00, 0.0], lbl: 'naomi: ear (side)' },
+      // 2. Front curls — side profile (check flush on brow!)
+      { pos: [0.82, 1.10, 0.14], tgt: [0.0, 1.08, 0.04], lbl: 'naomi: front curls (side)' },
+      // 3. Front curls — 3/4 close
+      { pos: [0.58, 1.12, 0.78], tgt: [0.0, 1.08, 0.06], lbl: 'naomi: front curls (3/4)' },
+      // 4. Dress & sleeves at belt — front
+      { pos: [0.0, 0.60, 1.85], tgt: [0.0, 0.54, 0.0], lbl: 'naomi: dress/belt (front)' },
+      // 5. Dress & sleeves at belt — side
+      { pos: [1.85, 0.60, 0.0], tgt: [0.0, 0.54, 0.0], lbl: 'naomi: dress/belt (side)' },
+      // 6. Dress & sleeves at belt — back
+      { pos: [0.0, 0.60, -1.85], tgt: [0.0, 0.54, 0.0], lbl: 'naomi: dress/belt (back)' },
+    ];
+    out.width = CW * panels.length;
+    out.height = CH;
+    g2.clearRect(0, 0, out.width, out.height);
+    panels.forEach((p, i) => drawPanel(i, p.pos, p.tgt, p.lbl));
+    return out.toDataURL('image/png');
+  }
+};
+
+window.READY = true;
+</script></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Zoomed "head, neck and shoulders" 4-angle comparison (front, 3/4, side, back)
+   for boaz_old, naomi_child, and elder_tall right beside them (exact person_test.html light!). */
+import * as THREE from 'three';
+import { buildPerson, pose } from '../kit/people.js';
+import * as HOLD from '../kit/hold.js';
+import { clay, M, lathe } from '../kit/claychar.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import { build as buildAG } from '../cast_new/antigravity.js';
+
+const W = 1600, H = 480;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#cfd8d8');
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2),
+  new THREE.MeshPhysicalMaterial({ color: '#e8cf9c', roughness: 1 })
+);
+scene.add(floor);
+
+const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
+sun.position.set(5, 7, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+scene.add(sun, new THREE.HemisphereLight('#e8f0fa', '#b98f5e', 1.5));
+
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(400, H, false);
+rn.shadowMap.enabled = true;
+rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+const out = document.getElementById('out'); out.width = W; out.height = H;
+const g2 = out.getContext('2d');
+const cam = new THREE.PerspectiveCamera(28, 400 / H, 0.05, 50);
+
+const boaz = buildAG('boaz_old', { THREE, clay, M, lathe });
+const naomi = buildAG('naomi_child', { THREE, clay, M, lathe });
+const cEld = { ...CAST.elder_tall, sculpted: true, ...(CAST.elder_tall.v2 || {}) };
+const elder = buildPerson(cEld); pose(elder, cEld, HOLD); if (elder.updateRobe) elder.updateRobe();
+
+const CHARS = { boaz_old: boaz, naomi_child: naomi, elder_tall: elder };
+for (const k in CHARS) {
+  CHARS[k].root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  CHARS[k].root.visible = false;
+  scene.add(CHARS[k].root);
+}
+
+window.renderRow = (who) => {
+  for (const k in CHARS) CHARS[k].root.visible = (k === who);
+  const R = CHARS[who];
+  R.root.position.set(0, 0, 0);
+  R.root.rotation.y = 0;
+  R.root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(R.head);
+  const topY = box.max.y;
+  const focusY = topY - 0.36;
+  const dist = who === 'naomi_child' ? 1.85 : 2.15;
+
+  g2.clearRect(0, 0, W, H);
+  const angles = [
+    [0, 'front'],
+    [0.72, '3/4'],
+    [Math.PI / 2, 'side'],
+    [Math.PI, 'back'],
+  ];
+  angles.forEach(([yaw, lbl], i) => {
+    R.root.rotation.y = yaw;
+    cam.position.set(0, focusY + 0.06, dist);
+    cam.lookAt(0, focusY, 0);
+    rn.render(scene, cam);
+    g2.drawImage(rn.domElement, i * 400, 0);
+    g2.font = 'bold 18px sans-serif';
+    g2.fillStyle = '#222';
+    g2.fillText(lbl, i * 400 + 12, 26);
+  });
+  return out.toDataURL('image/png');
+};
+
+window.READY = true;
+</script></body></html>

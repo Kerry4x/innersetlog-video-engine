@@ -1,0 +1,204 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Real-camera START / END acting preview for film_hall.js shots 2, 12, 14 (kind, patient)
+   and 18, 22, 23 (enjoying it). Uses the exact hall, dress, cast, held props (scroll & cups),
+   lighting & cameras of film_hall.html without modifying any file in kit/. */
+import * as THREE from 'three';
+import { build } from '../world/hall.js';
+import { build as jar } from '../world/jar_clay.js';
+import { build as thing } from '../world/hall_things.js';
+import { buildPerson, pose } from '../kit/people.js';
+import * as HOLD from '../kit/hold.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import { dressHall } from '../kit/hall_dress.js';
+import { SHOTS } from '../kit/film_hall.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 540, H = 960;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#bfe0ee');
+scene.fog = new THREE.Fog('#e8d6b0', 34, 170);
+
+const hall = build({ rich: false, palace: true, bays: 6, width: 10, h: 4.6, aisle: 2.2 });
+scene.add(hall);
+const A = hall.userData.anchor, FL = A.floor, f0 = A.front, py0 = A.platform;
+dressHall(hall, { width: 10 });
+
+const FK = {};
+const put = (k, x, z, yaw, o = {}) => {
+  const c = { ...CAST[k], sculpted: true, ...(CAST[k].v2 || {}), ...o };
+  const R = buildPerson(c);
+  R.root.position.set(x, o.y ?? FL, z);
+  R.root.rotation.y = yaw;
+  scene.add(R.root);
+  // Call pose ONCE with c.holds (just like film_hall.html line 10) so the real scroll & real cups attach!
+  pose(R, { ...c, face: { ...c.face }, head: { ...(c.head || {}) } }, HOLD);
+  R.root.visible = false;
+  R.c = c;
+  return R;
+};
+FK.seat = put('rehoboam', 0, A.seat[2] + 0.02, 0, { seated: true, y: A.seat[1] - 0.55 + 0.012 });
+FK.walk = put('rehoboam', 0, 3, 0);
+for (const k of ['elder_tall', 'elder_round', 'elder_bent', 'friend_broad', 'friend_sly', 'friend_copy']) {
+  FK[k] = put(k, 0, 0, 0);
+}
+
+for (const [x, z, h] of [[-A.width / 2 + 0.45, -4.6, 0.95], [-A.width / 2 + 0.5, -3.9, 0.7], [A.width / 2 - 0.45, -1.6, 1.0]]) {
+  const j = jar({ h }); j.position.set(x, FL, z); scene.add(j);
+}
+{
+  const at = (kind, x, z, yaw = 0, o = {}) => { const t = thing({ kind, ...o }); t.position.set(x, FL, z); t.rotation.y = yaw; scene.add(t); };
+  for (const s of [-1, 1]) { at('lamp_stand', s * 1.82, f0 - 0.62, 0, { seed: 1 + (s > 0) }); if (s > 0) at('curtain', s * 2.62, -A.len / 2 + 0.42, 0, { span: 1.5, seed: 3 }); }
+  at('scroll_chest', -2.35, f0 + 0.5, 1.25);
+  at('fig_stand', 2.3, f0 + 0.45, -0.3);
+  at('drink_tray', 2.0, f0 + 2.65, 0.25);
+}
+scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+
+const sun = new THREE.DirectionalLight('#ffdca2', 5.2);
+sun.position.set(13, 10.5, 5.5); sun.target.position.set(-0.5, 0.6, -3.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.035;
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 10, bottom: -10, near: 1, far: 40 });
+scene.add(sun, sun.target, new THREE.HemisphereLight('#ffe9cc', '#a87c50', 0.8));
+{
+  const L = (c, i, p, t) => { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); l.target.position.set(...t); scene.add(l, l.target); };
+  const z = A.front - 1.6, y = A.platform;
+  L('#ffc88a', 1.3, [6, y + 4.6, z - 1.2], [0, y + 1, z]);
+  L('#9fb6e0', 0.55, [5, y + 2, z + 6], [0, y + 1, z]);
+}
+const key = new THREE.SpotLight('#ffe2b4', 120, 24, 0.62, 0.9, 1.7);
+key.position.set(-2.6, 4.2, A.front + 6.2); key.target.position.set(0.1, 1.2, A.front - 1.5);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = 0.06;
+scene.add(key, key.target);
+for (const [x, z, c, i] of [[-1.82, A.front - 0.62, '#ff9d4d', 5], [1.82, A.front - 0.62, '#ff9d4d', 5], [0, 4.5, '#ffd9a0', 12], [0.1, A.front + 0.75, '#ffd2a0', 5]]) {
+  const l = new THREE.PointLight(c, i, 11, 1.8); l.position.set(x, Math.abs(x) === 1.82 ? 1.85 : 2.6, z); scene.add(l);
+}
+
+const cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 80);
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false); rn.shadowMap.enabled = true; rn.shadowMap.type = THREE.PCFSoftShadowMap;
+rn.toneMapping = THREE.ACESFilmicToneMapping; rn.toneMappingExposure = 1.08;
+const cp = new EffectComposer(rn, new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }));
+cp.setSize(W, H); cp.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({ radius: 0.4, samples: 16 });
+cp.addPass(ao); cp.addPass(new OutputPass());
+
+const out = document.getElementById('out'); out.width = W; out.height = H;
+const BASE_SHOTS = SHOTS({ f: f0, py: py0, FL, len: A.len, THREE, HOLD });
+
+// Acting v2: joy (moustache-only lift), squint <= 0.2 everywhere (no lower-lid bags),
+// kindness from brows/head tilt/hands (2, 12, 14), and calm SMUG enjoyment (one brow up, chin a little up,
+// king relaxes & nods in 18, nobody throws head back, elders 100% still in 23).
+const ACTING = {
+  2: {
+    start: {
+      elder_tall:  { pose: { L: { fwd: 0.78, out: 0.24, twist: 0.15, bend: 1.05, wrist: 0.25, curl: 0.15 }, R: { fwd: 0.42, out: 0.18, bend: 1.38, curl: 'grip' } }, f: { lid: 0.04, squint: 0.10, sad: 0, joy: 0.28, raise: 0.25, soft: 1, open: 0.22, look: [0.08, 0.02] }, h: { nod: -0.02, tilt: 0.05, turn: 0.04 } },
+      elder_round: { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.48, curl: 0.48 }, R: { fwd: 0.26, out: 0.14, bend: 1.32, curl: 0.52 } }, f: { lid: 0.02, squint: 0.12, sad: 0, joy: 0.30, raise: 0.28, soft: 1, look: [-0.28, 0.02] }, h: { turn: -0.10, nod: 0.0 } },
+      elder_bent:  { pose: { L: { fwd: 0.18, out: 0.16, bend: 0.48, curl: 0.42 }, R: { fwd: 0.72, out: 0.20, bend: 0.95, curl: 1 } }, f: { lid: 0.22, squint: 0.08, sad: 0, joy: 0.20, raise: 0.15, soft: 1, look: [0.10, 0.0] }, h: { nod: -0.12, tilt: -0.04 } },
+    },
+    end: {
+      elder_tall:  { pose: { L: { fwd: 0.52, out: 0.20, twist: 0.25, bend: 0.80, wrist: 0.35, curl: 0.06 }, R: { fwd: 0.36, out: 0.16, bend: 1.42, curl: 'grip' } }, f: { lid: 0.08, squint: 0.15, sad: 0, joy: 0.40, raise: 0.32, soft: 1, open: 0.0, look: [0.04, 0.0] }, h: { nod: 0.10, tilt: 0.08, turn: 0.02 } },
+      elder_round: { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.48, curl: 0.48 }, R: { fwd: 0.26, out: 0.14, bend: 1.32, curl: 0.52 } }, f: { lid: 0.06, squint: 0.15, sad: 0, joy: 0.40, raise: 0.32, soft: 1, look: [0.05, 0.0] }, h: { turn: 0.02, nod: 0.11 } },
+      elder_bent:  { pose: { L: { fwd: 0.18, out: 0.16, bend: 0.48, curl: 0.42 }, R: { fwd: 0.72, out: 0.20, bend: 0.95, curl: 1 } }, f: { lid: 0.24, squint: 0.10, sad: 0, joy: 0.30, raise: 0.20, soft: 1, look: [0.05, 0.0] }, h: { nod: -0.04, tilt: -0.02 } },
+    },
+  },
+  12: {
+    start: {
+      elder_tall:  { pose: { L: { fwd: 0.08, out: 0.14, bend: 0.38, curl: 0.35 }, R: { fwd: 0.42, out: 0.16, bend: 1.42, curl: 'grip' } }, f: { lid: 0.18, squint: 0.05, sad: 0.42, joy: 0, soft: 1, look: [-0.08, -0.18] }, h: { nod: 0.18, tilt: 0.02 } },
+      elder_round: { pose: { L: { fwd: 0.38, out: 0.20, bend: 1.52, curl: 0.50 }, R: { fwd: 0.28, out: 0.18, bend: 1.38, curl: 0.50 } }, f: { lid: 0.06, squint: 0.05, sad: 0.34, joy: 0, soft: 1, look: [-0.15, -0.10] }, h: { turn: -0.08, nod: 0.10 } },
+      elder_bent:  { pose: { L: { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.45 }, R: { fwd: 0.74, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.30, squint: 0.05, sad: 0.52, joy: 0, soft: 1, look: [0.0, -0.14] }, h: { nod: -0.18, tilt: -0.05 } },
+    },
+    end: {
+      elder_tall:  { pose: { L: { fwd: 0.14, out: 0.15, bend: 0.48, curl: 0.32 }, R: { fwd: 0.48, out: 0.16, bend: 1.36, curl: 'grip' } }, f: { lid: 0.06, squint: 0.10, sad: 0.24, joy: 0, raise: 0.18, soft: 1, look: [0.02, 0.02] }, h: { nod: 0.01, tilt: 0.06 } },
+      elder_round: { pose: { L: { fwd: 0.38, out: 0.20, bend: 1.52, curl: 0.50 }, R: { fwd: 0.28, out: 0.18, bend: 1.38, curl: 0.50 } }, f: { lid: 0.0, squint: 0.10, sad: 0.20, joy: 0, raise: 0.22, soft: 1, look: [0.0, 0.02] }, h: { turn: 0.02, nod: 0.0 } },
+      elder_bent:  { pose: { L: { fwd: 0.14, out: 0.16, bend: 0.42, curl: 0.45 }, R: { fwd: 0.74, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.22, squint: 0.08, sad: 0.38, joy: 0, raise: 0.12, soft: 1, look: [0.06, 0.02] }, h: { nod: -0.08, tilt: -0.02 } },
+    },
+  },
+  14: {
+    start: {
+      elder_tall: { pose: { L: { fwd: 0.45, out: 0.10, twist: -0.32, bend: 1.32, wrist: -0.10, curl: 0.22 }, R: { fwd: 0.24, out: 0.20, bend: 0.82, curl: 'grip' } }, f: { lid: 0.06, squint: 0.10, sad: 0, joy: 0.28, raise: 0.28, soft: 1, open: 0.16, look: [0.04, 0.02] }, h: { tilt: 0.04, nod: 0.05 } },
+    },
+    end: {
+      elder_tall: { pose: { L: { fwd: 0.56, out: 0.04, twist: -0.68, bend: 1.68, wrist: -0.10, curl: 0.15 }, R: { fwd: 0.20, out: 0.22, bend: 0.72, curl: 'grip' } }, f: { lid: 0.04, squint: 0.16, sad: 0, joy: 0.42, raise: 0.38, soft: 1, open: 0.26, look: [0.0, 0.02] }, h: { tilt: 0.10, nod: -0.02 } },
+    },
+  },
+  18: {
+    start: {
+      walk:         { pose: { L: { fwd: 0.36, out: 0.14, bend: 1.42, curl: 0.48 }, R: { fwd: 0.14, out: 0.18, bend: 0.42, curl: 0.42 } }, f: { lid: 0.22, squint: 0.0, sad: 0, joy: 0.0, soft: 0.6, look: [0.42, -0.06] }, h: { turn: 0.12, nod: 0.04 } },
+      friend_broad: { pose: { L: { fwd: 0.72, out: 0.22, twist: -0.22, bend: 1.15, curl: 0.9 }, R: { fwd: 0.14, out: 0.24, bend: 0.52, curl: 0.45 } }, f: { lid: 0.06, squint: 0.12, sad: 0, joy: 0.45, browL: 0.45, soft: 0.5, look: [-0.28, 0.0] }, h: { turn: -0.16, tilt: -0.04, nod: -0.02 } },
+      friend_copy:  { pose: { L: { fwd: 0.56, out: 0.28, bend: 1.32, curl: 0.9 }, R: { fwd: 0.12, out: 0.20, bend: 0.42, curl: 0.40 } }, f: { lid: 0.04, squint: 0.10, sad: 0, joy: 0.40, browL: 0.35, soft: 0.7, look: [0.35, 0.0] }, h: { turn: 0.16, tilt: 0.03, nod: -0.02 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.34, squint: 0.10, sad: 0, joy: 0.45, smile: 0.85, browL: 0.65, look: [-0.15, 0.0] }, h: { tilt: 0.08, turn: 0.12 } },
+    },
+    end: {
+      // King relaxes and nods, hearing what he wanted to hear (small satisfied smile, calm hand rising to meet cup)
+      walk:         { pose: { L: { fwd: 0.20, out: 0.15, bend: 0.88, curl: 0.38 }, R: { fwd: 0.78, out: 0.18, twist: 0.20, bend: 0.92, curl: 0.28 } }, f: { lid: 0.10, squint: 0.14, sad: 0, joy: 0.58, browL: 0.25, soft: 0.8, look: [0.20, 0.02] }, h: { turn: 0.22, tilt: -0.04, nod: 0.09 } },
+      friend_broad: { pose: { L: { fwd: 0.88, out: 0.14, twist: -0.52, bend: 0.85, curl: 0.9 }, R: { fwd: 0.28, out: 0.30, bend: 0.72, curl: 0.30 } }, f: { lid: 0.10, squint: 0.16, sad: 0, joy: 0.75, browL: 0.65, soft: 0.5, look: [-0.18, 0.02] }, h: { turn: -0.22, tilt: -0.06, nod: -0.06 } },
+      friend_copy:  { pose: { L: { fwd: 0.76, out: 0.30, bend: 1.22, curl: 0.9 }, R: { fwd: 0.22, out: 0.22, bend: 0.62, curl: 0.35 } }, f: { lid: 0.08, squint: 0.14, sad: 0, joy: 0.70, browL: 0.55, soft: 0.7, look: [0.26, 0.02] }, h: { turn: 0.20, tilt: 0.05, nod: -0.05 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.30, squint: 0.16, sad: 0, joy: 0.75, smile: 1.0, browL: 0.85, look: [0.05, 0.02] }, h: { tilt: 0.12, turn: 0.04, nod: -0.05 } },
+    },
+  },
+  22: {
+    start: {
+      friend_broad: { pose: { L: { fwd: 1.38, out: 0.18, twist: -0.14, bend: 1.15, curl: 0.9 }, R: { fwd: 0.22, out: 0.24, bend: 0.65, curl: 0.48 } }, f: { lid: 0.08, squint: 0.12, sad: 0, joy: 0.50, browL: 0.50, soft: 0.4, look: [-0.18, 0.02] }, h: { tilt: -0.04, turn: -0.10, nod: -0.02 } },
+    },
+    end: {
+      // Calm smug enjoyment: small smile (joy: 0.9), one brow up (browL: 0.82), chin slightly up (nod: -0.08), cup raised calmly
+      friend_broad: { pose: { L: { fwd: 1.78, out: 0.14, twist: -0.16, bend: 1.04, curl: 0.9 }, R: { fwd: 0.34, out: 0.28, bend: 0.85, curl: 0.45 } }, f: { lid: 0.14, squint: 0.18, sad: 0, joy: 0.90, browL: 0.82, soft: 0.4, look: [-0.06, 0.03] }, h: { tilt: -0.09, turn: -0.04, nod: -0.08 } },
+    },
+  },
+  23: {
+    start: {
+      walk:         { pose: { L: { fwd: 0.36, out: 0.18, bend: 1.35, curl: 0.45 }, R: { fwd: 0.20, out: 0.22, bend: 0.58, curl: 0.38 } }, f: { lid: 0.12, squint: 0.10, sad: 0, joy: 0.45, browL: 0.35 }, h: { nod: -0.02, tilt: 0.02 } },
+      friend_broad: { pose: { L: { fwd: 1.12, out: 0.26, bend: 1.05, curl: 0.9 }, R: { fwd: 0.18, out: 0.22, bend: 0.52, curl: 0.48 } }, f: { lid: 0.10, squint: 0.12, sad: 0, joy: 0.60, browL: 0.55 }, h: { nod: -0.03, tilt: -0.05 } },
+      friend_copy:  { pose: { L: { fwd: 0.95, out: 0.30, bend: 1.15, curl: 0.9 }, R: { fwd: 0.16, out: 0.22, bend: 0.48, curl: 0.38 } }, f: { lid: 0.08, squint: 0.10, sad: 0, joy: 0.55, browL: 0.45 }, h: { nod: -0.02, tilt: 0.04 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.32, squint: 0.12, sad: 0, joy: 0.55, smile: 0.90, browL: 0.75 }, h: { tilt: 0.09, turn: -0.05 } },
+      elder_tall:   { pose: { L: { fwd: 0.12, out: 0.14, bend: 0.45, curl: 0.40 }, R: { fwd: 0.42, out: 0.16, bend: 1.40, curl: 'grip' } }, f: { lid: 0.22, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: 0.12 } },
+      elder_round:  { pose: { L: { fwd: 0.38, out: 0.18, bend: 1.50, curl: 0.50 }, R: { fwd: 0.32, out: 0.18, bend: 1.44, curl: 0.50 } }, f: { lid: 0.14, squint: 0, sad: 0.90, joy: 0, soft: 1, open: 0 }, h: { nod: 0.10 } },
+      elder_bent:   { pose: { L: { fwd: 0.16, out: 0.16, bend: 0.45, curl: 0.45 }, R: { fwd: 0.72, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.32, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: -0.08 } },
+    },
+    end: {
+      // Calm smug pleasure: small smiles, one brow up, chins slightly up, relaxed raised cups; elders 100% STILL behind
+      walk:         { pose: { L: { fwd: 0.42, out: 0.20, bend: 1.42, curl: 0.45 }, R: { fwd: 0.48, out: 0.34, bend: 0.78, curl: 0.24 } }, f: { lid: 0.16, squint: 0.16, sad: 0, joy: 0.80, browL: 0.65 }, h: { nod: -0.07, tilt: 0.05 } },
+      friend_broad: { pose: { L: { fwd: 1.52, out: 0.30, twist: 0.08, bend: 0.90, curl: 0.9 }, R: { fwd: 0.24, out: 0.28, bend: 0.88, curl: 0.48 } }, f: { lid: 0.16, squint: 0.18, sad: 0, joy: 0.95, browL: 0.85 }, h: { nod: -0.09, tilt: -0.08 } },
+      friend_copy:  { pose: { L: { fwd: 1.38, out: 0.28, bend: 0.95, curl: 0.9 }, R: { fwd: 0.30, out: 0.26, bend: 0.68, curl: 0.30 } }, f: { lid: 0.14, squint: 0.16, sad: 0, joy: 0.85, browL: 0.72 }, h: { nod: -0.07, tilt: 0.06 } },
+      friend_sly:   { pose: { L: { fwd: 0.48, out: 0.10, bend: 1.95, curl: 0.50 }, R: { fwd: 0.28, out: 0.12, bend: 1.32, curl: 0.50 } }, f: { lid: 0.28, squint: 0.18, sad: 0, joy: 0.85, smile: 1.0, browL: 0.90 }, h: { tilt: 0.12, nod: -0.06, turn: -0.02 } },
+      elder_tall:   { pose: { L: { fwd: 0.12, out: 0.14, bend: 0.45, curl: 0.40 }, R: { fwd: 0.42, out: 0.16, bend: 1.40, curl: 'grip' } }, f: { lid: 0.22, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: 0.12 } },
+      elder_round:  { pose: { L: { fwd: 0.38, out: 0.18, bend: 1.50, curl: 0.50 }, R: { fwd: 0.32, out: 0.18, bend: 1.44, curl: 0.50 } }, f: { lid: 0.14, squint: 0, sad: 0.90, joy: 0, soft: 1, open: 0 }, h: { nod: 0.10 } },
+      elder_bent:   { pose: { L: { fwd: 0.16, out: 0.16, bend: 0.45, curl: 0.45 }, R: { fwd: 0.72, out: 0.20, bend: 0.96, curl: 1 } }, f: { lid: 0.32, squint: 0, sad: 0.85, joy: 0, soft: 1, open: 0 }, h: { nod: -0.08 } },
+    },
+  },
+};
+
+window.renderBeat = (n, phase) => {
+  const T = BASE_SHOTS[n];
+  const ov = ACTING[n][phase] || {};
+  for (const k in FK) FK[k].root.visible = false;
+  for (const k in T.who) {
+    const w = T.who[k], o = ov[k] || {}, P0 = FK[k];
+    const c0 = CAST[k === 'seat' || k === 'walk' ? 'rehoboam' : k];
+    P0.root.visible = true;
+    if (k !== 'seat') {
+      P0.root.position.set(w.at[0], w.y ?? FL, w.at[1]);
+      P0.root.rotation.y = w.to ? Math.atan2(w.to[0] - w.at[0], w.to[1] - w.at[1]) : (w.yaw || 0);
+    }
+    const mergedPose = { ...c0.pose, ...(w.pose || {}), ...(o.pose || {}) };
+    const grip = {};
+    for (const s of ['L', 'R']) if ((c0.holds || {})[s] && mergedPose[s]) grip[s] = { ...mergedPose[s], curl: c0.pose[s].curl };
+    pose(P0, {
+      ...c0, holds: {},
+      pose: { ...mergedPose, ...grip },
+      face: { ...c0.face, look: [0, 0], ...(w.f || {}), ...(o.f || {}) },
+      head: { ...(c0.head || {}), ...(w.h || {}), ...(o.h || {}) },
+    }, HOLD);
+  }
+  cam.position.set(...T.cam[0]); cam.up.set(0, 1, 0); cam.lookAt(...T.cam[1]); cam.fov = T.cam[2]; cam.updateProjectionMatrix();
+  cp.render();
+  out.getContext('2d').drawImage(rn.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+window.READY = true;
+</script></body></html>

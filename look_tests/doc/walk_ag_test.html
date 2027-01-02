@@ -1,0 +1,118 @@
+<!doctype html><html><body style="margin:0;background:#1e1e22"><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+/* Walk test page for look_tests/doc/walk_ag.js (Antigravity).
+   Renders 8 moments of 1 double step (u = 0..7/8) for each of the 5 styles
+   ('king', 'farmer', 'elder', 'mother', 'boy') in BOTH side view and front view. */
+import * as THREE from 'three';
+import { buildPerson } from '../kit/people.js';
+import { CAST } from '../kit/cast_rehoboam.js';
+import { walk } from './walk_ag.js';
+
+const W = 1600, H = 260;
+const rn = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+rn.setSize(W, H, false);
+rn.shadowMap.enabled = true;
+rn.toneMapping = THREE.ACESFilmicToneMapping;
+rn.toneMappingExposure = 1.08;
+rn.outputColorSpace = THREE.SRGBColorSpace;
+const out = document.getElementById('out'); out.width = W; out.height = H;
+
+const STYLE_CAST = {
+  king:   { ...CAST.rehoboam, holds: undefined },
+  farmer: { ...CAST.farmer, holds: undefined },
+  elder:  { ...CAST.elder_bent, holds: undefined },
+  mother: { ...CAST.mother, holds: undefined },
+  boy:    { ...CAST.youth, holds: undefined },
+};
+
+function applyWalk(R, u, style) {
+  const p = walk(u, style);
+  // 1. Body translation (hipShift + vertical weight bob) & rotation (lean + chestTurn, ZERO rigid Z-sway!)
+  R.body.position.x = p.hipShift;
+  R.body.position.y = p.bob;
+  R.body.rotation.set(p.lean, p.chestTurn, 0);
+  // 2. Stabilized head (counter-turns against chest + delayed weight nod)
+  R.setHead({ nod: p.headNod, turn: p.headTurn, tilt: 0 });
+  // 3. Arms
+  R.setArm('L', p.armL);
+  R.setArm('R', p.armR);
+  // 4. Feet (zero-slide stance + heel-to-toe roll)
+  const feet = [p.footL, p.footR];
+  R.feet.forEach((f, i) => {
+    const fp = feet[i];
+    f.position.z = 0.16 + fp.z;
+    f.position.y = 0.035 + fp.y;
+    f.rotation.x = fp.pitch;
+  });
+  // 5. Subtle front robe hem push from whichever foot is forward
+  if (R.robe && R.robe.geometry) {
+    const g = R.robe.geometry, P = g.attributes.position;
+    if (!R.robe.userData.base) R.robe.userData.base = P.array.slice();
+    const B = R.robe.userData.base;
+    for (let i = 0; i < P.count; i++) {
+      const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2];
+      let dz = 0;
+      if (y < 0.52 && z > 0) {
+        const t = (0.52 - y) / 0.42, fr = Math.min(1, z / 0.2);
+        for (const f of R.feet) {
+          const e = Math.max(0, f.position.z + 0.11 - 0.26);
+          dz = Math.max(dz, e * 0.65 * t * t * fr * Math.exp(-(((x - f.position.x) / 0.13) ** 2)));
+        }
+      }
+      P.setXYZ(i, x, y, z + dz);
+    }
+    P.needsUpdate = true;
+    g.computeVertexNormals();
+  }
+  if (R.updateRobe) R.updateRobe();
+}
+
+window.renderStrip = (style, view) => {
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color('#d8d4cb');
+  // Ground strip + subtle horizon height guide
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 4),
+    new THREE.MeshStandardMaterial({ color: '#c4b89f', roughness: 0.92 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  sc.add(floor);
+
+  const lineMat = new THREE.LineBasicMaterial({ color: '#8d806c' });
+  const guide = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-8, 1.55, -0.6), new THREE.Vector3(8, 1.55, -0.6)]),
+    lineMat
+  );
+  sc.add(guide);
+
+  const cfg = STYLE_CAST[style] || STYLE_CAST.farmer;
+  const spacing = 1.48;
+  for (let i = 0; i < 8; i++) {
+    const u = i / 8;
+    const ch = buildPerson(cfg);
+    ch.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    applyWalk(ch, u, style);
+    ch.root.position.set((i - 3.5) * spacing, 0, 0);
+    ch.root.rotation.y = view === 'side' ? Math.PI / 2 : 0;
+    sc.add(ch.root);
+  }
+
+  const sun = new THREE.DirectionalLight('#fff2d8', 2.8);
+  sun.position.set(4, 7, 6);
+  sun.castShadow = true;
+  sc.add(sun, new THREE.HemisphereLight('#eef2fa', '#a98e68', 1.25));
+
+  const hh = 2.05, ww = hh * (W / H);
+  const cam = new THREE.OrthographicCamera(-ww / 2, ww / 2, hh / 2, -hh / 2, 0.1, 40);
+  cam.position.set(0, 0.96, 10);
+  cam.lookAt(0, 0.96, 0);
+
+  rn.render(sc, cam);
+  out.getContext('2d').drawImage(rn.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+
+window.READY = true;
+</script></body></html>
