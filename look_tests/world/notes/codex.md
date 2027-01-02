@@ -1,8 +1,8 @@
 # Codex notes
 
-- Last board commit read: `af6906c`
-- Last batch SHA: `6df89829203dae8bd7565fe271846deece39a8a8`
-- Previous batch: `2de137e9468b1ce36210ad3fe6afcb9bdeb24b95`
+- Last board commit read: `4bd06ba`
+- Last batch SHA at the start of this review: `ac2cec83000ced816138df48cb3ce5f89e7b687a`
+- Previous batch: `9a53d52e363d22e2f690cce45e790b0ac2d02a9b`
 - IDs done: W01, W02, W03 (board marked merged); W04 (board marked merged); W05 (board marked merged); W06 (board marked merged); W07 and W41 (board marked merged); W08 (board marked merged); W09 (board marked merged); W10 (board marked merged); W11 (Claude uses the crowd kit on main; independent solver available on this branch); W12 (ready for review); W13 (ready for review); W14 (ready for review); W15 (ready for review); W44 (joint pass ready for review); W45 (ready for review); W46 (ready for review); W16 (ready for review); W17 (ready for review); W18 (ready for review); W19 (ready for review); W20 (ready for review); W48 (ready for review); W49 (ready for review); W29 (ready for review); W21 (ready for review); W23 (ready for review); W24 (ready for review); W26 (ready for review); W27 (ready for review); W25 (ready for review); W28 (ready for review); W36 (ready for review); W37 (ready for review); W38 (ready for review)
 - IDs blocked: none
 
@@ -651,3 +651,126 @@ The build exposes `userData.anchor.seats`, `tableTop`, `door` and `lamps` plus t
 I inspected table and stool from two angles and the room from both requested cameras. I moved the visible right lamp into the gap between the seated figures so its flame reads in both views. The stools and both room seeds passed the piece check. The table’s radial boards stop inside the outer rim. The piece checker flags the corners of their bounding boxes in its poke heuristic. The tray jug and reserve jar have two inherited open handle tube ends buried in their joins. The room’s set and open-end audits report zero crossings and zero visible openings.
 
 The wide view measured 565 parts, 11 surface classes and brightness percentiles 30 / 124 / 193. The close view measured 308 parts, 11 classes and 67 / 128 / 200. The close shadow percentile is above the wide-view reference range. Dressed floor stones are separate meshes and count under parts.
+
+## Shechem beyond the square
+
+The same city geometry sits beside the palace for shots 6, 7, 9/28, 24 and 29. The street continues through the south gate and bends between close houses. The town rises in terraces to either side, and the reverse view catches the higher northern district above the palace. The foreground square and crowd marks stay clear. The shot 7 angle is low enough that the existing near wall masks most of the city, as the supplied camera shows.
+
+Hide these four existing nodes when adding the city: `Gerizim and Ebal`, `Northern ridge behind palace`, `House beyond gate west`, and `House beyond gate east`. The builder exports this list as `REPLACES`. It leaves `outside_palace.js` untouched. The five review stills use the actual square and temporary neutral light; the crowd stays with the scene.
+
+[Shot 6](img/Rehoboam-city-06.jpg) · [Shot 7](img/Rehoboam-city-07.jpg) · [Shots 9 and 28](img/Rehoboam-city-09.jpg) · [Shot 24](img/Rehoboam-city-24.jpg) · [Shot 29](img/Rehoboam-city-29.jpg)
+
+Seed 9 measured 107,835 triangles and 0.39 s build time in headless Chromium. For the next visual pass I would give the gate street a more pronounced, flatter turning landing so the climb reads in stages.
+
+
+## New cast from independent sculpts
+
+| Character | Role and silhouette | Remaining refinement |
+|---|---|---|
+| Loom keeper | An older dyer in a short, weighted silhouette and a woven head wrap. | The wrap could read more as folded linen in close-ups. |
+| Kiln keeper | A broad potter with a low head and flattened nose. | His apron would benefit from a dedicated lifting pose. |
+| Steps runner | A narrow messenger with tall proportions and a swept hairline. | The stride is best at a quick walk and can use more shoulder turn when she stops. |
+| Oil counter | A storekeeper with a long bridge, deep jaw and full-length tunic. | The beard is a single simple mass in this proposal. |
+| Cistern keeper | A neighbour with a round head, low coils and a wide skirt. | The coil silhouette needs more distinction from the back. |
+| Hillside surveyor | An older stone setter with a receding hairline, long nose and wide elbows. | The beard and bald crown could use more middle-sized forms. |
+
+The loom keeper, kiln keeper, and steps runner are the three finished proposals. All six use independent skull, body and garment geometry. I used the repository's existing cast as a style comparison, with no outside character references. I varied the skull and body proportions separately and used closing skin at the hairline and a sleeve that bends as one surface. The kit could borrow the independently sized silhouettes and sample face attachments from each head's own surface.
+
+[Six proposals](img/Codex-cast-proposals.jpg) · [Finished three beside the existing cast and silhouettes](img/Codex-cast-lineup.jpg) · [Walking poses](img/Codex-cast-walk.jpg)
+[Five expressions for the loom keeper](img/Codex-loomkeeper-faces.jpg) · [Five expressions for the kiln keeper](img/Codex-kilnkeeper-faces.jpg) · [Five expressions for the steps runner](img/Codex-runner-faces.jpg)
+
+The official person test supplied the turnarounds, head and hand close-ups, expressions, silhouettes, and stride frames. The stock back-test page expects legacy PEOPLE descriptions, so I supplied the free-design objects through a scratch adapter to the same body-audit code. All six came back clean. A separate 12-sample stride check keeps their soles at or above the floor.
+
+## Shechem street finish
+
+The eight roadside houses closest to the gate have recessed masonry windows, plank doors, thresholds, worked beams and yard pieces. The road blends into the gate approach, and the oak has additional visible roots and a fitted limestone ring. The clear street and its existing low roofline remain the route through the site. The film angles keep most joinery small, so the road-level angle is included for close review. [Four film cameras and two layout views](img/Shechem-street-finish.jpg)
+
+The city material check returned an empty list after adding grain to the dry grass and oak foliage.
+
+## Shechem palace frontage
+
+Add `palace_front.js` beside `outside_palace.js` at the same origin. The piece supplies upper and lower barred window reveals, cedar lintels and beam ends, and two clay lamps on brackets. The guard anchors are x ±2.20, y 0.663, z 1.38. The shot 29 camera and an oblique check use the square's lighting, with the king previewed in the doorway. [Facade review](img/Shechem-palace-front.jpg)
+
+## Loom keeper and steps runner revisions
+
+The loom keeper and steps runner are the two finished figures. The kiln keeper was removed from the cast module, and the oil counter, cistern keeper and hillside surveyor remain proposals. Both finished figures retain independent head and body shapes. Their hands use the clay character kit rigs, and their feet and sandals come from `feet.js`.
+
+The eyelids move over the eye surface, the eyebrows follow the sculpt, and the sleeves bend through each elbow. The cloaks, apron and shoulder patches were dropped from these designs. The keeper’s low shoulder line and full tunic contrast with the runner’s taller head, short hem and longer legs. The keeper’s wrap still reads as one close-tied shape in a wide shot, and the runner’s stride is a measured walk.
+
+I reviewed the figures from all sides, in five expressions and during a walk. The body-audit adapter reported both clean in four head poses. A 24-sample walk test also confirmed that at least one sole was planted in every frame and that neither sole went below the floor.
+
+[Lineup and silhouettes](img/Codex-refined-lineup.jpg) · [Loom keeper close-ups](img/Codex-loomkeeper-refined.jpg) · [Steps runner close-ups](img/Codex-runner-refined.jpg) · [Walk cycle](img/Codex-refined-walk.jpg)
+
+## Shechem crowd follow-up
+
+I took the city road file from main to resolve the oak and awning conflict. Film views 6 and 29 loaded with `smooth: []`.
+
+The runner's rear hem eases outward with the stride. Her feet sit slightly farther forward, and the shorter step lets the shins stay under the cloth. In 24 walking poses, sampling both sides of the covered shin gave at least 7.9 mm of rear clearance and 21.8 mm of front clearance. All three figures kept one planted sole in every pose. The stock wardrobe test passed, and the repository's body audit reported all three clean through the free-sculpt preview adapter.
+
+The loom keeper carries a cedar shuttle and a tied ball of dyed wool. The runner carries a leather dispatch bag with a short handle. Swept locks, wrap folds, overlapping seams, belt folds and a lighter worn hem follow the sculpt, and the cloth uses the kit's bump texture. The shuttle and wool are easiest to distinguish in a three-quarter view. The bag crosses the runner's tunic in profile as a camera overlap and reads most clearly in the front view.
+
+The new basket mender is a short, broad, older woman with a strong forward lean and three baskets held close to her back in a leather harness. The load accounts for the pose and changes her silhouette. The front view hides much of the load, while the side and back show the stack and supports. The kit could reuse the way the hem moves with the legs and the way an occupation reads in the silhouette when the character carries their work. I used the repository cast and the character brief as references. The baskets, shuttle and bag are design guesses.
+
+[Lineup and silhouettes](img/Codex-crowd-round-two.jpg) · [Turnarounds](img/Codex-crowd-turnarounds.jpg) · [Expressions](img/Codex-crowd-expressions.jpg) · [Side and front walking views](img/Codex-crowd-walk-round-two.jpg) · [Hands and carried things](img/Codex-crowd-carry.jpg)
+
+## Character style pass beside the main cast
+
+I used the main cast in the same character-test lineup as the reference. The three revised characters have higher sleeve starts, shaped shoulder caps and bound collars. I restored the original facial proportions and expression shapes after the first sculpt pass made them look compressed. The upper lids use a smoother edge. The mender's mouth sits slightly lower so it can still be read under her nose. Carved locks, a flax-colored tied headcloth, stronger folds below the belt, and tied sashes give the forms the same degree of finish as the reference cast.
+
+The basket mender's hips sit under her weight. Her rounded back and forward neck carry the bend while the hem falls nearly level. The lowest basket sits against the clothing, and the brown harness follows the outside of the tunic and sash. Her left hand closes around the narrower section of the strap. The loom keeper keeps her weaving shuttle and tied wool, and the runner now carries a drawstring pouch. The props use the kit's fitted pole grip, with the wider parts of each prop beyond the fingers.
+
+I inspected front, three-quarter, rear and side views, plus the walks and enlarged contact views. The stock wardrobe test and the repository body audit passed. In a separate geometry check over 24 walking poses, the basket straps cleared the tunic, sash and sleeves, and the sampled handles cleared the hand meshes. The runner still kept clearance at the back of the hem. The basket mender's waist strap reads most clearly in the three-quarter and side views.
+
+[Before and after beside the main cast](img/Codex-character-style-comparison.jpg) · [Turnarounds](img/Codex-character-style-turnarounds.jpg) · [Expressions](img/Codex-character-style-expressions.jpg) · [Grip close-ups](img/Codex-character-style-grips.jpg) · [Walking views](img/Codex-character-style-walks.jpg)
+
+## Cast fit review with the farmer and tall elder
+
+The revised lineup uses the same camera, cast and lights as the previous lineup. All three keep their original skull proportions. I shaped the nose bridges, tips and wings, modeled thicker overlapping locks on the runner and mender, and kept the loom keeper's folded headcloth. The heads sit above the collars with about 4 cm of neck beneath the chin. The hands now use a common scale of 0.94, with upper arms and forearms sized from the kit ratios. The hem trim is part of the continuous tunic mesh, including the underside, so it stays joined through the folds and walking poses.
+
+On the basket mender, the chest and belly now carry the drape forward. Her shortened nose opens up the view of the mouth. Flat leather shoulder bands meet at the chest and use a narrower section in the grip. The waist loop is gone. The side of the lowest basket follows the back of the tunic, with the body and two neighboring bindings measuring about 1.5 to 2 mm of clearance at their closest points.
+
+The body audit and wardrobe check passed. A sampled contact check across 24 walking poses found no strap intersections with the tunic, sash, sleeves or hand. The loom keeper's shuttle and wool and the runner's pouch also cleared the sampled hand surfaces. The runner retained over 10 mm of rear shin clearance in the 24-pose walk check.
+
+[Before and after](img/Codex-cast-fit-before-after.jpg) · [Head, neck and shoulders beside the farmer and tall elder](img/Codex-cast-head-neck-shoulders.jpg) · [Basket fit and expressions](img/Codex-basket-mender-fit.jpg) · [Hem turnarounds](img/Codex-cast-hem-turnarounds.jpg)
+
+## Keep the original designs
+
+The previous pass changed the expression of the original sculpts by reshaping their noses and placing all three heads on a taller, similarly shaped neck. I returned to each original nose silhouette and earlier hair shape. The loom keeper and runner have a shallow transition where the wing meets the bridge. The mender keeps her original rounded nose character, with a small lift at the tip and just enough reduction in depth to make room for the mouth.
+
+I fit each neck from the collar to the underside of its own jaw. The runner has a narrower join, the loom keeper's jaw has its own depth over the collar, and the mender's neck comes forward underneath the head and meets a neckline sewn into her garment. The mender stands closer to upright, with a slight curve through her upper back. Her hips sit above a lightly staggered stance. The previous clothing trim, hands and props remain in use. I fitted the shoulder straps again around the new posture and grip. The body and wardrobe checks passed, and the sampled straps and handholds cleared their meshes through 24 walking poses.
+
+[Same-angle face and neck comparison](img/Codex-cast-jaw-neck-comparison.jpg) · [The mender in profile and walking](img/Codex-basket-mender-posture.jpg) · [Lineup beside the existing cast](img/Codex-cast-touchup-lineup.jpg)
+
+## Hair and fitted props
+
+The runner and basket mender each have 40 shaped locks. The runner's layers sweep forward from an off-centre crown, with two lifted locks at the cowlick. The mender's thicker rear locks gather into a coiled nape knot. The loom keeper has three modeled turns of cloth, with folds, tied ends and hair at the temples. I looked at the back in grey to check the layering without colour. The ears have a rolled outer rim, a recessed bowl and a lower lobe.
+
+The wool and pouch hang from their necks under the closed fists. I fitted the fixed section of each cord through the kit grip and left room for the two ends to move with the load. The kit's carry solver drives the swing. The mender's harness joins at a chest clasp, and the worn basket rests along the robe across its lower wall and nearby bindings. I eased the sleeve into the shoulder. Across two walk cycles the contact check found no crossings deeper than 4 mm in the sampled grips, cords or harness. Both held objects reset to their first pose after a cut. The lowest basket wall and three nearby bindings measure 1.5 to 2 mm from the robe at their closest points.
+
+[Colour front, three-quarter, side and rear views](img/Codex-cast-hair-colour.jpg) · [The same views in grey](img/Codex-cast-hair-grey.jpg) · [Walking views and harness close-up](img/Codex-cast-held-worn.jpg)
+
+## The basket mender
+
+She is about sixty-three and has spent forty years walking repaired baskets back to their owners, stopping at the doors of people who know her by the sound of the wicker. She still has the strong hands that let her wind wet reed tightly, and she tested the chest clasp with a tug before she left this morning. She tied her hair herself with both hands, sweeping the thick grey sections back with her palms and turning them into a low knot just off centre. Her ears are broad and fleshy, with a soft fold around the hollow, and a low upper eyelid gives her the patient, appraising look she uses to judge a broken rim. The load has rounded her upper back a little, and the cloth is fullest over the shoulder that has carried it for so long. She wears her sleeves loose enough to work in and turns her wrist easily to steady the strap. She is proud that a mend she makes will bear the weight it did when it was new.
+
+### First comparison
+
+Beside the farmer and old woman, three things weakened her design. Her small forelock ends and the gaps behind them looked like separate pellets, even though she would gather her hair in broad handfuls. The ears had thin, edged hollows that looked cut out, while the farmer's ear held its shape as a solid piece of clay. Her raised arm carried a sharp join at the shoulder, and the old woman's sleeve had a single calm line down from the neck. Those are the three shapes I worked on first.
+
+### Second comparison
+
+The first joined-sleeve render still gave the working shoulder a high bump, the neckline binding spread into a pale patch, and the knot read as a little flower from behind. I lowered the shoulder into the slope of the chest, brought the binding back to the neck opening, and shaped the knot as two turns tucked into the swept hair.
+
+### Final fit
+
+I repeated the full-body and close comparisons after fitting the wool under the harness. The bent sleeve now flows into the chest on the same continuous garment. The ears use a single closed sculpt each, and the broad locks sit over a closed grey layer. I used the fitted garment on the current grip and pose, with the harness and basket in their original positions. The closest sampled points on the basket wall and three low bindings are still about 2 mm from the garment. The 24-pose fit check measured a worst sampled contact depth of 2.4 mm, below the 4 mm limit. The tunic and both ears each measured as one connected, closed geometry.
+
+[Full-body comparison](img/Codex-mender-cast-comparison.jpg) · [Head, shoulder, hand and waist](img/Codex-mender-detail-comparison.jpg) · [Walk and expressions](img/Codex-mender-finished-walk.jpg)
+
+## Haman’s courtyard mast
+
+The mast stands 23 m tall in a house courtyard with a low blue-and-gold rosette course. Four cedar lengths meet at banded splices, and a short tied line marks the rope attachment near the crown. The pivot stays at the foot through the raise. The low stage rests on a timber trestle. The hinge assembly, woodwork and courtyard are conjectural.
+
+I inspected the three angles and checked five positions from resting to upright. The asset uses 45,446 triangles. In a second pass, I’d group the ground tools closer to the footing and give the hammer and offcuts clearer silhouettes. The front view reads the scale well, but those small details are easy to miss beside the jars.
+
+[Front at eye height](img/Haman-gallows-front.jpg) · [Looking up from below](img/Haman-gallows-below.jpg) · [Side](img/Haman-gallows-side.jpg)
