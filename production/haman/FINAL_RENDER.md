@@ -1,5 +1,5 @@
 # Haman: final render in 4K (Kerry, 2 January: "You can.") RUNNING
-- NOW (2 January 02:42): lanes `25 11 24 33 7`, `32 31 30`, `5 6 26 27 28 29`. Never give one shot to two lanes: they delete each other.
+- NOW (2 January 03:46): lanes `7` (old stone; made again after Kerry's yes), `26 27`, `28 29`. All others finished and checked. Never give one shot to two lanes: they delete each other.
 - Shots: `production/haman/render_4k.sh <scratchpad>/h4 shots...` (see its head). Three lanes:
   A `7 2 25 11 24 33` · B `20 21 4 22 23 1 13 3 12` · C `15 16 14 17 18 19 5 6 26 27 28 29 30 31 32`. `h4/okN` = ready and checked (right number, none black, none stuck). After a crash start the same lane again. `h4/trouble.log` = shots that failed.
 - `h4/kN` are PNG; `<scratchpad>/shrink.py` turns finished shots into JPG (quality 97), or the disk fills up. Keep it running.
