@@ -18,8 +18,30 @@ const DEF = {
 };
 /* GRIT (Kerry, 2 January: "texture of our gate wall, bench and dirt floor might be too soft"): stone and earth get a real surface, pits, grains and chisel unevenness, computed from the place in the world, so it is equally fine on every stone, however its picture lies on it. It fades out in the distance, where it would only shimmer. On with ?grit=1 until Kerry has decided */
 const GRIT = typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('grit') || 0);
+/* ?grit=3: the floor from the photo (LOCKED by Kerry, 2 January), wall and benches CALM ("something that looks good without popping out too much. Having like a bunch of cracks and holes is overdoing it ... combine the computed and image method"): from the photo only its broad soft unevenness (taken from a small version of the picture, in which the cracks no longer exist), from the computed one only a very fine grain, no pores. ?calm=1 is the strength */
+const CALM = typeof location !== 'undefined' ? +(new URLSearchParams(location.search).get('calm') || 1) : 1;
+function calm(m) { m.onBeforeCompile = sh => { sh.uniforms.gC = { value: PHOTO[0][0] }; sh.uniforms.gH = { value: PHOTO[0][1] };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    { vec4 gp = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      gp = instanceMatrix * gp;
+    #endif
+    vGP = (modelMatrix * gp).xyz; }`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 vGP; uniform sampler2D gC, gH; float gDx, gDy, gFade;
+    float gh(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    float gn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y), mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    vec3 gW() { vec3 n = abs(normalize(cross(dFdx(vGP), dFdy(vGP)))); n = pow(n, vec3(6.)); return n / (n.x + n.y + n.z); }
+    vec3 gTri(sampler2D t, vec3 p, vec3 w, float l) { return textureLod(t, p.zy, l).rgb * w.x + textureLod(t, p.xz, l).rgb * w.y + textureLod(t, p.xy, l).rgb * w.z; }
+    float gSum(vec3 p, vec3 w) { return gTri(gH, p * .7, w, 4.6).r * 1. + (gn(p * 105.) * .6 + gn(p.zxy * 190.) * .4) * .035; }`)
+   .replace('#include <map_fragment>', `#include <map_fragment>
+    { vec3 w = gW(); gFade = 1. - smoothstep(.004, .02, length(fwidth(vGP))); float s0 = gSum(vGP, w); gDx = gSum(vGP + dFdx(vGP), w) - s0; gDy = gSum(vGP + dFdy(vGP), w) - s0;
+      float l = dot(gTri(gC, vGP * .7, w, 3.6), vec3(.3, .59, .11)) / 0.4221, g = gn(vGP * 105.) * .6 + gn(vGP.zxy * 190.) * .4; diffuseColor.rgb *= mix(1., clamp(l, .7, 1.25), .55 * QSTR) * (1. + (g - .5) * .13 * gFade * QSTR); }`)
+   .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float d = dot(sx, R1) * faceDirection; vec3 gr = sign(d) * (gDx * R1 + gDy * R2) * .022 * QSTR; normal = normalize(mix(normal, normalize(abs(d) * normal - gr), gFade)); }`).replace(/QSTR/g, CALM.toFixed(2)); };
+  m.customProgramCacheKey = () => 'calm' + CALM; }
 /* ?grit=2: THE IMAGE METHOD (Kerry, 2 January: "Where an image is placed over something to make it look like its actually there. Video games do it"). A photo of real sandstone and of trodden earth is projected from three sides onto the shape (so no seams and no stretching), its height picture makes the relief. Our own colour stays; the photo gives light and dark. Poly Haven, CC0, assets/tex */
-const PHOTO = GRIT === 2 ? await (async () => { const L = new THREE.TextureLoader(), g = async (n, c) => { const t = await L.loadAsync('./assets/tex/' + n + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; }; const [a, b, c, d] = await Promise.all([g('sandstone_cracks_col', 1), g('sandstone_cracks_high'), g('dirt_floor_col', 1), g('dirt_floor_high')]); return [[a, b], [c, d]]; })() : null;
+const PHOTO = GRIT >= 2 ? await (async () => { const L = new THREE.TextureLoader(), g = async (n, c) => { const t = await L.loadAsync('./assets/tex/' + n + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; }; const [a, b, c, d] = await Promise.all([g('sandstone_cracks_col', 1), g('sandstone_cracks_high'), g('dirt_floor_col', 1), g('dirt_floor_high')]); return [[a, b], [c, d]]; })() : null;
 function photo(m, soil) { m.onBeforeCompile = sh => { sh.uniforms.gC = { value: PHOTO[soil][0] }; sh.uniforms.gH = { value: PHOTO[soil][1] };
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP;').replace('#include <begin_vertex>', `#include <begin_vertex>
     { vec4 gp = vec4(transformed, 1.0);
@@ -67,4 +89,4 @@ export function mat(name, { repeat = [1, 1], side, trodden = false /* paving and
   if (kind === 'stone') Object.assign(o, { map: tex(M1, ...repeat, true), bumpScale: 0.6 });
   if (kind === 'wood') Object.assign(o, { bumpMap: tex(G1, ...repeat), bumpScale: 1.6 });
   if (kind === 'cloth') Object.assign(o, { sheen: 0.25, sheenRoughness: 0.8 });
-  const m = clay(c, o).clone(); m.name = name; if (kind === 'stone' && GRIT) (GRIT === 2 ? photo : grit)(m, trodden || name.startsWith('earth') ? 1 : 0); return cache[k] = m; }
+  const m = clay(c, o).clone(); m.name = name; if (kind === 'stone' && GRIT) (GRIT === 1 ? grit : GRIT === 3 && !(trodden || name.startsWith('earth')) ? calm : photo)(m, trodden || name.startsWith('earth') ? 1 : 0); return cache[k] = m; }
