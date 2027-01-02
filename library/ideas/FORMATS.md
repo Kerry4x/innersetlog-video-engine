@@ -11,3 +11,9 @@ Ideas (mine, none decided by Kerry):
 5. **Then and today** (David, Rehoboam, Haman so far).
 
 For the next plan: name the format of every story option, and recommend at least one without a bridge. Check every verse against the KJV before it goes into a script.
+
+## Added by Kerry the same day
+"The format works but I was just saying this now. For example the story of Haman is much longer and if we did a long form video it would easily be over 3 minutes ... Its one thing so simply explain a story word for word but what about actually explaining whats happening and using direct quotes. Mixing it up yk"
+
+So: then-and-today STAYS, this is about variety. New: **6. The whole story, explained** (long form, over 3 minutes): tell it, stop at the turning points, say what is really going on, and let the exact KJV words carry those moments. What the text says and what is our reading stay apart.
+Haman is the obvious first one: what the short leaves out is the best part. Lots cast for the day (3:7), Esther 4:14 and 4:16, the king who cannot sleep (6:1), Haman sure that the honour is for him (6:6), the same night and morning turning everything. Figures and places exist; 16:9 pictures would have to be made new.
