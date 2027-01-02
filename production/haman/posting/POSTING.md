@@ -1,5 +1,5 @@
 # Haman: posting pack (texts ready, waiting for Kerry; files come with the 4K render)
-Cover: `cover_draft.jpg` (make_cover.py, shot 16 at 2.92 s). Cover words: HE WOULDN’T BOW.
+Cover: `cover.jpg` (from the 4K render; make_cover.py, shot 16 at 2.92 s). Cover words: HE WOULDN’T BOW. Subtitles: `captions.srt`. Videos (not in the repo): 4K with SUBSCRIBE for YouTube, 1080 with FOLLOW for the others.
 **Title (chosen by Kerry, 31 December):** The Man Who Lost His Best Day in 5 Seconds
 
 ## YouTube Shorts
