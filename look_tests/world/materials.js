@@ -16,13 +16,34 @@ const DEF = {
   terracotta: ['#b5623a', 0.8, 'plain'], terracotta_pale: ['#cf9a6c', 0.82, 'plain'], goat_hair: ['#3a2c24', 0.98, 'cloth'], wool_cream: ['#e6d8ba', 0.95, 'cloth'], linen: ['#efe6d2', 0.92, 'cloth'],
   royal_purple: ['#5b3591', 0.85, 'cloth'], crimson: ['#8b2c3a', 0.88, 'cloth'], indigo: ['#2f4570', 0.88, 'cloth'], ochre: ['#c28a35', 0.9, 'cloth'], rope: ['#a88c5c', 0.95, 'cloth'], leaf_olive: ['#7c8a58', 0.8, 'plain'], leaf_dark: ['#4f6238', 0.8, 'plain'], water: ['#4f7f86', 0.2, 'plain'],
 };
+/* GRIT (Kerry, 2 January: "texture of our gate wall, bench and dirt floor might be too soft"): stone and earth get a real surface, pits, grains and chisel unevenness, computed from the place in the world, so it is equally fine on every stone, however its picture lies on it. It fades out in the distance, where it would only shimmer. On with ?grit=1 until Kerry has decided */
+const GRIT = typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('grit') || 0);
+function grit(m, soil) { const before = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (before) before.call(m, sh, r);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGP;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    { vec4 gp = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      gp = instanceMatrix * gp;
+    #endif
+    vGP = (modelMatrix * gp).xyz; }`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 vGP; float gTone, gFade;
+    float gh(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    float gn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y), mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    float gHeight(vec3 p) { vec3 w = p + .035 * vec3(gn(p * 17.), gn(p * 17. + 7.), gn(p * 17. + 13.)); float big = gn(w * 11.) * .5 + gn(w.zxy * 24.) * .34, fine = gn(p.yzx * 95.) * .2 + gn(p * 210.) * .12;
+      vec3 c = w.xzy * 34., ci = floor(c); float pit = 0.; for (int k = 0; k < 8; k++) { vec3 o = ci + vec3(k & 1, (k >> 1) & 1, (k >> 2) & 1) - step(fract(c), vec3(.5)); float r = gh(o + 3.); if (r > ${soil ? '.975' : '.9'}) { vec3 q = o + .5 + .3 * (vec3(gh(o), gh(o + 11.), gh(o + 23.)) - .5); pit = max(pit, 1. - smoothstep(.12, .2 + .28 * gh(o + 31.), length(c - q))); } } /* few round pores, no squares */
+      return big * ${soil ? '.45' : '.9'} + fine * ${soil ? '1.7' : '1.25'} ${soil ? '+ pit * .35' : '- pit * .5'}; }`)
+   .replace('#include <map_fragment>', `#include <map_fragment>
+    gFade = 1. - smoothstep(.006, .03, length(fwidth(vGP))); { float h = gHeight(vGP); gTone = h; diffuseColor.rgb *= mix(1., clamp(.80 + .46 * h, .62, 1.16), .${soil ? '55' : '62'} * mix(.45, 1., gFade)); }`)
+   .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float d = dot(sx, R1) * faceDirection; float hx = dFdx(gTone), hy = dFdy(gTone); vec3 gr = sign(d) * (hx * R1 + hy * R2) * ${soil ? '.006' : '.0085'}; normal = normalize(mix(normal, normalize(abs(d) * normal - gr), gFade)); }`); };
+  m.customProgramCacheKey = () => 'grit' + soil; }
 export const NAMES = Object.keys(DEF); const cache = {}; let M1, G1;
-export function mat(name, { repeat = [1, 1], side } = {}) {
+export function mat(name, { repeat = [1, 1], side, trodden = false /* paving and dust: grains, hardly a pore */ } = {}) {
   const d = DEF[name]; if (!d) throw new Error(`world/materials.js has no "${name}". Use one of: ${NAMES.join(', ')}`);
-  const k = name + repeat + side; if (cache[k]) return cache[k]; const [c, rough, kind] = d; M1 ||= mottle(5, 150, 225); G1 ||= grain(9);
+  const k = name + repeat + side + trodden; if (cache[k]) return cache[k]; const [c, rough, kind] = d; M1 ||= mottle(5, 150, 225); G1 ||= grain(9);
   const o = { roughness: rough }; if (side === 'double') o.side = THREE.DoubleSide;
   if (kind === 'metal') Object.assign(o, { metalness: 0.55, sheen: 0 });
   if (kind === 'stone') Object.assign(o, { map: tex(M1, ...repeat, true), bumpScale: 0.6 });
   if (kind === 'wood') Object.assign(o, { bumpMap: tex(G1, ...repeat), bumpScale: 1.6 });
   if (kind === 'cloth') Object.assign(o, { sheen: 0.25, sheenRoughness: 0.8 });
-  const m = clay(c, o).clone(); m.name = name; return cache[k] = m; }
+  const m = clay(c, o).clone(); m.name = name; if (kind === 'stone' && GRIT) grit(m, trodden || name.startsWith('earth') ? 1 : 0); return cache[k] = m; }
